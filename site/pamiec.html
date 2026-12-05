@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
-  <span>stan na 2026-12-05 · architektura @ <code>96392aa</code></span>
+  <span>stan na 2026-12-05 · architektura @ <code>ce20ee2</code></span>
 </header>
 <nav class="pages"><a href="index.html">Mapa limitów</a><a href="pamiec.html" class="here">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="pytania.html">Pytania z review</a></nav>
 <main>
@@ -70,16 +70,18 @@ zjadłoby prawie cały.</p>
 PERF-01 (szczyt na urządzeniu), PERF-03 (suma ledgera, patrz niżej) i PERF-11
 (każdy push repozytorium inferencji) zatrzymują proces
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">sekcja 20</a>).
-W działaniu governor zrzuca cache przy 80% limitu, wyładowuje model przy 90%
+W działaniu governor zrzuca cache, gdy footprint między postami przekracza 80% limitu, wyładowuje model przy 90%
 i odmawia załadowania, które przekroczyłoby limit. Każda jego akcja zostawia
 elementy widoczne (fail open)
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29</a>).</p>
 <div class="box">
-<p><span class="label">Niespójność do wyjaśnienia</span> <span class="tag">pomysł</span></p>
-<p>90% z 130&#8239;MB to 117&#8239;MB, a każdy zmierzony szczyt dekodowania <code>pico-t</code> przy <code>n_ctx</code> 1&#8239;024 wynosi 118,3–127,7&#8239;MB. Jeśli governor czyta footprint
-w trakcie dekodowania, regułą 90% wyładowałby model przy każdym elemencie.
-Architektura nie mówi, czy próg dotyczy footprintu w spoczynku, czy szczytu.
-To pytanie do sekcji 29, zanim powstanie governor.</p>
+<p><span class="label">Rozstrzygnięte 2026-12-05</span> <span class="tag">decyzja</span></p>
+<p>90% z 130&#8239;MB to 117&#8239;MB, a każdy zmierzony szczyt oceny <code>pico-t</code>
+przy <code>n_ctx</code> 1&#8239;024 wynosi 118,3–127,7&#8239;MB. Gdyby governor czytał
+footprint w trakcie oceny, wyładowywałby model przy każdym poście. Architektura
+ustaliła więc, że oba progi czytają footprint między postami, a szczyt w trakcie
+oceny ograniczają ledger (PERF-03) i pomiar na urządzeniu (PERF-01)
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.9</a>).</p>
 </div>
 
 <h2 id="mac">3. Mac: 1&#8239;048,6&#8239;MB zgłaszane, 730&#8239;MB nasze</h2>
@@ -177,7 +179,7 @@ szczytu i energii na iPhonie <span class="tag">pomysł</span>; destylowany mniej
 <footer class="site">
   Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
   ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
-  (prywatne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  (publiczne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
   Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
   <span class="tag">decyzja</span> wybór projektowy albo właściciela,
   <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.

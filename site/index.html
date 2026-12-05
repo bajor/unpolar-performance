@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
-  <span>stan na 2026-12-05 · architektura @ <code>96392aa</code></span>
+  <span>stan na 2026-12-05 · architektura @ <code>ce20ee2</code></span>
 </header>
 <nav class="pages"><a href="index.html" class="here">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="pytania.html">Pytania z review</a></nav>
 <main>
@@ -65,34 +65,18 @@ napływają przy przewijaniu (33.6).</li>
 <li><strong>Prawdziwe okno dla polskiego przy pięciu odpowiedziach</strong> (powtórka 33.7).</li>
 </ol>
 
-<h2 id="rozbieznosci">Rozbieżności w architekturze, które warto poprawić</h2>
+<h2 id="rozbieznosci">Rozbieżności w architekturze</h2>
 <p>Przy zbieraniu liczb do tej strony wyszły 23 miejsca, w których pliki
-architektury mówią co innego. Strona podaje wartość z rekordu pomiaru. Siedem najważniejszych jest niżej, a pełna lista jest na stronie
-<a href="inne.html#rozbieznosci">Inne limity</a>.</p>
-<ol class="points">
-<li><strong>Progi governora a zmierzony szczyt.</strong> 80% i 90% z 130&#8239;MB to 104
-i 117&#8239;MB, a każdy szczyt <code>pico-t</code> przy <code>n_ctx</code> 1&#8239;024 to 118,3–127,7&#8239;MB
-(<a href="pamiec.html#cap-130">Pamięć</a>).</li>
-<li><strong>Długość sesji energii.</strong> Budżety mówią o 300&#8239;s, a odczyt baterii zmienia
-się co 5 punktów i wymaga około 35 minut.</li>
-<li><strong>Timeout redakcji</strong> wygląda w <code>budgets.example.yaml</code> na ustaloną
-wartość 20&#8239;ms, a sekcja 31.2 i karta 026c mówią, że to tylko wartość
-z harnessu.</li>
-<li><strong>Rozmiar <code>pico-t</code>.</strong> Sekcje 8 i 18 oraz ADR-0032 nadal piszą
-„about 585 MB”; zmierzono 575&#8239;619&#8239;136 bajtów.</li>
-<li><strong>Słownik mapowany na iPhonie.</strong> Sekcja 33 twierdzi, że nie był mierzony na
-iPhonie, a rekord M-2026-11-27 ma ten pomiar (0,29–0,31&#8239;MB).</li>
-<li><strong>Czasy iPada w sekcji 30.</strong> 2&#8239;846&#8239;ms przypisano stanowi 358 tokenów, a rekord
-podaje dla niego 2&#8239;428&#8239;ms; 2&#8239;846&#8239;ms to stan 407 tokenów.</li>
-<li><strong>Stary limit 10 filtrów na stronę</strong> został w protokole urządzeń (<code>pico-mobile-protocol.md</code>), a ADR-0037 nadal mówi o <code>max_active_filters</code>, choć od ADR-0045 jest jeden filtr
-na domenę.</li>
-</ol>
+architektury mówiły co innego. 2026-12-05 architektura poprawiła 19 z nich,
+w tym progi governora: czyta on footprint między postami, bo każdy szczyt
+<code>pico-t</code> w trakcie oceny przekracza 90% limitu. Cztery są otwarte;
+obie listy są na stronie <a href="inne.html#rozbieznosci">Inne limity</a>.</p>
 
 </main>
 <footer class="site">
   Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
   ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
-  (prywatne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  (publiczne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
   Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
   <span class="tag">decyzja</span> wybór projektowy albo właściciela,
   <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.

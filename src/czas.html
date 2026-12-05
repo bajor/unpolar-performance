@@ -69,7 +69,7 @@ nie tak, robi mniej i zostawia posty widoczne (fail open)
 <li><strong>Za wolno przez kilka postów z rzędu:</strong> najpierw przestaje oceniać posty
 z wyprzedzeniem (prefetch), potem ocenia tylko widoczne, potem po jednym naraz,
 a na końcu pauzuje. Liczba „kilku” postów nie jest jeszcze ustalona.</li>
-<li><strong>Za dużo pamięci:</strong> przy 80% limitu zrzuca cache wyników, przy 90% wyładowuje
+<li><strong>Za dużo pamięci:</strong> gdy footprint między postami przekracza 80% limitu, zrzuca cache wyników, przy 90% wyładowuje
 model, a ładowania, które przekroczyłoby limit, nie zaczyna.</li>
 <li><strong>Proces padł:</strong> po jednym zabiciu schodzi poziom niżej, po dwóch w ciągu
 60&#8239;s pauzuje stronę; po 10 minutach bez awarii wraca.</li>
