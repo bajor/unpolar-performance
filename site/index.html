@@ -11,7 +11,7 @@
   <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
   <span>stan na 2026-12-05 · architektura @ <code>96392aa</code></span>
 </header>
-<nav class="pages"><a href="index.html" class="here">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="pytania.html">Pytania z review</a></nav>
+<nav class="pages"><a href="index.html" class="here">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Limity unpolar R1: gdzie są, skąd się biorą i co z nimi zrobić</h1>
 <div class="meta">Strona dla właściciela projektu · po polsku, z angielskimi terminami · liczby z architektury, z linkami do źródeł</div>
@@ -48,6 +48,7 @@ decyzja (<a href="czas.html#cel-079">Czas na element</a>).</p>
 <tr><td>Czas na post, p95</td><td class="num">brak</td><td>Ty (karta 079)</td><td class="num">1&#8239;339&#8239;ms</td><td><a href="czas.html#cel-079">Czas</a></td></tr>
 <tr><td>Redakcja, p95 na post</td><td class="num">1&#8239;ms</td><td>my, szkic; do zmiany (026c)</td><td class="num">8,24&#8239;ms</td><td><a href="redakcja.html#trzy-liczby">Redakcja</a></td></tr>
 <tr><td>Timeout redakcji</td><td class="num">20&#8239;ms (harness)</td><td>brak wartości produktu (026c)</td><td class="num">22,75&#8239;ms najgorsze</td><td><a href="redakcja.html#trzy-liczby">Redakcja</a></td></tr>
+<tr><td>Szczyt silnika, kolejka, ładowanie, urządzenia</td><td class="num">różne</td><td>kontrakt, App Store, my</td><td class="num">częściowo</td><td><a href="inne.html">Inne limity</a></td></tr>
 <tr><td>Tolerancja odczytów Mac a iOS</td><td class="num">0,01</td><td>my (MODEL-05)</td><td class="num">0,009675</td><td><a href="eksperymenty.html">Eksperymenty</a></td></tr>
 </table></div>
 <p>Źródła: <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">sekcja 29</a>
@@ -68,8 +69,10 @@ napływają przy przewijaniu (33.6).</li>
 </ol>
 
 <h2 id="rozbieznosci">Rozbieżności w architekturze, które warto poprawić</h2>
-<p>Przy zbieraniu liczb do tej strony wyszły miejsca, w których pliki architektury
-mówią co innego. Strona podaje wartość z rekordu pomiaru.</p>
+<p>Przy zbieraniu liczb do tej strony wyszło 21 miejsc, w których pliki
+architektury mówią co innego. Strona podaje wartość z rekordu pomiaru. Siedem
+najważniejszych jest niżej, a pełna lista jest na stronie
+<a href="inne.html#rozbieznosci">Inne limity</a>.</p>
 <ol class="points">
 <li><strong>Progi governora a zmierzony szczyt.</strong> 80% i 90% z 130&#8239;MB to 104
 i 117&#8239;MB, a każdy szczyt <code>pico-t</code> to 118,3–119,2&#8239;MB

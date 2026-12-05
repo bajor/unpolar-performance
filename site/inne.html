@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inne limity · unpolar: limity R1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
+  <span>stan na 2026-12-05 · architektura @ <code>96392aa</code></span>
+</header>
+<nav class="pages"><a href="index.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html" class="here">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="pytania.html">Pytania z review</a></nav>
+<main>
+<h1>Inne limity: silnik, kolejka, urządzenia i to, czego nie ustalono</h1>
+<div class="meta">Limity spoza pamięci, kontekstu, czasu i redakcji, oraz pełna lista rozbieżności w architekturze</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<p>Poza czterema głównymi limitami architektura ma kilkanaście mniejszych. Część
+to twarde ograniczenia sprzętu i App Store, część to granice, które projekt
+sam ustawił dla przewidywalności, a wiele ma jeszcze wartość <code>null</code>.
+Każdy budżet z <code>null</code> blokuje wydanie, dopóki ktoś nie wpisze liczby
+z rekordem pomiaru (BUDGET-03)
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>).</p>
+</div>
+
+<h2 id="silnik">1. Szczyt silnika w kontrakcie</h2>
+<p><strong>Gdzie.</strong> Kontrakt importu modelu w repozytorium inferencji ma pole
+<code>engine_peak_mb</code> dla każdego profilu. Dziś to <code>null</code>; ledger silnika
+sumuje się do 115,8&#8239;MB na iOS i 323,6&#8239;MB na Macu
+<span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">decision-profiles</a>).</p>
+<p><strong>Skąd.</strong> To zadeklarowana granica, nie pomiar: zmienia ją tylko chroniona
+zmiana z cytowanym rekordem, a podniesienie jej to nowa wersja MAJOR kontraktu
+<span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0052-engine-releases-flow-into-the-app.md">ADR-0052</a>).
+Reguła: stałe pozycje silnika plus największa chwilowa mieszczą się w szczycie.</p>
+<p><strong>Po przekroczeniu.</strong> Od karty 078a każdy push repozytorium inferencji
+mierzy trzy urządzenia floor, a PERF-11 odrzuca push ponad granicą; wydanie
+z <code>null</code> nie przejdzie.</p>
+
+<h2 id="sekwencje">2. Sekwencje w jednym dekodowaniu</h2>
+<ul>
+<li><strong>Jedna sekwencja na <code>llama_decode</code>.</strong> Kilka sekwencji w jednym
+wywołaniu dawało dla pico nieskończone logity: 300 z 300 promptów przy 16 na
+wywołanie, 0 z 300 przy jednej <span class="tag">zmierzone</span>.</li>
+<li><strong><code>n_seq_max</code> 2</strong>: stan posta i jedno pytanie.
+<code>n_outputs_max</code> musi być co najmniej równe; mniejsze kończy proces
+sygnałem SIGABRT, a domyślne rezerwuje bufor na logity całego mikro-batcha
+(503&#8239;MiB rezerwacji przy <code>n_ubatch</code> 512, która jednak nie podnosi szczytu).</li>
+<li><strong><code>n_rs_seq</code> 0.</strong> Wartość 1 podwaja stan rekurencyjny z 38,53 do
+77,07&#8239;MiB i podnosi szczyt Maca z 310,63 do 351,91&#8239;MB, a i tak nie daje
+cofania <span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>).</li>
+</ul>
+<p>PERF-08 odrzuca build, który łamie którąkolwiek z tych reguł.</p>
+
+<h2 id="tekst">3. Bajty tekstu posta</h2>
+<p><code>item_text_byte_cap</code> ogranicza, ile tekstu wtyczka w ogóle wyciąga z posta,
+zanim tekst zostanie przycięty do okna zapisu. Wartość <code>null</code>, bez
+pomiaru <span class="tag">decyzja</span>. Sprawdza go BUDGET-04.</p>
+
+<h2 id="ladowanie">4. Czas ładowania modelu</h2>
+<p><code>model_load_ms</code> ma wartość <code>null</code>. Zmierzono tylko Maca: pierwsze
+ładowanie pico w sesji 4,9&#8239;s przy zimnym page cache, kolejne 0,30&#8239;s
+<span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-11-extension-model-load/index.md">M-2026-11-11</a>).
+Ładowanie <code>pico-t</code> na iPhonie i iPadzie nie było mierzone. Na Macu każdy
+świeży proces handlera kompiluje shadery Metal (37,7&#8239;MB i czas), więc zimne
+ładowanie musi się zmieścić w budżecie Maca. Z tego samego powodu handler nigdy
+sam nie przygotowuje modelu: robi to aplikacja.</p>
+
+<h2 id="kolejka">5. Kolejka i batchowanie</h2>
+<p>To granice ustawione dla przewidywalności, nie zmierzone budżety; PERF-06
+sprawdza je testami na fixture'ach <span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.2</a>).</p>
+<div class="scroll"><table>
+<tr><th>Granica</th><th class="num">Wartość</th><th>Po co</th></tr>
+<tr><td>Postów w jednej wiadomości do handlera</td><td class="num">8</td><td>mniej przełączeń między procesami</td></tr>
+<tr><td>Postów czekających w kolejce</td><td class="num">32</td><td>kolejka nie rośnie bez końca przy szybkim przewijaniu</td></tr>
+<tr><td>Wiadomości w drodze na aktywację / razem</td><td class="num">2 / 4</td><td>następna paczka czeka w handlerze, gdy poprzednia się kończy</td></tr>
+<tr><td>Bajty jednej wiadomości</td><td class="num">brak</td><td>do ustalenia</td></tr>
+<tr><td>Handler</td><td class="num">1</td><td>jedno ładowanie albo jeden post naraz, nigdy dwa ładowania</td></tr>
+</table></div>
+<p>Wysyła tylko aktywna karta na pierwszym planie. Otwarte: czy Safari dostarcza
+nową wiadomość, gdy poprzednia jeszcze trwa <span class="tag">założenie</span>.</p>
+
+<h2 id="null">6. Budżety bez wartości</h2>
+<p>Te budżety istnieją w pliku, ale mają <code>null</code>, więc dziś blokują wydanie:
+zimne ładowania handlera na minutę, sekundy CPU na 100 postów, przerwy w klatkach
+na minutę, dopuszczalne regresje każdej metryki, liczba powtórzeń benchmarku,
+długość sesji przewijania, zmiana energii w sesji. Protokół każe mierzyć każdą
+wartość w trzech kolejnych świeżych procesach na każdym urządzeniu floor
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.8</a>).</p>
+
+<h2 id="skrypty">7. Skrypty stron</h2>
+<p>Skrypt wtyczki strony działa na każdej podstronie swojej witryny, nawet gdy
+strona jest wyłączona, więc PERF-04 ogranicza jego rozmiar w bajtach, osobno dla
+wtyczki i dla silnika dokumentów stron. Liczb jeszcze nie ma. Najgorszy dozwolony
+dokument strony to 8 reguł jednego kontenera i cztery selektory tekstu, czyli
+40 zapytań na przebieg po feedzie 200 postów
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/06-plugin-architecture.md">sekcja 6</a>).</p>
+
+<h2 id="urzadzenia">8. Na jakich urządzeniach to działa</h2>
+<p><strong>Gdzie.</strong> iPhone i iPad tylko z kluczem
+<code>iphone-performance-gaming-tier</code>, Mac tylko Apple silicon, system od 26.0, bez
+żadnego sprawdzania urządzenia w aplikacji <span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.5</a>,
+ADR-0026).</p>
+<p><strong>Skąd.</strong> To reguły App Store: aktualizacja może poluzować klucze
+urządzeń, ale nigdy nie może dodać nowego, więc wybór w pierwszym wydaniu jest na
+zawsze. Mierzone są trzy urządzenia floor: iPhone Air, iPad Air M3 i MacBook Air
+M4 16&#8239;GB. Sklep wpuszcza też niemierzone: iPhone 15 Pro i 16, iPady M1 i M2,
+iPad mini A17 Pro, Maki M1–M3, także z 8&#8239;GB. Chroni je tylko 30% marginesu
+limitu pamięci i governor <span class="tag">założenie</span>. Czy klucz
+gamingowy wpuszcza iPada floor, sprawdzi 33.12 (zablokowany).</p>
+
+<h2 id="handler">9. Jak długo handler trzyma model</h2>
+<p>Nie wiadomo i decyduje o tym system, nie my. Handler bez modelu przetrwał
+przerwy do 120&#8239;s na wszystkich trzech urządzeniach, a enkoder Core ML na iPadzie
+został w pamięci przy przerwach od 1 do 300&#8239;s
+<span class="tag">zmierzone</span>. Pomiar z <code>pico-t</code> to 33.9, zablokowany.
+Dlatego każde żądanie musi zadziałać po zimnym starcie, a każde ponowne
+uruchomienie kosztuje pełne ładowanie (punkt 4).</p>
+
+<h2 id="pomiary">10. Ograniczenia samych pomiarów</h2>
+<ul>
+<li>Próbkowanie footprintu gubi do około 30&#8239;MB szczytu; liczy się tylko
+<code>ledger_phys_footprint_peak</code> kernela.</li>
+<li>Aplikacja testowa bez UI jest usypiana po około 20–30&#8239;s, więc przypadki na
+urządzeniu muszą być krótkie.</li>
+<li><code>probe.c</code> traktuje brakujący plik fixture'ów jak sukces (kod 0), cicho
+pomija wiersze z mniej niż 12 polami i kończy na 64 wierszach.</li>
+<li>Odczyt baterii zmienia się co 5 punktów, więc sesja energii musi trwać około
+35 minut; zerwany tunel Wi-Fi kończy przypadek, a host zwraca kod 0.</li>
+</ul>
+<p>Źródła: <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">sekcja 29</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-33-8-energy/index.md">33.8</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.10</a>.</p>
+
+<h2 id="rozbieznosci">11. Pełna lista rozbieżności w architekturze</h2>
+<p>Wyszły przy zbieraniu liczb do tej strony. Gdzie się da, strona podaje wartość
+z rekordu pomiaru. Nic z tego nie zostało jeszcze poprawione w architekturze.</p>
+<div class="scroll"><table>
+<tr><th>Nr</th><th>Temat</th><th>Jedno miejsce mówi</th><th>Drugie miejsce mówi</th></tr>
+<tr><td>1</td><td>Rezerwacja przy <code>n_outputs_max</code></td><td>M-2026-11-24 index: 501 → 42&#8239;MiB</td><td>REPORT, 29, 30: 503,0 → 60,0&#8239;MiB</td></tr>
+<tr><td>2</td><td>Bufor obliczeń przy <code>n_ubatch</code> 128</td><td>profiles: 15,7&#8239;MiB</td><td>REPORT: 16,1 i 15,0&#8239;MiB</td></tr>
+<tr><td>3</td><td>Koszt mapowanego słownika zapisu</td><td>rekord 33.5: 0,15–0,16&#8239;MB</td><td>rekord mapowanego słownika: 0,28–0,29 iPad, 0,33 Mac; iPhone 0,29–0,31</td></tr>
+<tr><td>4</td><td>Ten sam koszt „na trzech urządzeniach”</td><td>29 i 9: 0,29&#8239;MB wszędzie</td><td>Mac 0,33&#8239;MB</td></tr>
+<tr><td>5</td><td>Gdzie mierzono słownik zapisu</td><td>33: iPad i Mac, nie iPhone</td><td>M-2026-11-27: iPhone też, w procesie aplikacji</td></tr>
+<tr><td>6</td><td>Czas iPada przy <code>n_ubatch</code> 128</td><td>30: 2&#8239;846&#8239;ms dla stanu 358</td><td>REPORT: 2&#8239;428&#8239;ms dla 358; 2&#8239;846 to stan 407</td></tr>
+<tr><td>7</td><td>Długość stanu wiersza 2&#8239;077&#8239;ms</td><td>18: 128 tokenów</td><td>30 i REPORT: 231 tokenów <code>pico-t</code></td></tr>
+<tr><td>8</td><td>Długość sesji energii</td><td>budżety, 29, karta 079: 300&#8239;s</td><td>29 i 33.8: odczyt baterii wymaga około 35 minut</td></tr>
+<tr><td>9</td><td>Timeout redakcji</td><td>budżety: <code>timeout_ms: 20</code> jak ustalona wartość</td><td>31.2 i 026c: tylko wartość harnessu</td></tr>
+<tr><td>10</td><td>Rozmiar <code>pico-t</code></td><td>8, 18, ADR-0032: „about 585 MB”</td><td>zmierzone 575&#8239;619&#8239;136 bajtów</td></tr>
+<tr><td>11</td><td>Jednostka rozmiaru <code>pico-t</code></td><td>rekord słownika zapisu: „549 MB”</td><td>to MiB; w MB 575,6</td></tr>
+<tr><td>12</td><td>„Niewyjaśnione 87–125&#8239;MB”</td><td>ADR-0032</td><td>29 i M-2026-11-24: Metal plus słownik</td></tr>
+<tr><td>13</td><td>Mianownik wykrycia redakcji</td><td>rekord 33.18: 51 fixture'ów</td><td>sprostowanie w tym samym pliku: 47</td></tr>
+<tr><td>14</td><td>Język docelowy</td><td>rekord 33.7: „English first”, okno 640</td><td>ADR-0053: angielski i polski, okno 192</td></tr>
+<tr><td>15</td><td>Limit filtrów</td><td>protokół urządzeń, ADR-0037: 10 na stronę, <code>max_active_filters</code></td><td>ADR-0045: jeden filtr na domenę</td></tr>
+<tr><td>16</td><td>Stare limity Maca i pliku iOS</td><td>M-2026-11-11: Mac 1&#8239;200&#8239;MB, plik iOS 32&#8239;MB</td><td>29: 730 i 600&#8239;MB (historyczne)</td></tr>
+<tr><td>17</td><td>Wersja systemu iPhone'a floor</td><td>budżety: 24B119</td><td>pomiary z 2026-11-26/27: 24B156</td></tr>
+<tr><td>18</td><td>Liczba wpisów słownika pico</td><td>rekord słownika zapisu: 248&#8239;044</td><td>M-2026-11-24: 248&#8239;320 (33 tokeny dodane pominięte, reszta niewyjaśniona)</td></tr>
+<tr><td>19</td><td>Źródło przyspieszenia Metal 1,5×</td><td>index M-2026-11-24, 30, profiles</td><td>w REPORT brak takiego wiersza</td></tr>
+<tr><td>20</td><td>Progi governora</td><td>29: zrzut cache przy 80%, wyładowanie przy 90% z 130&#8239;MB</td><td>każdy szczyt <code>pico-t</code> 118,3–119,2&#8239;MB, czyli ponad 90%</td></tr>
+<tr><td>21</td><td>Limit temperatury</td><td>budżety: <code>max_thermal_state: fair</code></td><td>33.8: długa sesja osiąga <code>fair</code> po 10 minutach; governor pauzuje dopiero przy <code>serious</code></td></tr>
+</table></div>
+<p>Do tego dwa nieaktualne zdania: ADR-0023 nadal mówi, że model iOS to kompaktowy
+enkoder, a nie model językowy, a notatka badawcza z 2026-11-11 podaje limit pliku
+iOS 32&#8239;MB.</p>
+
+</main>
+<footer class="site">
+  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
+  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
+  (prywatne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
+  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>
