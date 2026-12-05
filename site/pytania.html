@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
-  <span>stan na 2026-12-05 · architektura @ <code>a6ffbd6</code></span>
+  <span>stan na 2026-12-05 · architektura @ <code>4de3e5e</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="raporty.html">Raporty</a><a href="pytania.html" class="here">Pytania z review</a></nav>
 <main>
@@ -77,6 +77,49 @@ trwało 22,75&#8239;ms). <code>redactor</code> to 1&#8239;MB zarezerwowany na re
 130&#8239;MB; z name taggerem prawdopodobnie za mało. Wszystkie trzy liczby ustalasz
 w karcie 026c.
 <a href="redakcja.html#trzy-liczby">Więcej: Redakcja, punkt 1.</a></li>
+</ol>
+
+<h2 id="pytania-2026-12-05">Pytania z 2026-12-05</h2>
+<ol class="points">
+<li id="q-mac"><strong>Czy na macOS możemy sobie pozwolić na więcej niż jedno pytanie na post,
+czy lepiej zostać przy jednym filtrze na stronę?</strong> Technicznie Mac to udźwignie,
+ale rekomenduję zostać przy jednym.
+<ul>
+<li><strong>Pamięć się nie zmienia.</strong> Każde pytanie dostaje kopię stanu posta w tej
+samej drugiej sekwencji, więc kolejne pytania nie podnoszą szczytu: na iPhonie 1, 5,
+10 i 15 filtrów dało 118,69, 118,82, 118,98 i 119,00&#8239;MB <span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>).
+Mac ma limit 730&#8239;MB przy ledgerze 330,6&#8239;MB.</li>
+<li><strong>Kontekst się nie zmienia.</strong> Każde pytanie to osobny prompt ze wspólnym
+stanem, a Mac czyta pełny słownik przy <code>n_ctx</code> 2&#8239;048.</li>
+<li><strong>Rośnie czas.</strong> Na MacBooku Air M4 pytanie kosztuje 167–179&#8239;ms, a post
+256 tokenów z dziesięcioma pytaniami 2&#8239;158&#8239;ms <span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>).
+Stąd jedno pytanie to około 0,6&#8239;s, trzy około 0,95&#8239;s, pięć około 1,3&#8239;s na post
+(wyliczone). iPhone z jednym pytaniem to 1,34&#8239;s.</li>
+</ul>
+<p>Dlaczego mimo to jedno: (1) jeden filtr na domenę to Twoja reguła z 2026-11-29,
+wspólna dla wszystkich urządzeń
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0045-one-filter-per-domain.md">ADR-0045</a>); (2) filtry
+synchronizują się przez iCloud, więc drugi filtr działający tylko na Macu nie
+działałby na iPhonie i ta sama strona przyciemniałaby co innego na dwóch
+urządzeniach; (3) na iPhonie każdy dodatkowy filtr kosztuje około 260&#8239;ms, więc
+wyjątek Maca nie przeniesie się na iOS; (4) nikt nie zmierzył energii MacBooka na
+baterii, a Metal w handlerze czeka na kartę 078.</p>
+<p>Co zamiast tego: jedno szersze pytanie z 2–5 odpowiedziami, na przykład „Czy ten
+post to propaganda, rage bait, czy żadne?” z dwiema odpowiedziami, które
+przyciemniają. To już działa i kosztuje jedno pytanie. Jeśli mimo to chcesz
+więcej na Macu, to osobny ADR: Mac pyta do N filtrów na domenę, iPhone i iPad
+tylko pierwszy, edytor pokazuje, który działa gdzie, a scalanie synchronizacji,
+FILTER-02 i PERF-10 dostają przypadek z N filtrami <span class="tag">pomysł</span>.</p></li>
+<li id="q-licznik"><strong>Licznik znaków z ikoną (i).</strong> Dopisane do architektury
+jako Twoje wymaganie: pod pytaniem i każdą odpowiedzią edytor pokazuje, ile znaków
+zostało, a ikona „i” w kółku wyjaśnia, na Macu po najechaniu, a na iPhonie i iPadzie
+po stuknięciu, że model czyta post i filtr razem, najwyżej 1&#8239;024 tokeny, więc
+dłuższy filtr zostawia mniej posta, a litery spoza angielskiego i polskiego
+kosztują więcej
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/074-filter-editor-and-try-it.md">karta 074</a>,
+scenariusz B12, sekcja 2.0, FILTER-01).</li>
 </ol>
 
 <h2 id="polecenia">Polecenia i co z nimi zrobiłem</h2>
