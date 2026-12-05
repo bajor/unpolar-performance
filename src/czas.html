@@ -4,7 +4,7 @@
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Czas jednego posta to wczytanie jego tekstu (prefill stanu) plus koszt pytania: około 170&#8239;ms na iPadzie i Macu, około 260&#8239;ms na iPhonie (wyliczone z tabeli rekordu). Od ADR-0045 strona zadaje najwyżej jedno pytanie.
+<p>Czas jednego posta to wczytanie jego tekstu (prefill stanu) plus koszt pytania: około 170&#8239;ms na iPadzie i Macu, około 260&#8239;ms na iPhonie (wyliczone z tabeli rekordu). Od ADR-0045 strona zadaje na iPhonie i iPadzie jedno pytanie, a od 2026-12-05 na Macu do trzech, każde kolejne wolniej o 167–179&#8239;ms na post.
 Na iPhonie jeden filtr przy stanie 256 tokenów kosztuje 1&#8239;339&#8239;ms, a w długiej sesji około 1,7–1,8&#8239;s (wyliczone, nie zmierzone).
 Ile to może trwać, zanim uznamy, że jest za wolno, nie jest ustalone: to Twoja
 decyzja, na którą czeka karta 079.</p>
@@ -90,7 +90,7 @@ zasilaniu, więc nie mają pomiaru energii.</p>
 <ol class="points">
 <li><strong>Przyjęte:</strong> Accelerate BLAS (1,9–2,8× szybciej na iPadzie za około
 27&#8239;MB), kopia stanu dla pytania zamiast liczenia od zera (2&#8239;846 wobec
-8&#8239;594&#8239;ms na iPadzie), jedno pytanie na stronę, cache prawdopodobieństw: zmiana
+8&#8239;594&#8239;ms na iPadzie), jedno pytanie na stronę na iPhonie i iPadzie, do trzech na Macu, cache prawdopodobieństw: zmiana
 progu albo odpowiedzi, które przyciemniają, nie uruchamia modelu ponownie.</li>
 <li><strong>Przyjęte warunkowo:</strong> Metal na Macu (1,5× w próbie); karta 078 kwalifikuje go w handlerze, a Twój wybór pojawia się tylko wtedy, gdy nie okaże się szybszy od CPU.</li>
 <li><strong>Do wyboru:</strong> <code>n_ubatch</code> 128 daje 13% szybkości za 8,7&#8239;MB, ale zostawia 2,32&#8239;MB zapasu; reagowanie na własny pomiar latencji zamiast na <code>thermalState</code>, który według 29.9 tylko potwierdza (rekord 33.8 podaje to jako wybór dla właściciela).</li>

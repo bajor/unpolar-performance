@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
-  <span>stan na 2026-12-05 · architektura @ <code>4de3e5e</code></span>
+  <span>stan na 2026-12-05 · architektura @ <code>5e7c8d2</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html">Inne limity</a><a href="optymalizacje.html" class="here">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="raporty.html">Raporty</a><a href="pytania.html">Pytania z review</a></nav>
 <main>
@@ -51,7 +51,8 @@ tej strony i nikt jej nie mierzył.</p>
 <div class="scroll"><table>
 <tr><th>Dźwignia</th><th>Zysk</th><th>Koszt albo ryzyko</th><th>Stan</th></tr>
 <tr><td>Filtry tylko po angielsku i polsku, limity w znakach</td><td>dozwolony filtr zawsze się mieści</td><td>brak filtrów w innych pismach i z emoji</td><td>przyjęte (ADR-0053)</td></tr>
-<tr><td>Jeden filtr na domenę, do pięciu odpowiedzi</td><td>jedno pytanie na post</td><td>jeden filtr musi wystarczyć na domenę</td><td>przyjęte (ADR-0045, ADR-0042)</td></tr>
+<tr><td>Jeden filtr na domenę, do pięciu odpowiedzi</td><td>jedno pytanie na post na iPhonie i iPadzie</td><td>jeden filtr musi wystarczyć na domenę</td><td>przyjęte (ADR-0045, ADR-0042)</td></tr>
+<tr><td>Do trzech pytań na Macu, synchronizowane tylko pierwsze</td><td>trzy pytania na post na Macu</td><td>167–179&#8239;ms więcej na post za każde dodatkowe pytanie; dwa ostatnie nie trafiają na iPhone'a</td><td>przyjęte 2026-12-05 (ADR-0045)</td></tr>
 <tr><td>Powtórka 33.7 przy pięciu odpowiedziach</td><td>prawdziwe okno dla polskiego, pewnie większe niż 192</td><td>pomiar na Macu, bez urządzenia</td><td>do zrobienia</td></tr>
 <tr><td>Limit odpowiedzi 40 zamiast 60 znaków</td><td>do około 85 tokenów <code>pico-t</code> promptu więcej na post po polsku, czyli około 60 tokenów pico okna (wyliczone)</td><td>krótsze etykiety odpowiedzi</td><td>do wyboru (026c, ADR-0053 pkt 4)</td></tr>
 </table></div>
