@@ -17,6 +17,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC, DATA, SITE = ROOT / "src", ROOT / "data", ROOT / "site"
 CHART_MARKER = re.compile(r"<!-- chart:([a-z0-9-]+) -->")
+REPORTS_MARKER = "<!-- reports -->"
+REPORTS = ROOT / "reports"
+# The R1 repositories whose perf-report skills write here (gate PERF-12 of the architecture).
+REPORT_REPOS = ("unpolar", "unpolar-inference", "unpolar-training")
+REPO_FILES = "https://github.com/bajor/unpolar-performance/blob/main/"
 TITLE_MARKER = re.compile(r"\A<!-- title: (.+?) -->\n")
 # SVG geometry: every chart is 700 units wide, as the ipad-review-export figures.
 WIDTH, LEFT, RIGHT = 700, 20, 680
@@ -177,6 +182,24 @@ def figure(chart_id: str, spec: dict) -> str:
     return f'<figure class="chart" id="{chart_id}">{svg}<figcaption>{spec["caption"]}</figcaption></figure>'
 
 
+def reports_list(reports: Path) -> str:
+    """One list per repository, newest report first, each linking its Markdown file on GitHub."""
+    out = []
+    for repo in REPORT_REPOS:
+        files = sorted((reports / repo).glob("*.md"), reverse=True)
+        out.append(f'<h3 id="r-{repo}"><code>{repo}</code></h3>')
+        if not files:
+            out.append("<p>Jeszcze brak raportów.</p>")
+            continue
+        items = []
+        for report in files:
+            lines = report.read_text().splitlines()
+            title = lines[0].lstrip("#").strip() if lines and lines[0].startswith("# ") else report.stem
+            items.append(f'<li><a href="{REPO_FILES}reports/{repo}/{report.name}">{esc(title)}</a></li>')
+        out.append("<ul>" + "".join(items) + "</ul>")
+    return "\n".join(out)
+
+
 def page(name: str, text: str, pages: list[dict], charts: dict, meta: dict) -> str:
     match = TITLE_MARKER.match(text)
     if not match:
@@ -186,6 +209,7 @@ def page(name: str, text: str, pages: list[dict], charts: dict, meta: dict) -> s
     if missing:
         raise SystemExit(f"{name}: unknown chart {sorted(missing)}")
     body = CHART_MARKER.sub(lambda m: figure(m.group(1), charts[m.group(1)]), body)
+    body = body.replace(REPORTS_MARKER, reports_list(REPORTS))
     here = ' class="here"'
     nav = "".join(f'<a href="{p["file"]}"{here if p["file"] == name else ""}>{esc(p["nav"])}</a>'
                   for p in pages)

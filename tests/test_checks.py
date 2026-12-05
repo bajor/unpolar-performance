@@ -44,6 +44,23 @@ class CheckSiteTest(unittest.TestCase):
         self.assertEqual(self.problems(files), ["a.html: 1 figures but 0 captions"])
 
 
+class ReportsListTest(unittest.TestCase):
+    def test_given_two_reports_of_one_repository_when_listed_then_the_newest_comes_first_with_its_title(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "unpolar"
+            folder.mkdir()
+            (folder / "2026-12-01-aaaaaaa.md").write_text("# 2026-12-01: first\n")
+            (folder / "2026-12-05-bbbbbbb.md").write_text("# 2026-12-05: second\n")
+            html = build.reports_list(Path(tmp))
+        self.assertLess(html.index("2026-12-05: second"), html.index("2026-12-01: first"))
+        self.assertIn("blob/main/reports/unpolar/2026-12-05-bbbbbbb.md", html)
+
+    def test_given_no_reports_when_listed_then_each_repository_says_so(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            html = build.reports_list(Path(tmp))
+        self.assertEqual(html.count("Jeszcze brak raportów."), len(build.REPORT_REPOS))
+
+
 class NumberTest(unittest.TestCase):
     def test_given_numbers_when_formatted_then_they_use_polish_separators(self):
         self.assertEqual(build.number(1048.6), "1 048,6")

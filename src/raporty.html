@@ -1,0 +1,42 @@
+<!-- title: Raporty wydajności -->
+<h1>Raporty wydajności repozytoriów R1</h1>
+<div class="meta">Raport po każdym pushu produktu, inferencji i treningu · bramka PERF-12</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<p>Przed każdym pushem repozytoria <code>unpolar</code>, <code>unpolar-inference</code>
+i <code>unpolar-training</code> zapisują tu raport z tego, co push zrobił
+z wydajnością: każdą wartość z rekordów wydajności, jej zmianę wobec bazy
+oraz regresje i poprawy z commitem, przyczyną i komendą, która je odtwarza.
+Robi to skill <code>perf-report</code> każdego repozytorium, a push bez raportu
+zatrzymuje bramka PERF-12
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">sekcja 20</a>).
+Raporty zastąpiły repozytorium <code>unpolar-dss</code>, usunięte 2026-12-05.</p>
+</div>
+
+<h2 id="gdzie">Gdzie lądują</h2>
+<ul>
+<li>Raport: <code>reports/&lt;repozytorium&gt;/&lt;RRRR-MM-DD&gt;-&lt;7 znaków SHA&gt;.md</code>
+w <a href="https://github.com/bajor/unpolar-performance/tree/main/reports">github.com/bajor/unpolar-performance/reports</a>.</li>
+<li>Wiersze metryk: <code>reports/metrics/&lt;repozytorium&gt;.csv</code>, jeden wiersz na
+każdą wartość, zapisywany przez helper, nigdy ręcznie.</li>
+<li>Format i check (<code>scripts/check_reports.py</code>) dostarcza karta
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md">P01a</a>;
+skille repozytoriów dają karty P03c, 066g i 066h.</li>
+</ul>
+
+<h2 id="zawartosc">Co jest w raporcie</h2>
+<ol class="points">
+<li><strong>Path</strong>: najwyżej 8 punktów o tym, co zakres zrobił z wydajnością i dlaczego.</li>
+<li><strong>Changes</strong>: każdy commit zakresu z tym, co zmienił, i rekordami, które go zmierzyły.</li>
+<li><strong>Regressions</strong> i <strong>Improvements</strong>: dla każdej zmiany ponad próg
+wiersze, commit, przyczyna i komendy, które ją odtwarzają, z fragmentami kodu
+albo profilu, gdy coś pokazują.</li>
+<li><strong>Failed and blocked</strong>: przebiegi, które padły albo nie dały się zmierzyć.</li>
+<li><strong>Charts</strong>: wykresy każdej metryki narysowane z wierszy metryk.</li>
+</ol>
+<p>W raporcie nie ma niczego poza wydajnością: ani liczby commitów, ani wyników
+bramek, ani kosztu agentów, ani zrzutów ekranu, ani danych użytkownika.</p>
+
+<h2 id="lista">Lista raportów</h2>
+<!-- reports -->

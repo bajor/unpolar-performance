@@ -1,59 +1,81 @@
-<!-- title: Mapa limitów -->
-<h1>Limity unpolar R1: gdzie są, skąd się biorą i co z nimi zrobić</h1>
-<div class="meta">Strona dla właściciela projektu · po polsku, z angielskimi terminami · liczby z architektury, z linkami do źródeł</div>
+<!-- title: Start -->
+<h1>unpolar R1: limity, wydajność i raporty</h1>
+<div class="meta">Strona główna: co tu jest, skąd pochodzi i jak łączy się z architekturą</div>
 
 <div class="box">
-<p><span class="label">O co chodzi</span></p>
-<p>unpolar R1 to aplikacja i rozszerzenie Safari na iPhone'a, iPada i Maca.
-Użytkownik pisze własny filtr, czyli pytanie do modelu językowego, a model
-lokalnie, na urządzeniu, ocenia każdy post i przyciemnia te, które filtr
-wskazuje. Model działa w procesie rozszerzenia Safari, który ma twarde limity
-pamięci, a na iOS ten sam model musi się zmieścić w 130&#8239;MB. Z tego jednego
-faktu wynika większość limitów na tej stronie.</p>
+<p><span class="label">Co to jest</span></p>
+<p>Strona dla właściciela projektu unpolar, po polsku, z angielskimi terminami.
+Ma dwie części. Pierwsza wyjaśnia każdy limit R1: gdzie jest, kto go narzuca,
+co zmierzono, ile zostało zapasu i co można zoptymalizować. Druga zbiera
+raporty wydajności, które repozytoria produktu, inferencji i treningu zapisują
+tu po każdym pushu. Liczby pochodzą z
+<a href="https://entire.com/et/unpolar/unpolar-architecture">architektury unpolar</a>,
+która wygrywa, gdy coś się różni.</p>
 </div>
 
-<h2 id="zapas">Ile zostało pod każdym limitem</h2>
-<!-- chart:headroom -->
-<p>Cztery limity są zużyte w ponad 95%: pamięć iPhone'a przy <code>n_ubatch</code> 128, plik modelu na iOS, kontekst przy polskim filtrze i tolerancja odczytów Mac–iOS. Budżet redakcji jest
-przekroczony ośmiokrotnie. Dla czasu na post nie ma jeszcze limitu, bo to Twoja
-decyzja (<a href="czas.html#cel-079">Czas na element</a>).</p>
-
-<h2 id="tabela">Wszystkie limity w jednej tabeli</h2>
-<div class="scroll"><table>
-<tr><th>Limit</th><th class="num">Wartość</th><th>Kto go narzuca</th><th class="num">Zmierzone</th><th>Strona</th></tr>
-<tr><td>Pamięć procesu rozszerzenia, iOS</td><td class="num">188,7&#8239;MB</td><td>kernel (jetsam), twardy</td><td class="num">—</td><td><a href="pamiec.html#kernel">Pamięć</a></td></tr>
-<tr><td>Nasz limit pamięci, iOS</td><td class="num">130&#8239;MB</td><td>my: 70% limitu kernela</td><td class="num">118,9&#8239;MB</td><td><a href="pamiec.html#cap-130">Pamięć</a></td></tr>
-<tr><td>Nasz limit pamięci, Mac</td><td class="num">730&#8239;MB</td><td>my: 70% z 1&#8239;048,6&#8239;MB, egzekwowanie nieznane</td><td class="num">414&#8239;MB</td><td><a href="pamiec.html#mac">Pamięć</a></td></tr>
-<tr><td>Plik modelu, iOS</td><td class="num">600&#8239;MB</td><td>my: rozmiar <code>pico-t</code> przy Q8_0</td><td class="num">575,6&#8239;MB</td><td><a href="model.html#plik">Model</a></td></tr>
-<tr><td>Plik modelu, Mac</td><td class="num">900&#8239;MB</td><td>my: mieści stock pico</td><td class="num">811,8&#8239;MB</td><td><a href="model.html#plik">Model</a></td></tr>
-<tr><td>Słownik iOS</td><td class="num">40&#8239;000 tokenów</td><td>wynik dwóch limitów powyżej</td><td class="num">14,7&#8239;MB</td><td><a href="model.html#slownik">Model</a></td></tr>
-<tr><td>Kontekst iOS (<code>n_ctx</code>)</td><td class="num">1&#8239;024 tokeny</td><td>pamięć (2&#8239;048 = 138,9&#8239;MB)</td><td class="num">994 przy polskim filtrze</td><td><a href="kontekst.html#dlaczego-1024">Kontekst</a></td></tr>
-<tr><td>Okno zapisu posta</td><td class="num">192 tokeny pico</td><td>kontekst minus najdłuższy polski filtr</td><td class="num">33.7</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
-<tr><td>Filtr</td><td class="num">300 + 5 × 60 znaków</td><td>Ty: angielski i polski, w znakach (ADR-0053)</td><td class="num">722 tokeny po polsku przy 10 odpowiedziach</td><td><a href="kontekst.html#decyzja">Kontekst</a></td></tr>
-<tr><td>Czas na post, p95</td><td class="num">brak</td><td>Ty (karta 079)</td><td class="num">1&#8239;339&#8239;ms (jeden przypadek)</td><td><a href="czas.html#cel-079">Czas</a></td></tr>
-<tr><td>Redakcja, p95 na post</td><td class="num">1&#8239;ms</td><td>my, szkic; do zmiany (026c)</td><td class="num">8,24&#8239;ms</td><td><a href="redakcja.html#trzy-liczby">Redakcja</a></td></tr>
-<tr><td>Timeout redakcji</td><td class="num">20&#8239;ms (harness)</td><td>brak wartości produktu (026c)</td><td class="num">22,75&#8239;ms najgorsze</td><td><a href="redakcja.html#trzy-liczby">Redakcja</a></td></tr>
-<tr><td>Szczyt silnika, kolejka, ładowanie, urządzenia</td><td class="num">różne</td><td>kontrakt, App Store, my</td><td class="num">częściowo</td><td><a href="inne.html">Inne limity</a></td></tr>
-<tr><td>Tolerancja odczytów Mac a iOS</td><td class="num">0,01</td><td>my (MODEL-05)</td><td class="num">0,009675</td><td><a href="eksperymenty.html">Eksperymenty</a></td></tr>
-</table></div>
-<p>Źródła: <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">sekcja 29</a>
-(budżety i limity), <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">sekcja 30</a>
-(profile inferencji), <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>
-i rekordy pomiarów opisane na stronie <a href="eksperymenty.html">Eksperymenty</a>.</p>
-
-<h2 id="niewiadome">Czego jeszcze nie wiemy</h2>
+<h2 id="spis">Spis treści</h2>
 <ol class="points">
-<li><strong>Jak zachowuje się prawdziwy handler z <code>pico-t</code>.</strong> Każda liczba pamięci i czasu <code>pico-t</code> na iOS pochodzi z procesu aplikacji, bo 33.4 czeka na ręczne włączenie rozszerzenia. W handlerze zmierzono tylko jego limit i stock pico (M-2026-11-11).</li>
-<li><strong>Czy macOS w ogóle egzekwuje swój limit</strong> (33.13 zablokowany).</li>
-<li><strong>Ile wolno trwać ocenie posta</strong> (Twoja decyzja, karta 079) i jak szybko posty
-napływają przy przewijaniu (33.6).</li>
-<li><strong>Energia na iPadzie i Macu</strong>: oba są stale na zasilaniu, więc nie ma pomiaru.</li>
-<li><strong>Prawdziwe okno dla polskiego przy pięciu odpowiedziach</strong> (powtórka 33.7).</li>
+<li><a href="mapa.html"><strong>Mapa limitów</strong></a>: wszystkie limity w jednej tabeli,
+wykres zapasu pod każdym, czego jeszcze nie wiemy i rozbieżności w architekturze.</li>
+<li><a href="pamiec.html"><strong>Pamięć</strong></a>: 188,7&#8239;MB kernela i nasze 130&#8239;MB na
+iOS, 730&#8239;MB na Macu, ledger, mapowanie wag, Metal, kontekst i mikro-batch.</li>
+<li><a href="model.html"><strong>Model i słownik</strong></a>: dlaczego pico, przycięty słownik
+i tokenizer, plik do 600&#8239;MB, cena przycięcia i destylacja.</li>
+<li><a href="kontekst.html"><strong>Kontekst i filtry</strong></a>: 1&#8239;024 tokeny na post
+i pytanie, okno zapisu, filtry po angielsku i polsku w limitach znaków.</li>
+<li><a href="czas.html"><strong>Czas na element</strong></a>: prefill i koszt pytania,
+docelowa latencja z karty 079, governor, energia.</li>
+<li><a href="redakcja.html"><strong>Redakcja</strong></a>: budżet 1&#8239;ms, timeout,
+pozycja <code>redactor</code> i co z nimi zrobić.</li>
+<li><a href="inne.html"><strong>Inne limity</strong></a>: szczyt silnika, sekwencje, kolejka,
+ładowanie, urządzenia, handler, ograniczenia pomiarów, pełna lista rozbieżności.</li>
+<li><a href="optymalizacje.html"><strong>Optymalizacje</strong></a>: każda dźwignia z zyskiem,
+kosztem i stanem.</li>
+<li><a href="eksperymenty.html"><strong>Eksperymenty</strong></a>: 17 eksperymentów
+sekcji 33 i ich rekordy.</li>
+<li><a href="raporty.html"><strong>Raporty wydajności</strong></a>: raporty z pushy
+repozytoriów R1, po jednej liście na repozytorium.</li>
+<li><a href="pytania.html"><strong>Pytania z review</strong></a>: odpowiedzi na notatki
+z review z 2026-12-03 i co z nimi zrobiono.</li>
 </ol>
 
-<h2 id="rozbieznosci">Rozbieżności w architekturze</h2>
-<p>Przy zbieraniu liczb do tej strony wyszły 23 miejsca, w których pliki
-architektury mówiły co innego. 2026-12-05 architektura poprawiła 19 z nich,
-w tym progi governora: czyta on footprint między postami, bo każdy szczyt
-<code>pico-t</code> w trakcie oceny przekracza 90% limitu. Cztery są otwarte;
-obie listy są na stronie <a href="inne.html#rozbieznosci">Inne limity</a>.</p>
+<h2 id="raporty">Raporty wydajności</h2>
+<p>Po każdym pushu repozytoria <code>unpolar</code>, <code>unpolar-inference</code>
+i <code>unpolar-training</code> zapisują tu raport: każdą wartość z rekordów
+wydajności, jej zmianę wobec bazy, regresje i poprawy z commitem, przyczyną
+i komendą, która je odtwarza. Raporty lądują w
+<a href="https://github.com/bajor/unpolar-performance/tree/main/reports">reports/</a>
+tego repozytorium, a ich lista jest na stronie
+<a href="raporty.html">Raporty wydajności</a>. Dziś tych repozytoriów jeszcze nie
+ma, więc lista jest pusta.</p>
+
+<h2 id="architektura">Powiązanie z architekturą</h2>
+<ul>
+<li>Lista repozytoriów, sekcja 5.1, opisuje tę stronę i jej raporty:
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/05-monorepo.md">docs/05-monorepo.md</a>.</li>
+<li>Bramka PERF-12 wymaga raportu przed każdym pushem tamtych repozytoriów:
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">docs/20-enforcement.md</a>.</li>
+<li>Karta P01a buduje tu format raportów, wiersze metryk i check; karty P03c,
+066g i 066h dają repozytoriom skill <code>perf-report</code>, który podaje ten adres
+jako miejsce raportów:
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md">P01a</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/P03c-product-performance-report-skill.md">P03c</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/066g-inference-performance-report-skill.md">066g</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/066h-training-performance-report-skill.md">066h</a>.</li>
+<li><code>AGENTS.md</code> architektury każe po zmianie limitu, pomiaru albo
+eksperymentu odświeżyć tę stronę skillem <code>refresh-limits</code>:
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/AGENTS.md">AGENTS.md</a>.</li>
+</ul>
+
+<h2 id="utrzymanie">Jak strona jest utrzymywana</h2>
+<ol class="points">
+<li><strong>Wyjaśnienia limitów</strong> odświeża skill
+<a href="https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/refresh-limits/SKILL.md"><code>refresh-limits</code></a>
+z tego repozytorium. Stopka każdej strony podaje commit architektury, z którym
+liczby były ostatnio porównane.</li>
+<li><strong>Raporty</strong> dopisują skille <code>perf-report</code> repozytoriów R1, nigdy
+ręcznie; opublikowanego raportu się nie przepisuje.</li>
+<li><strong>Publikacja</strong>: <code>make check</code> uruchamia testy, sprawdza, czy strona
+jest zbudowana z aktualnych źródeł, i sprawdza linki; hook pre-commit i CI
+robią to samo przed publikacją na GitHub Pages.</li>
+</ol>

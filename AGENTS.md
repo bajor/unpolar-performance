@@ -35,6 +35,14 @@ wins and this page is fixed.
 7. Keep `data/meta.json` at the architecture commit the page was last checked
    against.
 
+## Performance reports
+
+`reports/` holds the performance reports the R1 repositories write before
+each push (gate PERF-12 of the architecture). Only their `perf-report`
+skills write there; [reports/README.md](reports/README.md) maps the folders,
+and architecture card P01a delivers the format and its check. Never edit or
+rewrite a report by hand.
+
 ## Refresh
 
 When the architecture changes a limit, a measurement or an experiment, run the

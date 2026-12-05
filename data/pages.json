@@ -1,6 +1,10 @@
 [
   {
     "file": "index.html",
+    "nav": "Start"
+  },
+  {
+    "file": "mapa.html",
     "nav": "Mapa limitów"
   },
   {
@@ -34,6 +38,10 @@
   {
     "file": "eksperymenty.html",
     "nav": "Eksperymenty"
+  },
+  {
+    "file": "raporty.html",
+    "nav": "Raporty"
   },
   {
     "file": "pytania.html",
