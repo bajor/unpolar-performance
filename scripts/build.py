@@ -1,0 +1,237 @@
+"""Build the site: wrap each page of src/ in the layout and draw its charts from data/charts.json.
+
+Usage:
+  python3 scripts/build.py          write site/
+  python3 scripts/build.py --check  fail when site/ differs from what src/ and data/ produce
+"""
+
+import filecmp
+import html
+import json
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC, DATA, SITE = ROOT / "src", ROOT / "data", ROOT / "site"
+CHART_MARKER = re.compile(r"<!-- chart:([a-z0-9-]+) -->")
+TITLE_MARKER = re.compile(r"\A<!-- title: (.+?) -->\n")
+# SVG geometry: every chart is 700 units wide, as the ipad-review-export figures.
+WIDTH, LEFT, RIGHT = 700, 20, 680
+ROW_HEIGHT = 120
+NBSP = " "  # narrow no-break space, the Polish thousands separator
+
+
+def number(value: float) -> str:
+    """Polish notation: 1 048,6 and 0,39."""
+    text = f"{value:,.2f}".rstrip("0").rstrip(".") if value % 1 else f"{value:,.0f}"
+    return text.replace(",", "_").replace(".", ",").replace("_", NBSP)
+
+
+def esc(text: str) -> str:
+    return html.escape(text, quote=True)
+
+
+def defs(prefix: str) -> str:
+    return (f'<defs><pattern id="{prefix}-hatch" width="6" height="6" patternUnits="userSpaceOnUse" '
+            f'patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern>'
+            f'<pattern id="{prefix}-dots" width="5" height="5" patternUnits="userSpaceOnUse">'
+            f'<circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs>')
+
+
+def label(x: float, y: float, text: str, anchor: str = "middle", cls: str = "") -> str:
+    attr = f' class="{cls}"' if cls else ""
+    return f'<text{attr} x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}">{esc(text)}</text>'
+
+
+def anchor_for(x: float) -> str:
+    return "start" if x < LEFT + 60 else "end" if x > RIGHT - 60 else "middle"
+
+
+def budget_row(row: dict, top: float) -> str:
+    """One bar on its own scale: hatched use, dashed extra, thick limit, dashed marks."""
+    scale = (RIGHT - LEFT) / row["max"]
+    at = lambda v: LEFT + v * scale  # noqa: E731
+    bar_y = top + 42
+    out = [label(LEFT, top + 12, row["title"], "start", "title"),
+           f'<rect class="track" x="{LEFT}" y="{bar_y}" width="{RIGHT - LEFT}" height="22"/>']
+    if "extra" in row:
+        out.append(f'<rect class="extra" x="{at(row["used"]):.1f}" y="{bar_y}" '
+                   f'width="{(row["extra"] - row["used"]) * scale:.1f}" height="22"/>')
+    out.append(f'<rect class="used" x="{LEFT}" y="{bar_y}" width="{row["used"] * scale:.1f}" height="22"/>')
+    for mark in row.get("marks", []):
+        x = at(mark["value"])
+        out.append(f'<line class="mark" x1="{x:.1f}" y1="{bar_y - 6}" x2="{x:.1f}" y2="{bar_y + 28}"/>')
+    limit = at(row["limit"]["value"])
+    out.append(f'<line class="limit" x1="{limit:.1f}" y1="{bar_y - 6}" x2="{limit:.1f}" y2="{bar_y + 28}"/>')
+    for item in [row["limit"], *row.get("marks", [])]:
+        x = at(item["value"])
+        out.append(label(x, bar_y - 10, item["label"], item.get("anchor", anchor_for(x)), "muted"))
+    for item in row.get("below", []):
+        x = at(item["value"])
+        out.append(label(x, bar_y + 44, item["label"], item.get("anchor", anchor_for(x)), "muted"))
+    return "".join(out)
+
+
+def budget(spec: dict) -> tuple[str, int]:
+    rows = spec["rows"]
+    body = "".join(budget_row(row, 8 + i * ROW_HEIGHT) for i, row in enumerate(rows))
+    height = 8 + len(rows) * ROW_HEIGHT
+    legend = "kreskowanie: zmierzone · gruba linia: limit lub budżet · przerywana: inne punkty odniesienia"
+    return body + label(LEFT, height + 4, legend, "start", "muted"), height + 14
+
+
+def lines(spec: dict) -> tuple[str, int]:
+    """Series over a shared x axis, told apart by dash style and a label at the line's end."""
+    top, bottom, plot_left, plot_right = 16, 236, 70, 600
+    xs, y_max = spec["x"]["values"], spec["y"]["max"]
+    px = lambda v: plot_left + (v - xs[0]) / (xs[-1] - xs[0]) * (plot_right - plot_left)  # noqa: E731
+    py = lambda v: bottom - min(v, y_max) / y_max * (bottom - top)  # noqa: E731
+    out = []
+    for tick in spec["y"]["ticks"]:
+        out.append(f'<line class="grid" x1="{plot_left}" y1="{py(tick):.1f}" x2="{plot_right}" y2="{py(tick):.1f}"/>')
+        out.append(label(plot_left - 6, py(tick) + 4, number(tick), "end", "muted"))
+    for value in xs:
+        out.append(label(px(value), bottom + 18, number(value), "middle", "muted"))
+    out.append(f'<line class="axis" x1="{plot_left}" y1="{bottom}" x2="{plot_right}" y2="{bottom}"/>')
+    for hline in spec.get("hlines", []):
+        y = py(hline["value"])
+        out.append(f'<line class="limit" x1="{plot_left}" y1="{y:.1f}" x2="{plot_right}" y2="{y:.1f}"/>')
+        out.append(label(plot_left + 6, y - 6, hline["label"], "start"))
+    for series in spec["series"]:
+        points = [(px(x), py(y)) for x, y in zip(xs, series["values"]) if y is not None]
+        path = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
+        out.append(f'<polyline class="line {series.get("style", "")}" points="{path}"/>')
+        out.extend(f'<circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="3"/>' for x, y in points)
+        end_x, end_y = points[-1]
+        out.append(label(min(end_x + 6, plot_right + 6), end_y + 4 + series.get("nudge", 0), series["name"], "start"))
+    out.append(label((plot_left + plot_right) / 2, bottom + 38, spec["x"]["label"], "middle", "muted"))
+    out.append(label(plot_left - 6, top - 4, spec["y"]["label"], "start", "muted"))
+    return "".join(out), bottom + 46
+
+
+def stack(spec: dict) -> tuple[str, int]:
+    """Horizontal stacked bars on one scale, segments told apart by fill pattern."""
+    scale = (RIGHT - LEFT) / spec["max"]
+    out, y = [], 8
+    for row in spec["rows"]:
+        out.append(label(LEFT, y + 12, row["label"], "start", "title"))
+        x = LEFT
+        for part in row["parts"]:
+            width = part["value"] * scale
+            out.append(f'<rect class="seg{part["fill"]}" x="{x:.1f}" y="{y + 20}" width="{width:.1f}" height="22"/>')
+            if part.get("text"):
+                out.append(label(x + width / 2, y + 58, part["text"], "middle", "muted"))
+            x += width
+        if row.get("total"):
+            out.append(label(min(x + 6, RIGHT), y + 36, row["total"], "start" if x + 60 < RIGHT else "end"))
+        y += 76
+    for mark in spec.get("marks", []):
+        mx = LEFT + mark["value"] * scale
+        cls = "limit" if mark.get("limit") else "mark"
+        out.append(f'<line class="{cls}" x1="{mx:.1f}" y1="14" x2="{mx:.1f}" y2="{y - 8}"/>')
+        out.append(label(mx, y + 6, mark["label"], mark.get("anchor", anchor_for(mx)), "muted"))
+    key = " · ".join(f'{k["fill_name"]}: {k["text"]}' for k in spec["key"])
+    out.append(label(LEFT, y + 26, key, "start", "muted"))
+    return "".join(out), y + 34
+
+
+def bars(spec: dict) -> tuple[str, int]:
+    """One labelled bar per row on one scale; a value past the axis is cut at its end and says so."""
+    start, end = LEFT + spec.get("label_width", 250), RIGHT - spec.get("value_width", 80)
+    scale = (end - start) / spec["max"]
+    out, y = [], 6
+    for row in spec["rows"]:
+        width = min(row["value"], spec["max"]) * scale
+        out.append(label(LEFT, y + 16, row["label"], "start"))
+        out.append(f'<rect class="seg{row.get("fill", 0)}" x="{start}" y="{y + 4}" width="{width:.1f}" height="16"/>')
+        if "value_width" in spec:
+            out.append(label(end + 10, y + 16, row["text"], "start", "muted"))
+        elif row["value"] > spec["max"]:
+            out.append(label(end - 6, y + 16, row["text"], "end"))
+        else:
+            out.append(label(start + width + 6, y + 16, row["text"], "start", "muted"))
+        y += 28
+    for mark in spec.get("marks", []):
+        mx = start + mark["value"] * scale
+        out.append(f'<line class="{"limit" if mark.get("limit") else "mark"}" x1="{mx:.1f}" y1="2" '
+                   f'x2="{mx:.1f}" y2="{y + 2}"/>')
+        out.append(label(mx, y + 18, mark["label"], mark.get("anchor", "middle"), "muted"))
+    if spec.get("key"):
+        out.append(label(LEFT, y + 40, spec["key"], "start", "muted"))
+    return "".join(out), y + (48 if spec.get("key") else 26)
+
+
+RENDERERS = {"budget": budget, "lines": lines, "stack": stack, "bars": bars}
+
+
+def figure(chart_id: str, spec: dict) -> str:
+    prefix = f"c-{chart_id}"
+    body, height = RENDERERS[spec["type"]](spec)
+    svg = (f'<svg viewBox="0 0 {WIDTH} {height}" role="img" aria-label="{esc(spec["alt"])}">'
+           f'{defs(prefix)}{body}</svg>')
+    svg = re.sub(r'class="(used|seg0)"', lambda m: f'class="{m.group(1)}" fill="url(#{prefix}-hatch)"', svg)
+    svg = svg.replace('class="seg3"', f'class="seg3" fill="url(#{prefix}-dots)"')
+    return f'<figure class="chart" id="{chart_id}">{svg}<figcaption>{spec["caption"]}</figcaption></figure>'
+
+
+def page(name: str, text: str, pages: list[dict], charts: dict, meta: dict) -> str:
+    match = TITLE_MARKER.match(text)
+    if not match:
+        raise SystemExit(f"{name}: first line must be <!-- title: ... -->")
+    title, body = match.group(1), text[match.end():]
+    missing = set(CHART_MARKER.findall(body)) - charts.keys()
+    if missing:
+        raise SystemExit(f"{name}: unknown chart {sorted(missing)}")
+    body = CHART_MARKER.sub(lambda m: figure(m.group(1), charts[m.group(1)]), body)
+    here = ' class="here"'
+    nav = "".join(f'<a href="{p["file"]}"{here if p["file"] == name else ""}>{esc(p["nav"])}</a>'
+                  for p in pages)
+    layout = (SRC / "_layout.html").read_text()
+    return (layout.replace("{{title}}", esc(title)).replace("{{nav}}", nav).replace("{{body}}", body)
+            .replace("{{as_of}}", esc(meta["as_of"])).replace("{{source_commit}}", esc(meta["source_commit"])))
+
+
+def build(out: Path) -> None:
+    pages = json.loads((DATA / "pages.json").read_text())
+    charts = json.loads((DATA / "charts.json").read_text())
+    meta = json.loads((DATA / "meta.json").read_text())
+    used = set()
+    out.mkdir(parents=True, exist_ok=True)
+    for entry in pages:
+        text = (SRC / entry["file"]).read_text()
+        used |= set(CHART_MARKER.findall(text))
+        (out / entry["file"]).write_text(page(entry["file"], text, pages, charts, meta))
+    unused = charts.keys() - used
+    if unused:
+        raise SystemExit(f"charts defined but used on no page: {sorted(unused)}")
+    shutil.copyfile(SRC / "style.css", out / "style.css")
+    (out / ".nojekyll").write_text("")
+
+
+def main(argv: list[str]) -> int:
+    if argv == ["--check"]:
+        with tempfile.TemporaryDirectory() as tmp:
+            build(Path(tmp))
+            names = sorted(p.name for p in Path(tmp).iterdir())
+            stale = [n for n in names if not (SITE / n).exists() or not filecmp.cmp(Path(tmp) / n, SITE / n, shallow=False)]
+            extra = sorted(p.name for p in SITE.iterdir() if p.name not in names)
+        if stale or extra:
+            print(f"site/ is stale: rebuild with python3 scripts/build.py ({stale + extra})")
+            return 1
+        print(f"ok: site/ matches src/ and data/ ({len(names)} files)")
+        return 0
+    if argv:
+        print(__doc__)
+        return 2
+    if SITE.exists():
+        shutil.rmtree(SITE)
+    build(SITE)
+    print(f"built {SITE}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

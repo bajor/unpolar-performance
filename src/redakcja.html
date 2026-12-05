@@ -1,0 +1,91 @@
+<!-- title: Redakcja -->
+<h1>Redakcja: budżet 1&#8239;ms jest nieosiągalny</h1>
+<div class="meta">Budżet czasu, timeout, pozycja <code>redactor</code> w ledgerze i co z nimi zrobić</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<p>Gdy zbierasz i stukasz minus, aplikacja zapisuje oznaczony post i jedną
+próbkę OK. Przed zapisem usuwa z tekstu linki, e-maile, telefony, adresy,
+uchwyty (handles) i imiona. Plan mówił: najwyżej 1&#8239;ms na post do 2&#8239;000 znaków
+(p95, na iPhonie). Zmierzone: 8,24&#8239;ms na iPhonie, a najgorsze pojedyncze
+wywołanie 22,75&#8239;ms, dłużej niż 20&#8239;ms timeoutu, po którym zapis idzie bez
+tekstu. Budżet, timeout i pamięć dla redakcji czekają na Twoją decyzję w karcie
+026c.</p>
+</div>
+
+<!-- chart:redaction -->
+
+<h2 id="trzy-liczby">1. Trzy liczby, o które pytałeś, po kolei</h2>
+<ol class="points">
+<li><strong>Budżet redakcji</strong> to czas, jaki redakcja może zająć dla jednego posta,
+mierzony jako p95 (95 na 100 postów jest szybszych). Dziś 1&#8239;ms na post
+do 2&#8239;000 znaków na iPhonie <span class="tag">decyzja</span>, szkic, który sekcja
+31.2 sama nazywa niewykonalnym
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/31-privacy-consent-and-legal-notices.md">31.2</a>).
+PRIV-01 i PERF-07 sprawdzają go na urządzeniach i w CI.</li>
+<li><strong>Timeout</strong> to granica, po której redakcja się poddaje. Redakcja działa
+fail-closed: jeśli nie skończy na czas, znajdzie błąd albo po redakcji nadal
+widzi dane osobowe, zapisuje samo oznaczenie, bez tekstu. Lepiej zgubić tekst niż
+zapisać czyjś numer telefonu. Dziś istnieje tylko 20&#8239;ms w harnessie
+pomiarowym; produkt nie ma jeszcze swojej wartości. Ponieważ pierwsze wywołanie
+na zimno trwało 22,75&#8239;ms, pierwsze stuknięcie po uruchomieniu może zapisać
+oznaczenie bez tekstu.</li>
+<li><strong>Pozycja <code>redactor</code> w ledgerze</strong> to pamięć zarezerwowana dla
+redakcji w budżecie 130&#8239;MB: 1&#8239;MB, szacunek. Sam data detector zajął
+0,57&#8239;MB na iPhonie, 0,70 na iPadzie i 0,85 na Macu
+<span class="tag">zmierzone</span>. Od ADR-0046 dochodzi name tagger, a proces
+próbny na Macu urósł z nim o 1,5–2,1&#8239;MB, więc 1&#8239;MB prawdopodobnie nie
+wystarczy <span class="tag">założenie</span> (pomiar poza handlerem).</li>
+</ol>
+
+<h2 id="pomiary">2. Co zmierzono</h2>
+<p>Pomiary objęły tylko data detector Apple (<code>NSDataDetector</code>) z ponownym
+skanem kontrolnym, bez uchwytów i imion. Wszystkie trzy urządzenia znalazły 47
+z 47 podłożonych wartości, w tym dziesięć polskich formatów telefonu i adresy
+z polskimi znakami <span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-26-33-18-redaction/index.md">M-2026-11-26, 33.18</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>).</p>
+<div class="scroll"><table>
+<tr><th>Urządzenie</th><th class="num">p95 na post</th><th>Inne</th></tr>
+<tr><td>iPhone Air</td><td class="num">8,24&#8239;ms</td><td>p50 2,12&#8239;ms; najgorsze wywołanie 22,75&#8239;ms (pierwsze, polskie telefony)</td></tr>
+<tr><td>iPad Air M3</td><td class="num">2,27–10,39&#8239;ms</td><td>pierwsze wywołanie do 14,55&#8239;ms</td></tr>
+<tr><td>MacBook Air M4</td><td class="num">1,97–9,12&#8239;ms</td><td>jedno pierwsze wywołanie 57,90&#8239;ms</td></tr>
+</table></div>
+<p><strong>Skąd ten koszt.</strong> Najdroższe są numery telefonów: post pełen telefonów
+kosztuje osiem razy więcej niż zwykły. Do tego skan kontrolny działa zawsze,
+więc nawet post bez żadnych danych osobowych kosztuje około 2,3&#8239;ms na iPadzie.
+Dlatego 1&#8239;ms jest poza zasięgiem nawet dla pustego posta.</p>
+
+<h2 id="kiedy">3. Kiedy redakcja w ogóle działa</h2>
+<p>Tylko gdy zbieranie jest włączone (ADR-0051) i tylko po stuknięciu minusa: na
+oznaczonym poście i jego próbce OK. Ocena postów filtrem nie przechodzi przez
+redakcję. Niezredagowany tekst istnieje tylko w pamięci.</p>
+<div class="scroll"><table>
+<tr><th>Ścieżka</th><th>Gdy coś pójdzie źle</th><th>Dlaczego</th></tr>
+<tr><td>Redakcja przed zapisem</td><td>fail-closed: zapis bez tekstu</td><td>tekst może zawierać dane osobowe</td></tr>
+<tr><td>Inferencja i przyciemnianie</td><td>fail open: post zostaje widoczny</td><td>nie ukrywamy niczego bez decyzji filtra</td></tr>
+</table></div>
+
+<h2 id="decyzja">4. Twoja decyzja w karcie 026c</h2>
+<p>Karta 026c (pozycja 91 na łańcuchu, pierwsza decyzja produktowa na nim) każe
+wybrać jedno z dwóch: budżet, który spełniają wszystkie trzy urządzenia, albo
+przeniesienie redakcji poza ścieżkę stuknięcia, czyli zapis w tle, po
+zakończeniu redakcji. Decyzja czeka na powtórkę 33.18 z trzema detektorami
+w handlerze
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/026c-collection-decisions.md">026c</a>).</p>
+<p>Rekord 33.18 podsuwa przykład: 12&#8239;ms p95 ze skanem kontrolnym
+<span class="tag">decyzja</span> (propozycja dla właściciela, nie przyjęta).</p>
+
+<h2 id="optymalizacje">5. Co można zrobić</h2>
+<ol class="points">
+<li><strong>Do wyboru teraz:</strong> realny budżet (np. 12&#8239;ms) albo redakcja w tle po
+stuknięciu; timeout dłuższy niż najgorsze pierwsze wywołanie albo rozgrzanie
+detektora przy starcie rozszerzenia <span class="tag">pomysł</span>.</li>
+<li><strong>Odrzucone:</strong> rezygnacja z wykrywania telefonów (spełniłaby budżet, ale
+zostawiasz tę klasę), własny model albo Foundation Models do redakcji (za drogie),
+pobieranie brakujących zasobów językowych (<code>requestAssets</code> zakazane przez
+lint).</li>
+<li><strong>Otwarte:</strong> framework DataDetection z iOS 26 zamiast
+<code>NSDataDetector</code> <span class="tag">założenie</span>, niezmierzone; polskie
+imiona zostają w zapisach, bo name tagger nie ma polskiego schematu.</li>
+</ol>

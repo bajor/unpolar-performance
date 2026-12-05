@@ -1,0 +1,11 @@
+[
+  {"file": "index.html", "nav": "Mapa limitów"},
+  {"file": "pamiec.html", "nav": "Pamięć"},
+  {"file": "model.html", "nav": "Model i słownik"},
+  {"file": "kontekst.html", "nav": "Kontekst i filtry"},
+  {"file": "czas.html", "nav": "Czas na element"},
+  {"file": "redakcja.html", "nav": "Redakcja"},
+  {"file": "optymalizacje.html", "nav": "Optymalizacje"},
+  {"file": "eksperymenty.html", "nav": "Eksperymenty"},
+  {"file": "pytania.html", "nav": "Pytania z review"}
+]

@@ -1,0 +1,164 @@
+/* Hatched and dotted fills are SVG patterns set by scripts/build.py per chart. */
+/* Black and white, as the ipad-review-export template: ink on paper, no colour carries meaning. */
+:root {
+  --ink: #1c1b19;
+  --muted: #6f6b64;
+  --faint: #a9a49b;
+  --rule: #e4e1da;
+  --wash: #f6f5f2;
+  --paper: #ffffff;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body {
+  margin: 0 auto;
+  max-width: 46rem;
+  padding: 1.5rem 1rem 4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Charter, Georgia, 'Times New Roman', serif;
+  font-size: 1.05rem;
+  line-height: 1.62;
+}
+header.site {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+header.site .dot {
+  display: inline-block;
+  width: 0.55rem; height: 0.55rem;
+  border-radius: 50%;
+  background: var(--ink);
+  margin-right: 0.4rem;
+}
+header.site a { color: var(--muted); }
+nav.pages {
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 0.85rem;
+  margin-bottom: 2rem;
+}
+nav.pages a { color: var(--ink); margin-right: 0.9rem; white-space: nowrap; }
+nav.pages a.here { font-weight: 600; text-decoration: none; }
+h1 { font-size: 1.9rem; font-weight: 600; line-height: 1.25; margin: 0 0 0.4rem; }
+.meta {
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 1.6rem;
+}
+h2 { font-size: 1.3rem; font-weight: 600; margin: 2.2rem 0 0.6rem; }
+h3 { font-size: 1.08rem; font-weight: 600; margin: 1.6rem 0 0.4rem; }
+p { margin: 0 0 0.8rem; }
+a { color: var(--ink); }
+code {
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.82em;
+  background: var(--wash);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0 0.2em;
+}
+ol.points { padding-left: 2em; }
+ol.points > li { margin-bottom: 0.8rem; }
+.box {
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  padding: 0.7rem 0.9rem;
+  margin: 1rem 0 1.2rem;
+}
+.box > :last-child { margin-bottom: 0; }
+.label {
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tag {
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 0.72rem;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  padding: 0 0.3em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.scroll { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin: 0.8rem 0 1.2rem;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.35rem 0.6rem 0.35rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+th {
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+td.num, th.num { text-align: right; white-space: nowrap; }
+figure.chart { margin: 1.2rem 0 1.6rem; }
+figure.chart svg { display: block; width: 100%; height: auto; }
+figure.chart figcaption {
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+svg .track { fill: var(--wash); stroke: var(--rule); stroke-width: 1; }
+svg .used { stroke: var(--ink); stroke-width: 1; }
+svg .extra { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 3; }
+svg .limit { stroke: var(--ink); stroke-width: 3; }
+svg .mark { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 3; }
+svg .axis { stroke: var(--faint); stroke-width: 1; }
+svg .grid { stroke: var(--rule); stroke-width: 1; }
+svg .line { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg .line.dashed { stroke-dasharray: 7 4; }
+svg .line.dotted { stroke-dasharray: 2 3; }
+svg .dot { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+svg .seg0 { stroke: var(--ink); stroke-width: 1; }
+svg .seg1 { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+svg .seg2 { fill: var(--rule); stroke: var(--ink); stroke-width: 1; }
+svg .seg3 { stroke: var(--ink); stroke-width: 1; }
+svg .seg4 { fill: var(--muted); stroke: var(--ink); stroke-width: 1; }
+svg .hatchline { stroke: var(--ink); stroke-width: 1; }
+svg .dotfill { fill: var(--ink); }
+svg text {
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 12px;
+  fill: var(--ink);
+}
+svg text.muted { fill: var(--muted); }
+svg text.title { font-weight: 600; }
+footer.site {
+  margin-top: 3rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rule);
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--faint);
+}
+footer.site a { color: var(--muted); }
+@media print {
+  body { max-width: none; font-size: 10.5pt; }
+  nav.pages { display: none; }
+  figure.chart, table, .box { break-inside: avoid-page; }
+  h2, h3 { break-after: avoid-page; }
+}

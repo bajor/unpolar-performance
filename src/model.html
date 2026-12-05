@@ -1,0 +1,115 @@
+<!-- title: Model i słownik -->
+<h1>Model i słownik: dlaczego iPhone dostaje <code>pico-t</code></h1>
+<div class="meta">Plik modelu do 600&#8239;MB, słownik przycięty do 40&#8239;000 tokenów i cena tego przycięcia</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<p>Mac uruchamia <code>basal-omni-pico</code> bez zmian (plik 812&#8239;MB). iPhone i iPad
+dostają <code>pico-t</code>: te same wagi, ale ze słownikiem przyciętym z 248&#8239;320
+do 40&#8239;000 tokenów. Powód jest jeden: llama.cpp trzyma słownik w pamięci
+procesu, około 0,28&#8239;KB na token, a pełny słownik zająłby około 72&#8239;MB z naszych
+130&#8239;MB. Cena: tekst dzieli się na inne kawałki, więc te same pytania dają
+na iPhonie trochę inne prawdopodobieństwa niż na Macu.</p>
+</div>
+
+<h2 id="rodzina">1. Dlaczego pico, a nie inny model</h2>
+<p>Wymaganie REQ-BASAL-MODELS dopuszcza tylko modele basal albo z nich wyprowadzone.
+Reguła licencyjna (REQ-COMMERCIAL-USE) zostawia z nich jedynie pico: modele
+basal-2.0 pochodzą od Bielika, którego warunki zabraniają przetwarzania danych
+osobowych, a <code>basal-omni-1.0-mini</code> ma 6&#8239;172&#8239;MB, siedem razy więcej niż
+limit pliku na Macu (900&#8239;MB) <span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.4</a>).
+pico to Qwen3.5-0.8B-Base dostrojony przez basal: 24 warstwy, z czego 18 to
+Gated DeltaNet (warstwy rekurencyjne ze stałym stanem) i 6 to attention, Q8_0,
+licencja Apache-2.0.</p>
+
+<h2 id="slownik">2. Co to znaczy „przycięty słownik” i „przycięty tokenizer”</h2>
+<p><strong>Tokenizer</strong> dzieli tekst na tokeny, czyli kawałki ze stałej listy,
+zanim model go przeczyta. Ta lista to <strong>słownik</strong> (vocabulary). Pełny
+słownik pico ma 248&#8239;320 tokenów, w tym całe polskie i angielskie słowa,
+kawałki cyrylicy, znaki chińskie i emoji. Model ma dla każdego tokenu jeden
+wiersz wag (embedding).</p>
+<p><strong>Przycięcie</strong> usuwa z listy tokeny powyżej progu rangi scalenia
+(merge rank 39&#8239;905), zostawiając tokeny łacińskie, cyfry, interpunkcję,
+spacje i emoji, oraz zawsze: 256 tokenów bajtowych, 33 tokeny sterujące i 255
+kodów odpowiedzi. Zostaje 40&#8239;000 tokenów. Z pliku znikają odpowiadające im
+wiersze wag; Q8_0 pozwala wyciąć całe wiersze bez ponownej kwantyzacji
+<span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/08-ml-architecture.md">8.10</a>).</p>
+<p><strong>To jedna zmiana widziana z dwóch stron.</strong> „Przycięty słownik” to
+krótsza lista, więc mniej pamięci i mniejszy plik. „Przycięty tokenizer” to
+skutek dla tekstu: słowo, którego tokenu już nie ma, jest składane z mniejszych
+kawałków, a znak spoza listy rozpada się na tokeny bajtowe (jeden token na bajt
+UTF-8). Dłuższe polskie kawałki odpadają częściej niż angielskie, bo przy
+budowie słownika były rzadsze i dostały wyższą rangę scalenia
+<span class="tag">założenie</span>. Polski tekst
+potrzebuje przez to 1,39–1,45 raza więcej tokenów, angielski 1,027 raza
+<span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
+<!-- chart:vocab-memory -->
+<!-- chart:token-inflation -->
+
+<h2 id="kalibracja">3. Cena przycięcia: inne prawdopodobieństwa</h2>
+<p>Gdy oba modele dostaną te same kawałki, <code>pico-t</code> zwraca bit w bit te same
+prawdopodobieństwa co pico. Ale prawdziwy tekst dzieli się inaczej: żaden z 10
+polskich i 10 angielskich promptów testowych nie podzielił się identycznie,
+a skalibrowane prawdopodobieństwa przesunęły się o maksymalnie 0,320 po polsku
+i 0,384 po angielsku <span class="tag">zmierzone</span>. Filtr ustawiony na Macu
+z progiem 0,8 może więc na iPhonie zadziałać inaczej. Dlatego <code>pico-t</code>
+ma własny plik kalibracji, dopasowany do siebie, a MODEL-05 raportuje
+rozbieżność; jaka rozbieżność jest do przyjęcia, decyduje właściciel
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">MODEL-05</a>).</p>
+
+<h2 id="plik">4. Plik modelu na iOS: najwyżej 600&#8239;MB</h2>
+<p><strong>Skąd ten limit.</strong> To nie jest limit pamięci: zmapowane wagi prawie
+nie liczą się do footprintu (<a href="pamiec.html#mapowanie">Pamięć, punkt 5</a>).
+Limit pliku ogranicza rozmiar pobierania i miejsca na dysku, presję na page
+cache i rozmiar modeli osobistych w Premium. 600&#8239;MB to rozmiar, który mieści
+<code>pico-t</code> przy Q8_0 <span class="tag">decyzja</span> z 2026-11-20
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.3</a>).
+Na Macu limit to 900&#8239;MB i mieści stock pico (811,8&#8239;MB).</p>
+<!-- chart:model-file -->
+<p><strong>Punkt cięcia wynika z dwóch limitów naraz.</strong> Więcej tokenów to mniej
+rozdmuchany polski tekst (100&#8239;000 tokenów obniża mnożnik do 1,16), ale też
+większy plik i więcej pamięci: wersja ze 100&#8239;000 tokenów ma 643&#8239;MB pliku
+i 138,3&#8239;MB szczytu, obie wartości ponad limitami. Razem dają przedział
+40–60 tys. tokenów <span class="tag">zmierzone</span>.</p>
+<p><strong>Po przekroczeniu.</strong> MODEL-01 (deklarowany rozmiar, pre-commit),
+MODEL-02 (bajty w zbudowanym produkcie) i MODEL-03 (<code>ArtifactValidation</code>
+odrzuca model przed aktywacją) zatrzymują build albo import.</p>
+
+<h2 id="destylacja">5. Destylacja: nie jest odrzucona</h2>
+<p><strong>Co to jest.</strong> Destylacja trenuje mniejszy model (ucznia) tak, żeby
+odtwarzał rozkład odpowiedzi większego modelu (nauczyciela). Dla iOS byłby to
+uczeń o architekturze pico z mniejszą liczbą warstw, więc mniejszym plikiem
+i mniejszym stanem w pamięci.</p>
+<p><strong>Twoja decyzja z 2026-12-05.</strong> Destylacja zostaje: jako zapasowa droga
+dla iOS i jako badanie w R2 <span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>).
+Badanie obejmuje większe otwarte modele w dwóch rolach: jako nauczyciela i jako
+autora syntetycznego korpusu po polsku i angielsku. Druga rola usuwa dzisiejszą
+blokadę: nie ma legalnego polskiego korpusu, a modele basal nie piszą tekstu.</p>
+<p><strong>Ograniczenia, które zostają.</strong> Nauczyciel wchodzi tylko przez rejestr
+licencji, z licencją, która pozwala trenować inny model na jego wynikach. Uczeń
+zostaje modelem basal (architektura, rodzina tokenizera i format promptu pico).
+Nauczyciel inny niż model Maca sprawi, że iPhone może odpowiadać inaczej niż
+Mac (REQ-ONE-TRAINING), więc to zmienia się dopiero po Twojej decyzji na
+podstawie wyniku badania.</p>
+
+<h2 id="optymalizacje">6. Co można zrobić z modelem</h2>
+<ol class="points">
+<li><strong>Przyjęte:</strong> przycięcie słownika do 40&#8239;000 tokenów, osobna kalibracja
+<code>pico-t</code>, słownik do liczenia okna zapisu zbudowany offline i mapowany
+(0,29–0,31&#8239;MB zamiast 68&#8239;MB w procesie aplikacji; w handlerze
+jeszcze niezmierzone).</li>
+<li><strong>Odrzucone:</strong> 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock
+pico na iOS (każdy iPhone zabity), Julia-1 na Core ML (nie jest modelem basal,
+eksperyment 33.16 nie ruszył).</li>
+<li><strong>Otwarte:</strong> destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
+opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings
+<span class="tag">założenie</span>.</li>
+<li><strong>Pomysł spoza architektury</strong> <span class="tag">pomysł</span>: wybierać
+40&#8239;000 tokenów według częstości w polskim i angielskim tekście zamiast rangi
+scalenia. Przy tym samym rozmiarze mogłoby to zmniejszyć mnożnik dla polskiego,
+ale wymaga legalnego korpusu do policzenia częstości.</li>
+</ol>

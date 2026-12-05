@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontekst i filtry · unpolar: limity R1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
+  <span>stan na 2026-12-05 · architektura @ <code>96392aa</code></span>
+</header>
+<nav class="pages"><a href="index.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html" class="here">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="pytania.html">Pytania z review</a></nav>
+<main>
+<h1>Kontekst i filtry: 1&#8239;024 tokeny na post i pytanie</h1>
+<div class="meta">Dlaczego okno zapisu na iOS to dziś 192 tokeny i jak Twoja decyzja z 2026-12-05 to zmienia</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<p>Na iPhonie i iPadzie model widzi naraz najwyżej 1&#8239;024 tokeny <code>pico-t</code>
+(<code>n_ctx</code>). Muszą się w nich zmieścić: szablon promptu, tekst posta
+przycięty do okna zapisu (stan) i pytanie filtra z odpowiedziami. Najwięcej
+miejsca nie zabiera post, tylko filtr: najdłuższy dozwolony filtr po polsku
+kosztuje 722 tokeny. Dlatego dla polskiego zostaje okno 192 tokenów, a dla
+angielskiego 640. Filtry po ukraińsku, chińsku albo z emoji nie mieszczą się
+wcale. Od 2026-12-05 filtry pisze się tylko po angielsku i polsku, a ich limity
+liczą znaki <span class="tag">decyzja</span>.</p>
+</div>
+
+<figure class="chart" id="context-split"><svg viewBox="0 0 700 194" role="img" aria-label="Kontekst 1 024 tokenów: po polsku filtr z szablonem 722 i post 272, razem 994; po angielsku filtr 301 i post 656, razem 957."><defs><pattern id="c-context-split-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-context-split-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text class="title" x="20.0" y="20.0" text-anchor="start">polski, okno 192 tokeny pico: 994 tokenów</text><rect class="seg0" fill="url(#c-context-split-hatch)" x="20.0" y="28" width="433.2" height="22"/><text class="muted" x="236.6" y="66.0" text-anchor="middle">filtr i szablon 722</text><rect class="seg1" x="453.2" y="28" width="163.2" height="22"/><text class="muted" x="534.8" y="66.0" text-anchor="middle">post 272</text><text class="title" x="20.0" y="96.0" text-anchor="start">angielski, okno 640 tokenów pico: 957 tokenów</text><rect class="seg0" fill="url(#c-context-split-hatch)" x="20.0" y="104" width="180.6" height="22"/><text class="muted" x="110.3" y="142.0" text-anchor="middle">filtr 301</text><rect class="seg1" x="200.6" y="104" width="393.6" height="22"/><text class="muted" x="397.4" y="142.0" text-anchor="middle">post 656</text><line class="limit" x1="634.4" y1="14" x2="634.4" y2="152"/><text class="muted" x="634.4" y="166.0" text-anchor="end">n_ctx 1 024</text><text class="muted" x="20.0" y="186.0" text-anchor="start">kreskowanie: filtr z szablonem · biały: tekst posta w oknie zapisu</text></svg><figcaption>Rysunek 1. Podział kontekstu przy najdłuższym filtrze z 2026-11-26 (pytanie 300 znaków, 10 odpowiedzi po 60) i największym oknie, które się mieści. Tokeny <code>pico-t</code>. Źródło: M-2026-11-26 (33.7).</figcaption></figure>
+
+<h2 id="dlaczego-1024">1. Skąd 1&#8239;024</h2>
+<p><code>n_ctx</code> kosztuje pamięć: KV cache rośnie razem z nim, a przy 2&#8239;048
+szczyt na iPadzie wyniósł 138,9&#8239;MB, ponad limitem 130&#8239;MB
+<span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>,
+<a href="pamiec.html#ksztalt">Pamięć, punkt 7</a>). Wartość między 1&#8239;024 a
+2&#8239;048 nigdy nie była mierzona. Zmiana <code>n_ctx</code> to zmiana kontraktu
+silnika i wydanie MAJOR, trzymane przez maintainera (ADR-0052).</p>
+<p>Reguła, która to wiąże: REQ-RUNTIME-PROMPTS zabrania skracania tekstu dla
+szybkości i wymaga, żeby każdy model, który można aktywować, mieścił najdłuższy
+dozwolony prompt. DEC-02 nie aktywuje modelu, który go nie mieści
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/02-product-business-architecture.md">sekcja 2</a>).</p>
+
+<h2 id="dopasowanie">2. Ile okna zostaje dla posta</h2>
+<p>Eksperyment 33.7 policzył na Macu, bez urządzenia, tokeny całego promptu
+z najdłuższym filtrem, jaki obowiązywał 2026-11-26: pytanie 300 znaków i dziesięć
+odpowiedzi po 60 znaków. Dziś odpowiedzi jest najwyżej pięć (ADR-0042), ale
+nikt tego jeszcze nie zmierzył <span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-26-33-7-prompt-fit/index.md">M-2026-11-26, 33.7</a>).</p>
+<figure class="chart" id="prompt-fit"><svg viewBox="0 0 700 282" role="img" aria-label="Tokeny całego promptu w zależności od okna: po polsku od 722 do 1 796, po angielsku od 301 do 1 089; granica 1 024."><defs><pattern id="c-prompt-fit-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-prompt-fit-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><line class="grid" x1="70" y1="236.0" x2="600" y2="236.0"/><text class="muted" x="64.0" y="240.0" text-anchor="end">0</text><line class="grid" x1="70" y1="178.1" x2="600" y2="178.1"/><text class="muted" x="64.0" y="182.1" text-anchor="end">500</text><line class="grid" x1="70" y1="120.2" x2="600" y2="120.2"/><text class="muted" x="64.0" y="124.2" text-anchor="end">1 000</text><line class="grid" x1="70" y1="62.3" x2="600" y2="62.3"/><text class="muted" x="64.0" y="66.3" text-anchor="end">1 500</text><text class="muted" x="70.0" y="254.0" text-anchor="middle">0</text><text class="muted" x="158.3" y="254.0" text-anchor="middle">128</text><text class="muted" x="202.5" y="254.0" text-anchor="middle">192</text><text class="muted" x="246.7" y="254.0" text-anchor="middle">256</text><text class="muted" x="335.0" y="254.0" text-anchor="middle">384</text><text class="muted" x="379.2" y="254.0" text-anchor="middle">448</text><text class="muted" x="423.3" y="254.0" text-anchor="middle">512</text><text class="muted" x="511.7" y="254.0" text-anchor="middle">640</text><text class="muted" x="600.0" y="254.0" text-anchor="middle">768</text><line class="axis" x1="70" y1="236" x2="600" y2="236"/><line class="limit" x1="70" y1="117.4" x2="600" y2="117.4"/><text x="76.0" y="111.4" text-anchor="start">n_ctx 1 024</text><polyline class="line " points="70.0,152.4 158.3,131.2 202.5,120.9 246.7,110.8 335.0,89.9 379.2,79.9 423.3,69.7 511.7,48.3 600.0,28.0"/><circle class="dot" cx="70.0" cy="152.4" r="3"/><circle class="dot" cx="158.3" cy="131.2" r="3"/><circle class="dot" cx="202.5" cy="120.9" r="3"/><circle class="dot" cx="246.7" cy="110.8" r="3"/><circle class="dot" cx="335.0" cy="89.9" r="3"/><circle class="dot" cx="379.2" cy="79.9" r="3"/><circle class="dot" cx="423.3" cy="69.7" r="3"/><circle class="dot" cx="511.7" cy="48.3" r="3"/><circle class="dot" cx="600.0" cy="28.0" r="3"/><text x="606.0" y="32.0" text-anchor="start">polski</text><polyline class="line dashed" points="70.0,201.1 158.3,185.9 202.5,178.3 246.7,170.6 335.0,155.4 379.2,148.0 423.3,140.4 511.7,125.2 600.0,109.9"/><circle class="dot" cx="70.0" cy="201.1" r="3"/><circle class="dot" cx="158.3" cy="185.9" r="3"/><circle class="dot" cx="202.5" cy="178.3" r="3"/><circle class="dot" cx="246.7" cy="170.6" r="3"/><circle class="dot" cx="335.0" cy="155.4" r="3"/><circle class="dot" cx="379.2" cy="148.0" r="3"/><circle class="dot" cx="423.3" cy="140.4" r="3"/><circle class="dot" cx="511.7" cy="125.2" r="3"/><circle class="dot" cx="600.0" cy="109.9" r="3"/><text x="606.0" y="113.9" text-anchor="start">angielski</text><text class="muted" x="335.0" y="274.0" text-anchor="middle">okno zapisu (tokeny pico)</text><text class="muted" x="64.0" y="12.0" text-anchor="start">tokeny promptu</text></svg><figcaption>Rysunek 2. Tokeny całego promptu <code>pico-t</code> z najdłuższym filtrem (10 odpowiedzi) dla okna od 0 do 768 tokenów pico. Polski przekracza 1&#8239;024 już przy oknie 256. Źródło: M-2026-11-26 (33.7), tabela 2.</figcaption></figure>
+<p>Okno zapisu liczy się w tokenach pełnego pico, żeby zapisany wiersz był taki
+sam na każdym urządzeniu. Na iOS ten sam tekst kosztuje więcej tokenów
+<code>pico-t</code> (<a href="model.html#slownik">Model, punkt 2</a>), więc 192
+tokeny pico polskiego posta to około 272 tokeny w prompcie.</p>
+
+<h2 id="pisma">3. Dlaczego filtr po ukraińsku nie mieści się wcale</h2>
+<p><code>pico-t</code> zachował tylko tokeny łacińskie. Cyrylica i znaki chińskie
+rozpadają się na tokeny bajtowe: 4,7–4,8 tokenu na token pico po ukraińsku
+i 5,1–5,2 po chińsku. Samo pytanie z 300 znaków kosztuje 133 tokeny po polsku,
+64 po angielsku, 555 po ukraińsku i 884 po chińsku <span class="tag">zmierzone</span>.</p>
+<figure class="chart" id="filter-cost"><svg viewBox="0 0 700 194" role="img" aria-label="Tokeny najdłuższego filtra bez posta: polski 722, angielski 301, ukraiński 1 817, chiński 2 761, emoji 1 811; kontekst 1 024."><defs><pattern id="c-filter-cost-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-filter-cost-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">polski</text><rect class="seg0" fill="url(#c-filter-cost-hatch)" x="220" y="10" width="91.5" height="16"/><text class="muted" x="317.5" y="22.0" text-anchor="start">722</text><text x="20.0" y="50.0" text-anchor="start">angielski</text><rect class="seg0" fill="url(#c-filter-cost-hatch)" x="220" y="38" width="38.1" height="16"/><text class="muted" x="264.1" y="50.0" text-anchor="start">301</text><text x="20.0" y="78.0" text-anchor="start">ukraiński</text><rect class="seg2" x="220" y="66" width="230.2" height="16"/><text class="muted" x="456.2" y="78.0" text-anchor="start">1 817</text><text x="20.0" y="106.0" text-anchor="start">chiński</text><rect class="seg2" x="220" y="94" width="349.7" height="16"/><text class="muted" x="575.7" y="106.0" text-anchor="start">2 761</text><text x="20.0" y="134.0" text-anchor="start">z emoji</text><rect class="seg2" x="220" y="122" width="229.4" height="16"/><text class="muted" x="455.4" y="134.0" text-anchor="start">1 811</text><line class="limit" x1="349.7" y1="2" x2="349.7" y2="148"/><text class="muted" x="349.7" y="164.0" text-anchor="middle">n_ctx 1 024</text><text class="muted" x="20.0" y="186.0" text-anchor="start">kreskowanie: dozwolone od 2026-12-05 · szare: niedozwolone (ADR-0053)</text></svg><figcaption>Rysunek 3. Sam filtr w najdłuższym kształcie z 2026-11-26, bez tekstu posta. Trzy pisma przekraczają cały kontekst. Źródło: M-2026-11-26 (33.7).</figcaption></figure>
+
+<h2 id="decyzja">4. Twoja decyzja: angielski i polski, limity w znakach</h2>
+<p>W notatkach z review napisałeś: zmień na angielski i polski, narzuć limity
+długości pytań i odpowiedzi, pozwól tylko na pytania po angielsku i polsku
+i licz limit w znakach. Zapisałem to w
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>
+<span class="tag">decyzja</span>:</p>
+<ol class="points">
+<li><strong>R1 jest robione pod angielski i polski</strong>, a każdy limit zależny od
+języka liczy się dla polskiego, bo jest droższy.</li>
+<li><strong>Filtr składa się tylko ze znaków z ustalonego zestawu:</strong> litery
+A–Z i a–z, polskie ą ć ę ł ń ó ś ź ż (też wielkie), cyfry, spacja
+i interpunkcja <code>. , : ; ! ? ( ) " ' - / &amp; % + = @ #</code>. Aplikacja nie
+rozpoznaje języka; zestaw ogranicza, ile tokenów może kosztować jeden znak,
+i o to chodzi. Filtr z innym znakiem (cyrylica, chiński, emoji) nie zapisze się,
+a komunikat wskaże pierwszy odrzucony znak.</li>
+<li><strong>Limity liczą znaki</strong>, tak jak dziś: pytanie do 300, odpowiedź do 60.
+Przy zestawie znaków łacińskich limit w znakach naprawdę ogranicza prompt,
+czego nie dało się zrobić dla wszystkich pism.</li>
+<li><strong>Okno i limity znaków dobiera się razem, pod polski.</strong> Do czasu powtórki
+33.7 przy pięciu odpowiedziach obowiązuje okno 192 tokeny i limity 300/60.
+Potem właściciel wpisuje okno i oba limity w karcie 026c.</li>
+<li><strong>Dozwolony filtr zawsze się mieści</strong>, więc pytanie „co zrobić z filtrem,
+który się nie mieści” znika. DEC-02 zostaje kontrolą przy aktywacji modelu.</li>
+</ol>
+<p><strong>Trade-off.</strong> Krótsze limity filtra kupują dłuższe okno posta. Przy
+dziesięciu odpowiedziach polskie pytanie skrócone do 170 znaków dawało okno
+256 tokenów zamiast 192 <span class="tag">zmierzone</span>. Przy pięciu
+odpowiedziach filtr jest krótszy, więc okno będzie większe niż 192, ale o ile,
+pokaże dopiero powtórka 33.7 (pomiar na Macu, bez urządzenia).</p>
+
+<h2 id="optymalizacje">5. Co można zrobić z kontekstem</h2>
+<ol class="points">
+<li><strong>Przyjęte:</strong> jeden filtr na domenę (ADR-0045), najwyżej pięć odpowiedzi
+(ADR-0042), filtry tylko po angielsku i polsku z limitami w znakach
+(ADR-0053).</li>
+<li><strong>Odrzucone:</strong> <code>n_ctx</code> 2&#8239;048 (ponad limitem pamięci), limity
+w bajtach (przepuszczają filtry ukraińskie i chińskie, które się nie mieszczą),
+limity w tokenach (użytkownik nie widzi tokenów, a liczba zmienia się
+z modelem), skracanie stanu, żeby zmieścić pytanie (łamie REQ-RUNTIME-PROMPTS).</li>
+<li><strong>Do zrobienia teraz:</strong> powtórka 33.7 przy pięciu odpowiedziach dla
+angielskiego i polskiego, z najdroższymi znakami zestawu.</li>
+<li><strong>Pomysły spoza architektury</strong> <span class="tag">pomysł</span>:
+zmierzyć <code>n_ctx</code> 1&#8239;536, które może zmieścić się w zapasie między
+125,5 a 138,9&#8239;MB; zmniejszyć limit odpowiedzi do 40 znaków, bo odpowiedzi
+to zwykle krótkie etykiety, a pięć polskich odpowiedzi po 60 znaków kosztuje
+do 255 tokenów.</li>
+</ol>
+
+</main>
+<footer class="site">
+  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
+  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
+  (prywatne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
+  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>

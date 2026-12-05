@@ -1,0 +1,715 @@
+{
+  "mem-budgets": {
+    "type": "budget",
+    "alt": "Trzy paski: szczyt pamięci na iPhonie 118,9 MB wobec limitu 130 MB i limitu kernela 188,7 MB; iPad 118,7 MB wobec 130; Mac 414 MB wobec 730 i 1 048,6 MB.",
+    "caption": "Rysunek 1. Szczyt pamięci wobec naszego limitu i limitu kernela; każdy pasek ma własną skalę. Przerywana ramka to dopłata za <code>n_ubatch</code> 128. Źródła: M-2026-11-27 (iPhone), M-2026-11-26 (iPad), M-2026-11-11 (Mac, 8 sekwencji).",
+    "rows": [
+      {
+        "title": "iPhone Air, proces aplikacji z pico-t (MB)",
+        "max": 200,
+        "used": 118.9,
+        "extra": 127.68,
+        "limit": {
+          "value": 130,
+          "label": "limit 130",
+          "anchor": "start"
+        },
+        "marks": [
+          {
+            "value": 188.7,
+            "label": "kernel 188,7"
+          }
+        ],
+        "below": [
+          {
+            "value": 118.9,
+            "label": "118,9 przy n_ubatch 64",
+            "anchor": "end"
+          },
+          {
+            "value": 127.68,
+            "label": "127,7 przy 128",
+            "anchor": "start"
+          }
+        ]
+      },
+      {
+        "title": "iPad Air M3, proces aplikacji z pico-t (MB)",
+        "max": 200,
+        "used": 118.72,
+        "extra": 125.85,
+        "limit": {
+          "value": 130,
+          "label": "limit 130",
+          "anchor": "start"
+        },
+        "marks": [
+          {
+            "value": 188.7,
+            "label": "kernel 188,7"
+          }
+        ],
+        "below": [
+          {
+            "value": 118.72,
+            "label": "118,7 przy n_ubatch 64",
+            "anchor": "end"
+          },
+          {
+            "value": 125.85,
+            "label": "125,9 przy 128",
+            "anchor": "start"
+          }
+        ]
+      },
+      {
+        "title": "Mac M4, stock pico, 8 sekwencji (MB); czy kernel egzekwuje limit, nie wiadomo",
+        "max": 1100,
+        "used": 414,
+        "limit": {
+          "value": 730,
+          "label": "limit 730"
+        },
+        "marks": [
+          {
+            "value": 1048.6,
+            "label": "kernel 1 048,6",
+            "anchor": "end"
+          }
+        ],
+        "below": [
+          {
+            "value": 414,
+            "label": "szczyt 414",
+            "anchor": "end"
+          }
+        ]
+      }
+    ]
+  },
+  "ctx-cost": {
+    "type": "stack",
+    "alt": "Szczyt pamięci na iPadzie dla czterech kształtów: 112,1 MB przy n_ctx 512, 118,3 MB przy 1 024 i n_ubatch 64, 125,5 MB przy 1 024 i 128, 138,9 MB przy 2 048 i 128; limit 130 MB.",
+    "caption": "Rysunek 2. Większy kontekst i większy mikro-batch podnoszą szczyt; tylko <code>n_ctx</code> 2&#8239;048 przekracza limit. iPad Air M3, <code>pico-t</code>, M-2026-11-24.",
+    "max": 150,
+    "rows": [
+      {
+        "label": "n_ctx 512, n_ubatch 64: 112,1 MB",
+        "parts": [
+          {
+            "value": 112.08,
+            "fill": 0
+          }
+        ]
+      },
+      {
+        "label": "n_ctx 1 024, n_ubatch 64: 118,3 MB",
+        "parts": [
+          {
+            "value": 118.28,
+            "fill": 0
+          }
+        ]
+      },
+      {
+        "label": "n_ctx 1 024, n_ubatch 128: 125,5 MB",
+        "parts": [
+          {
+            "value": 125.47,
+            "fill": 0
+          }
+        ]
+      },
+      {
+        "label": "n_ctx 2 048, n_ubatch 128: 138,9 MB",
+        "parts": [
+          {
+            "value": 138.94,
+            "fill": 0
+          }
+        ]
+      }
+    ],
+    "marks": [
+      {
+        "value": 130,
+        "label": "limit 130",
+        "limit": true
+      }
+    ],
+    "key": [
+      {
+        "fill_name": "kreskowanie",
+        "text": "zmierzony szczyt"
+      },
+      {
+        "fill_name": "gruba linia",
+        "text": "limit iOS"
+      }
+    ]
+  },
+  "headroom": {
+    "type": "bars",
+    "max": 150,
+    "label_width": 200,
+    "alt": "Zużycie limitów w procentach: pamięć iPhone 91 i 98 procent, Mac 57, plik modelu 96, kontekst po polsku 97 i po angielsku 93, redakcja 824, tolerancja odczytów 97.",
+    "caption": "Rysunek 1. Ile każdego limitu zużywa zmierzona wartość. Pasek poza osią jest ucięty na jej końcu. Źródła na stronach poszczególnych limitów.",
+    "rows": [
+      {
+        "label": "Pamięć iPhone, n_ubatch 64",
+        "value": 91.5,
+        "text": "118,9 z 130 MB (91%)"
+      },
+      {
+        "label": "Pamięć iPhone, n_ubatch 128",
+        "value": 98.2,
+        "text": "127,7 z 130 MB (98%)"
+      },
+      {
+        "label": "Pamięć Mac, 8 sekwencji",
+        "value": 56.7,
+        "text": "414 z 730 MB (57%)"
+      },
+      {
+        "label": "Plik modelu iOS",
+        "value": 95.9,
+        "text": "575,6 z 600 MB (96%)"
+      },
+      {
+        "label": "Kontekst, polski filtr",
+        "value": 97.1,
+        "text": "994 z 1 024 tokenów (97%)"
+      },
+      {
+        "label": "Kontekst, angielski filtr",
+        "value": 93.5,
+        "text": "957 z 1 024 (93%)"
+      },
+      {
+        "label": "Tolerancja odczytów Mac–iOS",
+        "value": 96.75,
+        "text": "0,009675 z 0,01 (97%)"
+      },
+      {
+        "label": "Redakcja iPhone, p95",
+        "value": 824,
+        "text": "8,24 z 1 ms (824%)",
+        "fill": 2
+      }
+    ],
+    "marks": [
+      {
+        "value": 100,
+        "label": "limit = 100%",
+        "limit": true,
+        "anchor": "end"
+      }
+    ],
+    "value_width": 175
+  },
+  "ios-ledger": {
+    "type": "bars",
+    "max": 45,
+    "label_width": 260,
+    "alt": "Ledger pamięci iOS: stan rekurencyjny 40,4 MB, BLAS 26,9, słownik 14,7, KV cache 12,6, narzut alokatora 10,0, bufor obliczeń 9,9, produkt 7,0, wagi 1,0, logity 0,3; suma 122,8 z 130 MB.",
+    "caption": "Rysunek 3. Ledger profilu <code>ios-decision</code>: <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma 122,8 z 130&#8239;MB. Źródło: decision-profiles i memory-ledger (przykłady w docs/specs), pomiary M-2026-11-24.",
+    "rows": [
+      {
+        "label": "Stan rekurencyjny, 2 sekwencje",
+        "value": 40.4,
+        "text": "40,4 MB"
+      },
+      {
+        "label": "Bufor BLAS w dekodowaniu",
+        "value": 26.9,
+        "text": "26,9 MB, chwilowy",
+        "fill": 3
+      },
+      {
+        "label": "Słownik, 40 000 tokenów",
+        "value": 14.7,
+        "text": "14,7 MB"
+      },
+      {
+        "label": "KV cache, n_ctx 1 024",
+        "value": 12.6,
+        "text": "12,6 MB"
+      },
+      {
+        "label": "Narzut alokatora",
+        "value": 10.0,
+        "text": "10,0 MB"
+      },
+      {
+        "label": "Bufor obliczeń, n_ubatch 64",
+        "value": 9.9,
+        "text": "9,9 MB"
+      },
+      {
+        "label": "Produkt: handler, cache, redactor",
+        "value": 7.0,
+        "text": "4,0 + 2,0 + 1,0 MB",
+        "fill": 2
+      },
+      {
+        "label": "Wagi zmapowane (plik 575,6 MB)",
+        "value": 1.0,
+        "text": "1,0 MB"
+      },
+      {
+        "label": "Logity, 2 wiersze",
+        "value": 0.3,
+        "text": "0,3 MB"
+      }
+    ],
+    "key": "kreskowanie: silnik, stałe · kropki: silnik, tylko w czasie dekodowania · szare: produkt"
+  },
+  "vocab-memory": {
+    "type": "bars",
+    "max": 140,
+    "label_width": 250,
+    "alt": "Pamięć słownika: pełne pico 72 MB, 100 tysięcy tokenów 30,1 MB, pico-t 14,7 MB, wobec limitu 130 MB.",
+    "caption": "Rysunek 1. Słownik kosztuje około 0,28&#8239;KB pamięci procesu na token. Pełny słownik pico zająłby ponad połowę limitu iOS. Źródło: M-2026-11-24.",
+    "rows": [
+      {
+        "label": "pico, 248 320 tokenów",
+        "value": 72,
+        "text": "około 72 MB"
+      },
+      {
+        "label": "pico-t100k, 100 000 tokenów",
+        "value": 30.1,
+        "text": "30,1 MB"
+      },
+      {
+        "label": "pico-t, 40 000 tokenów",
+        "value": 14.7,
+        "text": "14,7 MB"
+      }
+    ],
+    "marks": [
+      {
+        "value": 130,
+        "label": "limit iOS 130 MB",
+        "limit": true,
+        "anchor": "end"
+      }
+    ]
+  },
+  "token-inflation": {
+    "type": "bars",
+    "max": 6,
+    "label_width": 200,
+    "alt": "Tokeny pico-t na token pico: angielski 1,027, polski do 1,430, emoji do 1,258, ukraiński do 4,812, chiński do 5,211.",
+    "caption": "Rysunek 2. Ile razy więcej tokenów potrzebuje ten sam tekst po przycięciu słownika. Pasek do górnej granicy zmierzonego zakresu. Źródło: M-2026-11-26 (33.7).",
+    "rows": [
+      {
+        "label": "angielski",
+        "value": 1.027,
+        "text": "1,021–1,027×"
+      },
+      {
+        "label": "polski",
+        "value": 1.43,
+        "text": "1,387–1,430×"
+      },
+      {
+        "label": "post z emoji",
+        "value": 1.258,
+        "text": "1,234–1,258×"
+      },
+      {
+        "label": "ukraiński",
+        "value": 4.812,
+        "text": "4,709–4,812×"
+      },
+      {
+        "label": "chiński",
+        "value": 5.211,
+        "text": "5,109–5,211×"
+      }
+    ],
+    "marks": [
+      {
+        "value": 1,
+        "label": "pełny słownik = 1",
+        "anchor": "start"
+      }
+    ]
+  },
+  "model-file": {
+    "type": "budget",
+    "alt": "Plik modelu: pico-t 575,6 MB wobec limitu iOS 600 MB, wersja 100 tysięcy tokenów 643 MB; stock pico 811,8 MB wobec limitu Maca 900 MB.",
+    "caption": "Rysunek 3. Limity plików modeli; każdy pasek ma własną skalę. Źródło: M-2026-11-24, sekcja 29.3.",
+    "rows": [
+      {
+        "title": "iOS: plik pico-t (MB), zapas 24,4",
+        "max": 800,
+        "used": 575.6,
+        "limit": {
+          "value": 600,
+          "label": "limit 600",
+          "anchor": "end"
+        },
+        "marks": [
+          {
+            "value": 643.05,
+            "label": "100 tys. tokenów: 643",
+            "anchor": "start"
+          }
+        ],
+        "below": [
+          {
+            "value": 575.6,
+            "label": "pico-t 575,6",
+            "anchor": "end"
+          }
+        ]
+      },
+      {
+        "title": "Mac: plik stock pico (MB), zapas około 88",
+        "max": 1000,
+        "used": 811.8,
+        "limit": {
+          "value": 900,
+          "label": "limit 900",
+          "anchor": "start"
+        },
+        "below": [
+          {
+            "value": 811.8,
+            "label": "pico 811,8",
+            "anchor": "end"
+          }
+        ]
+      }
+    ]
+  },
+  "context-split": {
+    "type": "stack",
+    "max": 1100,
+    "alt": "Kontekst 1 024 tokenów: po polsku filtr z szablonem 722 i post 272, razem 994; po angielsku filtr 301 i post 656, razem 957.",
+    "caption": "Rysunek 1. Podział kontekstu przy najdłuższym filtrze z 2026-11-26 (pytanie 300 znaków, 10 odpowiedzi po 60) i największym oknie, które się mieści. Tokeny <code>pico-t</code>. Źródło: M-2026-11-26 (33.7).",
+    "rows": [
+      {
+        "label": "polski, okno 192 tokeny pico: 994 tokenów",
+        "parts": [
+          {
+            "value": 722,
+            "fill": 0,
+            "text": "filtr i szablon 722"
+          },
+          {
+            "value": 272,
+            "fill": 1,
+            "text": "post 272"
+          }
+        ]
+      },
+      {
+        "label": "angielski, okno 640 tokenów pico: 957 tokenów",
+        "parts": [
+          {
+            "value": 301,
+            "fill": 0,
+            "text": "filtr 301"
+          },
+          {
+            "value": 656,
+            "fill": 1,
+            "text": "post 656"
+          }
+        ]
+      }
+    ],
+    "marks": [
+      {
+        "value": 1024,
+        "label": "n_ctx 1 024",
+        "limit": true,
+        "anchor": "end"
+      }
+    ],
+    "key": [
+      {
+        "fill_name": "kreskowanie",
+        "text": "filtr z szablonem"
+      },
+      {
+        "fill_name": "biały",
+        "text": "tekst posta w oknie zapisu"
+      }
+    ]
+  },
+  "prompt-fit": {
+    "type": "lines",
+    "alt": "Tokeny całego promptu w zależności od okna: po polsku od 722 do 1 796, po angielsku od 301 do 1 089; granica 1 024.",
+    "caption": "Rysunek 2. Tokeny całego promptu <code>pico-t</code> z najdłuższym filtrem (10 odpowiedzi) dla okna od 0 do 768 tokenów pico. Polski przekracza 1&#8239;024 już przy oknie 256. Źródło: M-2026-11-26 (33.7), tabela 2.",
+    "x": {
+      "label": "okno zapisu (tokeny pico)",
+      "values": [
+        0,
+        128,
+        192,
+        256,
+        384,
+        448,
+        512,
+        640,
+        768
+      ]
+    },
+    "y": {
+      "label": "tokeny promptu",
+      "max": 1900,
+      "ticks": [
+        0,
+        500,
+        1000,
+        1500
+      ]
+    },
+    "series": [
+      {
+        "name": "polski",
+        "values": [
+          722,
+          905,
+          994,
+          1081,
+          1262,
+          1348,
+          1436,
+          1621,
+          1796
+        ]
+      },
+      {
+        "name": "angielski",
+        "values": [
+          301,
+          433,
+          498,
+          565,
+          696,
+          760,
+          826,
+          957,
+          1089
+        ],
+        "style": "dashed"
+      }
+    ],
+    "hlines": [
+      {
+        "value": 1024,
+        "label": "n_ctx 1 024"
+      }
+    ]
+  },
+  "filter-cost": {
+    "type": "bars",
+    "max": 3000,
+    "label_width": 200,
+    "alt": "Tokeny najdłuższego filtra bez posta: polski 722, angielski 301, ukraiński 1 817, chiński 2 761, emoji 1 811; kontekst 1 024.",
+    "caption": "Rysunek 3. Sam filtr w najdłuższym kształcie z 2026-11-26, bez tekstu posta. Trzy pisma przekraczają cały kontekst. Źródło: M-2026-11-26 (33.7).",
+    "rows": [
+      {
+        "label": "polski",
+        "value": 722,
+        "text": "722"
+      },
+      {
+        "label": "angielski",
+        "value": 301,
+        "text": "301"
+      },
+      {
+        "label": "ukraiński",
+        "value": 1817,
+        "text": "1 817",
+        "fill": 2
+      },
+      {
+        "label": "chiński",
+        "value": 2761,
+        "text": "2 761",
+        "fill": 2
+      },
+      {
+        "label": "z emoji",
+        "value": 1811,
+        "text": "1 811",
+        "fill": 2
+      }
+    ],
+    "marks": [
+      {
+        "value": 1024,
+        "label": "n_ctx 1 024",
+        "limit": true
+      }
+    ],
+    "key": "kreskowanie: dozwolone od 2026-12-05 · szare: niedozwolone (ADR-0053)"
+  },
+  "prefill-question": {
+    "type": "stack",
+    "max": 1800,
+    "alt": "Czas posta na iPadzie z jednym pytaniem: stan 142 tokeny 279 plus 164 ms, 231 tokenów 434 plus 167, 407 tokenów 895 plus 196, 762 tokeny 1 318 plus 169.",
+    "caption": "Rysunek 1. Prefill stanu i jedno pytanie na iPadzie Air M3 (<code>n_ubatch</code> 128). Oba składniki zmierzone (M-2026-11-24), suma wyliczona dla jednego pytania.",
+    "rows": [
+      {
+        "label": "stan 142 tokeny",
+        "parts": [
+          {
+            "value": 279,
+            "fill": 0
+          },
+          {
+            "value": 164,
+            "fill": 1
+          }
+        ],
+        "total": "443 ms"
+      },
+      {
+        "label": "stan 231 tokenów",
+        "parts": [
+          {
+            "value": 434,
+            "fill": 0
+          },
+          {
+            "value": 167,
+            "fill": 1
+          }
+        ],
+        "total": "601 ms"
+      },
+      {
+        "label": "stan 407 tokenów",
+        "parts": [
+          {
+            "value": 895,
+            "fill": 0
+          },
+          {
+            "value": 196,
+            "fill": 1
+          }
+        ],
+        "total": "1 091 ms"
+      },
+      {
+        "label": "stan 762 tokeny",
+        "parts": [
+          {
+            "value": 1318,
+            "fill": 0
+          },
+          {
+            "value": 169,
+            "fill": 1
+          }
+        ],
+        "total": "1 487 ms"
+      }
+    ],
+    "key": [
+      {
+        "fill_name": "kreskowanie",
+        "text": "prefill stanu"
+      },
+      {
+        "fill_name": "biały",
+        "text": "jedno pytanie"
+      }
+    ]
+  },
+  "item-time": {
+    "type": "bars",
+    "max": 6500,
+    "label_width": 290,
+    "alt": "Czas na post: iPhone 1 filtr 1 339 ms, iPad 1 filtr 1 151 ms, iPhone długa sesja około 1 700 do 1 800 ms wyliczone, iPhone 10 filtrów 4 170 do 4 400 ms, długa sesja 5 728 ms.",
+    "caption": "Rysunek 2. Czas na post przy stanie 256 tokenów pico. Dziesięć filtrów to kształt sprzed ADR-0045; produkt zadaje jedno pytanie. Źródła: M-2026-11-27, M-2026-11-26, 33.8, sekcja 18.",
+    "rows": [
+      {
+        "label": "iPhone Air, 1 filtr",
+        "value": 1339,
+        "text": "1 339 ms"
+      },
+      {
+        "label": "iPad Air M3, 1 filtr",
+        "value": 1151,
+        "text": "1 151 ms"
+      },
+      {
+        "label": "iPhone, 1 filtr, długa sesja",
+        "value": 1800,
+        "text": "około 1 700–1 800 ms (wyliczone)",
+        "fill": 3
+      },
+      {
+        "label": "iPhone, 10 filtrów, świeży proces",
+        "value": 4400,
+        "text": "4 170–4 400 ms",
+        "fill": 2
+      },
+      {
+        "label": "iPhone, 10 filtrów, długa sesja, p50",
+        "value": 5728,
+        "text": "5 728 ms",
+        "fill": 2
+      }
+    ],
+    "key": "kreskowanie: zmierzone · kropki: wyliczone · szare: dziesięć filtrów, historycznie"
+  },
+  "redaction": {
+    "type": "bars",
+    "max": 25,
+    "label_width": 260,
+    "alt": "Redakcja na post 2 000 znaków: iPhone p95 8,24 ms, iPad do 10,39, Mac do 9,12, post bez danych 2,33, najgorsze wywołanie 22,75 ms; budżet 1 ms, timeout 20 ms.",
+    "caption": "Rysunek 1. Czas redakcji (data detector i skan kontrolny) wobec budżetu 1&#8239;ms i timeoutu harnessu 20&#8239;ms. Źródła: M-2026-11-26 (33.18), M-2026-11-27.",
+    "rows": [
+      {
+        "label": "iPhone Air, p95",
+        "value": 8.24,
+        "text": "8,24 ms"
+      },
+      {
+        "label": "iPad Air M3, p95 (najgorszy post)",
+        "value": 10.39,
+        "text": "2,27–10,39 ms"
+      },
+      {
+        "label": "MacBook Air M4, p95 (najgorszy post)",
+        "value": 9.12,
+        "text": "1,97–9,12 ms"
+      },
+      {
+        "label": "iPad, post bez danych osobowych",
+        "value": 2.33,
+        "text": "2,33 ms"
+      },
+      {
+        "label": "iPhone, najgorsze pojedyncze wywołanie",
+        "value": 22.75,
+        "text": "22,75 ms",
+        "fill": 2
+      }
+    ],
+    "marks": [
+      {
+        "value": 1,
+        "label": "budżet 1 ms",
+        "limit": true,
+        "anchor": "start"
+      },
+      {
+        "value": 20,
+        "label": "timeout 20 ms",
+        "anchor": "end"
+      }
+    ]
+  }
+}

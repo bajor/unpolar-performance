@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pytania z review · unpolar: limity R1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
+  <span>stan na 2026-12-05 · architektura @ <code>96392aa</code></span>
+</header>
+<nav class="pages"><a href="index.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="pytania.html" class="here">Pytania z review</a></nav>
+<main>
+<h1>Odpowiedzi na notatki z review z 2026-12-03</h1>
+<div class="meta">PDF „Architektura R1 i plan jej dostarczenia: decyzje, ścieżka krytyczna i niespójności”, 15 czerwonych notatek</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<p>Na sześć pytań odpowiadam niżej, prosto i z odnośnikiem do strony, która
+rozwija temat. Dziewięć notatek było poleceniami: wszystkie trafiły do
+architektury
+(<a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>,
+commity z 2026-12-05) albo na tę stronę.</p>
+</div>
+
+<h2 id="pytania">Pytania</h2>
+<ol class="points">
+<li id="q-079"><strong>Str. 1, „docelowa latencja dla karty 079”: co to?</strong> To górna
+granica czasu oceny jednego posta (p95), od której wydanie uznajemy za za wolne.
+Dziś nie ma wartości, bo pomiar mówi, ile coś trwa, a nie, ile wolno. Karta 079
+sprawdza wydajność na trzech urządzeniach i bez tej liczby nie ma z czym
+porównać wyniku, więc stoi.
+<a href="czas.html#cel-079">Więcej: Czas na element, punkt 3.</a></li>
+
+<li id="q-mmap"><strong>Str. 3, „zmapowane tylko do odczytu”: co to znaczy w tym
+kontekście?</strong> Plik modelu nie jest kopiowany do pamięci procesu. System
+pokazuje go procesowi jako widok na plik na dysku i doczytuje strony, gdy model
+ich potrzebuje. Takie czyste strony należą do systemu, nie do procesu, więc
+kernel nie wlicza ich do limitu 188,7&#8239;MB. Stąd 812&#8239;MB pliku kosztuje
+0,39–0,48&#8239;MB limitu, a kopia kosztowałaby całe 812&#8239;MB.
+<a href="pamiec.html#mapowanie">Więcej: Pamięć, punkt 5.</a></li>
+
+<li id="q-slownik"><strong>Str. 3, „co to znaczy, że mamy przycięty słownik?”</strong> Model
+czyta tekst jako tokeny z listy (słownika). Pełna lista pico ma 248&#8239;320 pozycji
+i w pamięci zajęłaby około 72&#8239;MB, czyli większość z naszych 130&#8239;MB. Na iPhonie
+i iPadzie zostawiamy 40&#8239;000 tokenów pisma łacińskiego (z polskimi znakami),
+cyfr, interpunkcji i emoji: 14,7&#8239;MB. Wagi modelu są te same, tylko bez wierszy
+usuniętych tokenów.
+<a href="model.html#slownik">Więcej: Model, punkt 2.</a></li>
+
+<li id="q-tokenizer"><strong>Str. 3, „co to znaczy, że mamy przycięty tokenizer
+(znowu)?”</strong> Tak, to ta sama zmiana, opisana od strony skutku. Przycięty
+słownik to krótsza lista; przycięty tokenizer to to, że tekst dzieli się na inne,
+mniejsze kawałki, bo części tokenów nie ma. Polski tekst potrzebuje przez to
+1,39–1,45 raza więcej tokenów, a odpowiedzi modelu na iPhonie przesuwają się
+względem Maca o maksymalnie 0,32 po polsku i 0,38 po angielsku.
+<a href="model.html#kalibracja">Więcej: Model, punkt 3.</a></li>
+
+<li id="q-prosciej"><strong>Str. 5, „nie rozumiem, wyjaśnij prościej” (docelowa latencja
+i governor).</strong> Wyobraź sobie, że model jest kasjerem, a posty klientami.
+Docelowa latencja mówi, ile najwyżej może trwać obsługa jednego klienta. Governor
+jest kierownikiem: gdy kolejka rośnie albo kasjer się przegrzewa, kierownik
+każe obsługiwać tylko tych przy kasie, potem po jednym, a w końcu zamyka kasę na
+chwilę. Klient, którego nikt nie obsłużył, przechodzi bez kontroli, czyli post
+zostaje widoczny. Kierownik nigdy nie skraca pytania filtra ani nie czyta tylko
+połowy posta.
+<a href="czas.html#governor">Więcej: Czas na element, punkt 4.</a></li>
+
+<li id="q-redakcja"><strong>Str. 6, „nie rozumiem, wyjaśnij” (budżet redakcji, timeout,
+pozycja <code>redactor</code>).</strong> Budżet to czas, jaki może zająć usunięcie danych
+osobowych z jednego posta (plan: 1&#8239;ms; zmierzone: 8,24&#8239;ms). Timeout to granica,
+po której redakcja się poddaje i zapisuje oznaczenie bez tekstu, żeby nigdy nie
+zapisać czyjegoś telefonu (dziś tylko 20&#8239;ms w harnessie, a najgorsze wywołanie
+trwało 22,75&#8239;ms). <code>redactor</code> to 1&#8239;MB zarezerwowany na redakcję w budżecie
+130&#8239;MB; z name taggerem prawdopodobnie za mało. Wszystkie trzy liczby ustalasz
+w karcie 026c.
+<a href="redakcja.html#trzy-liczby">Więcej: Redakcja, punkt 1.</a></li>
+</ol>
+
+<h2 id="polecenia">Polecenia i co z nimi zrobiłem</h2>
+<div class="scroll"><table>
+<tr><th>Str.</th><th>Notatka</th><th>Co zrobiłem</th></tr>
+<tr><td>2, 11</td><td>„to dodaj je” / „dodaj”: brak wiersza <code>unpolar-dss</code> w liście repozytoriów</td><td>Wiersz w sekcji 5.1 i wzmianka w podsumowaniu (docs/01)</td></tr>
+<tr><td>3, 11</td><td>„nie odrzucamy destylacji; może destylacja z większych modeli w OSS”</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>; sekcje 18 i 33.3 (<a href="model.html#destylacja">Model, punkt 5</a>)</td></tr>
+<tr><td>4, 5</td><td>„dodaj to już teraz do repo dss, wszystkie ograniczenia”; „wszystkie takie rzeczy dawaj na GitHuba”</td><td>Ta strona; <code>unpolar-dss</code> zostaje dziennikiem wydajności pushy</td></tr>
+<tr><td>5</td><td>„zmień na angielski i polski”</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>; sekcja 2.0 zmieniona</td></tr>
+<tr><td>5</td><td>„narzuć limity długości pytań i odpowiedzi; pozwól tylko pytania po angielsku i polsku”; „limit na ilość znaków w filtrze”</td><td>ADR-0053: zestaw znaków, limity w znakach, okno pod polski; sekcje 7, 20 (FILTER-01), 30.5, 33.7, karta 026c (<a href="kontekst.html#decyzja">Kontekst, punkt 4</a>)</td></tr>
+<tr><td>10</td><td>„robimy sync w R1”</td><td>Protokół agenta nie wyklucza już <code>device-sync</code></td></tr>
+</table></div>
+<p>Dwa fragmenty notatek były nieczytelne: końcówka „…w OSS itd. [?] etc.” na
+stronie 3 i początek „[badajmy?] destylację, może z [?] większych modeli?” na
+stronie 11. Oba czytam jako prośbę o rozważenie destylacji z większych otwartych
+modeli i tak zapisałem w ADR-0054; jeśli chodziło o coś więcej, dopisz.</p>
+
+</main>
+<footer class="site">
+  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
+  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
+  (prywatne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
+  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>

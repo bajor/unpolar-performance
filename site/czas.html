@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Czas na element · unpolar: limity R1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
+  <span>stan na 2026-12-05 · architektura @ <code>96392aa</code></span>
+</header>
+<nav class="pages"><a href="index.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html" class="here">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="pytania.html">Pytania z review</a></nav>
+<main>
+<h1>Czas na element: ile czeka post, zanim filtr zdecyduje</h1>
+<div class="meta">Koszt jednego posta, docelowa latencja z karty 079, governor i energia</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<p>Czas jednego posta to wczytanie jego tekstu (prefill stanu) plus około
+170&#8239;ms na każde pytanie. Od ADR-0045 strona zadaje najwyżej jedno pytanie.
+Na iPhonie jeden filtr przy stanie 256 tokenów kosztuje 1&#8239;339&#8239;ms, a w długiej
+sesji, gdy telefon się nagrzewa, około 1,7–1,8&#8239;s (wyliczone, nie zmierzone).
+Ile to może trwać, zanim uznamy, że jest za wolno, nie jest ustalone: to Twoja
+decyzja, na którą czeka karta 079.</p>
+</div>
+
+<h2 id="model-kosztu">1. Z czego składa się czas</h2>
+<p><code>czas posta = prefill(stan) + N × c</code>, gdzie stan to tekst posta w oknie
+zapisu, N to liczba pytań (0 albo 1), a c to stały koszt pytania, około 170&#8239;ms
+na iPadzie i na Macu. c nie zależy od długości stanu: 164–196&#8239;ms dla stanów od
+142 do 762 tokenów, bo stan liczy się raz, a pytanie dostaje jego kopię
+(<code>llama_memory_seq_cp</code>) <span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.5</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>).</p>
+<figure class="chart" id="prefill-question"><svg viewBox="0 0 700 346" role="img" aria-label="Czas posta na iPadzie z jednym pytaniem: stan 142 tokeny 279 plus 164 ms, 231 tokenów 434 plus 167, 407 tokenów 895 plus 196, 762 tokeny 1 318 plus 169."><defs><pattern id="c-prefill-question-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-prefill-question-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text class="title" x="20.0" y="20.0" text-anchor="start">stan 142 tokeny</text><rect class="seg0" fill="url(#c-prefill-question-hatch)" x="20.0" y="28" width="102.3" height="22"/><rect class="seg1" x="122.3" y="28" width="60.1" height="22"/><text x="188.4" y="44.0" text-anchor="start">443 ms</text><text class="title" x="20.0" y="96.0" text-anchor="start">stan 231 tokenów</text><rect class="seg0" fill="url(#c-prefill-question-hatch)" x="20.0" y="104" width="159.1" height="22"/><rect class="seg1" x="179.1" y="104" width="61.2" height="22"/><text x="246.4" y="120.0" text-anchor="start">601 ms</text><text class="title" x="20.0" y="172.0" text-anchor="start">stan 407 tokenów</text><rect class="seg0" fill="url(#c-prefill-question-hatch)" x="20.0" y="180" width="328.2" height="22"/><rect class="seg1" x="348.2" y="180" width="71.9" height="22"/><text x="426.0" y="196.0" text-anchor="start">1 091 ms</text><text class="title" x="20.0" y="248.0" text-anchor="start">stan 762 tokeny</text><rect class="seg0" fill="url(#c-prefill-question-hatch)" x="20.0" y="256" width="483.3" height="22"/><rect class="seg1" x="503.3" y="256" width="62.0" height="22"/><text x="571.2" y="272.0" text-anchor="start">1 487 ms</text><text class="muted" x="20.0" y="338.0" text-anchor="start">kreskowanie: prefill stanu · biały: jedno pytanie</text></svg><figcaption>Rysunek 1. Prefill stanu i jedno pytanie na iPadzie Air M3 (<code>n_ubatch</code> 128). Oba składniki zmierzone (M-2026-11-24), suma wyliczona dla jednego pytania.</figcaption></figure>
+<p>Wniosek: przy jednym filtrze większość czasu to prefill stanu, więc okno zapisu
+decyduje o szybkości tak samo jak o pamięci. Post 142 tokenów to 279&#8239;ms
+prefillu, post 762 tokenów to 1&#8239;318&#8239;ms.</p>
+
+<h2 id="pomiary">2. Co zmierzono</h2>
+<figure class="chart" id="item-time"><svg viewBox="0 0 700 194" role="img" aria-label="Czas na post: iPhone 1 filtr 1 339 ms, iPad 1 filtr 1 151 ms, iPhone długa sesja około 1 700 do 1 800 ms wyliczone, iPhone 10 filtrów 4 170 do 4 400 ms, długa sesja 5 728 ms."><defs><pattern id="c-item-time-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-item-time-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">iPhone Air, 1 filtr</text><rect class="seg0" fill="url(#c-item-time-hatch)" x="310" y="10" width="59.7" height="16"/><text class="muted" x="375.7" y="22.0" text-anchor="start">1 339 ms</text><text x="20.0" y="50.0" text-anchor="start">iPad Air M3, 1 filtr</text><rect class="seg0" fill="url(#c-item-time-hatch)" x="310" y="38" width="51.4" height="16"/><text class="muted" x="367.4" y="50.0" text-anchor="start">1 151 ms</text><text x="20.0" y="78.0" text-anchor="start">iPhone, 1 filtr, długa sesja</text><rect class="seg3" fill="url(#c-item-time-dots)" x="310" y="66" width="80.3" height="16"/><text class="muted" x="396.3" y="78.0" text-anchor="start">około 1 700–1 800 ms (wyliczone)</text><text x="20.0" y="106.0" text-anchor="start">iPhone, 10 filtrów, świeży proces</text><rect class="seg2" x="310" y="94" width="196.3" height="16"/><text class="muted" x="512.3" y="106.0" text-anchor="start">4 170–4 400 ms</text><text x="20.0" y="134.0" text-anchor="start">iPhone, 10 filtrów, długa sesja, p50</text><rect class="seg2" x="310" y="122" width="255.6" height="16"/><text class="muted" x="571.6" y="134.0" text-anchor="start">5 728 ms</text><text class="muted" x="20.0" y="186.0" text-anchor="start">kreskowanie: zmierzone · kropki: wyliczone · szare: dziesięć filtrów, historycznie</text></svg><figcaption>Rysunek 2. Czas na post przy stanie 256 tokenów pico. Dziesięć filtrów to kształt sprzed ADR-0045; produkt zadaje jedno pytanie. Źródła: M-2026-11-27, M-2026-11-26, 33.8, sekcja 18.</figcaption></figure>
+<p>Uwaga do źródła: rekord iPhone'a w nagłówku tabeli mówi „świeży proces na
+każdy przypadek”, a kilka linii niżej nazywa przypadek z dziesięcioma filtrami
+z tej samej tabeli ciepłym przebiegiem, 14% szybszym od świeżego procesu. Liczbę
+1&#8239;339&#8239;ms architektura podaje jako świeży proces
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/18-risks-and-unknowns.md">sekcja 18</a>).</p>
+<p>Długa sesja jest wolniejsza od świeżego procesu o 30–37%: 350 postów
+w 33 minuty dało p50 5&#8239;728&#8239;ms przy dziesięciu filtrach, a przepustowość
+spadła w pierwszych trzech minutach, gdy telefon się nagrzał
+<span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-33-8-energy/index.md">33.8</a>).</p>
+
+<h2 id="cel-079">3. Docelowa latencja: co to jest i dlaczego czeka na Ciebie</h2>
+<p><strong>Prosto.</strong> Docelowa latencja to odpowiedź na pytanie: ile najwyżej może
+trwać ocena jednego posta, w 95 przypadkach na 100, żeby korzystanie z aplikacji
+nie było wolne. W pliku budżetów to <code>item_latency_p95_max_ms</code> i dziś ma
+wartość <code>null</code>. Pomiar mówi, ile coś trwa; nie mówi, ile wolno. Dlatego to
+decyzja produktowa, nie techniczna
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/079-inference-performance-qualification.md">karta 079</a>).</p>
+<p><strong>Do czego służy.</strong> Karta 079 kwalifikuje wydajność inferencji na trzech
+urządzeniach. PERF-10 porównuje z tą liczbą zmierzone p95 jednego filtra
+i zatrzymuje wydanie, gdy jest większe. Governor (niżej) używa jej w działaniu:
+jeśli kolejne posty są wolniejsze, zwalnia pracę. Bez tej liczby karta 079
+(pozycja 161 na 194-kartowym łańcuchu) stoi.</p>
+<p><strong>Jak ją wybrać.</strong> Rekomendacja architektury: z liczb długiej sesji, nie ze
+świeżego procesu. Gdyby budżet był ustawiony na 1&#8239;339&#8239;ms, to w zwykłym
+przewijaniu po kilku minutach każdy post byłby „za wolny”, a governor stale by
+zwalniał <span class="tag">założenie</span> (wniosek z 33.8, sam niezmierzony).
+Brakuje dwóch pomiarów: tempa, w jakim posty pojawiają się przy przewijaniu X
+(33.6, zablokowany ręcznym włączeniem rozszerzenia), i jednego filtra przy
+pełnym oknie zapisu.</p>
+<div class="box">
+<p><span class="label">Przykład</span></p>
+<p>Jeśli przewijając, widzisz nowy post co 2&#8239;s, a ocena trwa 1,8&#8239;s, model
+nadąża. Jeśli post przychodzi co 1&#8239;s, kolejka rośnie, governor ogranicza
+prefetch i część postów zostaje widoczna bez oceny, dopóki nie dojdzie do nich
+kolej. Liczba, którą wybierzesz, ustala, od którego momentu to jest porażka
+wydania, a nie tylko spowolnienie.</p>
+</div>
+
+<h2 id="governor">4. Governor po ludzku</h2>
+<p>Governor to strażnik w rozszerzeniu, który pilnuje pamięci, czasu, temperatury
+i baterii. Zasada nadrzędna: nigdy nie ukrywa niczego na zapas. Gdy coś jest
+nie tak, robi mniej i zostawia posty widoczne (fail open)
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.9</a>).</p>
+<ol class="points">
+<li><strong>Za wolno przez kilka postów z rzędu:</strong> najpierw przestaje oceniać posty
+z wyprzedzeniem (prefetch), potem ocenia tylko widoczne, potem po jednym naraz,
+a na końcu pauzuje. Liczba „kilku” postów nie jest jeszcze ustalona.</li>
+<li><strong>Za dużo pamięci:</strong> przy 80% limitu zrzuca cache wyników, przy 90% wyładowuje
+model, a ładowania, które przekroczyłoby limit, nie zaczyna.</li>
+<li><strong>Proces padł:</strong> po jednym zabiciu schodzi poziom niżej, po dwóch w ciągu
+60&#8239;s pauzuje stronę; po 10 minutach bez awarii wraca.</li>
+<li><strong>Za gorąco albo tryb oszczędzania energii:</strong> pauzuje inferencję.</li>
+</ol>
+<p>Czego governor nigdy nie robi: nie pomija filtra, nie skraca pytania ani tekstu
+posta. Post, którego nie zdążył ocenić, zostaje widoczny.</p>
+
+<h2 id="energia">5. Energia i temperatura</h2>
+<p>Na iPhonie sesja bez przerw (dziesięć filtrów, ekran włączony) kosztowała
+30,8 punktu baterii na godzinę, czyli około 2,6 punktu na 5 minut. To górna
+granica: zwykłe przewijanie daje modelowi przerwy <span class="tag">zmierzone</span>.
+<code>thermalState</code> spóźnia się: stan <code>serious</code> pojawił się po 31,5 minuty,
+a spadek przepustowości był pełny po około 3 minutach. iPad i Mac są stale na
+zasilaniu, więc nie mają pomiaru energii.</p>
+
+<h2 id="optymalizacje">6. Co można zrobić z czasem</h2>
+<ol class="points">
+<li><strong>Przyjęte:</strong> Accelerate BLAS (1,9–2,8× szybciej na iPadzie za około
+27&#8239;MB), kopia stanu dla pytania zamiast liczenia od zera (2&#8239;846 wobec
+8&#8239;594&#8239;ms na iPadzie), jedno pytanie na stronę, cache prawdopodobieństw: zmiana
+progu albo odpowiedzi, które przyciemniają, nie uruchamia modelu ponownie.</li>
+<li><strong>Do wyboru:</strong> <code>n_ubatch</code> 128 daje 13% szybkości za 8,7&#8239;MB,
+ale zostawia 2,32&#8239;MB zapasu; Metal na Macu dał 1,5×, ale musi to potwierdzić
+w handlerze.</li>
+<li><strong>Pomysły spoza architektury</strong> <span class="tag">pomysł</span>: 6 wątków było
+na iPadzie o około 5% szybsze od 4, ale nie ma wiersza iPhone'a, energii ani
+szczytu; mniejsze okno zapisu skraca prefill niemal proporcjonalnie; własny
+pomiar przepustowości zamiast czekania na <code>thermalState</code>.</li>
+</ol>
+
+</main>
+<footer class="site">
+  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
+  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
+  (prywatne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
+  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>

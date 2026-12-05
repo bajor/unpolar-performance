@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa limitów · unpolar: limity R1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
+  <span>stan na 2026-12-05 · architektura @ <code>96392aa</code></span>
+</header>
+<nav class="pages"><a href="index.html" class="here">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="pytania.html">Pytania z review</a></nav>
+<main>
+<h1>Limity unpolar R1: gdzie są, skąd się biorą i co z nimi zrobić</h1>
+<div class="meta">Strona dla właściciela projektu · po polsku, z angielskimi terminami · liczby z architektury, z linkami do źródeł</div>
+
+<div class="box">
+<p><span class="label">O co chodzi</span></p>
+<p>unpolar R1 to aplikacja i rozszerzenie Safari na iPhone'a, iPada i Maca.
+Użytkownik pisze własny filtr, czyli pytanie do modelu językowego, a model
+lokalnie, na urządzeniu, ocenia każdy post i przyciemnia te, które filtr
+wskazuje. Model działa w procesie rozszerzenia Safari, który ma twarde limity
+pamięci, a na iOS ten sam model musi się zmieścić w 130&#8239;MB. Z tego jednego
+faktu wynika większość limitów na tej stronie.</p>
+</div>
+
+<h2 id="zapas">Ile zostało pod każdym limitem</h2>
+<figure class="chart" id="headroom"><svg viewBox="0 0 700 256" role="img" aria-label="Zużycie limitów w procentach: pamięć iPhone 91 i 98 procent, Mac 57, plik modelu 96, kontekst po polsku 97 i po angielsku 93, redakcja 824, tolerancja odczytów 97."><defs><pattern id="c-headroom-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-headroom-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">Pamięć iPhone, n_ubatch 64</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="10" width="173.8" height="16"/><text class="muted" x="515.0" y="22.0" text-anchor="start">118,9 z 130 MB (91%)</text><text x="20.0" y="50.0" text-anchor="start">Pamięć iPhone, n_ubatch 128</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="38" width="186.6" height="16"/><text class="muted" x="515.0" y="50.0" text-anchor="start">127,7 z 130 MB (98%)</text><text x="20.0" y="78.0" text-anchor="start">Pamięć Mac, 8 sekwencji</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="66" width="107.7" height="16"/><text class="muted" x="515.0" y="78.0" text-anchor="start">414 z 730 MB (57%)</text><text x="20.0" y="106.0" text-anchor="start">Plik modelu iOS</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="94" width="182.2" height="16"/><text class="muted" x="515.0" y="106.0" text-anchor="start">575,6 z 600 MB (96%)</text><text x="20.0" y="134.0" text-anchor="start">Kontekst, polski filtr</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="122" width="184.5" height="16"/><text class="muted" x="515.0" y="134.0" text-anchor="start">994 z 1 024 tokenów (97%)</text><text x="20.0" y="162.0" text-anchor="start">Kontekst, angielski filtr</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="150" width="177.7" height="16"/><text class="muted" x="515.0" y="162.0" text-anchor="start">957 z 1 024 (93%)</text><text x="20.0" y="190.0" text-anchor="start">Tolerancja odczytów Mac–iOS</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="178" width="183.8" height="16"/><text class="muted" x="515.0" y="190.0" text-anchor="start">0,009675 z 0,01 (97%)</text><text x="20.0" y="218.0" text-anchor="start">Redakcja iPhone, p95</text><rect class="seg2" x="220" y="206" width="285.0" height="16"/><text class="muted" x="515.0" y="218.0" text-anchor="start">8,24 z 1 ms (824%)</text><line class="limit" x1="410.0" y1="2" x2="410.0" y2="232"/><text class="muted" x="410.0" y="248.0" text-anchor="end">limit = 100%</text></svg><figcaption>Rysunek 1. Ile każdego limitu zużywa zmierzona wartość. Pasek poza osią jest ucięty na jej końcu. Źródła na stronach poszczególnych limitów.</figcaption></figure>
+<p>Trzy limity są zużyte w ponad 95%: pamięć iPhone'a przy <code>n_ubatch</code> 128,
+plik modelu na iOS i kontekst przy polskim filtrze. Budżet redakcji jest
+przekroczony ośmiokrotnie. Dla czasu na post nie ma jeszcze limitu, bo to Twoja
+decyzja (<a href="czas.html#cel-079">Czas na element</a>).</p>
+
+<h2 id="tabela">Wszystkie limity w jednej tabeli</h2>
+<div class="scroll"><table>
+<tr><th>Limit</th><th class="num">Wartość</th><th>Kto go narzuca</th><th class="num">Zmierzone</th><th>Strona</th></tr>
+<tr><td>Pamięć procesu rozszerzenia, iOS</td><td class="num">188,7&#8239;MB</td><td>kernel (jetsam), twardy</td><td class="num">—</td><td><a href="pamiec.html#kernel">Pamięć</a></td></tr>
+<tr><td>Nasz limit pamięci, iOS</td><td class="num">130&#8239;MB</td><td>my: 70% limitu kernela</td><td class="num">118,9&#8239;MB</td><td><a href="pamiec.html#cap-130">Pamięć</a></td></tr>
+<tr><td>Nasz limit pamięci, Mac</td><td class="num">730&#8239;MB</td><td>my: 70% z 1&#8239;048,6&#8239;MB, egzekwowanie nieznane</td><td class="num">414&#8239;MB</td><td><a href="pamiec.html#mac">Pamięć</a></td></tr>
+<tr><td>Plik modelu, iOS</td><td class="num">600&#8239;MB</td><td>my: rozmiar <code>pico-t</code> przy Q8_0</td><td class="num">575,6&#8239;MB</td><td><a href="model.html#plik">Model</a></td></tr>
+<tr><td>Plik modelu, Mac</td><td class="num">900&#8239;MB</td><td>my: mieści stock pico</td><td class="num">811,8&#8239;MB</td><td><a href="model.html#plik">Model</a></td></tr>
+<tr><td>Słownik iOS</td><td class="num">40&#8239;000 tokenów</td><td>wynik dwóch limitów powyżej</td><td class="num">14,7&#8239;MB</td><td><a href="model.html#slownik">Model</a></td></tr>
+<tr><td>Kontekst iOS (<code>n_ctx</code>)</td><td class="num">1&#8239;024 tokeny</td><td>pamięć (2&#8239;048 = 138,9&#8239;MB)</td><td class="num">994 przy polskim filtrze</td><td><a href="kontekst.html#dlaczego-1024">Kontekst</a></td></tr>
+<tr><td>Okno zapisu posta</td><td class="num">192 tokeny pico</td><td>kontekst minus najdłuższy polski filtr</td><td class="num">33.7</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
+<tr><td>Filtr</td><td class="num">300 + 5 × 60 znaków</td><td>Ty: angielski i polski, w znakach (ADR-0053)</td><td class="num">722 tokeny po polsku</td><td><a href="kontekst.html#decyzja">Kontekst</a></td></tr>
+<tr><td>Czas na post, p95</td><td class="num">brak</td><td>Ty (karta 079)</td><td class="num">1&#8239;339&#8239;ms</td><td><a href="czas.html#cel-079">Czas</a></td></tr>
+<tr><td>Redakcja, p95 na post</td><td class="num">1&#8239;ms</td><td>my, szkic; do zmiany (026c)</td><td class="num">8,24&#8239;ms</td><td><a href="redakcja.html#trzy-liczby">Redakcja</a></td></tr>
+<tr><td>Timeout redakcji</td><td class="num">20&#8239;ms (harness)</td><td>brak wartości produktu (026c)</td><td class="num">22,75&#8239;ms najgorsze</td><td><a href="redakcja.html#trzy-liczby">Redakcja</a></td></tr>
+<tr><td>Tolerancja odczytów Mac a iOS</td><td class="num">0,01</td><td>my (MODEL-05)</td><td class="num">0,009675</td><td><a href="eksperymenty.html">Eksperymenty</a></td></tr>
+</table></div>
+<p>Źródła: <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">sekcja 29</a>
+(budżety i limity), <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">sekcja 30</a>
+(profile inferencji), <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>
+i rekordy pomiarów opisane na stronie <a href="eksperymenty.html">Eksperymenty</a>.</p>
+
+<h2 id="niewiadome">Czego jeszcze nie wiemy</h2>
+<ol class="points">
+<li><strong>Jak zachowuje się prawdziwy handler.</strong> Każda liczba pamięci i czasu na
+iOS pochodzi z procesu aplikacji, bo 33.4 czeka na ręczne włączenie
+rozszerzenia.</li>
+<li><strong>Czy macOS w ogóle egzekwuje swój limit</strong> (33.13 zablokowany).</li>
+<li><strong>Ile wolno trwać ocenie posta</strong> (Twoja decyzja, karta 079) i jak szybko posty
+napływają przy przewijaniu (33.6).</li>
+<li><strong>Energia na iPadzie i Macu</strong>: oba są stale na zasilaniu, więc nie ma pomiaru.</li>
+<li><strong>Prawdziwe okno dla polskiego przy pięciu odpowiedziach</strong> (powtórka 33.7).</li>
+</ol>
+
+<h2 id="rozbieznosci">Rozbieżności w architekturze, które warto poprawić</h2>
+<p>Przy zbieraniu liczb do tej strony wyszły miejsca, w których pliki architektury
+mówią co innego. Strona podaje wartość z rekordu pomiaru.</p>
+<ol class="points">
+<li><strong>Progi governora a zmierzony szczyt.</strong> 80% i 90% z 130&#8239;MB to 104
+i 117&#8239;MB, a każdy szczyt <code>pico-t</code> to 118,3–119,2&#8239;MB
+(<a href="pamiec.html#cap-130">Pamięć</a>).</li>
+<li><strong>Długość sesji energii.</strong> Budżety mówią o 300&#8239;s, a odczyt baterii zmienia
+się co 5 punktów i wymaga około 35 minut.</li>
+<li><strong>Timeout redakcji</strong> wygląda w <code>budgets.example.yaml</code> na ustaloną
+wartość 20&#8239;ms, a sekcja 31.2 i karta 026c mówią, że to tylko wartość
+z harnessu.</li>
+<li><strong>Rozmiar <code>pico-t</code>.</strong> Sekcje 8 i 18 oraz ADR-0032 nadal piszą
+„about 585 MB”; zmierzono 575&#8239;619&#8239;136 bajtów.</li>
+<li><strong>Słownik mapowany na iPhonie.</strong> Sekcja 33 twierdzi, że nie był mierzony na
+iPhonie, a rekord M-2026-11-27 ma ten pomiar (0,29–0,31&#8239;MB).</li>
+<li><strong>Czasy iPada w sekcji 30.</strong> 2&#8239;846&#8239;ms przypisano stanowi 358 tokenów, a rekord
+podaje dla niego 2&#8239;428&#8239;ms; 2&#8239;846&#8239;ms to stan 407 tokenów.</li>
+<li><strong>Stary limit 10 filtrów na stronę</strong> został w protokole urządzeń
+(<code>pico-mobile-protocol.md</code>) i w ADR-0037, choć od ADR-0045 jest jeden filtr
+na domenę.</li>
+</ol>
+
+</main>
+<footer class="site">
+  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
+  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
+  (prywatne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
+  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Check the staged tree, not the working tree, so an unstaged edit cannot hide a problem.
+set -eu
+staged=$(mktemp -d "${TMPDIR:-/tmp}/pre-commit.XXXXXX")
+trap 'rm -rf "$staged"' EXIT
+trap 'exit 130' INT TERM HUP
+git checkout-index --all --prefix="$staged/"
+make --no-print-directory -C "$staged" check ROOT="$staged"

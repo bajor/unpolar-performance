@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eksperymenty · unpolar: limity R1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
+  <span>stan na 2026-12-05 · architektura @ <code>96392aa</code></span>
+</header>
+<nav class="pages"><a href="index.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html" class="here">Eksperymenty</a><a href="pytania.html">Pytania z review</a></nav>
+<main>
+<h1>Eksperymenty sekcji 33: co zmierzono, a co stoi</h1>
+<div class="meta">Każdy limit na tej stronie opiera się na jednym z tych pomiarów albo czeka na niego</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<p>Z 17 eksperymentów R1 trzy są zrobione (33.3, 33.7, 33.18), pięć częściowo,
+siedem zablokowanych, a dwa nie ruszyły. Najczęstsza blokada to ręczne
+włączenie rozszerzenia Safari w Ustawieniach na każdym urządzeniu, którego nie
+da się zautomatyzować: przez nią nikt jeszcze nie zmierzył inferencji
+w prawdziwym handlerze (33.4), więc każda liczba pamięci i czasu na iOS pochodzi
+z procesu aplikacji
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">sekcja 33</a>).</p>
+</div>
+
+<div class="scroll"><table>
+<tr><th>Nr</th><th>Pytanie</th><th>Stan</th><th>Wynik w jednym zdaniu</th><th>Strona</th></tr>
+<tr><td>33.3</td><td><code>pico-t</code> na iPhonie floor</td><td>zrobione, zaliczone</td><td>szczyt 118,88–118,93&#8239;MB w 3 świeżych procesach, 4&#8239;170–4&#8239;400&#8239;ms na post przy 10 filtrach</td><td><a href="pamiec.html#cap-130">Pamięć</a></td></tr>
+<tr><td>33.4</td><td>Silnik w handlerze Safari</td><td>zablokowane (ręczny przełącznik)</td><td>brak wierszy; handler pod inferencją niezmierzony</td><td><a href="pamiec.html#kernel">Pamięć</a></td></tr>
+<tr><td>33.5</td><td>Tokenizer zapisu obok silnika</td><td>częściowo</td><td>trzy warianty o 50,9–117,2&#8239;MB za dużo; słownik zbudowany offline i mapowany kosztuje 0,29–0,31&#8239;MB (tylko proces aplikacji)</td><td><a href="model.html#optymalizacje">Model</a></td></tr>
+<tr><td>33.6</td><td>Tempo napływu postów przy przewijaniu</td><td>zablokowane (przełącznik, Twoje sesje)</td><td>brak wierszy; to wejście do docelowej latencji</td><td><a href="czas.html#cel-079">Czas</a></td></tr>
+<tr><td>33.7</td><td>Czy prompt mieści się w kontekście</td><td>zrobione (porażka jako jeden limit, zaliczone dla angielskiego)</td><td>okno 640 tokenów po angielsku, 192 po polsku, inne pisma wcale</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
+<tr><td>33.8</td><td>Energia długiej sesji</td><td>częściowo (tylko iPhone)</td><td>30,8 punktu baterii na godzinę przy pełnym obciążeniu; sesja 1,30–1,37× wolniejsza od świeżego procesu</td><td><a href="czas.html#energia">Czas</a></td></tr>
+<tr><td>33.9</td><td>Jak długo handler trzyma model</td><td>zablokowane</td><td>brak wierszy; każde żądanie musi działać po zimnym starcie</td><td><a href="czas.html#model-kosztu">Czas</a></td></tr>
+<tr><td>33.10</td><td>Te same odczyty na różnych systemach</td><td>częściowo</td><td>iPad i iPhone bit w bit; Mac a iOS różnią się do 0,009675, blisko tolerancji 0,01</td><td><a href="model.html#kalibracja">Model</a></td></tr>
+<tr><td>33.11</td><td>Zachowanie Safari przy przełącznikach stron</td><td>zablokowane</td><td>brak wierszy</td><td></td></tr>
+<tr><td>33.12</td><td>Klucz poziomu gamingowego na iPadzie floor</td><td>zablokowane (App Store Connect)</td><td>brak wierszy</td><td></td></tr>
+<tr><td>33.13</td><td>Czy macOS egzekwuje limit pamięci</td><td>zablokowane</td><td>brak wierszy; limit Maca nieznany</td><td><a href="pamiec.html#mac">Pamięć</a></td></tr>
+<tr><td>33.14</td><td>Strona dokumentów bez konta Entire</td><td>częściowo</td><td>czyta się bez logowania; kopiowanie niesprawdzone</td><td></td></tr>
+<tr><td>33.15</td><td>Laboratorium urządzeń bez obsługi</td><td>częściowo</td><td>przełącznik Safari jest krokiem ręcznym; zerwany tunel kończy się kodem 0 bez błędu</td><td></td></tr>
+<tr><td>33.16</td><td>Julia-1 na Core ML w handlerze</td><td>nie ruszyło (opcjonalne, najpierw Twoja decyzja)</td><td>brak wierszy</td><td><a href="model.html#optymalizacje">Model</a></td></tr>
+<tr><td>33.17</td><td>Przegląd beta ekranu importu</td><td>zablokowane (App Store Connect)</td><td>brak wierszy</td><td></td></tr>
+<tr><td>33.18</td><td>Szybkość redakcji i polskie dane</td><td>zrobione (porażka czasu, zaliczone wykrycie); powtórka z trzema detektorami czeka</td><td>iPhone p95 8,24&#8239;ms wobec budżetu 1&#8239;ms; 47 z 47 wartości</td><td><a href="redakcja.html#pomiary">Redakcja</a></td></tr>
+<tr><td>33.20</td><td>CloudKit dla synchronizowanych typów</td><td>nie ruszyło</td><td>brak wierszy</td><td></td></tr>
+</table></div>
+
+<h2 id="rekordy">Rekordy pomiarów</h2>
+<p>Każdy wynik ma folder w
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements">docs/measurements</a>
+z metodą, surowymi danymi i skrótami narzędzi. Najważniejsze dla limitów:</p>
+<ul>
+<li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-10-extension-memory-probe/REPORT.md">M-2026-11-10</a>: rampa pamięci w handlerze bez modelu, limit iOS i brak zabicia na Macu.</li>
+<li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-11-extension-model-load/index.md">M-2026-11-11</a>: ładowanie stock pico w handlerze; każdy iPhone zabity.</li>
+<li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>: spike silnika na Macu i iPadzie: Metal, słownik, <code>pico-t</code>, kształty.</li>
+<li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>: pierwszy pełny przebieg na iPhonie floor.</li>
+</ul>
+
+<h2 id="kolejnosc">Czego plan nie wyraża</h2>
+<p>Sekcja 33 mówi, że eksperymenty biegną przed kartami, które od nich zależą, ale
+jedynym źródłem kolejności jest <code>depends_on</code> kart, a numerem eksperymentu
+cytują je tylko karty 026c, 083 i 084. Bez właściciela w planie zostają 33.6,
+33.8 na iPadzie i Macu, 33.9, 33.13, 33.16 i 33.17, więc ich porażkę plan odkryje
+dopiero w kartach 078–079 albo przy przeglądzie w 064–065. To otwarta decyzja
+z review z 2026-12-03 (część 3, punkt 5).</p>
+
+</main>
+<footer class="site">
+  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
+  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
+  (prywatne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
+  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>
