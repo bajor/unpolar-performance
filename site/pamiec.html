@@ -32,29 +32,23 @@ jest dużo, ale nie wiadomo, czy macOS w ogóle egzekwuje swój limit.</p>
 <p><strong>Gdzie.</strong> Proces <code>SafariWebExtensionHandler</code> na iPhonie
 i iPadzie ma limit 188&#8239;743&#8239;680 bajtów (180&#8239;MiB). Odczytaliśmy go
 wprost: <code>phys_footprint</code> procesu plus <code>limit_bytes_remaining</code>,
-a <code>os_proc_available_memory()</code> zwróciło to samo
+a <code>os_proc_available_memory()</code> zwróciło tę samą wartość co <code>limit_bytes_remaining</code>
 <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-11-extension-model-load/index.md">M-2026-11-11</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">sekcja 29</a>).</p>
 <p><strong>Skąd się bierze.</strong> To mechanizm kernela (<code>memorystatus</code>,
 popularnie jetsam): proces, który przekroczy swój <code>per-process-limit</code>,
-jest zabijany bez żadnego sygnału. Limit był taki sam na iPhonie z 12&#8239;GB
-i iPadzie z 8&#8239;GB RAM, więc nie zależy od pamięci urządzenia, tylko od typu
-procesu. Tego limitu nie da się podnieść: uprawnienie
-<code>increased-memory-limit</code> Xcode odrzucił dla rozszerzenia
+jest zabijany bez żadnego sygnału. Limit był taki sam na iPhonie z 12&#8239;GB i iPadzie z 8&#8239;GB RAM, więc na tych dwóch urządzeniach nie rósł z ilością RAM; miały różne systemy, więc pomiar nie oddziela wpływu sprzętu od systemu. Uprawnienie <code>increased-memory-limit</code>, które mogłoby go podnieść, Xcode odrzucił przy podpisywaniu rozszerzenia na iOS i iPadOS; rekord zaznacza, że to wynik dla tego zespołu i toolchainu, nie dowód, że uprawnienie nie działa, a sekcja 30.9 trzyma to jako otwarty punkt, na którym nic nie polega
 <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-10-extension-memory-probe/REPORT.md">M-2026-11-10</a>).</p>
-<p><strong>Co się dzieje po przekroczeniu.</strong> Proces znika. Następny proces
-widzi znacznik przerwanego elementu i schodzi do mniejszego kształtu
+<p><strong>Co się dzieje po przekroczeniu.</strong> Proces znika. Następny proces widzi znacznik przerwanego elementu i schodzi poziom niżej: zamiast okna prefetch ocenia tylko widoczne posty, potem po jednym na wiadomość; kształt modelu się nie zmienia
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">sekcja 30</a>).
-Stock pico (812&#8239;MB) przekraczał ten limit na każdym iPhonie: wszystkie
-przebiegi zabite, iPad 136,8–176,4&#8239;MB zaraz po załadowaniu.</p>
+Stock pico (812&#8239;MB) w handlerze: każdy przebieg na iPhonie Air zabity, iPad 136,8–176,4&#8239;MB zaraz po załadowaniu.</p>
 
 <h2 id="cap-130">2. Nasz limit: 130&#8239;MB, czyli 70%</h2>
 <p><strong>Skąd 70%.</strong> 0,70 × 188,74 = 132,1, zaokrąglone w dół do 130&#8239;MB
 <span class="tag">decyzja</span> (ADR-0023). Dwa powody. Pierwszy: próbka co
-5&#8239;ms przed zabiciem pokazała 158,0&#8239;MB, a kernel zapisał 187,9&#8239;MB,
-więc próbkowanie gubi do około 30&#8239;MB szczytu. Drugi: sklep wpuszcza słabsze
+5&#8239;ms przed zabiciem pokazała 158,0&#8239;MB, a kernel zapisał 187&#8239;938&#8239;KB (rekord nie przelicza tej jednostki), więc według sekcji 29 próbkowanie gubi do około 30&#8239;MB szczytu. Drugi: sklep wpuszcza słabsze
 urządzenia, których nikt nie mierzył (iPhone 15 Pro, iPady M1 i M2), i chroni
 je tylko ten margines
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.3</a>).</p>
@@ -82,8 +76,7 @@ elementy widoczne (fail open)
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29</a>).</p>
 <div class="box">
 <p><span class="label">Niespójność do wyjaśnienia</span> <span class="tag">pomysł</span></p>
-<p>90% z 130&#8239;MB to 117&#8239;MB, a każdy zmierzony szczyt dekodowania
-<code>pico-t</code> wynosi 118,3–119,2&#8239;MB. Jeśli governor czyta footprint
+<p>90% z 130&#8239;MB to 117&#8239;MB, a każdy zmierzony szczyt dekodowania <code>pico-t</code> przy <code>n_ctx</code> 1&#8239;024 wynosi 118,3–127,7&#8239;MB. Jeśli governor czyta footprint
 w trakcie dekodowania, regułą 90% wyładowałby model przy każdym elemencie.
 Architektura nie mówi, czy próg dotyczy footprintu w spoczynku, czy szczytu.
 To pytanie do sekcji 29, zanim powstanie governor.</p>
@@ -99,8 +92,7 @@ pamięci) jest zablokowany
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">33.13</a>).</p>
 <p><strong>Co zmierzono.</strong> Stock pico, 8 sekwencji: szczyt 390–414&#8239;MB;
 1 sekwencja: 234–248&#8239;MB. Ledger sumuje się do 330,6&#8239;MB. Zapas wobec
-730&#8239;MB to około 316&#8239;MB. Wiersze z Metalem i 2 sekwencjami trzeba
-zmierzyć na buildzie R1 <span class="tag">założenie</span>.</p>
+730&#8239;MB to około 316&#8239;MB. Wierszy z Metalem i 2 sekwencjami nikt nie zmierzył; trzeba je zmierzyć na buildzie R1.</p>
 <p><strong>Plan B.</strong> Jeśli macOS egzekwuje limit poniżej potrzeb profilu,
 inferencja przenosi się do login itemu <code>SMAppService</code> przez XPC, co
 wymaga zgody użytkownika (App Review 2.4.5).</p>
@@ -109,8 +101,7 @@ wymaga zgody użytkownika (App Review 2.4.5).</p>
 <p>Ledger to spis wszystkiego, co zajmuje pamięć w handlerze, z wartością
 i źródłem dla każdej pozycji. PERF-03 sumuje pozycje i zatrzymuje build, gdy
 suma przekracza limit profilu. Dla iOS suma to 122,8 z 130&#8239;MB: silnik 115,8&#8239;MB
-i produkt 7,0&#8239;MB <span class="tag">zmierzone</span>, poza trzema pozycjami
-produktu, które są szacunkami
+i produkt 7,0&#8239;MB <span class="tag">zmierzone</span>, poza dwiema pozycjami produktu, cache wyników 2,0&#8239;MB i <code>redactor</code> 1,0&#8239;MB, które są szacunkami
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/memory-ledger.example.yaml">memory-ledger</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.4</a>).</p>
 <figure class="chart" id="ios-ledger"><svg viewBox="0 0 700 306" role="img" aria-label="Ledger pamięci iOS: stan rekurencyjny 40,4 MB, BLAS 26,9, słownik 14,7, KV cache 12,6, narzut alokatora 10,0, bufor obliczeń 9,9, produkt 7,0, wagi 1,0, logity 0,3; suma 122,8 z 130 MB."><defs><pattern id="c-ios-ledger-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-ios-ledger-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">Stan rekurencyjny, 2 sekwencje</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="10" width="287.3" height="16"/><text class="muted" x="573.3" y="22.0" text-anchor="start">40,4 MB</text><text x="20.0" y="50.0" text-anchor="start">Bufor BLAS w dekodowaniu</text><rect class="seg3" fill="url(#c-ios-ledger-dots)" x="280" y="38" width="191.3" height="16"/><text class="muted" x="477.3" y="50.0" text-anchor="start">26,9 MB, chwilowy</text><text x="20.0" y="78.0" text-anchor="start">Słownik, 40 000 tokenów</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="66" width="104.5" height="16"/><text class="muted" x="390.5" y="78.0" text-anchor="start">14,7 MB</text><text x="20.0" y="106.0" text-anchor="start">KV cache, n_ctx 1 024</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="94" width="89.6" height="16"/><text class="muted" x="375.6" y="106.0" text-anchor="start">12,6 MB</text><text x="20.0" y="134.0" text-anchor="start">Narzut alokatora</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="122" width="71.1" height="16"/><text class="muted" x="357.1" y="134.0" text-anchor="start">10,0 MB</text><text x="20.0" y="162.0" text-anchor="start">Bufor obliczeń, n_ubatch 64</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="150" width="70.4" height="16"/><text class="muted" x="356.4" y="162.0" text-anchor="start">9,9 MB</text><text x="20.0" y="190.0" text-anchor="start">Produkt: handler, cache, redactor</text><rect class="seg2" x="280" y="178" width="49.8" height="16"/><text class="muted" x="335.8" y="190.0" text-anchor="start">4,0 + 2,0 + 1,0 MB</text><text x="20.0" y="218.0" text-anchor="start">Wagi zmapowane (plik 575,6 MB)</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="206" width="7.1" height="16"/><text class="muted" x="293.1" y="218.0" text-anchor="start">1,0 MB</text><text x="20.0" y="246.0" text-anchor="start">Logity, 2 wiersze</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="234" width="2.1" height="16"/><text class="muted" x="288.1" y="246.0" text-anchor="start">0,3 MB</text><text class="muted" x="20.0" y="298.0" text-anchor="start">kreskowanie: silnik, stałe · kropki: silnik, tylko w czasie dekodowania · szare: produkt</text></svg><figcaption>Rysunek 3. Ledger profilu <code>ios-decision</code>: <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma 122,8 z 130&#8239;MB. Źródło: decision-profiles i memory-ledger (przykłady w docs/specs), pomiary M-2026-11-24.</figcaption></figure>
@@ -149,8 +140,7 @@ kompilacja biblioteki shaderów, 34,1&#8239;MB przygotowanie urządzeń
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>).
 Znika tylko wtedy, gdy Metal nie jest wkompilowany: rozszerzenie nie może
 ustawić zmiennej <code>GGML_METAL_DEVICES=0</code>, a lista urządzeń „tylko CPU”
-nic nie zmienia (90,49 wobec 90,52&#8239;MB). Na iPadzie ścieżki GPU były
-wolniejsze od CPU. Dlatego iOS buduje llama.cpp z <code>GGML_METAL=OFF</code>,
+nic nie zmienia (90,49 wobec 90,52&#8239;MB). Na iPadzie Core ML na GPU był wolniejszy od CPU, a llama.cpp z Metalem nie zwrócił pierwszych logitów. Dlatego iOS buduje llama.cpp z <code>GGML_METAL=OFF</code>,
 a PERF-08 sprawdza <code>nm</code> i <code>otool</code>, że w buildzie iOS nie ma
 symbolu Metal. Na Macu Metal zostaje, bo 730&#8239;MB go mieści i dał
 1,5× szybkość, ale karta 078 zatrzymuje wydanie Maca, jeśli w handlerze nie
@@ -161,8 +151,7 @@ okaże się szybszy od CPU.</p>
 stan). Pamięć na nie to KV cache: 12&#8239;MiB przy 1&#8239;024 i 24&#8239;MiB przy
 2&#8239;048, bo tylko 6 z 24 warstw pico to warstwy attention. <code>n_ubatch</code>
 to liczba tokenów liczonych w jednym kroku; większy krok jest szybszy, ale
-potrzebuje większego bufora obliczeń: 9,4&#8239;MiB przy 64, 15,7&#8239;MiB przy 128
-<span class="tag">zmierzone</span>
+potrzebuje większego bufora obliczeń: 9,4&#8239;MiB przy 64 i 15,7–16,1&#8239;MiB przy 128 (profil podaje 15,7, rekord 16,1) <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">profiles</a>).</p>
 <figure class="chart" id="ctx-cost"><svg viewBox="0 0 700 346" role="img" aria-label="Szczyt pamięci na iPadzie dla czterech kształtów: 112,1 MB przy n_ctx 512, 118,3 MB przy 1 024 i n_ubatch 64, 125,5 MB przy 1 024 i 128, 138,9 MB przy 2 048 i 128; limit 130 MB."><defs><pattern id="c-ctx-cost-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-ctx-cost-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text class="title" x="20.0" y="20.0" text-anchor="start">n_ctx 512, n_ubatch 64: 112,1 MB</text><rect class="seg0" fill="url(#c-ctx-cost-hatch)" x="20.0" y="28" width="493.2" height="22"/><text class="title" x="20.0" y="96.0" text-anchor="start">n_ctx 1 024, n_ubatch 64: 118,3 MB</text><rect class="seg0" fill="url(#c-ctx-cost-hatch)" x="20.0" y="104" width="520.4" height="22"/><text class="title" x="20.0" y="172.0" text-anchor="start">n_ctx 1 024, n_ubatch 128: 125,5 MB</text><rect class="seg0" fill="url(#c-ctx-cost-hatch)" x="20.0" y="180" width="552.1" height="22"/><text class="title" x="20.0" y="248.0" text-anchor="start">n_ctx 2 048, n_ubatch 128: 138,9 MB</text><rect class="seg0" fill="url(#c-ctx-cost-hatch)" x="20.0" y="256" width="611.3" height="22"/><line class="limit" x1="592.0" y1="14" x2="592.0" y2="304"/><text class="muted" x="592.0" y="318.0" text-anchor="middle">limit 130</text><text class="muted" x="20.0" y="338.0" text-anchor="start">kreskowanie: zmierzony szczyt · gruba linia: limit iOS</text></svg><figcaption>Rysunek 2. Większy kontekst i większy mikro-batch podnoszą szczyt; tylko <code>n_ctx</code> 2&#8239;048 przekracza limit. iPad Air M3, <code>pico-t</code>, M-2026-11-24.</figcaption></figure>
 <p>Na iPhonie <code>n_ubatch</code> 128 kosztuje 8,7&#8239;MB i daje 13% szybkości.
@@ -173,16 +162,14 @@ stałe 38,5&#8239;MiB, wynikające z architektury modelu (18 warstw Gated DeltaN
 <ol class="points">
 <li><strong>Przyjęte:</strong> mapowanie wag, brak Metalu na iOS, przycięty słownik
 (<a href="model.html">Model i słownik</a>), jedna sekwencja na dekodowanie,
-<code>n_outputs_max</code> = <code>n_seq_max</code> (bez tego llama.cpp rezerwuje
-503&#8239;MiB na logity), kopia sekwencji zamiast zapisu stanu (zapis stanu dał
+<code>n_outputs_max</code> = <code>n_seq_max</code> (domyślnie llama.cpp rezerwuje 503&#8239;MiB na logity przy <code>n_ubatch</code> 512; ta rezerwacja jest wirtualna i nie podnosi szczytu, ale wartość mniejsza od <code>n_seq_max</code> kończy proces), kopia sekwencji zamiast zapisu stanu (zapis stanu dał
 151,0&#8239;MB na iPadzie).</li>
 <li><strong>Odrzucone:</strong> <code>n_ctx</code> 2&#8239;048 (138,9&#8239;MB, ponad
 limitem), stock pico na iOS, Core ML na GPU (124–187&#8239;MB i wolniej),
-<code>increased-memory-limit</code> (niedostępne dla rozszerzenia).</li>
+<code>increased-memory-limit</code> (Xcode odrzucił je przy podpisywaniu; żaden projekt na nim nie polega).</li>
 <li><strong>Otwarte:</strong> kontekst między 1&#8239;024 a 2&#8239;048 nigdy nie był
 mierzony; 6 wątków było na iPadzie o około 5% szybsze od 4, ale bez pomiaru
-szczytu i energii na iPhonie <span class="tag">pomysł</span>; destylowany
-mniejszy student zwolniłby pamięć na wagi i stan
+szczytu i energii na iPhonie <span class="tag">pomysł</span>; destylowany mniejszy uczeń zmniejszyłby plik i stan rekurencyjny (wagi są mapowane, więc pamięci na nie prawie nie ubędzie)
 (<a href="model.html#destylacja">ADR-0054</a>).</li>
 </ol>
 

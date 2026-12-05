@@ -669,12 +669,12 @@
     "max": 25,
     "label_width": 260,
     "alt": "Redakcja na post 2 000 znaków: iPhone p95 8,24 ms, iPad do 10,39, Mac do 9,12, post bez danych 2,33, najgorsze wywołanie 22,75 ms; budżet 1 ms, timeout 20 ms.",
-    "caption": "Rysunek 1. Czas redakcji (data detector i skan kontrolny) wobec budżetu 1&#8239;ms i timeoutu harnessu 20&#8239;ms. Źródła: M-2026-11-26 (33.18), M-2026-11-27.",
+    "caption": "Rysunek 1. Czas redakcji (data detector i skan kontrolny) wobec budżetu 1&#8239;ms i timeoutu harnessu 20&#8239;ms. Na iPhonie p95 wszystkich wywołań razem to 8,24&#8239;ms. Źródła: M-2026-11-26 (33.18), M-2026-11-27.",
     "rows": [
       {
-        "label": "iPhone Air, p95",
-        "value": 8.24,
-        "text": "8,24 ms"
+        "label": "iPhone Air, p95 (najgorszy post)",
+        "value": 9.13,
+        "text": "2,02–9,13 ms"
       },
       {
         "label": "iPad Air M3, p95 (najgorszy post)",

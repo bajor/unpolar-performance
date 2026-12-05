@@ -18,18 +18,15 @@
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Czas jednego posta to wczytanie jego tekstu (prefill stanu) plus około
-170&#8239;ms na każde pytanie. Od ADR-0045 strona zadaje najwyżej jedno pytanie.
-Na iPhonie jeden filtr przy stanie 256 tokenów kosztuje 1&#8239;339&#8239;ms, a w długiej
-sesji, gdy telefon się nagrzewa, około 1,7–1,8&#8239;s (wyliczone, nie zmierzone).
+<p>Czas jednego posta to wczytanie jego tekstu (prefill stanu) plus koszt pytania: około 170&#8239;ms na iPadzie i Macu, około 260&#8239;ms na iPhonie (wyliczone z tabeli rekordu). Od ADR-0045 strona zadaje najwyżej jedno pytanie.
+Na iPhonie jeden filtr przy stanie 256 tokenów kosztuje 1&#8239;339&#8239;ms, a w długiej sesji około 1,7–1,8&#8239;s (wyliczone, nie zmierzone).
 Ile to może trwać, zanim uznamy, że jest za wolno, nie jest ustalone: to Twoja
 decyzja, na którą czeka karta 079.</p>
 </div>
 
 <h2 id="model-kosztu">1. Z czego składa się czas</h2>
 <p><code>czas posta = prefill(stan) + N × c</code>, gdzie stan to tekst posta w oknie
-zapisu, N to liczba pytań (0 albo 1), a c to stały koszt pytania, około 170&#8239;ms
-na iPadzie i na Macu. c nie zależy od długości stanu: 164–196&#8239;ms dla stanów od
+zapisu, N to liczba pytań (0 albo 1), a c to stały koszt pytania, około 170&#8239;ms na iPadzie i na Macu; na iPhonie każdy dodatkowy filtr kosztował około 260&#8239;ms, a na iPadzie w 33.3 około 195&#8239;ms (wyliczone z tabel rekordów). c nie zależy od długości stanu: 164–196&#8239;ms dla stanów od
 142 do 762 tokenów, bo stan liczy się raz, a pytanie dostaje jego kopię
 (<code>llama_memory_seq_cp</code>) <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.5</a>,
@@ -48,8 +45,7 @@ z tej samej tabeli ciepłym przebiegiem, 14% szybszym od świeżego procesu. Lic
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/18-risks-and-unknowns.md">sekcja 18</a>).</p>
 <p>Długa sesja jest wolniejsza od świeżego procesu o 30–37%: 350 postów
-w 33 minuty dało p50 5&#8239;728&#8239;ms przy dziesięciu filtrach, a przepustowość
-spadła w pierwszych trzech minutach, gdy telefon się nagrzał
+w 33 minuty dało p50 5&#8239;728&#8239;ms przy dziesięciu filtrach, a przepustowość spadła w ciągu pierwszych trzech minut, choć <code>thermalState</code> był wtedy jeszcze <code>nominal</code>; rekord nie podaje przyczyny
 <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-33-8-energy/index.md">33.8</a>).</p>
 
@@ -75,10 +71,7 @@ pełnym oknie zapisu.</p>
 <div class="box">
 <p><span class="label">Przykład</span></p>
 <p>Jeśli przewijając, widzisz nowy post co 2&#8239;s, a ocena trwa 1,8&#8239;s, model
-nadąża. Jeśli post przychodzi co 1&#8239;s, kolejka rośnie, governor ogranicza
-prefetch i część postów zostaje widoczna bez oceny, dopóki nie dojdzie do nich
-kolej. Liczba, którą wybierzesz, ustala, od którego momentu to jest porażka
-wydania, a nie tylko spowolnienie.</p>
+nadąża. Jeśli post przychodzi co 1&#8239;s, posty czekają w kolejce (scheduler trzyma najwyżej 32), a te, do których model jeszcze nie doszedł, są widoczne bez oceny. Governor nie reaguje na długość kolejki, tylko na to, że kolejne oceny trwają dłużej niż budżet; wtedy ogranicza prefetch. Liczba, którą wybierzesz, ustala, od którego momentu PERF-10 uznaje to za porażkę wydania i od którego governor zwalnia.</p>
 </div>
 
 <h2 id="governor">4. Governor po ludzku</h2>
@@ -113,13 +106,11 @@ zasilaniu, więc nie mają pomiaru energii.</p>
 27&#8239;MB), kopia stanu dla pytania zamiast liczenia od zera (2&#8239;846 wobec
 8&#8239;594&#8239;ms na iPadzie), jedno pytanie na stronę, cache prawdopodobieństw: zmiana
 progu albo odpowiedzi, które przyciemniają, nie uruchamia modelu ponownie.</li>
-<li><strong>Do wyboru:</strong> <code>n_ubatch</code> 128 daje 13% szybkości za 8,7&#8239;MB,
-ale zostawia 2,32&#8239;MB zapasu; Metal na Macu dał 1,5×, ale musi to potwierdzić
-w handlerze.</li>
+<li><strong>Przyjęte warunkowo:</strong> Metal na Macu (1,5× w próbie); karta 078 kwalifikuje go w handlerze, a Twój wybór pojawia się tylko wtedy, gdy nie okaże się szybszy od CPU.</li>
+<li><strong>Do wyboru:</strong> <code>n_ubatch</code> 128 daje 13% szybkości za 8,7&#8239;MB, ale zostawia 2,32&#8239;MB zapasu; reagowanie na własny pomiar latencji zamiast na <code>thermalState</code>, który według 29.9 tylko potwierdza (rekord 33.8 podaje to jako wybór dla właściciela).</li>
 <li><strong>Pomysły spoza architektury</strong> <span class="tag">pomysł</span>: 6 wątków było
 na iPadzie o około 5% szybsze od 4, ale nie ma wiersza iPhone'a, energii ani
-szczytu; mniejsze okno zapisu skraca prefill niemal proporcjonalnie; własny
-pomiar przepustowości zamiast czekania na <code>thermalState</code>.</li>
+szczytu; mniejsze okno zapisu skraca prefill niemal proporcjonalnie.</li>
 </ol>
 
 </main>

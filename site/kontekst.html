@@ -20,9 +20,7 @@
 <p><span class="label">W skrócie</span></p>
 <p>Na iPhonie i iPadzie model widzi naraz najwyżej 1&#8239;024 tokeny <code>pico-t</code>
 (<code>n_ctx</code>). Muszą się w nich zmieścić: szablon promptu, tekst posta
-przycięty do okna zapisu (stan) i pytanie filtra z odpowiedziami. Najwięcej
-miejsca nie zabiera post, tylko filtr: najdłuższy dozwolony filtr po polsku
-kosztuje 722 tokeny. Dlatego dla polskiego zostaje okno 192 tokenów, a dla
+przycięty do okna zapisu (stan) i pytanie filtra z odpowiedziami. Najwięcej miejsca nie zabiera post, tylko filtr: najdłuższy filtr zmierzony 2026-11-26 (pytanie 300 znaków i dziesięć odpowiedzi) kosztuje po polsku 722 tokeny razem z szablonem. Dlatego dla polskiego zostaje okno 192 tokenów, a dla
 angielskiego 640. Filtry po ukraińsku, chińsku albo z emoji nie mieszczą się
 wcale. Od 2026-12-05 filtry pisze się tylko po angielsku i polsku, a ich limity
 liczą znaki <span class="tag">decyzja</span>.</p>
@@ -46,8 +44,7 @@ dozwolony prompt. DEC-02 nie aktywuje modelu, który go nie mieści
 <h2 id="dopasowanie">2. Ile okna zostaje dla posta</h2>
 <p>Eksperyment 33.7 policzył na Macu, bez urządzenia, tokeny całego promptu
 z najdłuższym filtrem, jaki obowiązywał 2026-11-26: pytanie 300 znaków i dziesięć
-odpowiedzi po 60 znaków. Dziś odpowiedzi jest najwyżej pięć (ADR-0042), ale
-nikt tego jeszcze nie zmierzył <span class="tag">zmierzone</span>
+odpowiedzi po 60 znaków. <span class="tag">zmierzone</span> Dziś odpowiedzi jest najwyżej pięć (ADR-0042), a tego kształtu nikt jeszcze nie zmierzył
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-26-33-7-prompt-fit/index.md">M-2026-11-26, 33.7</a>).</p>
 <figure class="chart" id="prompt-fit"><svg viewBox="0 0 700 282" role="img" aria-label="Tokeny całego promptu w zależności od okna: po polsku od 722 do 1 796, po angielsku od 301 do 1 089; granica 1 024."><defs><pattern id="c-prompt-fit-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-prompt-fit-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><line class="grid" x1="70" y1="236.0" x2="600" y2="236.0"/><text class="muted" x="64.0" y="240.0" text-anchor="end">0</text><line class="grid" x1="70" y1="178.1" x2="600" y2="178.1"/><text class="muted" x="64.0" y="182.1" text-anchor="end">500</text><line class="grid" x1="70" y1="120.2" x2="600" y2="120.2"/><text class="muted" x="64.0" y="124.2" text-anchor="end">1 000</text><line class="grid" x1="70" y1="62.3" x2="600" y2="62.3"/><text class="muted" x="64.0" y="66.3" text-anchor="end">1 500</text><text class="muted" x="70.0" y="254.0" text-anchor="middle">0</text><text class="muted" x="158.3" y="254.0" text-anchor="middle">128</text><text class="muted" x="202.5" y="254.0" text-anchor="middle">192</text><text class="muted" x="246.7" y="254.0" text-anchor="middle">256</text><text class="muted" x="335.0" y="254.0" text-anchor="middle">384</text><text class="muted" x="379.2" y="254.0" text-anchor="middle">448</text><text class="muted" x="423.3" y="254.0" text-anchor="middle">512</text><text class="muted" x="511.7" y="254.0" text-anchor="middle">640</text><text class="muted" x="600.0" y="254.0" text-anchor="middle">768</text><line class="axis" x1="70" y1="236" x2="600" y2="236"/><line class="limit" x1="70" y1="117.4" x2="600" y2="117.4"/><text x="76.0" y="111.4" text-anchor="start">n_ctx 1 024</text><polyline class="line " points="70.0,152.4 158.3,131.2 202.5,120.9 246.7,110.8 335.0,89.9 379.2,79.9 423.3,69.7 511.7,48.3 600.0,28.0"/><circle class="dot" cx="70.0" cy="152.4" r="3"/><circle class="dot" cx="158.3" cy="131.2" r="3"/><circle class="dot" cx="202.5" cy="120.9" r="3"/><circle class="dot" cx="246.7" cy="110.8" r="3"/><circle class="dot" cx="335.0" cy="89.9" r="3"/><circle class="dot" cx="379.2" cy="79.9" r="3"/><circle class="dot" cx="423.3" cy="69.7" r="3"/><circle class="dot" cx="511.7" cy="48.3" r="3"/><circle class="dot" cx="600.0" cy="28.0" r="3"/><text x="606.0" y="32.0" text-anchor="start">polski</text><polyline class="line dashed" points="70.0,201.1 158.3,185.9 202.5,178.3 246.7,170.6 335.0,155.4 379.2,148.0 423.3,140.4 511.7,125.2 600.0,109.9"/><circle class="dot" cx="70.0" cy="201.1" r="3"/><circle class="dot" cx="158.3" cy="185.9" r="3"/><circle class="dot" cx="202.5" cy="178.3" r="3"/><circle class="dot" cx="246.7" cy="170.6" r="3"/><circle class="dot" cx="335.0" cy="155.4" r="3"/><circle class="dot" cx="379.2" cy="148.0" r="3"/><circle class="dot" cx="423.3" cy="140.4" r="3"/><circle class="dot" cx="511.7" cy="125.2" r="3"/><circle class="dot" cx="600.0" cy="109.9" r="3"/><text x="606.0" y="113.9" text-anchor="start">angielski</text><text class="muted" x="335.0" y="274.0" text-anchor="middle">okno zapisu (tokeny pico)</text><text class="muted" x="64.0" y="12.0" text-anchor="start">tokeny promptu</text></svg><figcaption>Rysunek 2. Tokeny całego promptu <code>pico-t</code> z najdłuższym filtrem (10 odpowiedzi) dla okna od 0 do 768 tokenów pico. Polski przekracza 1&#8239;024 już przy oknie 256. Źródło: M-2026-11-26 (33.7), tabela 2.</figcaption></figure>
 <p>Okno zapisu liczy się w tokenach pełnego pico, żeby zapisany wiersz był taki
@@ -88,8 +85,7 @@ który się nie mieści” znika. DEC-02 zostaje kontrolą przy aktywacji modelu
 </ol>
 <p><strong>Trade-off.</strong> Krótsze limity filtra kupują dłuższe okno posta. Przy
 dziesięciu odpowiedziach polskie pytanie skrócone do 170 znaków dawało okno
-256 tokenów zamiast 192 <span class="tag">zmierzone</span>. Przy pięciu
-odpowiedziach filtr jest krótszy, więc okno będzie większe niż 192, ale o ile,
+256 tokenów zamiast 192 <span class="tag">zmierzone</span>. Przy pięciu odpowiedziach filtr jest krótszy, więc okno będzie większe niż 192 <span class="tag">założenie</span>, ale o ile,
 pokaże dopiero powtórka 33.7 (pomiar na Macu, bez urządzenia).</p>
 
 <h2 id="optymalizacje">5. Co można zrobić z kontekstem</h2>
@@ -104,10 +100,7 @@ z modelem), skracanie stanu, żeby zmieścić pytanie (łamie REQ-RUNTIME-PROMPT
 <li><strong>Do zrobienia teraz:</strong> powtórka 33.7 przy pięciu odpowiedziach dla
 angielskiego i polskiego, z najdroższymi znakami zestawu.</li>
 <li><strong>Pomysły spoza architektury</strong> <span class="tag">pomysł</span>:
-zmierzyć <code>n_ctx</code> 1&#8239;536, które może zmieścić się w zapasie między
-125,5 a 138,9&#8239;MB; zmniejszyć limit odpowiedzi do 40 znaków, bo odpowiedzi
-to zwykle krótkie etykiety, a pięć polskich odpowiedzi po 60 znaków kosztuje
-do 255 tokenów.</li>
+zmierzyć <code>n_ctx</code> 1&#8239;536 (przy <code>n_ubatch</code> 128 szczyt wypadłby między 125,5 a 138,9&#8239;MB, przy 64 niżej); zmierzyć też wariant z krótszymi odpowiedziami. Sam wybór limitów pytania i odpowiedzi należy do Ciebie w karcie 026c (ADR-0053 pkt 4): pięć polskich odpowiedzi po 60 znaków kosztuje do 255 tokenów, więc limit 40 znaków oddałby postowi około 60 tokenów pico okna (wyliczone).</li>
 </ol>
 
 </main>

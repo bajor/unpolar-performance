@@ -23,7 +23,7 @@ dostają <code>pico-t</code>: te same wagi, ale ze słownikiem przyciętym z 248
 do 40&#8239;000 tokenów. Powód jest jeden: llama.cpp trzyma słownik w pamięci
 procesu, około 0,28&#8239;KB na token, a pełny słownik zająłby około 72&#8239;MB z naszych
 130&#8239;MB. Cena: tekst dzieli się na inne kawałki, więc te same pytania dają
-na iPhonie trochę inne prawdopodobieństwa niż na Macu.</p>
+na iPhonie wyraźnie inne prawdopodobieństwa niż na Macu: do 0,32 po polsku i 0,38 po angielsku.</p>
 </div>
 
 <h2 id="rodzina">1. Dlaczego pico, a nie inny model</h2>
@@ -85,9 +85,7 @@ Na Macu limit to 900&#8239;MB i mieści stock pico (811,8&#8239;MB).</p>
 <figure class="chart" id="model-file"><svg viewBox="0 0 700 262" role="img" aria-label="Plik modelu: pico-t 575,6 MB wobec limitu iOS 600 MB, wersja 100 tysięcy tokenów 643 MB; stock pico 811,8 MB wobec limitu Maca 900 MB."><defs><pattern id="c-model-file-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-model-file-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text class="title" x="20.0" y="20.0" text-anchor="start">iOS: plik pico-t (MB), zapas 24,4</text><rect class="track" x="20" y="50" width="660" height="22"/><rect class="used" fill="url(#c-model-file-hatch)" x="20" y="50" width="474.9" height="22"/><line class="mark" x1="550.5" y1="44" x2="550.5" y2="78"/><line class="limit" x1="515.0" y1="44" x2="515.0" y2="78"/><text class="muted" x="515.0" y="40.0" text-anchor="end">limit 600</text><text class="muted" x="550.5" y="40.0" text-anchor="start">100 tys. tokenów: 643</text><text class="muted" x="494.9" y="94.0" text-anchor="end">pico-t 575,6</text><text class="title" x="20.0" y="140.0" text-anchor="start">Mac: plik stock pico (MB), zapas około 88</text><rect class="track" x="20" y="170" width="660" height="22"/><rect class="used" fill="url(#c-model-file-hatch)" x="20" y="170" width="535.8" height="22"/><line class="limit" x1="614.0" y1="164" x2="614.0" y2="198"/><text class="muted" x="614.0" y="160.0" text-anchor="start">limit 900</text><text class="muted" x="555.8" y="214.0" text-anchor="end">pico 811,8</text><text class="muted" x="20.0" y="252.0" text-anchor="start">kreskowanie: zmierzone · gruba linia: limit lub budżet · przerywana: inne punkty odniesienia</text></svg><figcaption>Rysunek 3. Limity plików modeli; każdy pasek ma własną skalę. Źródło: M-2026-11-24, sekcja 29.3.</figcaption></figure>
 <p><strong>Punkt cięcia wynika z dwóch limitów naraz.</strong> Więcej tokenów to mniej
 rozdmuchany polski tekst (100&#8239;000 tokenów obniża mnożnik do 1,16), ale też
-większy plik i więcej pamięci: wersja ze 100&#8239;000 tokenów ma 643&#8239;MB pliku
-i 138,3&#8239;MB szczytu, obie wartości ponad limitami. Razem dają przedział
-40–60 tys. tokenów <span class="tag">zmierzone</span>.</p>
+większy plik i więcej pamięci: wersja ze 100&#8239;000 tokenów ma 643&#8239;MB pliku i 138,3&#8239;MB szczytu na Macu (iPada nie mierzono), obie wartości ponad limitami <span class="tag">zmierzone</span>. Sekcja 29.3 szacuje z tego przedział 40–60 tys. tokenów; zmierzono tylko 40 i 100 tys.</p>
 <p><strong>Po przekroczeniu.</strong> MODEL-01 (deklarowany rozmiar, pre-commit),
 MODEL-02 (bajty w zbudowanym produkcie) i MODEL-03 (<code>ArtifactValidation</code>
 odrzuca model przed aktywacją) zatrzymują build albo import.</p>
@@ -116,10 +114,8 @@ podstawie wyniku badania.</p>
 <code>pico-t</code>, słownik do liczenia okna zapisu zbudowany offline i mapowany
 (0,29–0,31&#8239;MB zamiast 68&#8239;MB w procesie aplikacji; w handlerze
 jeszcze niezmierzone).</li>
-<li><strong>Odrzucone:</strong> 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock
-pico na iOS (każdy iPhone zabity), Julia-1 na Core ML (nie jest modelem basal,
-eksperyment 33.16 nie ruszył).</li>
-<li><strong>Otwarte:</strong> destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
+<li><strong>Odrzucone:</strong> 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock pico na iOS (każdy przebieg na iPhonie zabity).</li>
+<li><strong>Otwarte:</strong> Julia-1 na Core ML, alternatywa dla iPhone'a i iPada, która nie jest modelem basal (33.16 czeka na Twoją decyzję); destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
 opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings
 <span class="tag">założenie</span>.</li>
 <li><strong>Pomysł spoza architektury</strong> <span class="tag">pomysł</span>: wybierać

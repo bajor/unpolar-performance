@@ -47,7 +47,7 @@ z polskimi znakami <span class="tag">zmierzone</span>
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>).</p>
 <div class="scroll"><table>
 <tr><th>Urządzenie</th><th class="num">p95 na post</th><th>Inne</th></tr>
-<tr><td>iPhone Air</td><td class="num">8,24&#8239;ms</td><td>p50 2,12&#8239;ms; najgorsze wywołanie 22,75&#8239;ms (pierwsze, polskie telefony)</td></tr>
+<tr><td>iPhone Air</td><td class="num">8,24&#8239;ms (wszystkie wywołania razem); najgorszy post 9,13&#8239;ms</td><td>p50 2,12&#8239;ms; najgorsze wywołanie 22,75&#8239;ms (pierwsze, polskie telefony)</td></tr>
 <tr><td>iPad Air M3</td><td class="num">2,27–10,39&#8239;ms</td><td>pierwsze wywołanie do 14,55&#8239;ms</td></tr>
 <tr><td>MacBook Air M4</td><td class="num">1,97–9,12&#8239;ms</td><td>jedno pierwsze wywołanie 57,90&#8239;ms</td></tr>
 </table></div>
@@ -81,8 +81,7 @@ w handlerze
 <li><strong>Do wyboru teraz:</strong> realny budżet (np. 12&#8239;ms) albo redakcja w tle po
 stuknięciu; timeout dłuższy niż najgorsze pierwsze wywołanie albo rozgrzanie
 detektora przy starcie rozszerzenia <span class="tag">pomysł</span>.</li>
-<li><strong>Odrzucone:</strong> rezygnacja z wykrywania telefonów (spełniłaby budżet, ale
-zostawiasz tę klasę), własny model albo Foundation Models do redakcji (za drogie),
+<li><strong>Odrzucone:</strong> rezygnacja z wykrywania telefonów (rekord 33.18 pisze, że spełniłaby budżet, ale ten sam rekord podaje, że skan kontrolny kosztuje około 1,2&#8239;ms nawet bez danych, a pusty post 2,1–2,3&#8239;ms, więc 1&#8239;ms i tak jest poza zasięgiem; zostawiasz tę klasę), własny model albo Foundation Models do redakcji (za drogie),
 pobieranie brakujących zasobów językowych (<code>requestAssets</code> zakazane przez
 lint).</li>
 <li><strong>Otwarte:</strong> framework DataDetection z iOS 26 zamiast
