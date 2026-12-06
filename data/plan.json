@@ -712,9 +712,9 @@
      "title": "Co widzi użytkownik",
      "a4": "O14: posty ocenione na czas, energia, budżet latencji.",
      "learn": "Apple Power Profiler i eksperyment 33.6 (tempo napływu postów przy przewijaniu).",
-     "do": "Karta O14: tempo napływu na X, odsetek postów ocenionych, zanim zniknęły z ekranu, 35 minut energii, Mac z trzema pytaniami; ustalasz budżet latencji przez kartę 079.",
+     "do": "Karta O14: tempo napływu na X, odsetek postów ocenionych w Twoich 5&#8239;s, zanim zniknęły z ekranu, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout i okno, 35 minut energii, Mac z trzema pytaniami.",
      "measure": "Przewidź, ile postów ucieka nieocenionych przy B0, a ile po optymalizacjach.",
-     "check": "Masz budżet latencji uzasadniony pomiarem przewijania, a nie intuicją.",
+     "check": "Wiesz z pomiaru przewijania, ile postów przepuszcza budżet 5&#8239;s z domyślnym timeoutem i oknem, i czy chcesz zmienić wartości domyślne.",
      "cards": [
       "O14",
       "079"

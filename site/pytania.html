@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-06 · architektura @ <code>555d3a9</code></span>
+  <span>stan na 2026-12-06 · architektura @ <code>50499f4</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -25,25 +25,28 @@
 <a href="raporty.html">Raporty</a>
 <a href="pytania.html" class="here">Pytania z review</a></nav>
 <main>
-<h1>Odpowiedzi na notatki z review z 2026-12-03</h1>
-<div class="meta">PDF „Architektura R1 i plan jej dostarczenia: decyzje, ścieżka krytyczna i niespójności”, 15 czerwonych notatek</div>
+<h1>Odpowiedzi na notatki z review</h1>
+<div class="meta">PDF „Architektura R1 i plan jej dostarczenia: decyzje, ścieżka krytyczna i niespójności” z 2026-12-03 (15 czerwonych notatek), pytania z 2026-12-05 i review odpowiedzi na iPadzie z 2026-12-06</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Na sześć pytań odpowiadam niżej, prosto i z odnośnikiem do strony, która
-rozwija temat. Dziewięć notatek było poleceniami: wszystkie trafiły do
+<p>Na pytania odpowiadam niżej, prosto i z odnośnikiem do strony, która
+rozwija temat. Notatki, które były poleceniami, trafiły do
 architektury
 (<a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>,
-commity z 2026-12-05) albo na tę stronę.</p>
+commity z 2026-12-05 i 2026-12-06) albo na tę stronę. Review z 2026-12-06
+przyniosło cztery decyzje (5&#8239;s na post, filtry bez synchronizacji, redakcja
+w tle w R2, tylko angielski i polski) i sześć pytań o pamięć i słownik.</p>
 </div>
 
-<h2 id="pytania">Pytania</h2>
+<h2 id="pytania">Pytania z 2026-12-03</h2>
 <ol class="points">
 <li id="q-079"><strong>Str. 1, „docelowa latencja dla karty 079”: co to?</strong> To górna
 granica czasu oceny jednego posta (p95), od której wydanie uznajemy za za wolne.
-Dziś nie ma wartości, bo pomiar mówi, ile coś trwa, a nie, ile wolno. Karta 079
-sprawdza wydajność na trzech urządzeniach i bez tej liczby nie ma z czym
-porównać wyniku, więc stoi.
+Do 2026-12-05 nie miała wartości, bo pomiar mówi, ile coś trwa, a nie, ile wolno.
+2026-12-06 ustaliłeś ją na 5&#8239;000&#8239;ms w długiej sesji; karta 079 już jej nie
+wylicza, tylko sprawdza na trzech urządzeniach <span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>).
 <a href="czas.html#cel-079">Więcej: Czas na element, punkt 3.</a></li>
 
 <li id="q-mmap"><strong>Str. 3, „zmapowane tylko do odczytu”: co to znaczy w tym
@@ -68,7 +71,7 @@ słownik to krótsza lista; przycięty tokenizer to to, że tekst dzieli się na
 mniejsze kawałki, bo części tokenów nie ma. Polski tekst potrzebuje przez to
 1,39–1,45 raza więcej tokenów, a odpowiedzi modelu na iPhonie przesuwają się
 względem Maca o maksymalnie 0,32 po polsku i 0,38 po angielsku.
-<a href="model.html#kalibracja">Więcej: Model, punkt 3.</a></li>
+<a href="model.html#kalibracja">Więcej: Model, punkt 6.</a></li>
 
 <li id="q-prosciej"><strong>Str. 5, „nie rozumiem, wyjaśnij prościej” (docelowa latencja
 i governor).</strong> Wyobraź sobie, że model jest kasjerem, a posty klientami.
@@ -78,7 +81,7 @@ każe obsługiwać tylko tych przy kasie, potem po jednym, a w końcu zamyka kas
 chwilę. Klient, którego nikt nie obsłużył, przechodzi bez kontroli, czyli post
 zostaje widoczny. Kierownik nigdy nie skraca pytania filtra ani nie czyta tylko
 połowy posta.
-<a href="czas.html#governor">Więcej: Czas na element, punkt 4.</a></li>
+<a href="czas.html#governor">Więcej: Czas na element, punkt 5.</a></li>
 
 <li id="q-redakcja"><strong>Str. 6, „nie rozumiem, wyjaśnij” (budżet redakcji, timeout,
 pozycja <code>redactor</code>).</strong> Budżet to czas, jaki może zająć usunięcie danych
@@ -86,19 +89,31 @@ osobowych z jednego posta (plan: 1&#8239;ms; zmierzone: 8,24&#8239;ms). Timeout 
 po której redakcja się poddaje i zapisuje oznaczenie bez tekstu, żeby nigdy nie
 zapisać czyjegoś telefonu (dziś tylko 20&#8239;ms w harnessie, a najgorsze wywołanie
 trwało 22,75&#8239;ms). <code>redactor</code> to 1&#8239;MB zarezerwowany na redakcję w budżecie
-130&#8239;MB; z name taggerem prawdopodobnie za mało. Wszystkie trzy liczby ustalasz
-w karcie 026c.
-Od 2026-12-06 redakcja czeka na R2 razem ze zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), więc strona Redakcja zniknęła.</li>
+130&#8239;MB; z name taggerem prawdopodobnie za mało.
+Od 2026-12-06 redakcja czeka na R2 razem ze zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), więc strona Redakcja zniknęła.
+Tego samego dnia wybrałeś dla R2 redakcję w tle: stuknięcie minusa od razu zapisuje
+oznaczenie bez tekstu, wstawia post do kolejki i wraca; kolejka w handlerze redaguje
+go trzema detektorami (finders) i dopisuje do oznaczenia wyłącznie zredagowany tekst.
+Budżet 1&#8239;ms przy stuknięciu przestaje obowiązywać. Gdy redakcja przekroczy timeout,
+zawiedzie, zostawi trafienie po ponownym skanie albo proces skończy się przed nią,
+oznaczenie zostaje bez tekstu, jak dotąd (fail closed); niezredagowany tekst istnieje
+tylko w pamięci, póki czeka w kolejce. Granicę kolejki, timeout i pozycję <code>redactor</code> ustali powtórka
+33.18 z trzema detektorami, gdy R2 zaplanuje zbieranie
+<span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0046-redact-handles-and-names.md">ADR-0046</a>, poprawka z 2026-12-06;
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/31-privacy-consent-and-legal-notices.md">31.2</a>, krok 3).</li>
 </ol>
 
 <h2 id="pytania-2026-12-05">Pytania z 2026-12-05</h2>
 <ol class="points">
 <li id="q-mac"><strong>Czy na macOS możemy sobie pozwolić na więcej niż jedno pytanie na post,
 czy lepiej zostać przy jednym filtrze na stronę?</strong> Decyzja z 2026-12-05: na Macu filtr
-domeny może mieć do trzech pytań, na iPhonie i iPadzie jedno. Przez iCloud
-synchronizuje się tylko pierwsze pytanie; drugie i trzecie zostają na tym Macu
+domeny może mieć do trzech pytań, na iPhonie i iPadzie jedno
 <span class="tag">decyzja</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0045-one-filter-per-domain.md">ADR-0045</a>, decyzje 8–10).
+Od 2026-12-06 filtry w ogóle się nie synchronizują, więc wszystkie trzy pytania są
+częścią filtra tego Maca
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>).
 <ul>
 <li><strong>Pamięć się nie zmienia.</strong> Każde pytanie dostaje kopię stanu posta w tej
 samej drugiej sekwencji, więc kolejne pytania nie podnoszą szczytu: na iPhonie 1, 5,
@@ -112,16 +127,16 @@ M4 każde pytanie kosztuje 167–179&#8239;ms <span class="tag">zmierzone</span>
 więc post 256 tokenów z jednym pytaniem to około 0,6&#8239;s, a z trzema około
 0,95&#8239;s (wyliczone). Na iPhonie dodatkowe pytanie to około 260&#8239;ms przy
 1,34&#8239;s na post z jednym, dlatego tam zostaje jedno.</li>
-<li><strong>Dlaczego synchronizowane jest tylko pierwsze.</strong> iPhone i iPad pytają tylko
-o pierwsze, więc pozostałe w iCloud byłyby filtrami, których te urządzenia nie
-używają. Przeniesienie innego pytania na pierwsze miejsce na Macu synchronizuje to
-pytanie zamiast poprzedniego.</li>
-<li><strong>Ikona „i” mówi to w aplikacji.</strong> Na iPhonie i iPadzie: dlaczego jedno pytanie
-i że Mac może mieć trzy, z których tu działa tylko pierwsze. Na Macu: że można mieć
-do trzech, że każde kolejne spowalnia filtrowanie o około 170&#8239;ms na post i że
-tylko pierwsze trafia przez iCloud na iPhone'a i iPada
+<li><strong>Nic nie trafia przez iCloud na inne urządzenie.</strong> Do 2026-12-06 przez iCloud
+miało iść tylko pierwsze pytanie. Na Twoją prośbę z review architektura to zmieniła:
+Mac i iPhone uruchamiają modele z różnymi słownikami, więc ten sam filtr z tym
+samym progiem przyciemniałby na nich różne posty. Filtr dla domeny piszesz na
+każdym urządzeniu osobno (<a href="model.html#mac-iphone">Model, punkt 7</a>).</li>
+<li><strong>Ikona „i” mówi to w aplikacji.</strong> Na iPhonie i iPadzie: że jedno pytanie
+trzyma krótko czas oczekiwania każdego posta. Na Macu: że można mieć do trzech
+i że każde kolejne dokłada około 170&#8239;ms na post
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/074-filter-editor-and-try-it.md">karta 074</a>,
-scenariusz B13).</li>
+ADR-0056).</li>
 </ul></li>
 <li id="q-licznik"><strong>Licznik znaków z ikoną (i).</strong> Dopisane do architektury
 jako Twoje wymaganie: pod pytaniem i każdą odpowiedzią edytor pokazuje, ile znaków
@@ -133,11 +148,75 @@ kosztują więcej
 scenariusz B12, sekcja 2.0, FILTER-01).</li>
 </ol>
 
-<h2 id="polecenia">Polecenia i co z nimi zrobiłem</h2>
+<h2 id="review-2026-12-06">Review z 2026-12-06: decyzje</h2>
+<div class="scroll"><table>
+<tr><th>Notatka</th><th>Co zmieniło się w architekturze</th><th>Gdzie tu</th></tr>
+<tr><td>Cel 5&#8239;s na post, timeout 5&#8239;s, tylko N najnowszych postów (najwyżej 10), cache LRU sprawdzany najpierw, ustawienia z limitami; wyjaśnienie latencji ma się znaleźć w tym repozytorium</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, sekcja 29.9.1, karty 040, 072a, 075 i 079</td><td><a href="czas.html#cel-079">Czas, punkt 3</a> i <a href="czas.html#czekanie">punkt 4</a></td></tr>
+<tr><td>„nie synchronizujmy filtrów przez iCloud. Dodaj jako ADR”</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>; Mac trzyma od jednego do trzech pytań w swoim filtrze</td><td><a href="model.html#mac-iphone">Model, punkt 7</a></td></tr>
+<tr><td>„W R2 – redagowane w tle – queue, zapis już zredagowanego”</td><td>poprawka <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0046-redact-handles-and-names.md">ADR-0046</a>, sekcja 31.2 krok 3, karta 026c</td><td><a href="#q-redakcja">wyżej, str. 6</a></td></tr>
+<tr><td>Powiedzieć wprost, że R1 obsługuje tylko angielski i polski</td><td>sekcja 2.0</td><td><a href="model.html#jezyki">Model, punkt 4</a>, <a href="kontekst.html#decyzja">Kontekst, punkt 4</a></td></tr>
+<tr><td>Wyjaśnić słownik w tym repozytorium</td><td>bez zmian; fakty z 8.10, 29.2, 29.3 i ADR-0053</td><td><a href="model.html#slownik">Model, punkty 2–7</a></td></tr>
+</table></div>
+
+<h2 id="pytania-2026-12-06">Pytania z 2026-12-06</h2>
+<ol class="points">
+<li id="q-strony"><strong>Co znaczy, że mmap czyta „tylko niektóre strony modelu”?</strong>
+Plik jest podzielony na strony; system czyta stronę z dysku dopiero wtedy, gdy model
+jej dotknie, więc w danej chwili w pamięci są tylko strony już użyte. Ocena posta
+przechodzi przez wszystkie warstwy, więc po pierwszym poście użyte są praktycznie
+wszystkie strony wag <span class="tag">założenie</span>, a i tak kosztują
+0,39–0,48&#8239;MB limitu, bo to czyste strony systemu <span class="tag">zmierzone</span>.
+<a href="pamiec.html#strony">Więcej: Pamięć, punkt 5.</a></li>
+
+<li id="q-wiekszy"><strong>Skoro model nie zajmuje pamięci procesu, czy iOS uruchomi większy
+model?</strong> Nie. Limit pliku 600&#8239;MB wyklucza większy model wprost. Do tego
+z modelem rosną pozycje, które procesowi liczą się do limitu: stan rekurencyjny,
+KV cache, bufory obliczeń i słownik; z 115,8&#8239;MB silnika tylko 1,0&#8239;MB to
+zmapowane wagi <span class="tag">zmierzone</span>. Rośnie też czas każdego posta,
+a budżet to 5&#8239;s. Stock pico, te same warstwy z pełnym słownikiem, nie zmieścił
+się w 130&#8239;MB w żadnej konfiguracji.
+<a href="model.html#wiekszy-model">Więcej: Model, punkt 8.</a></li>
+
+<li id="q-repacking"><strong>Co to jest repacking i co tracimy, odmawiając go?</strong>
+llama.cpp przepisuje wagi do własnego bufora w innym układzie, więc wychodzą poza
+mapowanie i liczą się do limitu. Na Macu zastąpiło to 506&#8239;MiB zmapowanych wag
+kopią 761,88&#8239;MiB, a footprint po załadowaniu wzrósł ze 177 do 977&#8239;MB
+<span class="tag">zmierzone</span>. Zmierzonej straty z odmowy nie ma, bo prefill
+był wtedy około 10 razy wolniejszy. Tracimy drogę: optymalizacja nie może użyć jądra,
+które wymaga przepakowanych wag <span class="tag">decyzja</span>.
+<a href="pamiec.html#przepakowanie">Więcej: Pamięć, punkt 5.</a></li>
+
+<li id="q-stan-kv"><strong>Co to jest stan rekurencyjny, słownik i KV cache i jak
+zmniejszyć KV cache i stan?</strong> pico ma 18 warstw Gated DeltaNet i 6 warstw
+attention. Stan rekurencyjny to streszczenie przeczytanego tekstu w każdej warstwie
+Gated DeltaNet, stałego rozmiaru (40,4&#8239;MB dla dwóch sekwencji). KV cache to
+klucze i wartości każdego tokenu w 6 warstwach attention (12,6&#8239;MB przy
+<code>n_ctx</code> 1&#8239;024). Słownik to lista tokenów modelu (14,7&#8239;MB)
+<span class="tag">zmierzone</span>. Zmniejszyć je może niższa precyzja (stan w F16,
+KV cache w 8 bitach; karta O11 zmierzy, czy odczyty zostają w 0,01), mniejszy
+kontekst albo mniejszy model.
+<a href="pamiec.html#stan-kv">Więcej: Pamięć, punkt 7.</a></li>
+
+<li id="q-rozmiar"><strong>Jak dobiera się rozmiar słownika?</strong> Dwoma limitami iOS
+naraz: 130&#8239;MB szczytu i 600&#8239;MB pliku. 40&#8239;000 tokenów mieści się w obu;
+100&#8239;000 dawało plik 643,1&#8239;MB i szczyt 138,3&#8239;MB, ponad obydwoma
+<span class="tag">zmierzone</span>. Między nimi nic nie zmierzono.
+<a href="model.html#rozmiar">Więcej: Model, punkt 5.</a></li>
+
+<li id="q-gorszy"><strong>Czy przycięcie pogarsza model?</strong> Na tych samych kawałkach
+<code>pico-t</code> liczy bit w bit to samo co pico. Prawdziwy tekst dzieli się jednak
+inaczej, więc prawdopodobieństwa przesuwają się o maksymalnie 0,320 po polsku
+i 0,384 po angielsku <span class="tag">zmierzone</span>. To znaczy „inaczej”, nie
+udowodnione „gorzej”: jakości wobec etykiet R1 nie mierzy, bo trening i pomiar
+czekają na R2.
+<a href="model.html#kalibracja">Więcej: Model, punkt 6.</a></li>
+</ol>
+
+<h2 id="polecenia">Polecenia z 2026-12-03 i co z nimi zrobiłem</h2>
 <div class="scroll"><table>
 <tr><th>Str.</th><th>Notatka</th><th>Co zrobiłem</th></tr>
 <tr><td>2, 11</td><td>„to dodaj je” / „dodaj”: brak wiersza <code>unpolar-dss</code> w liście repozytoriów</td><td>Wiersz dodany w sekcji 5.1; po usunięciu repo tego samego dnia zastąpił go wiersz <code>unpolar-performance</code> z raportami</td></tr>
-<tr><td>3, 11</td><td>„nie odrzucamy destylacji; może destylacja z większych modeli w OSS”</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>; sekcje 18 i 33.3 (<a href="model.html#destylacja">Model, punkt 5</a>)</td></tr>
+<tr><td>3, 11</td><td>„nie odrzucamy destylacji; może destylacja z większych modeli w OSS”</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>; sekcje 18 i 33.3 (<a href="model.html#destylacja">Model, punkt 9</a>)</td></tr>
 <tr><td>4, 5</td><td>„dodaj to już teraz do repo dss, wszystkie ograniczenia”; „wszystkie takie rzeczy dawaj na GitHuba”</td><td>Ta strona: wyjaśnienia limitów oraz <a href="raporty.html">raporty wydajności</a>, które po usunięciu <code>unpolar-dss</code> 2026-12-05 lądują tutaj (bramka PERF-12, karty P01a, P03c, 066g i 066h)</td></tr>
 <tr><td>5</td><td>„zmień na angielski i polski”</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>; sekcja 2.0 zmieniona</td></tr>
 <tr><td>5</td><td>„narzuć limity długości pytań i odpowiedzi; pozwól tylko pytania po angielsku i polsku”; „limit na ilość znaków w filtrze”</td><td>ADR-0053: zestaw znaków, limity w znakach, okno pod polski; sekcje 7, 20 (FILTER-01), 30.5, 33.7, karta 026c (<a href="kontekst.html#decyzja">Kontekst, punkt 4</a>)</td></tr>

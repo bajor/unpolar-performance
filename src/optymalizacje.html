@@ -42,7 +42,8 @@ zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/do
 <tr><th>Dźwignia</th><th>Zysk</th><th>Koszt albo ryzyko</th><th>Stan</th></tr>
 <tr><td>Filtry tylko po angielsku i polsku, limity w znakach</td><td>dozwolony filtr zawsze się mieści</td><td>brak filtrów w innych pismach i z emoji</td><td>przyjęte (ADR-0053)</td></tr>
 <tr><td>Jeden filtr na domenę, do pięciu odpowiedzi</td><td>jedno pytanie na post na iPhonie i iPadzie</td><td>jeden filtr musi wystarczyć na domenę</td><td>przyjęte (ADR-0045, ADR-0042)</td></tr>
-<tr><td>Do trzech pytań na Macu, synchronizowane tylko pierwsze</td><td>trzy pytania na post na Macu</td><td>167–179&#8239;ms więcej na post za każde dodatkowe pytanie; dwa ostatnie nie trafiają na iPhone'a</td><td>przyjęte 2026-12-05 (ADR-0045)</td></tr>
+<tr><td>Do trzech pytań na Macu</td><td>trzy pytania na post na Macu</td><td>167–179&#8239;ms więcej na post za każde dodatkowe pytanie</td><td>przyjęte 2026-12-05 (ADR-0045)</td></tr>
+<tr><td>Filtry bez synchronizacji, każde urządzenie ma własne</td><td>filtr próbujesz wobec modelu, który go uruchamia</td><td>filtr dla domeny piszesz na każdym urządzeniu osobno</td><td>przyjęte 2026-12-06 (<a href="model.html#mac-iphone">ADR-0056</a>)</td></tr>
 <tr><td>Powtórka 33.7 przy pięciu odpowiedziach</td><td>prawdziwe okno dla polskiego, pewnie większe niż 192</td><td>pomiar na Macu, bez urządzenia</td><td>do zrobienia</td></tr>
 <tr><td>Limit odpowiedzi 40 zamiast 60 znaków</td><td>do około 85 tokenów <code>pico-t</code> promptu więcej na post po polsku, czyli około 60 tokenów pico okna (wyliczone)</td><td>krótsze etykiety odpowiedzi</td><td>do wyboru (026c, ADR-0053 pkt 4)</td></tr>
 </table></div>
@@ -51,7 +52,8 @@ zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/do
 <div class="scroll"><table>
 <tr><th>Dźwignia</th><th>Zysk</th><th>Koszt albo ryzyko</th><th>Stan</th></tr>
 <tr><td>Accelerate BLAS</td><td>1,9–2,8× szybciej</td><td>około 27&#8239;MB w czasie dekodowania</td><td>przyjęte</td></tr>
-<tr><td>Cache prawdopodobieństw na pytanie</td><td>zmiana progu bez ponownej inferencji</td><td>pamięć cache 2&#8239;MB</td><td>przyjęte</td></tr>
+<tr><td>Cache prawdopodobieństw LRU, sprawdzany przed dekodowaniem</td><td>powrót do posta i zmiana progu bez ponownej inferencji</td><td>2&#8239;000 wpisów domyślnie (100–10&#8239;000), nigdy ponad 2,0&#8239;MB; około 200&#8239;B na wpis to założenie</td><td>przyjęte (ADR-0057)</td></tr>
+<tr><td>Timeout 5&#8239;s i okno 10 najnowszych postów</td><td>post nie czeka dłużej niż timeout, model nie liczy postów, które już minęły</td><td>przy szybkim przewijaniu więcej postów zostaje bez decyzji, czyli widocznych</td><td>przyjęte 2026-12-06 (<a href="czas.html#czekanie">ADR-0057</a>)</td></tr>
 <tr><td><code>n_ubatch</code> 128</td><td>5,4% przy jednym pytaniu (iPhone i iPad), 13% przy dziesięciu</td><td>8,7&#8239;MB; zostaje 2,32&#8239;MB</td><td>do wyboru; karta O10</td></tr>
 <tr><td>Metal na Macu</td><td>1,5× w próbie</td><td>74–76&#8239;MB; karta 078 sprawdza w handlerze</td><td>przyjęte; Twój wybór tylko, jeśli 078 nie przejdzie</td></tr>
 <tr><td>Własny pomiar przepustowości zamiast czekania na <code>thermalState</code></td><td>reakcja po minutach, nie po pół godzinie</td><td>dodatkowa logika w governorze</td><td>do wyboru (rekord 33.8)</td></tr>

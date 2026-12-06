@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-06 · architektura @ <code>555d3a9</code></span>
+  <span>stan na 2026-12-06 · architektura @ <code>50499f4</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -37,7 +37,9 @@ więc dawne „okno zapisu” to dziś okno stanu: najwięcej tekstu posta, któ
 model; DecisionKit przycina post tokenizerem samego modelu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>). Najwięcej miejsca nie zabiera post, tylko filtr: najdłuższy filtr zmierzony 2026-11-26 (pytanie 300 znaków i dziesięć odpowiedzi) kosztuje po polsku 722 tokeny razem z szablonem. Dlatego dla polskiego zostaje okno 192 tokenów, a dla
 angielskiego 640. Filtry po ukraińsku, chińsku albo z emoji nie mieszczą się
 wcale. Od 2026-12-05 filtry pisze się tylko po angielsku i polsku, a ich limity
-liczą znaki <span class="tag">decyzja</span>.</p>
+liczą znaki, a od 2026-12-06 architektura mówi wprost: R1 obsługuje tylko angielski
+i polski <span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/02-product-business-architecture.md">sekcja 2.0</a>).</p>
 </div>
 
 <figure class="chart" id="context-split"><svg viewBox="0 0 700 194" role="img" aria-label="Kontekst 1 024 tokenów: po polsku filtr z szablonem 722 i post 272, razem 994; po angielsku filtr 301 i post 656, razem 957."><defs><pattern id="c-context-split-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-context-split-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text class="title" x="20.0" y="20.0" text-anchor="start">polski, okno 192 tokeny pico: 994 tokenów</text><rect class="seg0" fill="url(#c-context-split-hatch)" x="20.0" y="28" width="433.2" height="22"/><text class="muted" x="236.6" y="66.0" text-anchor="middle">filtr i szablon 722</text><rect class="seg1" x="453.2" y="28" width="163.2" height="22"/><text class="muted" x="534.8" y="66.0" text-anchor="middle">post 272</text><text class="title" x="20.0" y="96.0" text-anchor="start">angielski, okno 640 tokenów pico: 957 tokenów</text><rect class="seg0" fill="url(#c-context-split-hatch)" x="20.0" y="104" width="180.6" height="22"/><text class="muted" x="110.3" y="142.0" text-anchor="middle">filtr 301</text><rect class="seg1" x="200.6" y="104" width="393.6" height="22"/><text class="muted" x="397.4" y="142.0" text-anchor="middle">post 656</text><line class="limit" x1="634.4" y1="14" x2="634.4" y2="152"/><text class="muted" x="634.4" y="166.0" text-anchor="end">n_ctx 1 024</text><text class="muted" x="20.0" y="186.0" text-anchor="start">kreskowanie: filtr z szablonem · biały: tekst posta w oknie zapisu</text></svg><figcaption>Rysunek 1. Podział kontekstu przy najdłuższym filtrze z 2026-11-26 (pytanie 300 znaków, 10 odpowiedzi po 60) i największym oknie, które się mieści. Tokeny <code>pico-t</code>. Źródło: M-2026-11-26 (33.7).</figcaption></figure>
@@ -80,8 +82,11 @@ i licz limit w znakach. Zapisałem to w
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>
 <span class="tag">decyzja</span>:</p>
 <ol class="points">
-<li><strong>R1 jest robione pod angielski i polski</strong>, a każdy limit zależny od
-języka liczy się dla polskiego, bo jest droższy.</li>
+<li><strong>R1 obsługuje tylko angielski i polski</strong>, a każdy limit zależny od
+języka liczy się dla polskiego, bo jest droższy. Od 2026-12-06 sekcja 2.0 mówi to
+wprost: filtry, limity, przycięcie słownika i pomiary są zrobione pod te dwa języki
+i pod żaden inny; posty w innych językach nie są blokowane, ale nie są obsługiwane
+(<a href="model.html#jezyki">Model, punkt 4</a>).</li>
 <li><strong>Filtr składa się tylko ze znaków z ustalonego zestawu:</strong> litery
 A–Z i a–z, polskie ą ć ę ł ń ó ś ź ż (też wielkie), cyfry, spacja
 i interpunkcja <code>. , : ; ! ? ( ) " ' - / &amp; % + = @ #</code>. Aplikacja nie

@@ -11,7 +11,9 @@ więc dawne „okno zapisu” to dziś okno stanu: najwięcej tekstu posta, któ
 model; DecisionKit przycina post tokenizerem samego modelu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>). Najwięcej miejsca nie zabiera post, tylko filtr: najdłuższy filtr zmierzony 2026-11-26 (pytanie 300 znaków i dziesięć odpowiedzi) kosztuje po polsku 722 tokeny razem z szablonem. Dlatego dla polskiego zostaje okno 192 tokenów, a dla
 angielskiego 640. Filtry po ukraińsku, chińsku albo z emoji nie mieszczą się
 wcale. Od 2026-12-05 filtry pisze się tylko po angielsku i polsku, a ich limity
-liczą znaki <span class="tag">decyzja</span>.</p>
+liczą znaki, a od 2026-12-06 architektura mówi wprost: R1 obsługuje tylko angielski
+i polski <span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/02-product-business-architecture.md">sekcja 2.0</a>).</p>
 </div>
 
 <!-- chart:context-split -->
@@ -54,8 +56,11 @@ i licz limit w znakach. Zapisałem to w
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>
 <span class="tag">decyzja</span>:</p>
 <ol class="points">
-<li><strong>R1 jest robione pod angielski i polski</strong>, a każdy limit zależny od
-języka liczy się dla polskiego, bo jest droższy.</li>
+<li><strong>R1 obsługuje tylko angielski i polski</strong>, a każdy limit zależny od
+języka liczy się dla polskiego, bo jest droższy. Od 2026-12-06 sekcja 2.0 mówi to
+wprost: filtry, limity, przycięcie słownika i pomiary są zrobione pod te dwa języki
+i pod żaden inny; posty w innych językach nie są blokowane, ale nie są obsługiwane
+(<a href="model.html#jezyki">Model, punkt 4</a>).</li>
 <li><strong>Filtr składa się tylko ze znaków z ustalonego zestawu:</strong> litery
 A–Z i a–z, polskie ą ć ę ł ń ó ś ź ż (też wielkie), cyfry, spacja
 i interpunkcja <code>. , : ; ! ? ( ) " ' - / &amp; % + = @ #</code>. Aplikacja nie

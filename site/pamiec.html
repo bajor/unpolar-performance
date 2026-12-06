@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-06 · architektura @ <code>555d3a9</code></span>
+  <span>stan na 2026-12-06 · architektura @ <code>50499f4</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -121,7 +121,8 @@ pozycja <code>redactor</code> (1,0&#8239;MB) zniknęła 2026-12-06 razem ze zbie
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.4</a>).</p>
 <figure class="chart" id="ios-ledger"><svg viewBox="0 0 700 306" role="img" aria-label="Ledger pamięci iOS: stan rekurencyjny 40,4 MB, BLAS 26,9, słownik 14,7, KV cache 12,6, narzut alokatora 10,0, bufor obliczeń 9,9, produkt 6,0, wagi 1,0, logity 0,3; suma 121,8 z 130 MB."><defs><pattern id="c-ios-ledger-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-ios-ledger-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">Stan rekurencyjny, 2 sekwencje</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="10" width="287.3" height="16"/><text class="muted" x="573.3" y="22.0" text-anchor="start">40,4 MB</text><text x="20.0" y="50.0" text-anchor="start">Bufor BLAS w dekodowaniu</text><rect class="seg3" fill="url(#c-ios-ledger-dots)" x="280" y="38" width="191.3" height="16"/><text class="muted" x="477.3" y="50.0" text-anchor="start">26,9 MB, chwilowy</text><text x="20.0" y="78.0" text-anchor="start">Słownik, 40 000 tokenów</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="66" width="104.5" height="16"/><text class="muted" x="390.5" y="78.0" text-anchor="start">14,7 MB</text><text x="20.0" y="106.0" text-anchor="start">KV cache, n_ctx 1 024</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="94" width="89.6" height="16"/><text class="muted" x="375.6" y="106.0" text-anchor="start">12,6 MB</text><text x="20.0" y="134.0" text-anchor="start">Narzut alokatora</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="122" width="71.1" height="16"/><text class="muted" x="357.1" y="134.0" text-anchor="start">10,0 MB</text><text x="20.0" y="162.0" text-anchor="start">Bufor obliczeń, n_ubatch 64</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="150" width="70.4" height="16"/><text class="muted" x="356.4" y="162.0" text-anchor="start">9,9 MB</text><text x="20.0" y="190.0" text-anchor="start">Produkt: handler i cache wyników</text><rect class="seg2" x="280" y="178" width="42.7" height="16"/><text class="muted" x="328.7" y="190.0" text-anchor="start">4,0 + 2,0 MB</text><text x="20.0" y="218.0" text-anchor="start">Wagi zmapowane (plik 575,6 MB)</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="206" width="7.1" height="16"/><text class="muted" x="293.1" y="218.0" text-anchor="start">1,0 MB</text><text x="20.0" y="246.0" text-anchor="start">Logity, 2 wiersze</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="234" width="2.1" height="16"/><text class="muted" x="288.1" y="246.0" text-anchor="start">0,3 MB</text><text class="muted" x="20.0" y="298.0" text-anchor="start">kreskowanie: silnik, stałe · kropki: silnik, tylko w czasie dekodowania · szare: produkt</text></svg><figcaption>Rysunek 3. Ledger profilu <code>ios-decision</code>: <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma 121,8 z 130&#8239;MB. Źródło: decision-profiles i memory-ledger (przykłady w docs/specs), pomiary M-2026-11-24.</figcaption></figure>
 <p><strong>Co z tego wynika.</strong> Największa pozycja to stan rekurencyjny dwóch
-sekwencji (40,4&#8239;MB), którego nie zmniejszy żadne ustawienie, tylko inny model.
+sekwencji (40,4&#8239;MB), którego nie zmniejszy żadne ustawienie rozmiaru; mniejszy może być
+tylko w niższej precyzji (karta O11, hipoteza) albo w innym modelu (<a href="#stan-kv">punkt 7</a>).
 Druga to bufor BLAS w czasie dekodowania (26,9&#8239;MB), cena za 1,9–2,8× szybkości.
 Słownik po przycięciu to 14,7&#8239;MB. W ledgerze nie ma jeszcze różnicy między
 handlerem a procesem aplikacji (karta O04). Tokenizer do okna zapisu i name tagger
@@ -140,12 +141,45 @@ systemu. Strona czysta, czyli nigdy niezapisana, nie wlicza się do
 footprintu, a kopia wag na stercie kosztuje ich pełny rozmiar
 <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29</a>).</p>
-<p><strong>Jak łatwo to zepsuć.</strong> Domyślne <code>use_extra_bufts</code>
-w llama.cpp przepakowuje wagi poza mapowanie i robi z nich brudne strony: po
-załadowaniu <code>pico-t</code> footprint wyniósł 590&#8239;MB zamiast 17,6&#8239;MB.
-Na Macu przepakowanie podniosło szczyt z 248 do 1&#8239;009&#8239;MB, a prefill był
-około 10 razy wolniejszy <span class="tag">zmierzone</span>. Dlatego PERF-08
-przyjmuje tylko <code>LLAMA_LOAD_MODE_MMAP</code> z <code>use_extra_bufts = false</code>.</p>
+<p id="strony"><strong>Co znaczy „czyta tylko niektóre strony modelu”.</strong> Plik
+jest podzielony na strony pamięci. Zaraz po zmapowaniu w pamięci nie ma żadnej
+z nich: system czyta stronę z dysku dopiero wtedy, gdy model jej dotknie, i trzyma
+ją w page cache. W danej chwili w pamięci są więc tylko strony, których model już
+użył, a nie cały plik. Nie znaczy to, że model używa tylko części siebie: ocena
+posta przechodzi przez wszystkie 24 warstwy
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.1</a>),
+więc po pierwszym poście dotknięte są praktycznie wszystkie strony wag warstw
+<span class="tag">założenie</span>. I tak nie liczą się do limitu: pomiar dotknął
+każdej strony pliku pico i kosztował 0,39–0,48&#8239;MB <span class="tag">zmierzone</span>.
+Czyste strony system może pod presją pamięci zwolnić i przeczytać ponownie z dysku;
+jak zachowują się pod ostrzeżeniem o pamięci, nikt nie zmierzył
+<span class="tag">założenie</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.3</a>).</p>
+<p id="przepakowanie"><strong>Przepakowanie wag (repacking): co to jest.</strong>
+llama.cpp może przy ładowaniu przepisać wagi do własnego bufora (extra buffer type,
+w logu <code>CPU_REPACK</code>) w innym układzie bloków; włącza to domyślne
+<code>use_extra_bufts</code>. Kopia wychodzi poza mapowanie i staje się brudną
+pamięcią procesu. Na Macu z pico przepakowanie zastąpiło 506&#8239;MiB zmapowanych wag
+kopią 761,88&#8239;MiB: footprint po załadowaniu wzrósł ze 177 do 977&#8239;MB, szczyt
+z 248 do 1&#8239;009–1&#8239;165&#8239;MB, a prefill 256 tokenów trwał 3,37–3,44&#8239;s zamiast
+345–358&#8239;ms, około 10 razy dłużej <span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-11-extension-model-load/index.md">M-2026-11-11</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.4</a>).
+Z <code>pico-t</code> domyślne ustawienie dało 590&#8239;MB po załadowaniu zamiast
+17,6&#8239;MB, ponad trzy razy więcej niż cały limit kernela na iOS
+<span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-26-section-33-harness/index.md">harness sekcji 33</a>).
+Dlatego PERF-08 przyjmuje tylko <code>LLAMA_LOAD_MODE_MMAP</code> z <code>use_extra_bufts = false</code>
+<span class="tag">decyzja</span>.</p>
+<p><strong>Co kosztuje odmowa.</strong> W jedynym pomiarze nic: przepakowanie było
+wolniejsze, nie szybsze. Po co llama.cpp przepakowuje, architektura nie opisuje;
+zwykle chodzi o układ wygodniejszy dla jąder mnożenia na CPU
+<span class="tag">założenie</span>. Ceną odmowy jest zamknięta droga: program
+optymalizacji wyklucza układy przepakowane i każdą kopię wag, więc szybsze mnożenie
+(na przykład iloczyn int8 z karty O07) musi działać na wagach Q8_0 w układzie
+z pliku <span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.1</a>).
+Jądro, które wymaga przepakowania, odpada, nawet gdyby na iPhonie było szybsze.</p>
 
 <h2 id="metal">6. Metal na iOS: 74–76&#8239;MB za nic</h2>
 <p>Backend Metal w llama.cpp dolicza 74–76&#8239;MB footprintu nawet przy
@@ -161,7 +195,45 @@ symbolu Metal. Na Macu Metal zostaje, bo 730&#8239;MB go mieści i dał
 1,5× szybkość, ale karta 078 zatrzymuje wydanie Maca, jeśli w handlerze nie
 okaże się szybszy od CPU.</p>
 
-<h2 id="ksztalt">7. Kontekst i mikro-batch kosztują pamięć</h2>
+<h2 id="ksztalt">7. Stan rekurencyjny, KV cache, kontekst i mikro-batch</h2>
+<p id="stan-kv"><strong>Co to jest stan rekurencyjny, a co KV cache.</strong> pico ma
+24 warstwy: 18 to Gated DeltaNet, 6 to attention
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.1</a>).
+Warstwa Gated DeltaNet czyta tekst token po tokenie i streszcza wszystko, co
+przeczytała, w macierzy stałego rozmiaru: to stan rekurencyjny. Nie rośnie
+z długością posta, ale jest duży: 19,27&#8239;MiB na sekwencję, trzymany w F32.
+Warstwa attention pamięta za to każdy przeczytany token osobno, jako jego klucz
+i wartość (key, value), żeby móc spojrzeć wstecz na dowolny z nich: to KV cache.
+Rośnie z liczbą tokenów, na które zarezerwowano miejsce (<code>n_ctx</code>).
+Sekwencja to jeden tekst w pamięci modelu; handler trzyma dwie: stan posta i jego
+kopię, od której startuje pytanie. W ledgerze iOS dla dwóch sekwencji przy
+<code>n_ctx</code> 1&#8239;024 stan rekurencyjny to 40,4&#8239;MB (38,5&#8239;MiB), a KV cache
+12,6&#8239;MB (12&#8239;MiB) <span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.2, 29.4</a>).
+Trzecia duża pozycja, słownik, jest opisana na stronie
+<a href="model.html#slownik">Model, punkt 2</a>.</p>
+<p><strong>Jak można je zmniejszyć.</strong></p>
+<ol class="points">
+<li><strong>Niższa precyzja.</strong> Stan w F16 zamiast F32 i KV cache w 8 bitach
+(<code>q8_0</code> przez <code>type_k</code> i <code>type_v</code>). To trop 5 programu
+optymalizacji i karta O11 (tydzień T15, od 2027-03-15): zmierzy, ile MB to zwalnia
+i czy odczyty zostają w 0,01 od niezmienionego silnika (MODEL-05). Niższa precyzja
+przesuwa odczyty, a budżet jest mały: dla porównania różnica Mac–iOS to już
+0,009675 <span class="tag">założenie</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.5</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/optimization-delivery/tasks/O11-state-precision.md">O11</a>).</li>
+<li><strong>Mniejszy kontekst.</strong> KV cache rośnie z <code>n_ctx</code> (12&#8239;MiB przy
+1&#8239;024, 24&#8239;MiB przy 2&#8239;048), ale 1&#8239;024 musi zmieścić najdłuższy prompt
+(<a href="kontekst.html#dlaczego-1024">Kontekst, punkt 1</a>), więc tu nie ma zapasu.</li>
+<li><strong>Mniej sekwencji.</strong> Obie zmierzone drogi do jednej sekwencji zawiodły:
+zapis stanu zamiast kopii dał 151,0&#8239;MB na iPadzie, ponad limitem, a cofnięcie
+tokenów pytania llama.cpp odrzuca dla sekwencji rekurencyjnej
+<span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</li>
+<li><strong>Inny model.</strong> Rozmiar stanu wynika z architektury modelu (29.3); uczeń
+z mniejszą liczbą warstw miałby mniejszy stan, ale to trening, odłożony do R2
+(<a href="model.html#destylacja">Model, punkt 9</a>).</li>
+</ol>
 <p><code>n_ctx</code> to liczba tokenów, które model trzyma naraz (prompt plus
 stan). Pamięć na nie to KV cache: 12&#8239;MiB przy 1&#8239;024 i 24&#8239;MiB przy
 2&#8239;048, bo tylko 6 z 24 warstw pico to warstwy attention. <code>n_ubatch</code>
@@ -169,9 +241,10 @@ to liczba tokenów liczonych w jednym kroku; większy krok jest szybszy, ale
 potrzebuje większego bufora obliczeń: 9,4&#8239;MiB przy 64 i 15,7–16,1&#8239;MiB przy 128 (profil podaje 15,7, rekord 16,1) <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">profiles</a>).</p>
 <figure class="chart" id="ctx-cost"><svg viewBox="0 0 700 346" role="img" aria-label="Szczyt pamięci na iPadzie dla czterech kształtów: 112,1 MB przy n_ctx 512, 118,3 MB przy 1 024 i n_ubatch 64, 125,5 MB przy 1 024 i 128, 138,9 MB przy 2 048 i 128; limit 130 MB."><defs><pattern id="c-ctx-cost-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-ctx-cost-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text class="title" x="20.0" y="20.0" text-anchor="start">n_ctx 512, n_ubatch 64: 112,1 MB</text><rect class="seg0" fill="url(#c-ctx-cost-hatch)" x="20.0" y="28" width="493.2" height="22"/><text class="title" x="20.0" y="96.0" text-anchor="start">n_ctx 1 024, n_ubatch 64: 118,3 MB</text><rect class="seg0" fill="url(#c-ctx-cost-hatch)" x="20.0" y="104" width="520.4" height="22"/><text class="title" x="20.0" y="172.0" text-anchor="start">n_ctx 1 024, n_ubatch 128: 125,5 MB</text><rect class="seg0" fill="url(#c-ctx-cost-hatch)" x="20.0" y="180" width="552.1" height="22"/><text class="title" x="20.0" y="248.0" text-anchor="start">n_ctx 2 048, n_ubatch 128: 138,9 MB</text><rect class="seg0" fill="url(#c-ctx-cost-hatch)" x="20.0" y="256" width="611.3" height="22"/><line class="limit" x1="592.0" y1="14" x2="592.0" y2="304"/><text class="muted" x="592.0" y="318.0" text-anchor="middle">limit 130</text><text class="muted" x="20.0" y="338.0" text-anchor="start">kreskowanie: zmierzony szczyt · gruba linia: limit iOS</text></svg><figcaption>Rysunek 2. Większy kontekst i większy mikro-batch podnoszą szczyt; tylko <code>n_ctx</code> 2&#8239;048 przekracza limit. iPad Air M3, <code>pico-t</code>, M-2026-11-24.</figcaption></figure>
-<p>Na iPhonie <code>n_ubatch</code> 128 kosztuje 8,7&#8239;MB i daje 13% szybkości.
-Do tego stan rekurencyjny dwóch sekwencji (stan elementu i jedno pytanie) to
-stałe 38,5&#8239;MiB, wynikające z architektury modelu (18 warstw Gated DeltaNet).</p>
+<p>Na iPhonie <code>n_ubatch</code> 128 kosztuje około 8,6&#8239;MB szczytu i skraca post
+z jednym pytaniem o 5,4%; 13% dotyczyło dziesięciu pytań, kształtu sprzed ADR-0045
+<span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.3</a>).</p>
 
 <h2 id="optymalizacje">8. Co można zrobić z pamięcią</h2>
 <ol class="points">
@@ -183,7 +256,7 @@ stałe 38,5&#8239;MiB, wynikające z architektury modelu (18 warstw Gated DeltaN
 limitem), stock pico na iOS, Core ML na GPU (124–187&#8239;MB i wolniej),
 <code>increased-memory-limit</code> (Xcode odrzucił je przy podpisywaniu; żaden projekt na nim nie polega).</li>
 <li><strong>Otwarte:</strong> kontekst między 1&#8239;024 a 2&#8239;048 nigdy nie był
-mierzony; 6 wątków było na iPadzie o około 5% szybsze od 4, ale bez pomiaru
+mierzony; stan w F16 i KV cache w 8 bitach (karta O11, <a href="#stan-kv">punkt 7</a>); 6 wątków było na iPadzie o około 5% szybsze od 4, ale bez pomiaru
 szczytu i energii na iPhonie <span class="tag">pomysł</span>; destylowany mniejszy uczeń zmniejszyłby plik i stan rekurencyjny (wagi są mapowane, więc pamięci na nie prawie nie ubędzie)
 (<a href="model.html#destylacja">ADR-0054</a>).</li>
 </ol>

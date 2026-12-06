@@ -152,8 +152,8 @@
     "type": "bars",
     "max": 110,
     "label_width": 200,
-    "alt": "Zużycie limitów w procentach: pamięć iPhone 91 i 98 procent, Mac 57, plik modelu 96, kontekst po polsku 97 i po angielsku 93, tolerancja odczytów 97.",
-    "caption": "Rysunek 1. Ile każdego limitu zużywa zmierzona wartość. Źródła na stronach poszczególnych limitów.",
+    "alt": "Zużycie limitów w procentach: pamięć iPhone 91 i 98 procent, Mac 57, plik modelu 96, kontekst po polsku 97 i po angielsku 93, tolerancja odczytów 97, czas na post iPhone około 42 procent wyliczone.",
+    "caption": "Rysunek 1. Ile każdego limitu zużywa zmierzona wartość; czas na post jest wyliczony (2,1 z 5&#8239;s, ADR-0057), nie zmierzony. Źródła na stronach poszczególnych limitów.",
     "rows": [
       {
         "label": "Pamięć iPhone, n_ubatch 64",
@@ -189,6 +189,12 @@
         "label": "Tolerancja odczytów Mac–iOS",
         "value": 96.75,
         "text": "0,009675 z 0,01 (97%)"
+      },
+      {
+        "label": "Czas na post, iPhone",
+        "value": 42,
+        "text": "2,1 z 5 s (42%, wyliczone)",
+        "fill": 3
       }
     ],
     "marks": [
@@ -624,11 +630,11 @@
     "type": "bars",
     "max": 6500,
     "label_width": 290,
-    "alt": "Czas na post: iPhone 1 filtr 1 339 ms, iPad 1 filtr 1 151 ms, iPhone długa sesja około 1 700 do 1 800 ms wyliczone, iPhone 10 filtrów 4 170 do 4 400 ms, długa sesja 5 728 ms.",
-    "caption": "Rysunek 2. Czas na post przy stanie 256 tokenów pico. Dziesięć filtrów to kształt sprzed ADR-0045; produkt zadaje jedno pytanie na iPhonie i iPadzie i do trzech na Macu. Źródła: M-2026-11-27, M-2026-11-26, 33.8, sekcja 18.",
+    "alt": "Czas na post: iPhone 1 filtr 1 339 ms w ciepłym przebiegu, iPad 1 filtr 1 151 ms, iPhone długa sesja około 2 100 ms wyliczone, iPhone 10 filtrów 4 170 do 4 400 ms, długa sesja 5 728 ms.",
+    "caption": "Rysunek 2. Czas na post przy stanie 256 tokenów pico. Długa sesja z jednym filtrem: 1&#8239;339&#8239;ms × 5&#8239;728 / 3&#8239;656 (stosunek sesji do ciepłego przebiegu przy dziesięciu filtrach). Dziesięć filtrów to kształt sprzed ADR-0045; produkt zadaje jedno pytanie na iPhonie i iPadzie i do trzech na Macu. Budżet to 5&#8239;000&#8239;ms (ADR-0057). Źródła: M-2026-11-27, M-2026-11-26, 33.8, sekcja 18.",
     "rows": [
       {
-        "label": "iPhone Air, 1 filtr",
+        "label": "iPhone Air, 1 filtr, ciepły przebieg",
         "value": 1339,
         "text": "1 339 ms"
       },
@@ -639,8 +645,8 @@
       },
       {
         "label": "iPhone, 1 filtr, długa sesja",
-        "value": 1800,
-        "text": "około 1 700–1 800 ms (wyliczone)",
+        "value": 2100,
+        "text": "około 2 100 ms (wyliczone)",
         "fill": 3
       },
       {

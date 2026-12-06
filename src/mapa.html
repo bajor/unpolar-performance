@@ -17,8 +17,10 @@ optymalizacji (<a href="plan.html">Plan</a>, <a href="postep.html">Postęp</a>).
 
 <h2 id="zapas">Ile zostało pod każdym limitem</h2>
 <!-- chart:headroom -->
-<p>Cztery limity są zużyte w ponad 95%: pamięć iPhone'a przy <code>n_ubatch</code> 128, plik modelu na iOS, kontekst przy polskim filtrze i tolerancja odczytów Mac–iOS. Dla czasu na post nie ma jeszcze limitu, bo to Twoja
-decyzja (<a href="czas.html#cel-079">Czas na element</a>).</p>
+<p>Cztery limity są zużyte w ponad 95%: pamięć iPhone'a przy <code>n_ubatch</code> 128, plik modelu na iOS, kontekst przy polskim filtrze i tolerancja odczytów Mac–iOS. Czas na post ma od 2026-12-06 Twój limit 5&#8239;s
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>);
+iPhone z jednym pytaniem zużywa z niego w długiej sesji około 42%, ale to liczba
+wyliczona, nie zmierzona (<a href="czas.html#cel-079">Czas na element</a>).</p>
 
 <h2 id="tabela">Wszystkie limity w jednej tabeli</h2>
 <div class="scroll"><table>
@@ -32,7 +34,8 @@ decyzja (<a href="czas.html#cel-079">Czas na element</a>).</p>
 <tr><td>Kontekst iOS (<code>n_ctx</code>)</td><td class="num">1&#8239;024 tokeny</td><td>pamięć (2&#8239;048 = 138,9&#8239;MB)</td><td class="num">994 przy polskim filtrze</td><td><a href="kontekst.html#dlaczego-1024">Kontekst</a></td></tr>
 <tr><td>Okno stanu posta (R1 nic nie zapisuje)</td><td class="num">192 tokeny pico</td><td>kontekst minus najdłuższy polski filtr; jednostkę ustali 026c</td><td class="num">33.7</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
 <tr><td>Filtr</td><td class="num">300 + 5 × 60 znaków</td><td>Ty: angielski i polski, w znakach (ADR-0053)</td><td class="num">722 tokeny po polsku przy 10 odpowiedziach</td><td><a href="kontekst.html#decyzja">Kontekst</a></td></tr>
-<tr><td>Czas na post, p95</td><td class="num">brak</td><td>Ty (karta 079)</td><td class="num">1&#8239;339&#8239;ms (jeden przypadek)</td><td><a href="czas.html#cel-079">Czas</a></td></tr>
+<tr><td>Czas na post, p95</td><td class="num">5&#8239;000&#8239;ms</td><td>Ty (ADR-0057, 2026-12-06)</td><td class="num">1&#8239;339&#8239;ms (ciepły przebieg; w sesji około 2,1&#8239;s wyliczone)</td><td><a href="czas.html#cel-079">Czas</a></td></tr>
+<tr><td>Timeout, okno, cache</td><td class="num">5&#8239;s, 10 postów, 2&#8239;000 wpisów</td><td>Ty, z zakresami architektury (ADR-0057)</td><td class="num">—</td><td><a href="czas.html#czekanie">Czas</a></td></tr>
 <tr><td>Szczyt silnika, kolejka, ładowanie, urządzenia</td><td class="num">różne</td><td>kontrakt, App Store, my</td><td class="num">częściowo</td><td><a href="inne.html">Inne limity</a></td></tr>
 <tr><td>Tolerancja odczytów Mac a iOS</td><td class="num">0,01</td><td>my (MODEL-05)</td><td class="num">0,009675</td><td><a href="eksperymenty.html">Eksperymenty</a></td></tr>
 </table></div>
@@ -45,8 +48,9 @@ i rekordy pomiarów opisane na stronie <a href="eksperymenty.html">Eksperymenty<
 <ol class="points">
 <li><strong>Jak zachowuje się prawdziwy handler z <code>pico-t</code>.</strong> Każda liczba pamięci i czasu <code>pico-t</code> na iOS pochodzi z procesu aplikacji, bo 33.4 czeka na ręczne włączenie rozszerzenia. W handlerze zmierzono tylko jego limit i stock pico (M-2026-11-11).</li>
 <li><strong>Czy macOS w ogóle egzekwuje swój limit</strong> (33.13 zablokowany).</li>
-<li><strong>Ile wolno trwać ocenie posta</strong> (Twoja decyzja, karta 079) i jak szybko posty
-napływają przy przewijaniu (33.6).</li>
+<li><strong>Czy budżet 5&#8239;s wytrzymuje prawdziwą sesję przewijania</strong> przy pełnym oknie
+stanu (karta 079) i ile postów przepuszczają timeout i okno, czyli jak szybko posty
+napływają przy przewijaniu (33.6, karta O14).</li>
 <li><strong>Energia na iPadzie i Macu</strong>: oba są stale na zasilaniu, więc nie ma pomiaru.</li>
 <li><strong>Prawdziwe okno dla polskiego przy pięciu odpowiedziach</strong> (powtórka 33.7).</li>
 </ol>
