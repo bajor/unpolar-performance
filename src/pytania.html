@@ -64,7 +64,7 @@ po której redakcja się poddaje i zapisuje oznaczenie bez tekstu, żeby nigdy n
 zapisać czyjegoś telefonu (dziś tylko 20&#8239;ms w harnessie, a najgorsze wywołanie
 trwało 22,75&#8239;ms). <code>redactor</code> to 1&#8239;MB zarezerwowany na redakcję w budżecie
 130&#8239;MB; z name taggerem prawdopodobnie za mało.
-Od 2026-12-06 redakcja czeka na R2 razem ze zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), więc strona Redakcja zniknęła.
+Od 2026-12-06 redakcja czeka ze zbieraniem na Premium, R2 lub później (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), więc strona Redakcja zniknęła.
 Tego samego dnia wybrałeś dla R2 redakcję w tle: stuknięcie minusa od razu zapisuje
 oznaczenie bez tekstu, wstawia post do kolejki i wraca; kolejka w handlerze redaguje
 go trzema detektorami (finders) i dopisuje do oznaczenia wyłącznie zredagowany tekst.
@@ -182,7 +182,7 @@ naraz: 130&#8239;MB szczytu i 600&#8239;MB pliku. 40&#8239;000 tokenów mieści 
 inaczej, więc prawdopodobieństwa przesuwają się o maksymalnie 0,320 po polsku
 i 0,384 po angielsku <span class="tag">zmierzone</span>. To znaczy „inaczej”, nie
 udowodnione „gorzej”: jakości wobec etykiet R1 nie mierzy, bo trening i pomiar
-czekają na R2.
+czekają na Premium, R2 lub później (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>).
 <a href="model.html#kalibracja">Więcej: Model, punkt 6.</a></li>
 </ol>
 

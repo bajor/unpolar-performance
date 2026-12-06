@@ -11,7 +11,10 @@ wyjaśnia każdy limit R1: gdzie jest, kto go narzuca, co zmierzono, ile został
 zapasu i co można zoptymalizować. Trzecia zbiera raporty wydajności, które
 repozytoria produktu i inferencji zapisują tu po każdym pushu. Od 2026-12-06
 R1 to sama inferencja (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>): zbieranie, redakcja, import i synchronizacja
-czekają na R2, wydanie po wykładzie, więc ich limity zniknęły z tej strony.
+czekają na wydania po wykładzie. Zbieranie danych, także „−” na postach,
+redakcja dla zapisu, eksport i fine-tuning należą wyłącznie do Premium,
+najwcześniej R2 lub później (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) <span class="tag">decyzja</span>.
+Lokalne filtrowanie pozostaje bezpłatne; limity zbierania zniknęły z tej strony.
 Liczby pochodzą z
 <a href="https://entire.com/et/unpolar/unpolar-architecture">architektury unpolar</a>,
 która wygrywa, gdy coś się różni.</p>
@@ -50,7 +53,7 @@ oraz decyzje i pytania z 2026-12-06 (5&#8239;s na post, filtry bez synchronizacj
 
 <h2 id="raporty">Raporty wydajności</h2>
 <p>Po każdym pushu repozytoria <code>unpolar</code> i <code>unpolar-inference</code>
-zapisują tu raport (<code>unpolar-training</code> dołączy w R2): każdą wartość z rekordów
+zapisują tu raport (<code>unpolar-training</code> dołączy z programem Premium w R2 lub później): każdą wartość z rekordów
 wydajności, jej zmianę wobec bazy, regresje i poprawy z commitem, przyczyną
 i komendą, która je odtwarza. Raporty lądują w
 <a href="https://github.com/bajor/unpolar-performance/tree/main/reports">reports/</a>
@@ -65,7 +68,7 @@ ma, więc lista jest pusta.</p>
 <li>Bramka PERF-12 wymaga raportu przed każdym pushem tamtych repozytoriów:
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">docs/20-enforcement.md</a>.</li>
 <li>Karta P01a buduje tu format raportów, wiersze metryk i check; karty P03c
-i 066g (oraz 066h, odłożona do R2) dają repozytoriom skill <code>perf-report</code>,
+i 066g (oraz 066h, odłożona z programem Premium do R2 lub później) dają repozytoriom skill <code>perf-report</code>,
 który podaje ten adres jako miejsce raportów:
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md">P01a</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/P03c-product-performance-report-skill.md">P03c</a>,

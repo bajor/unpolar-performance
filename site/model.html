@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-06 · architektura @ <code>50499f4</code></span>
+  <span>stan na 2026-12-06 · architektura @ <code>0d2729b</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -164,9 +164,10 @@ przesunęły się o maksymalnie 0,320 po polsku i 0,384 po angielsku
 0,8 może więc na iPhonie przyciemnić inne posty.</p>
 <p><strong>Inaczej to jeszcze nie gorzej.</strong> Żeby powiedzieć „gorzej”, trzeba
 porównać odpowiedzi z etykietami, czyli z tym, co powinno wyjść. Tego R1 nie
-robi: trening i pomiar wobec oryginału czekają na R2, wydanie po wykładzie
+robi: trening i pomiar wobec oryginału czekają na program Premium,
+najwcześniej R2 lub później, po wykładzie
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).
-Od R2 każdy rekord pokaże wartości oryginałów na zestawie retencji, czyli ile
+W programie Premium (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) każdy rekord pokaże wartości oryginałów na zestawie retencji, czyli ile
 przycięcie tam kosztuje; w R1 ta liczba niczego nie blokuje
 <span class="tag">decyzja</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/08-ml-architecture.md">8.10</a>).</p>
@@ -242,7 +243,8 @@ odtwarzał rozkład odpowiedzi większego modelu (nauczyciela). Dla iOS byłby t
 uczeń o architekturze pico z mniejszą liczbą warstw, więc mniejszym plikiem
 i mniejszym stanem w pamięci.</p>
 <p><strong>Twoja decyzja z 2026-12-05.</strong> Destylacja zostaje: jako zapasowa droga
-dla iOS i jako badanie w R2 <span class="tag">decyzja</span>
+dla iOS i jako badanie treningowe w programie Premium, R2 lub później
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) <span class="tag">decyzja</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>).
 Badanie obejmuje większe otwarte modele w dwóch rolach: jako nauczyciela i jako
 autora syntetycznego korpusu po polsku i angielsku. Druga rola usuwa dzisiejszą
@@ -258,8 +260,7 @@ podstawie wyniku badania.</p>
 <ol class="points">
 <li><strong>Przyjęte:</strong> przycięcie słownika do 40&#8239;000 tokenów i osobna kalibracja
 <code>pico-t</code>. Słownik do liczenia okna zapisu, zbudowany offline i mapowany
-(0,29–0,31&#8239;MB zamiast 68&#8239;MB w procesie aplikacji), czeka na R2 razem
-z zapisem: R1 tnie stan tokenizerem samego modelu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).</li>
+(0,29–0,31&#8239;MB zamiast 68&#8239;MB w procesie aplikacji), czeka z zapisem na Premium, R2 lub później: R1 tnie stan tokenizerem samego modelu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).</li>
 <li><strong>Odrzucone:</strong> 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock pico na iOS (każdy przebieg na iPhonie zabity).</li>
 <li><strong>Otwarte:</strong> Julia-1 na Core ML, alternatywa dla iPhone'a i iPada, która nie jest modelem basal (33.16 czeka na Twoją decyzję); destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
 opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings

@@ -11,7 +11,9 @@ wskazuje. Model działa w procesie rozszerzenia Safari, który ma twarde limity
 pamięci, a na iOS ten sam model musi się zmieścić w 130&#8239;MB. Z tego jednego
 faktu wynika większość limitów na tej stronie.</p>
 <p>Od 2026-12-06 R1 to sama inferencja (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>): limity zbierania i redakcji
-zniknęły z tej mapy, a pozostałe to ograniczenia, w których działa program
+zniknęły z tej mapy. Zbieranie, zapis, synchronizacja zebranych danych i
+fine-tuning to wyłącznie Premium w R2 lub później (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>)
+<span class="tag">decyzja</span>, a pozostałe to ograniczenia, w których działa program
 optymalizacji (<a href="plan.html">Plan</a>, <a href="postep.html">Postęp</a>).</p>
 </div>
 
