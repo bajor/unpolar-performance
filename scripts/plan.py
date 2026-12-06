@@ -111,33 +111,46 @@ def notes_page(plan: dict) -> str:
 
 
 A4_STYLE = (
-    "@page{size:A4;margin:13mm 15mm}*{box-sizing:border-box}body{margin:0;color:#111;"
-    "font:10.2pt/1.38 -apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif}"
-    ".top{display:flex;justify-content:space-between;font-size:8.5pt;font-weight:600;letter-spacing:.06em;"
-    "border-bottom:1px solid #111;padding-bottom:2mm}h1{font:400 25pt/1.1 Charter,Georgia,serif;margin:5mm 0 2mm}"
-    ".goal{font-weight:600;margin:0 0 1mm}.lede{margin:0 0 4mm}table{width:100%;border-collapse:collapse}"
-    "th{font-size:7.5pt;letter-spacing:.06em;text-align:left;padding:0 0 1.5mm;border-bottom:1px solid #111}"
-    "td{vertical-align:top;padding:3.3mm 0;border-bottom:1px solid #bbb}td.when{width:34mm;font-size:8pt;"
-    "font-weight:600;padding-top:3mm}td.when span{display:inline-block;width:3mm;height:3mm;"
-    "border:1px solid #111;border-radius:.6mm;margin-right:2mm;vertical-align:-.4mm}"
-    "td b{display:block;font-size:11.5pt;margin-bottom:.8mm}.foot{margin-top:4mm;font-size:8.6pt}"
-    ".foot p{margin:0 0 1.5mm}a{color:#111;text-decoration:none}"
+    "@page{size:A4;margin:9mm 13mm}*{box-sizing:border-box}body{margin:0;color:#111;"
+    "font:8.6pt/1.12 -apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif}"
+    ".top{display:flex;justify-content:space-between;font-size:7.5pt;font-weight:600;letter-spacing:.06em;"
+    "border-bottom:1px solid #111;padding-bottom:1.5mm}h1{font:400 17pt/1.1 Charter,Georgia,serif;margin:2.5mm 0 1mm}"
+    ".goal{font-weight:600;margin:0}.lede{margin:0 0 2mm}table{width:100%;border-collapse:collapse}"
+    "th{font-size:6.8pt;letter-spacing:.06em;text-align:left;padding:0 0 1mm;border-bottom:1px solid #111}"
+    "td{vertical-align:top;padding:.7mm 1.5mm .7mm 0;border-bottom:.5px solid #bbb}"
+    "tr.first td{border-top:1px solid #111}td.month{width:21mm;font-size:6.8pt;font-weight:700;"
+    "letter-spacing:.04em;border-bottom:1px solid #111}td.when{width:27mm;font-size:7.6pt;font-weight:600;"
+    "white-space:nowrap}td.when span{display:inline-block;width:2.8mm;height:2.8mm;border:1px solid #111;"
+    "border-radius:.5mm;margin-right:1.5mm;vertical-align:-.4mm}td b{font-size:8.8pt}td i{font-style:normal;"
+    "color:#333;font-size:7.8pt}.foot{margin-top:2mm;font-size:7.6pt}.foot p{margin:0 0 1mm}"
+    "a{color:#111;text-decoration:none}"
 )
 
 
+def a4_rows(month: dict) -> str:
+    """The weeks of one month, the month's label spanning their rows."""
+    weeks = month["weeks"]
+    missing = [w["id"] for w in weeks if not w.get("a4")]
+    if missing:
+        raise SystemExit(f"plan.json: weeks {missing} have no a4 line for the wall print")
+    label = f'<td class="month" rowspan="{len(weeks)}">{month["a4_label"]}</td>'
+    return "".join(
+        f'<tr{" class=\"first\"" if i == 0 else ""}>{label if i == 0 else ""}'
+        f'<td class="when"><span></span>{w["id"]} · {w["dates"]}</td>'
+        f'<td><b>{w["title"]}</b><br><i>{w["a4"]}</i></td></tr>' for i, w in enumerate(weeks))
+
+
 def a4_page(plan: dict) -> str:
-    """One A4 page for the wall: each phase with two lines and a box to tick."""
-    rows = "".join(
-        f'<tr><td class="when"><span></span>{row["when"]}</td><td><b>{row["title"]}</b>'
-        f'{"<br>".join(row["lines"])}</td></tr>' for row in plan["a4"])
+    """One A4 page for the wall: every week with a box to tick and what it shows at its end."""
+    rows = "".join(a4_rows(month=m) for m in plan["months"])
     body = "\n".join([
-        '<div class="top"><span>UNPOLAR / PLAN DO DSS</span><span>07.12.2026 – 06.2027</span></div>',
+        '<div class="top"><span>UNPOLAR / PLAN DO DSS, TYDZIEŃ PO TYGODNIU</span><span>07.12.2026 – 06.2027</span></div>',
         f"<h1>{plan['a4_title']}</h1>", f'<p class="goal">{plan["a4_goal"]}</p>',
         f'<p class="lede">{plan["a4_lede"]}</p>',
-        f"<table><tr><th>TERMIN</th><th>CO POTRAFIĘ POKAZAĆ</th></tr>{rows}</table>",
+        f"<table><tr><th>MIESIĄC</th><th>TYDZIEŃ</th><th>CO ROBIĘ · CO POKAŻĘ NA KONIEC TYGODNIA</th></tr>{rows}</table>",
         f'<div class="foot"><p><b>Pierwsza sesja:</b> {plan["a4_first"]}</p>',
         f"<p>{plan['a4_footer']}</p>",
-        (f'<p>Plan tydzień po tygodniu: bajor.github.io/unpolar-performance/plan.html · '
+        (f'<p>Szczegóły każdego tygodnia: bajor.github.io/unpolar-performance/plan.html · '
          f'{anchor("program optymalizacji, sekcja 34", "arch:docs/34-inference-optimization.md")}</p></div>'),
     ])
     return standalone(title=plan["a4_title"] + " · plan A4", style=A4_STYLE, body=body)
