@@ -4,6 +4,14 @@
     "nav": "Start"
   },
   {
+    "file": "plan.html",
+    "nav": "Plan do DSS"
+  },
+  {
+    "file": "postep.html",
+    "nav": "Postęp"
+  },
+  {
     "file": "mapa.html",
     "nav": "Mapa limitów"
   },
@@ -22,10 +30,6 @@
   {
     "file": "czas.html",
     "nav": "Czas na element"
-  },
-  {
-    "file": "redakcja.html",
-    "nav": "Redakcja"
   },
   {
     "file": "inne.html",

@@ -3,15 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Model i słownik · unpolar: limity R1</title>
+<title>Model i słownik · unpolar: plan do DSS, limity R1 i postęp</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site">
-  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
-  <span>stan na 2026-12-05 · architektura @ <code>5e7c8d2</code></span>
+  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
+  <span>stan na 2026-12-06 · architektura @ <code>555d3a9</code></span>
 </header>
-<nav class="pages"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html" class="here">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="raporty.html">Raporty</a><a href="pytania.html">Pytania z review</a></nav>
+<nav class="pages"><a href="index.html">Start</a>
+<a href="plan.html">Plan do DSS</a>
+<a href="postep.html">Postęp</a>
+<a href="mapa.html">Mapa limitów</a>
+<a href="pamiec.html">Pamięć</a>
+<a href="model.html" class="here">Model i słownik</a>
+<a href="kontekst.html">Kontekst i filtry</a>
+<a href="czas.html">Czas na element</a>
+<a href="inne.html">Inne limity</a>
+<a href="optymalizacje.html">Optymalizacje</a>
+<a href="eksperymenty.html">Eksperymenty</a>
+<a href="raporty.html">Raporty</a>
+<a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Model i słownik: dlaczego iPhone dostaje <code>pico-t</code></h1>
 <div class="meta">Plik modelu do 600&#8239;MB, słownik przycięty do 40&#8239;000 tokenów i cena tego przycięcia</div>
@@ -110,10 +122,10 @@ podstawie wyniku badania.</p>
 
 <h2 id="optymalizacje">6. Co można zrobić z modelem</h2>
 <ol class="points">
-<li><strong>Przyjęte:</strong> przycięcie słownika do 40&#8239;000 tokenów, osobna kalibracja
-<code>pico-t</code>, słownik do liczenia okna zapisu zbudowany offline i mapowany
-(0,29–0,31&#8239;MB zamiast 68&#8239;MB w procesie aplikacji; w handlerze
-jeszcze niezmierzone).</li>
+<li><strong>Przyjęte:</strong> przycięcie słownika do 40&#8239;000 tokenów i osobna kalibracja
+<code>pico-t</code>. Słownik do liczenia okna zapisu, zbudowany offline i mapowany
+(0,29–0,31&#8239;MB zamiast 68&#8239;MB w procesie aplikacji), czeka na R2 razem
+z zapisem: R1 tnie stan tokenizerem samego modelu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).</li>
 <li><strong>Odrzucone:</strong> 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock pico na iOS (każdy przebieg na iPhonie zabity).</li>
 <li><strong>Otwarte:</strong> Julia-1 na Core ML, alternatywa dla iPhone'a i iPada, która nie jest modelem basal (33.16 czeka na Twoją decyzję); destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
 opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings

@@ -1,11 +1,11 @@
 <!-- title: Raporty wydajności -->
 <h1>Raporty wydajności repozytoriów R1</h1>
-<div class="meta">Raport po każdym pushu produktu, inferencji i treningu · bramka PERF-12</div>
+<div class="meta">Raport po każdym pushu produktu i inferencji · bramka PERF-12</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Przed każdym pushem repozytoria <code>unpolar</code>, <code>unpolar-inference</code>
-i <code>unpolar-training</code> zapisują tu raport z tego, co push zrobił
+<p>Przed każdym pushem repozytoria <code>unpolar</code> i <code>unpolar-inference</code>
+zapisują tu raport (<code>unpolar-training</code> dołączy w R2, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>) z tego, co push zrobił
 z wydajnością: każdą wartość z rekordów wydajności, jej zmianę wobec bazy
 oraz regresje i poprawy z commitem, przyczyną i komendą, która je odtwarza.
 Robi to skill <code>perf-report</code> każdego repozytorium, a push bez raportu

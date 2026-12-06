@@ -150,10 +150,10 @@
   },
   "headroom": {
     "type": "bars",
-    "max": 150,
+    "max": 110,
     "label_width": 200,
-    "alt": "Zużycie limitów w procentach: pamięć iPhone 91 i 98 procent, Mac 57, plik modelu 96, kontekst po polsku 97 i po angielsku 93, redakcja 824, tolerancja odczytów 97.",
-    "caption": "Rysunek 1. Ile każdego limitu zużywa zmierzona wartość. Pasek poza osią jest ucięty na jej końcu. Źródła na stronach poszczególnych limitów.",
+    "alt": "Zużycie limitów w procentach: pamięć iPhone 91 i 98 procent, Mac 57, plik modelu 96, kontekst po polsku 97 i po angielsku 93, tolerancja odczytów 97.",
+    "caption": "Rysunek 1. Ile każdego limitu zużywa zmierzona wartość. Źródła na stronach poszczególnych limitów.",
     "rows": [
       {
         "label": "Pamięć iPhone, n_ubatch 64",
@@ -189,12 +189,6 @@
         "label": "Tolerancja odczytów Mac–iOS",
         "value": 96.75,
         "text": "0,009675 z 0,01 (97%)"
-      },
-      {
-        "label": "Redakcja iPhone, p95",
-        "value": 824,
-        "text": "8,24 z 1 ms (824%)",
-        "fill": 2
       }
     ],
     "marks": [
@@ -211,8 +205,8 @@
     "type": "bars",
     "max": 45,
     "label_width": 260,
-    "alt": "Ledger pamięci iOS: stan rekurencyjny 40,4 MB, BLAS 26,9, słownik 14,7, KV cache 12,6, narzut alokatora 10,0, bufor obliczeń 9,9, produkt 7,0, wagi 1,0, logity 0,3; suma 122,8 z 130 MB.",
-    "caption": "Rysunek 3. Ledger profilu <code>ios-decision</code>: <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma 122,8 z 130&#8239;MB. Źródło: decision-profiles i memory-ledger (przykłady w docs/specs), pomiary M-2026-11-24.",
+    "alt": "Ledger pamięci iOS: stan rekurencyjny 40,4 MB, BLAS 26,9, słownik 14,7, KV cache 12,6, narzut alokatora 10,0, bufor obliczeń 9,9, produkt 6,0, wagi 1,0, logity 0,3; suma 121,8 z 130 MB.",
+    "caption": "Rysunek 3. Ledger profilu <code>ios-decision</code>: <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma 121,8 z 130&#8239;MB. Źródło: decision-profiles i memory-ledger (przykłady w docs/specs), pomiary M-2026-11-24.",
     "rows": [
       {
         "label": "Stan rekurencyjny, 2 sekwencje",
@@ -246,9 +240,9 @@
         "text": "9,9 MB"
       },
       {
-        "label": "Produkt: handler, cache, redactor",
-        "value": 7.0,
-        "text": "4,0 + 2,0 + 1,0 MB",
+        "label": "Produkt: handler i cache wyników",
+        "value": 6.0,
+        "text": "4,0 + 2,0 MB",
         "fill": 2
       },
       {
@@ -663,53 +657,5 @@
       }
     ],
     "key": "kreskowanie: zmierzone · kropki: wyliczone · szare: dziesięć filtrów, historycznie"
-  },
-  "redaction": {
-    "type": "bars",
-    "max": 25,
-    "label_width": 260,
-    "alt": "Redakcja na post 2 000 znaków: iPhone p95 8,24 ms, iPad do 10,39, Mac do 9,12, post bez danych 2,33, najgorsze wywołanie 22,75 ms; budżet 1 ms, timeout 20 ms.",
-    "caption": "Rysunek 1. Czas redakcji (data detector i skan kontrolny) wobec budżetu 1&#8239;ms i timeoutu harnessu 20&#8239;ms. Na iPhonie p95 wszystkich wywołań razem to 8,24&#8239;ms. Źródła: M-2026-11-26 (33.18), M-2026-11-27.",
-    "rows": [
-      {
-        "label": "iPhone Air, p95 (najgorszy post)",
-        "value": 9.13,
-        "text": "2,02–9,13 ms"
-      },
-      {
-        "label": "iPad Air M3, p95 (najgorszy post)",
-        "value": 10.39,
-        "text": "2,27–10,39 ms"
-      },
-      {
-        "label": "MacBook Air M4, p95 (najgorszy post)",
-        "value": 9.12,
-        "text": "1,97–9,12 ms"
-      },
-      {
-        "label": "iPad, post bez danych osobowych",
-        "value": 2.33,
-        "text": "2,33 ms"
-      },
-      {
-        "label": "iPhone, najgorsze pojedyncze wywołanie",
-        "value": 22.75,
-        "text": "22,75 ms",
-        "fill": 2
-      }
-    ],
-    "marks": [
-      {
-        "value": 1,
-        "label": "budżet 1 ms",
-        "limit": true,
-        "anchor": "start"
-      },
-      {
-        "value": 20,
-        "label": "timeout 20 ms",
-        "anchor": "end"
-      }
-    ]
   }
 }

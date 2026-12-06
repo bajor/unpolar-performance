@@ -3,15 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mapa limitów · unpolar: limity R1</title>
+<title>Mapa limitów · unpolar: plan do DSS, limity R1 i postęp</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site">
-  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
-  <span>stan na 2026-12-05 · architektura @ <code>5e7c8d2</code></span>
+  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
+  <span>stan na 2026-12-06 · architektura @ <code>555d3a9</code></span>
 </header>
-<nav class="pages"><a href="index.html">Start</a><a href="mapa.html" class="here">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="raporty.html">Raporty</a><a href="pytania.html">Pytania z review</a></nav>
+<nav class="pages"><a href="index.html">Start</a>
+<a href="plan.html">Plan do DSS</a>
+<a href="postep.html">Postęp</a>
+<a href="mapa.html" class="here">Mapa limitów</a>
+<a href="pamiec.html">Pamięć</a>
+<a href="model.html">Model i słownik</a>
+<a href="kontekst.html">Kontekst i filtry</a>
+<a href="czas.html">Czas na element</a>
+<a href="inne.html">Inne limity</a>
+<a href="optymalizacje.html">Optymalizacje</a>
+<a href="eksperymenty.html">Eksperymenty</a>
+<a href="raporty.html">Raporty</a>
+<a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Limity unpolar R1: gdzie są, skąd się biorą i co z nimi zrobić</h1>
 <div class="meta">Strona dla właściciela projektu · po polsku, z angielskimi terminami · liczby z architektury, z linkami do źródeł</div>
@@ -24,12 +36,14 @@ lokalnie, na urządzeniu, ocenia każdy post i przyciemnia te, które filtr
 wskazuje. Model działa w procesie rozszerzenia Safari, który ma twarde limity
 pamięci, a na iOS ten sam model musi się zmieścić w 130&#8239;MB. Z tego jednego
 faktu wynika większość limitów na tej stronie.</p>
+<p>Od 2026-12-06 R1 to sama inferencja (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>): limity zbierania i redakcji
+zniknęły z tej mapy, a pozostałe to ograniczenia, w których działa program
+optymalizacji (<a href="plan.html">Plan</a>, <a href="postep.html">Postęp</a>).</p>
 </div>
 
 <h2 id="zapas">Ile zostało pod każdym limitem</h2>
-<figure class="chart" id="headroom"><svg viewBox="0 0 700 256" role="img" aria-label="Zużycie limitów w procentach: pamięć iPhone 91 i 98 procent, Mac 57, plik modelu 96, kontekst po polsku 97 i po angielsku 93, redakcja 824, tolerancja odczytów 97."><defs><pattern id="c-headroom-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-headroom-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">Pamięć iPhone, n_ubatch 64</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="10" width="173.8" height="16"/><text class="muted" x="515.0" y="22.0" text-anchor="start">118,9 z 130 MB (91%)</text><text x="20.0" y="50.0" text-anchor="start">Pamięć iPhone, n_ubatch 128</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="38" width="186.6" height="16"/><text class="muted" x="515.0" y="50.0" text-anchor="start">127,7 z 130 MB (98%)</text><text x="20.0" y="78.0" text-anchor="start">Pamięć Mac, 8 sekwencji</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="66" width="107.7" height="16"/><text class="muted" x="515.0" y="78.0" text-anchor="start">414 z 730 MB (57%)</text><text x="20.0" y="106.0" text-anchor="start">Plik modelu iOS</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="94" width="182.2" height="16"/><text class="muted" x="515.0" y="106.0" text-anchor="start">575,6 z 600 MB (96%)</text><text x="20.0" y="134.0" text-anchor="start">Kontekst, polski filtr</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="122" width="184.5" height="16"/><text class="muted" x="515.0" y="134.0" text-anchor="start">994 z 1 024 tokenów (97%)</text><text x="20.0" y="162.0" text-anchor="start">Kontekst, angielski filtr</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="150" width="177.7" height="16"/><text class="muted" x="515.0" y="162.0" text-anchor="start">957 z 1 024 (93%)</text><text x="20.0" y="190.0" text-anchor="start">Tolerancja odczytów Mac–iOS</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="178" width="183.8" height="16"/><text class="muted" x="515.0" y="190.0" text-anchor="start">0,009675 z 0,01 (97%)</text><text x="20.0" y="218.0" text-anchor="start">Redakcja iPhone, p95</text><rect class="seg2" x="220" y="206" width="285.0" height="16"/><text class="muted" x="515.0" y="218.0" text-anchor="start">8,24 z 1 ms (824%)</text><line class="limit" x1="410.0" y1="2" x2="410.0" y2="232"/><text class="muted" x="410.0" y="248.0" text-anchor="end">limit = 100%</text></svg><figcaption>Rysunek 1. Ile każdego limitu zużywa zmierzona wartość. Pasek poza osią jest ucięty na jej końcu. Źródła na stronach poszczególnych limitów.</figcaption></figure>
-<p>Cztery limity są zużyte w ponad 95%: pamięć iPhone'a przy <code>n_ubatch</code> 128, plik modelu na iOS, kontekst przy polskim filtrze i tolerancja odczytów Mac–iOS. Budżet redakcji jest
-przekroczony ośmiokrotnie. Dla czasu na post nie ma jeszcze limitu, bo to Twoja
+<figure class="chart" id="headroom"><svg viewBox="0 0 700 228" role="img" aria-label="Zużycie limitów w procentach: pamięć iPhone 91 i 98 procent, Mac 57, plik modelu 96, kontekst po polsku 97 i po angielsku 93, tolerancja odczytów 97."><defs><pattern id="c-headroom-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-headroom-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">Pamięć iPhone, n_ubatch 64</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="10" width="237.1" height="16"/><text class="muted" x="515.0" y="22.0" text-anchor="start">118,9 z 130 MB (91%)</text><text x="20.0" y="50.0" text-anchor="start">Pamięć iPhone, n_ubatch 128</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="38" width="254.4" height="16"/><text class="muted" x="515.0" y="50.0" text-anchor="start">127,7 z 130 MB (98%)</text><text x="20.0" y="78.0" text-anchor="start">Pamięć Mac, 8 sekwencji</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="66" width="146.9" height="16"/><text class="muted" x="515.0" y="78.0" text-anchor="start">414 z 730 MB (57%)</text><text x="20.0" y="106.0" text-anchor="start">Plik modelu iOS</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="94" width="248.5" height="16"/><text class="muted" x="515.0" y="106.0" text-anchor="start">575,6 z 600 MB (96%)</text><text x="20.0" y="134.0" text-anchor="start">Kontekst, polski filtr</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="122" width="251.6" height="16"/><text class="muted" x="515.0" y="134.0" text-anchor="start">994 z 1 024 tokenów (97%)</text><text x="20.0" y="162.0" text-anchor="start">Kontekst, angielski filtr</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="150" width="242.2" height="16"/><text class="muted" x="515.0" y="162.0" text-anchor="start">957 z 1 024 (93%)</text><text x="20.0" y="190.0" text-anchor="start">Tolerancja odczytów Mac–iOS</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="178" width="250.7" height="16"/><text class="muted" x="515.0" y="190.0" text-anchor="start">0,009675 z 0,01 (97%)</text><line class="limit" x1="479.1" y1="2" x2="479.1" y2="204"/><text class="muted" x="479.1" y="220.0" text-anchor="end">limit = 100%</text></svg><figcaption>Rysunek 1. Ile każdego limitu zużywa zmierzona wartość. Źródła na stronach poszczególnych limitów.</figcaption></figure>
+<p>Cztery limity są zużyte w ponad 95%: pamięć iPhone'a przy <code>n_ubatch</code> 128, plik modelu na iOS, kontekst przy polskim filtrze i tolerancja odczytów Mac–iOS. Dla czasu na post nie ma jeszcze limitu, bo to Twoja
 decyzja (<a href="czas.html#cel-079">Czas na element</a>).</p>
 
 <h2 id="tabela">Wszystkie limity w jednej tabeli</h2>
@@ -42,11 +56,9 @@ decyzja (<a href="czas.html#cel-079">Czas na element</a>).</p>
 <tr><td>Plik modelu, Mac</td><td class="num">900&#8239;MB</td><td>my: mieści stock pico</td><td class="num">811,8&#8239;MB</td><td><a href="model.html#plik">Model</a></td></tr>
 <tr><td>Słownik iOS</td><td class="num">40&#8239;000 tokenów</td><td>wynik dwóch limitów powyżej</td><td class="num">14,7&#8239;MB</td><td><a href="model.html#slownik">Model</a></td></tr>
 <tr><td>Kontekst iOS (<code>n_ctx</code>)</td><td class="num">1&#8239;024 tokeny</td><td>pamięć (2&#8239;048 = 138,9&#8239;MB)</td><td class="num">994 przy polskim filtrze</td><td><a href="kontekst.html#dlaczego-1024">Kontekst</a></td></tr>
-<tr><td>Okno zapisu posta</td><td class="num">192 tokeny pico</td><td>kontekst minus najdłuższy polski filtr</td><td class="num">33.7</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
+<tr><td>Okno stanu posta (R1 nic nie zapisuje)</td><td class="num">192 tokeny pico</td><td>kontekst minus najdłuższy polski filtr; jednostkę ustali 026c</td><td class="num">33.7</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
 <tr><td>Filtr</td><td class="num">300 + 5 × 60 znaków</td><td>Ty: angielski i polski, w znakach (ADR-0053)</td><td class="num">722 tokeny po polsku przy 10 odpowiedziach</td><td><a href="kontekst.html#decyzja">Kontekst</a></td></tr>
 <tr><td>Czas na post, p95</td><td class="num">brak</td><td>Ty (karta 079)</td><td class="num">1&#8239;339&#8239;ms (jeden przypadek)</td><td><a href="czas.html#cel-079">Czas</a></td></tr>
-<tr><td>Redakcja, p95 na post</td><td class="num">1&#8239;ms</td><td>my, szkic; do zmiany (026c)</td><td class="num">8,24&#8239;ms</td><td><a href="redakcja.html#trzy-liczby">Redakcja</a></td></tr>
-<tr><td>Timeout redakcji</td><td class="num">20&#8239;ms (harness)</td><td>brak wartości produktu (026c)</td><td class="num">22,75&#8239;ms najgorsze</td><td><a href="redakcja.html#trzy-liczby">Redakcja</a></td></tr>
 <tr><td>Szczyt silnika, kolejka, ładowanie, urządzenia</td><td class="num">różne</td><td>kontrakt, App Store, my</td><td class="num">częściowo</td><td><a href="inne.html">Inne limity</a></td></tr>
 <tr><td>Tolerancja odczytów Mac a iOS</td><td class="num">0,01</td><td>my (MODEL-05)</td><td class="num">0,009675</td><td><a href="eksperymenty.html">Eksperymenty</a></td></tr>
 </table></div>

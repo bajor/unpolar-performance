@@ -2,10 +2,16 @@
 
 Usage:
   python3 scripts/build.py          write site/
-  python3 scripts/build.py --check  fail when site/ differs from what src/ and data/ produce
+  python3 scripts/build.py --check  fail when site/ differs from what src/ and data/ produce,
+                                    or when src/plan-a4.pdf was made from another A4 page
+
+The owner's plan (data/plan.json) is also written as plan-notatki.html, to paste
+into Apple Notes, and plan-a4.html, to print; `make pdf` prints the latter to
+src/plan-a4.pdf with headless Chromium and records the page's SHA-256 beside it.
 """
 
 import filecmp
+import hashlib
 import html
 import json
 import re
@@ -14,13 +20,21 @@ import sys
 import tempfile
 from pathlib import Path
 
+import plan as plan_pages
+import progress
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC, DATA, SITE = ROOT / "src", ROOT / "data", ROOT / "site"
 CHART_MARKER = re.compile(r"<!-- chart:([a-z0-9-]+) -->")
 REPORTS_MARKER = "<!-- reports -->"
+PLAN_MARKER = "<!-- plan -->"
+PROGRESS_MARKER = "<!-- progress -->"
 REPORTS = ROOT / "reports"
 # The R1 repositories whose perf-report skills write here (gate PERF-12 of the architecture).
-REPORT_REPOS = ("unpolar", "unpolar-inference", "unpolar-training")
+# The training repository joins in R2, the release after the talk (architecture ADR-0055).
+REPORT_REPOS = ("unpolar", "unpolar-inference")
+NOTES_PAGE, A4_PAGE, A4_PDF = "plan-notatki.html", "plan-a4.html", "plan-a4.pdf"
+PDF_DIGEST = A4_PDF + ".sha256"  # in src/: the SHA-256 of the plan-a4.html the PDF was printed from
 REPO_FILES = "https://github.com/bajor/unpolar-performance/blob/main/"
 TITLE_MARKER = re.compile(r"\A<!-- title: (.+?) -->\n")
 # SVG geometry: every chart is 700 units wide, as the ipad-review-export figures.
@@ -200,7 +214,13 @@ def reports_list(reports: Path) -> str:
     return "\n".join(out)
 
 
-def page(name: str, text: str, pages: list[dict], charts: dict, meta: dict) -> str:
+def progress_html(data: dict, cards: dict[str, str]) -> str:
+    """The trajectory table, then a chart per metric of the measured steps."""
+    figures = "".join(figure(chart_id, spec) for chart_id, spec in progress.charts(data).items())
+    return progress.table(data=data, cards=cards) + figures
+
+
+def page(name: str, text: str, pages: list[dict], charts: dict, meta: dict, extra: dict[str, str]) -> str:
     match = TITLE_MARKER.match(text)
     if not match:
         raise SystemExit(f"{name}: first line must be <!-- title: ... -->")
@@ -210,9 +230,11 @@ def page(name: str, text: str, pages: list[dict], charts: dict, meta: dict) -> s
         raise SystemExit(f"{name}: unknown chart {sorted(missing)}")
     body = CHART_MARKER.sub(lambda m: figure(m.group(1), charts[m.group(1)]), body)
     body = body.replace(REPORTS_MARKER, reports_list(REPORTS))
+    for marker, content in extra.items():
+        body = body.replace(marker, content)
     here = ' class="here"'
-    nav = "".join(f'<a href="{p["file"]}"{here if p["file"] == name else ""}>{esc(p["nav"])}</a>'
-                  for p in pages)
+    nav = "\n".join(f'<a href="{p["file"]}"{here if p["file"] == name else ""}>{esc(p["nav"])}</a>'
+                    for p in pages)
     layout = (SRC / "_layout.html").read_text()
     return (layout.replace("{{title}}", esc(title)).replace("{{nav}}", nav).replace("{{body}}", body)
             .replace("{{as_of}}", esc(meta["as_of"])).replace("{{source_commit}}", esc(meta["source_commit"])))
@@ -222,17 +244,34 @@ def build(out: Path) -> None:
     pages = json.loads((DATA / "pages.json").read_text())
     charts = json.loads((DATA / "charts.json").read_text())
     meta = json.loads((DATA / "meta.json").read_text())
+    owner_plan = json.loads((DATA / "plan.json").read_text())
+    extra = {PLAN_MARKER: plan_pages.page_body(owner_plan),
+             PROGRESS_MARKER: progress_html(json.loads((DATA / "progress.json").read_text()), owner_plan["cards"])}
     used = set()
     out.mkdir(parents=True, exist_ok=True)
     for entry in pages:
         text = (SRC / entry["file"]).read_text()
         used |= set(CHART_MARKER.findall(text))
-        (out / entry["file"]).write_text(page(entry["file"], text, pages, charts, meta))
+        (out / entry["file"]).write_text(page(entry["file"], text, pages, charts, meta, extra))
     unused = charts.keys() - used
     if unused:
         raise SystemExit(f"charts defined but used on no page: {sorted(unused)}")
+    (out / NOTES_PAGE).write_text(plan_pages.notes_page(owner_plan))
+    (out / A4_PAGE).write_text(plan_pages.a4_page(owner_plan))
+    if (SRC / A4_PDF).exists():
+        shutil.copyfile(SRC / A4_PDF, out / A4_PDF)
     shutil.copyfile(SRC / "style.css", out / "style.css")
     (out / ".nojekyll").write_text("")
+
+
+def stale_pdf(built: Path, src: Path = SRC) -> str | None:
+    """Why src/plan-a4.pdf does not match the A4 page built now, or None when it does."""
+    if not (src / A4_PDF).exists() or not (src / PDF_DIGEST).exists():
+        return f"src/{A4_PDF} or its digest is missing: run make pdf"
+    digest = hashlib.sha256((built / A4_PAGE).read_bytes()).hexdigest()
+    if (src / PDF_DIGEST).read_text().strip() != digest:
+        return f"src/{A4_PDF} was printed from another {A4_PAGE}: run make pdf"
+    return None
 
 
 def main(argv: list[str]) -> int:
@@ -242,8 +281,12 @@ def main(argv: list[str]) -> int:
             names = sorted(p.name for p in Path(tmp).iterdir())
             stale = [n for n in names if not (SITE / n).exists() or not filecmp.cmp(Path(tmp) / n, SITE / n, shallow=False)]
             extra = sorted(p.name for p in SITE.iterdir() if p.name not in names)
+            pdf_problem = stale_pdf(Path(tmp))
         if stale or extra:
             print(f"site/ is stale: rebuild with python3 scripts/build.py ({stale + extra})")
+            return 1
+        if pdf_problem:
+            print(pdf_problem)
             return 1
         print(f"ok: site/ matches src/ and data/ ({len(names)} files)")
         return 0

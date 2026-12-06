@@ -1,0 +1,912 @@
+{
+ "title": "Silnik inferencji na iPhonie: plan do DSS AI 2027",
+ "eyebrow": "Plan nauki i pracy · 7 grudnia 2026 – czerwiec 2027",
+ "question": "Jak działa silnik inferencji i jak go przyspieszyć w 130&#8239;MB?",
+ "goal": "Na DSS AI Edition w czerwcu 2027 pokażesz na przykładzie unpolar, jak silnik inferencji (llama.cpp z DecisionKit) zamienia post w decyzję filtra na iPhonie i jak pomiar, krok po kroku, prowadził jego optymalizację: od R1 na niezmienionym llama.cpp <code>b12110</code> (B0) do wersji szybszej i lżejszej, z rekordem pomiaru dla każdego kroku. Do prezentacji nie interesuje nas fine-tuning: R1 to sama inferencja.",
+ "principles": [
+  "<strong>Ograniczenia decydują.</strong> Każda zmiana mieści się w limitach: szczyt 130&#8239;MB w handlerze Safari na iOS, odczyty najwyżej 0,01 od niezmienionego silnika, wagi Q8_0 mapowane i nieprzepakowane, tylko CPU na iPhonie i iPadzie, instrukcje procesora, które ma każde dopuszczone urządzenie.",
+  "<strong>Pomiar rozstrzyga.</strong> Najpierw zapisujesz przewidywanie i wynik, który by je obalił, potem mierzysz na iPhonie Air, potem wyjaśniasz różnicę. Jedna zmiana naraz, zawsze wobec B0.",
+  "<strong>Bez rekordu nie ma liczby.</strong> Liczba trafia na slajd tylko z rekordem pomiaru, a odrzucona zmiana też zostaje w dzienniku: „dlaczego nie” to wynik."
+ ],
+ "rhythm": "5–6&#8239;h tygodniowo: około 90&#8239;min nauki, 2–3&#8239;h prowadzenia agentów, review i pomiaru, 60–90&#8239;min dziennika (przewidywanie, wynik, wniosek). Kod piszą agenci według kart; Ty rozumiesz, decydujesz i mierzysz. Wyjątek: od 21.12 do 04.01 urlop i sprint generowania R1.",
+ "start": "Z M-2026-11-27 (iPhone Air, proces aplikacji, feasibility): 1&#8239;339&#8239;ms na element przy stanie 256 tokenów i jednym pytaniu, szczyt 118,7&#8239;MB, czyli 11,3&#8239;MB zapasu; <code>n_ubatch</code> 128 skraca element o 5,4% za 8,6&#8239;MB; pytanie kosztuje 225–270&#8239;ms, prefill stanu około 1,1&#8239;s (230–240 tokenów/s); świeży proces jest o około 14% wolniejszy od rozgrzanego.",
+ "metrics": [
+  [
+   "M1",
+   "czas na element, p50 i p95: iPhone Air, stan 256 tokenów i okno stanu, jedno pytanie, trzy świeże procesy i proces rozgrzany"
+  ],
+  [
+   "M2",
+   "szczyt <code>phys_footprint</code> i zapas do 130&#8239;MB"
+  ],
+  [
+   "M3",
+   "największa różnica prawdopodobieństw wobec niezmienionego silnika na tym samym urządzeniu (najwyżej 0,01)"
+  ],
+  [
+   "M4",
+   "tempo prefillu stanu (tokeny/s) i koszt pytania <code>c</code> (ms)"
+  ],
+  [
+   "M5",
+   "energia (punkty baterii na godzinę, co najmniej 35 minut) i stan termiczny"
+  ],
+  [
+   "M6",
+   "udział operacji w czasie elementu, z profilu; wyjaśnia, nie rozstrzyga"
+  ]
+ ],
+ "first_session": {
+  "title": "Pierwsza sesja na Macu · 45–60 min",
+  "before": "Obejrzyj „Wewnątrz decyzji” (4:08). Potem uruchom lokalny wizualizator na Apple Silicon z zainstalowanym <code>uv</code>; pierwszy start pobiera wagi. Używasz w nim <strong>basal-2.0-mini przez MLX</strong>: <code>basal-viz</code> 3.0.3 czyta warstwy tylko modeli o architekturze Llama i Gemma 4, więc <strong>pico</strong>, hybrydy Qwen3.5, którą uruchamia unpolar, w nim nie zobaczysz. basal-2.0 pochodzi od Bielika v3, którego warunki zabraniają przetwarzania danych osobowych: wpisuj tylko syntetyczne posty.",
+  "command": "uvx --python 3.12 --from 'basal-engine[mlx]==3.0.3' basal-viz \\\n  --mode mlx --model Remek/basal-2.0-mini-MLX-8bit --port 8080",
+  "after": "Wejdź na <code>http://127.0.0.1:8080</code>. Wpisz post „Twój argument pomija koszty” i pytanie „Czy autor atakuje rozmówcę osobiście?”. Zapisz wyrenderowany prompt, identyfikatory opcji, zmianę lidera w warstwach (logit lens) i końcowy rozkład. Powtórz dla „Jesteś idiotą”. Wizualizator pokazuje odczyt, nie czas: do pomiaru służy silnik bez inspekcji.",
+  "links": [
+   [
+    "Basal Lab: „Wewnątrz decyzji” (4:08)",
+    "https://basal.si5.pl/assets/lab/basal-viz.mp4?v=20261103-v1"
+   ],
+   [
+    "Basal: jak działa model decyzji",
+    "https://basal.si5.pl/jak-dziala/"
+   ],
+   [
+    "basal/viz.py (3.0.3)",
+    "https://github.com/rkinas/basal/blob/v3.0.3/basal/viz.py"
+   ]
+  ]
+ },
+ "journal": "Jeden wpis na kartę. Data, karta, przewidywanie M1, M2 i M3 z hipotezą i wynikiem, który by ją obalił, konfiguracja (urządzenie, system, build, digest modelu), wynik, różnica wobec przewidywania, wniosek, decyzja właściciela (przyjęte albo odrzucone).",
+ "talk": {
+  "thesis": "Jedna decyzja bez generowania tekstu to wciąż prefill kilkuset tokenów na CPU telefonu w 130&#8239;MB. Na przykładzie unpolar pokażę, które tokeny silnik liczy, gdzie czyta logity, i jak pomiar, nie intuicja, wskazał, co optymalizować, a co odrzucić. Jeśli pomiary wskażą inny dominujący koszt, zmień tezę.",
+  "check": "Przed nagraniem: odtwarzasz prawdopodobieństwo z logitów kodów, wyprowadzasz pamięć warstwy attention i stanu GDN, wskazujesz w kodzie kopię sekwencji, objaśniasz zmianę p95 i podajesz obserwację, która obaliłaby Twoją interpretację."
+ },
+ "links": [
+  [
+   "ADR-0055: do DSS tylko inferencja",
+   "arch:docs/adr/0055-inference-only-until-dss-2027.md"
+  ],
+  [
+   "Sekcja 34: program optymalizacji",
+   "arch:docs/34-inference-optimization.md"
+  ],
+  [
+   "Backlog optymalizacji (karty O01–O15)",
+   "arch:docs/optimization-delivery/README.md"
+  ],
+  [
+   "Katalog: techniki pasujące do unpolar",
+   "https://bajor.github.io/open-source-inference-engines/unpolar/"
+  ],
+  [
+   "Postęp: trajektoria od B0",
+   "postep.html"
+  ]
+ ],
+ "cards": {
+  "P00": "docs/r1-delivery/tasks/P00-simplicity-and-reuse-verification.md",
+  "P09": "docs/r1-delivery/tasks/P09-device-performance-history.md",
+  "P16": "docs/r1-delivery/tasks/P16-release-manifest-and-notes.md",
+  "017a": "docs/r1-delivery/tasks/017a-device-lab-readiness.md",
+  "018": "docs/r1-delivery/tasks/018-apple-target-skeletons.md",
+  "001": "docs/r1-delivery/tasks/001-r1-delivery-contract.md",
+  "045a": "docs/r1-delivery/tasks/045a-bundle-x-plugin.md",
+  "066c": "docs/r1-delivery/tasks/066c-inference-repository.md",
+  "066": "docs/r1-delivery/tasks/066-model-artifact-contract.md",
+  "067": "docs/r1-delivery/tasks/067-format2-runtime-and-readout.md",
+  "068": "docs/r1-delivery/tasks/068-tokenizer-binding.md",
+  "069": "docs/r1-delivery/tasks/069-runtime-build-and-envelope.md",
+  "070": "docs/r1-delivery/tasks/070-artifact-preparation-and-stamp.md",
+  "071": "docs/r1-delivery/tasks/071-ios-default-derivation.md",
+  "072": "docs/r1-delivery/tasks/072-inference-port-and-state-reuse.md",
+  "072a": "docs/r1-delivery/tasks/072a-pin-engine-and-serve-port.md",
+  "074": "docs/r1-delivery/tasks/074-filter-editor-and-try-it.md",
+  "075": "docs/r1-delivery/tasks/075-dim-reveal-and-presentation.md",
+  "078": "docs/r1-delivery/tasks/078-decision-runtime-qualification.md",
+  "078a": "docs/r1-delivery/tasks/078a-measure-every-push.md",
+  "079": "docs/r1-delivery/tasks/079-inference-performance-qualification.md",
+  "O01": "docs/optimization-delivery/tasks/O01-baseline-and-cost-model.md",
+  "O02": "docs/optimization-delivery/tasks/O02-time-profile.md",
+  "O03": "docs/optimization-delivery/tasks/O03-bound-analysis.md",
+  "O04": "docs/optimization-delivery/tasks/O04-memory-by-step.md",
+  "O05": "docs/optimization-delivery/tasks/O05-threads-and-pool.md",
+  "O06": "docs/optimization-delivery/tasks/O06-arm-target.md",
+  "O07": "docs/optimization-delivery/tasks/O07-int8-matmul.md",
+  "O08": "docs/optimization-delivery/tasks/O08-gated-deltanet-path.md",
+  "O09": "docs/optimization-delivery/tasks/O09-gate-g1.md",
+  "O10": "docs/optimization-delivery/tasks/O10-spend-the-margin.md",
+  "O11": "docs/optimization-delivery/tasks/O11-state-precision.md",
+  "O12": "docs/optimization-delivery/tasks/O12-branch-work.md",
+  "O13": "docs/optimization-delivery/tasks/O13-fresh-and-warm.md",
+  "O14": "docs/optimization-delivery/tasks/O14-user-view.md",
+  "O15": "docs/optimization-delivery/tasks/O15-final-run.md"
+ },
+ "a4": [
+  {
+   "when": "07–20 XII",
+   "title": "Jedna decyzja i silnik na Macu",
+   "lines": [
+    "Od posta do logitów kodów opcji; llama-bench z pico na Macu.",
+    "Urządzenia, rozszerzenie Safari i karty sprintu gotowe."
+   ]
+  },
+  {
+   "when": "21 XII – 4 I",
+   "title": "Sprint R1 na urlopie",
+   "lines": [
+    "Agenci generują R1: grupa P, gałąź inferencji, X, filtry.",
+    "B0: kwalifikujący pomiar 078 na trzech urządzeniach."
+   ]
+  },
+  {
+   "when": "STYCZEŃ",
+   "title": "Gdzie idzie czas i pamięć",
+   "lines": [
+    "Model kosztu, profil, roofline, ledger w handlerze.",
+    "Karty O01–O04."
+   ]
+  },
+  {
+   "when": "LUTY",
+   "title": "Pierwsze optymalizacje",
+   "lines": [
+    "Wątki, instrukcje ARM, int8 kontra dekwantyzacja, ścieżka GDN.",
+    "Karty O05–O08."
+   ]
+  },
+  {
+   "when": "MARZEC",
+   "title": "Decyzja G1 i duża zmiana",
+   "lines": [
+    "Łatki do llama.cpp czy własny silnik: decyduje profil.",
+    "Karty O09–O12, abstrakt na DSS."
+   ]
+  },
+  {
+   "when": "KWIECIEŃ",
+   "title": "Użytkownik i dowody",
+   "lines": [
+    "Świeży proces, przewijanie, energia, budżet latencji.",
+    "Karty O13–O15: końcowy pomiar wobec B0."
+   ]
+  },
+  {
+   "when": "MAJ",
+   "title": "Próba, film, wersja konferencyjna",
+   "lines": [
+    "Próba w pracy, powtórka pomiaru, film na kanał.",
+    "Pełny wykład z nagranym demo."
+   ]
+  },
+  {
+   "when": "CZERWIEC",
+   "title": "DSS AI Edition 2027",
+   "lines": [
+    "Kontrola końcowa i wystąpienie.",
+    "Termin podaje organizator."
+   ]
+  }
+ ],
+ "a4_title": "Od posta do szybszej decyzji",
+ "a4_goal": "Cel: wykład na DSS AI Edition w czerwcu 2027.",
+ "a4_lede": "Pokaż, jak silnik zamienia post w decyzję na iPhonie, i jak pomiar w granicach 130&#8239;MB prowadził jego optymalizację od B0.",
+ "a4_first": "obejrzyj „Wewnątrz decyzji” (4:08), w basal-viz zmień jeden post i zapisz rozkład obu odpowiedzi.",
+ "a4_footer": "Rytm: 5–6&#8239;h tygodniowo. Przy każdej karcie: ograniczenie, przewidywanie, pomiar, wniosek.",
+ "months": [
+  {
+   "id": "grudzien",
+   "title": "Grudzień: jedna decyzja i przygotowanie sprintu",
+   "weeks": [
+    {
+     "id": "T01",
+     "dates": "07.12–13.12",
+     "title": "Jedna decyzja: od posta do prawdopodobieństwa",
+     "learn": "Przeczytaj, jak unpolar zamienia filtr w zapytanie: sekcja 30.5 i format 2 basal (stan, pytanie, kody opcji, odczyt na ostatniej pozycji). Obejrzyj „Wewnątrz decyzji” i stronę „Jak działa”.",
+     "do": "Pierwsza sesja z <code>basal-viz</code> na Macu (opis wyżej). Potem przeczytaj karty 067 (runtime formatu 2 i odczyt kodów) i 072 (stan liczony raz, pytanie z kopii sekwencji): agenci napiszą ten kod w sprincie, a jego review będzie Twoją pierwszą lekcją silnika.",
+     "measure": "Przed uruchomieniem zapisz, jakie P(tak) przewidujesz dla „Jesteś idiotą” i dla „Twój argument pomija koszty”, potem porównaj z wizualizatorem. To pierwszy wpis w dzienniku: przewidywanie, wynik, wniosek.",
+     "check": "Rysujesz z pamięci: tokeny → prefill → stan → kopia sekwencji → pytanie → logity kodów → softmax z temperaturą → próg → przyciemnienie, i wskazujesz, gdzie kończy się sieć, a zaczyna polityka aplikacji.",
+     "cards": [
+      "067",
+      "072"
+     ],
+     "links": [
+      [
+       "Sekcja 30: profile inferencji",
+       "arch:docs/30-inference-placement.md"
+      ],
+      [
+       "basal: format 2 (FORMAT2.md, przypięty commit)",
+       "https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md"
+      ],
+      [
+       "Basal Lab: „Wewnątrz decyzji” (4:08)",
+       "https://basal.si5.pl/assets/lab/basal-viz.mp4?v=20261103-v1"
+      ],
+      [
+       "Basal: jak działa model decyzji",
+       "https://basal.si5.pl/jak-dziala/"
+      ]
+     ],
+     "dss": "Przykład otwierający: dwa posty, jedno pytanie, trzy znaczenia słowa „decyzja”."
+    },
+    {
+     "id": "T02",
+     "dates": "14.12–20.12",
+     "title": "Silnik na Macu i gotowość do sprintu",
+     "learn": "llama.cpp od strony API: <code>simple.cpp</code> i <code>llama.h</code> (<code>llama_batch</code>, <code>llama_decode</code>, <code>llama_get_logits_ith</code>, <code>llama_memory_seq_cp</code>) oraz wprowadzenie do ggml.",
+     "do": "Zbuduj llama.cpp <code>b12110</code> na Macu z Metalem i bez (<code>GGML_METAL=OFF</code>) i uruchom <code>llama-bench</code> (test pp) na pico Q8_0, modelu Maca. Przygotuj sprint: tryb deweloperski na iPhonie i iPadzie, ręczne włączenie rozszerzenia Safari na każdym urządzeniu (tego nie da się zautomatyzować), podpisywanie; przeczytaj protokół agenta i karty 017a, 066c i 066.",
+     "measure": "Z M-2026-11-24 (730–800 tokenów/s z częściowym Metalem) przewidź pp256 na M4 bez Metalu, potem zmierz oba buildy i przelicz na milisekundy dla stanu 256 tokenów.",
+     "check": "Umiesz powiedzieć, co <code>llama_decode</code> robi z batchem 256 tokenów przy <code>n_ubatch</code> 64 (cztery mikro-batche) i dlaczego unpolar podaje jedną sekwencję na wywołanie.",
+     "cards": [
+      "017a",
+      "066c",
+      "066"
+     ],
+     "links": [
+      [
+       "llama.cpp: examples/simple/simple.cpp",
+       "lcpp:examples/simple/simple.cpp"
+      ],
+      [
+       "llama.cpp: include/llama.h",
+       "lcpp:include/llama.h"
+      ],
+      [
+       "Hugging Face: wprowadzenie do ggml",
+       "https://huggingface.co/blog/introduction-to-ggml"
+      ],
+      [
+       "llama-bench: testy pp i tg",
+       "lcpp:tools/llama-bench/README.md"
+      ],
+      [
+       "llama.cpp: budowanie (docs/build.md)",
+       "lcpp:docs/build.md"
+      ],
+      [
+       "Protokół agenta R1",
+       "arch:docs/r1-delivery/agent-protocol.md"
+      ],
+      [
+       "M-2026-11-24: spike na Macu i iPadzie",
+       "arch:docs/measurements/2026-11-24-decision-runtime-spike/index.md"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sprint",
+   "title": "21.12–04.01, urlop: sprint R1 i pomiar B0",
+   "weeks": [
+    {
+     "id": "T03",
+     "dates": "21.12–27.12",
+     "title": "Sprint R1, część 1: fundament i gałąź inferencji",
+     "learn": "Lekko, na święta: 3Blue1Brown o transformerach i attention. Wystarczy, żeby czytać kod forwardu w review.",
+     "do": "Agenci realizują grupę P (P00 do P16 z follow-upami), potem gałąź inferencji, która biegnie obok głównego łańcucha: 066c → 066 → 066a → 067 → 068 → 069. Ty robisz review 067 (odczyt kodów, temperatura) i 069 (build llama.cpp i koperta: <code>n_ctx</code>, <code>n_ubatch</code>, mapowane wagi, brak Metalu na iOS).",
+     "measure": "Karta 018 i P09 zapisują pierwszą historię wydajności pustej aplikacji na trzech urządzeniach: to Twój pierwszy rekord.",
+     "check": "Po review 067 wskazujesz w kodzie DecisionKit miejsce, które wybiera logity kodów opcji i liczy softmax.",
+     "cards": [
+      "P00",
+      "P16",
+      "018",
+      "P09",
+      "066c",
+      "067",
+      "069"
+     ],
+     "links": [
+      [
+       "3Blue1Brown: Transformers",
+       "https://www.3blue1brown.com/lessons/gpt/"
+      ],
+      [
+       "3Blue1Brown: Attention",
+       "https://www.3blue1brown.com/lessons/attention/"
+      ],
+      [
+       "Backlog R1",
+       "arch:docs/r1-delivery/README.md"
+      ]
+     ]
+    },
+    {
+     "id": "T04",
+     "dates": "28.12–03.01",
+     "title": "Sprint R1, część 2: silnik na urządzeniach i B0",
+     "learn": "Karpathy, „Let’s build GPT”: forward w trybie eval i kształty tensorów na każdym kroku.",
+     "do": "Gałąź inferencji do końca: 070, 072, 071 (<code>pico-t</code> przez <code>decisions derive</code>), 078 (kwalifikujący pomiar w prawdziwym handlerze Safari na trzech urządzeniach) i 078a (pomiar przy każdym pushu). Główny łańcuch tak daleko, jak zdążysz: 001 → 045a → 072a → 074 → 075 → 079.",
+     "measure": "B0, czyli wynik karty 078: czas na element, szczyt pamięci i odczyty na iPhonie Air, iPadzie Air M3 i MacBooku Air M4, po trzy świeże procesy. Przewidywanie: liczby z M-2026-11-27 plus narzut handlera, którego nikt jeszcze nie zmierzył z <code>pico-t</code> (33.4).",
+     "check": "Rekord B0 istnieje albo wiesz dokładnie, czego brakuje. Plan awaryjny: bez 078 pierwszy tydzień stycznia mierzysz archiwalnym harnessem z M-2026-11-24 (feasibility, niczego nie kwalifikuje).",
+     "cards": [
+      "070",
+      "072",
+      "071",
+      "078",
+      "078a",
+      "001",
+      "045a",
+      "072a",
+      "074",
+      "075",
+      "079"
+     ],
+     "links": [
+      [
+       "Karpathy: Let’s build GPT, wykład i kod",
+       "https://github.com/karpathy/ng-video-lecture"
+      ],
+      [
+       "M-2026-11-27: iPhone Air",
+       "arch:docs/measurements/2026-11-27-floor-iphone/index.md"
+      ],
+      [
+       "Postęp: trajektoria od B0",
+       "postep.html"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "styczen",
+   "title": "Styczeń: gdzie idzie czas i pamięć",
+   "weeks": [
+    {
+     "id": "T05",
+     "dates": "04.01–10.01",
+     "title": "B0 i model kosztu (04.01 jeszcze wolne)",
+     "learn": "Stanford CS336, wykład o inferencji (prefill a decode) i Hugging Face o cache. Zauważ, że unpolar nie generuje ani jednego tokenu: cała praca to prefill.",
+     "do": "Karta O01: stany 64, 128, 256 i 512 tokenów i okno stanu, 0, 1 i 3 pytania, <code>n_ubatch</code> 64 i 128, progi szumu z dziesięciu powtórzeń.",
+     "measure": "Przewidywanie z M-2026-11-27: pytanie kosztuje 225–270&#8239;ms, prefill 256 tokenów około 1,1&#8239;s, <code>n_ubatch</code> 128 skraca element o około 5% przy jednym pytaniu. Pytanie do dziennika: dlaczego przy dziesięciu pytaniach ten sam <code>n_ubatch</code> daje 13%?",
+     "check": "Zapisujesz <code>item_ms = state_prefill(S) + N × c</code> z własnymi liczbami i wiesz, gdzie krzywa przestaje być prostą.",
+     "cards": [
+      "O01"
+     ],
+     "links": [
+      [
+       "Stanford CS336: wykład o inferencji",
+       "https://www.youtube.com/watch?v=fcgPYo3OtV0"
+      ],
+      [
+       "Hugging Face: jak działa cache",
+       "https://huggingface.co/docs/transformers/main/en/cache_explanation"
+      ],
+      [
+       "Sekcja 34: program optymalizacji",
+       "arch:docs/34-inference-optimization.md"
+      ],
+      [
+       "M-2026-11-27: iPhone Air",
+       "arch:docs/measurements/2026-11-27-floor-iphone/index.md"
+      ]
+     ],
+     "dss": "Slajd z modelem kosztu jednego elementu."
+    },
+    {
+     "id": "T06",
+     "dates": "11.01–17.01",
+     "title": "Profil jednego elementu",
+     "learn": "Horace He, „Making Deep Learning Go Brrrr”: compute, bandwidth i overhead. Apple: jak profilować aplikację (Time Profiler).",
+     "do": "Karta O02: profil w handlerze, świeży i rozgrzany proces, próbki przypisane do grup: <code>cblas_sgemm</code>, dekwantyzacja Q8_0, Gated DeltaNet, attention, normy, wątki. Sprawdź, czy ruszyło CFP DSS 2027.",
+     "measure": "Najpierw wpisz swoje udziały procentowe dla każdej grupy, potem otwórz profil. Hipoteza z kodu: dekwantyzacja wag do F32 w każdym mikro-batchu to duża pozycja.",
+     "check": "Masz wykres udziałów jednego elementu i wskazujesz trzy największe pozycje.",
+     "cards": [
+      "O02"
+     ],
+     "links": [
+      [
+       "Horace He: Making Deep Learning Go Brrrr",
+       "https://horace.io/brrr_intro.html"
+      ],
+      [
+       "Apple: poprawa wydajności aplikacji",
+       "https://developer.apple.com/documentation/xcode/improving-your-app-s-performance"
+      ],
+      [
+       "llama.cpp: ggml-blas.cpp",
+       "lcpp:ggml/src/ggml-blas/ggml-blas.cpp"
+      ],
+      [
+       "DSS AI Edition: informacje dla prelegentów",
+       "https://ml.dssconf.pl/cfp/pl/"
+      ]
+     ],
+     "dss": "Wykres „gdzie idzie czas jednego posta”."
+    },
+    {
+     "id": "T07",
+     "dates": "18.01–24.01",
+     "title": "Roofline: co ogranicza każdą część",
+     "learn": "How to Scale Your Model: rooflines i inference; Apple Accelerate BLAS.",
+     "do": "Karta O03: FLOPs i bajty na mikro-batch dla <code>pico-t</code>, osiągnięte FLOP/s i B/s, sufity urządzenia zmierzone w tym samym handlerze.",
+     "measure": "Policz intensywność arytmetyczną <code>X[S,d]·W[d,m]</code> przy S = 64 i 128 i przewidź, które grupy przesuną się z ograniczenia pamięcią do ograniczenia obliczeniami.",
+     "check": "Dla każdej grupy mówisz: obliczenia, pamięć albo narzut, i podajesz pomiar, który by to obalił.",
+     "cards": [
+      "O03"
+     ],
+     "links": [
+      [
+       "How to Scale Your Model: rooflines",
+       "https://jax-ml.github.io/scaling-book/roofline/"
+      ],
+      [
+       "How to Scale Your Model: inference",
+       "https://jax-ml.github.io/scaling-book/inference/"
+      ],
+      [
+       "Apple Accelerate: BLAS",
+       "https://developer.apple.com/documentation/accelerate/blas"
+      ]
+     ]
+    },
+    {
+     "id": "T08",
+     "dates": "25.01–31.01",
+     "title": "Pamięć hybrydy: skąd 118,9 MB",
+     "learn": "Gated Delta Networks (rekurencja i forma chunked), kod Qwen3.5 w Transformers i <code>llama-memory-hybrid</code>: KV cache 6 warstw attention obok stanu rekurencyjnego 18 warstw GDN.",
+     "do": "Karta O04: footprint po każdym kroku w prawdziwym handlerze, każdy krok przypisany do pozycji ledgera.",
+     "measure": "Przewidź nadwyżkę handlera nad procesem aplikacji i policz z wymiarów modelu, ile waży stan rekurencyjny dwóch sekwencji (ledger: 40,4&#8239;MB).",
+     "check": "Wiesz, które bufory rosną z długością stanu, a które zależą tylko od architektury, i co trzeba skopiować, żeby rozgałęzić sekwencję.",
+     "cards": [
+      "O04"
+     ],
+     "links": [
+      [
+       "Yang i in.: Gated Delta Networks",
+       "https://arxiv.org/abs/2412.06464"
+      ],
+      [
+       "Transformers: kod modelu Qwen3.5",
+       "https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modeling_qwen3_5.py"
+      ],
+      [
+       "llama.cpp: llama-memory-hybrid.cpp",
+       "lcpp:src/llama-memory-hybrid.cpp"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "luty",
+   "title": "Luty: pierwsze optymalizacje",
+   "weeks": [
+    {
+     "id": "T09",
+     "dates": "01.02–07.02",
+     "title": "Wątki i trwała pula",
+     "learn": "Analiza CTranslate2, T8 (trwała pula wątków) i start wątków bez OpenMP w <code>ggml-cpu.c</code>.",
+     "do": "Karta O05: 3, 4, 5 i 6 wątków, potem pula przypięta do kontekstu przez <code>llama_attach_threadpool</code>.",
+     "measure": "Z udziału wątków w profilu O02 policz górną granicę zysku (prawo Amdahla) i przewidź, czy odczyty zostaną identyczne co do bitu.",
+     "check": "Umiesz wyjaśnić, dlaczego dodatkowe wątki na rdzeniach energooszczędnych mogą spowolnić element.",
+     "cards": [
+      "O05"
+     ],
+     "links": [
+      [
+       "Analiza CTranslate2, T8: trwała pula wątków",
+       "eng:opennmt--ctranslate2.md#t8-trwała-pula-wątków-i-równoległe-pętle-z-progiem-ziarna"
+      ],
+      [
+       "llama.cpp: ggml-cpu.c (wątki)",
+       "lcpp:ggml/src/ggml-cpu/ggml-cpu.c"
+      ]
+     ]
+    },
+    {
+     "id": "T10",
+     "dates": "08.02–14.02",
+     "title": "Jakie instrukcje ARM wolno włączyć",
+     "learn": "Analiza eLLM, T21 (flagi pod procesor) i <code>ggml-cpu/CMakeLists.txt</code>: <code>dotprod</code>, <code>i8mm</code>, <code>sme</code>.",
+     "do": "Karta O06: <code>sysctl hw.optional.arm</code> na każdym urządzeniu (i na M1, jeśli masz), flagi buildu stock i reguła: w build wchodzi tylko to, co ma każde dopuszczone urządzenie.",
+     "measure": "Przewidź, której cechy brakuje M1 i co to znaczy dla iPadów M1, które App Store dopuszcza.",
+     "check": "Uzasadniasz regułę buildu ograniczeniem REQ-DEVICE-FLOOR, a nie samym zyskiem.",
+     "cards": [
+      "O06"
+     ],
+     "links": [
+      [
+       "Analiza eLLM, T21: flagi pod procesor",
+       "eng:lucienhuangfu--ellm.md#t21-flagi-kompilacji-pod-procesor-docelowy-fat-lto-i-jeden-codegen-unit"
+      ],
+      [
+       "llama.cpp: ggml-cpu/CMakeLists.txt",
+       "lcpp:ggml/src/ggml-cpu/CMakeLists.txt"
+      ]
+     ]
+    },
+    {
+     "id": "T11",
+     "dates": "15.02–21.02",
+     "title": "Int8 czy dekwantyzacja i SGEMM",
+     "learn": "<code>ggml-blas.cpp</code> (cała macierz wag do F32 przed <code>cblas_sgemm</code>), kernele Q8_0 w <code>quants.c</code> i analiza ExLlamaV3, T6 (dekwantyzacja w plastrach).",
+     "do": "Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06, i BLAS z dekwantyzacją w plastrach.",
+     "measure": "Przewidź, ile z 26,9&#8239;MB bufora BLAS znika i ile milisekund element zyskuje lub traci. Accelerate był 1,9–2,8 raza szybszy od buildu bez niego, ale bez celu ARM.",
+     "check": "Wyjaśniasz, dlaczego „szybsze mnożenie” nie musi dać szybszego elementu: dekwantyzacja kontra arytmetyka int8.",
+     "cards": [
+      "O07"
+     ],
+     "links": [
+      [
+       "llama.cpp: ggml-blas.cpp",
+       "lcpp:ggml/src/ggml-blas/ggml-blas.cpp"
+      ],
+      [
+       "llama.cpp: kernele Q8_0 na ARM (quants.c)",
+       "lcpp:ggml/src/ggml-cpu/arch/arm/quants.c"
+      ],
+      [
+       "Analiza ExLlamaV3, T6: dekwantyzacja w plastrach",
+       "eng:turboderp-org--exllamav3.md#t6-rekonstrukcja-wag-powyżej-144-wierszy-w-plastrach-po-32-768-kolumn"
+      ]
+     ],
+     "dss": "Kandydat na główną historię: 27&#8239;MB płacone za szybkość."
+    },
+    {
+     "id": "T12",
+     "dates": "22.02–28.02",
+     "title": "Ścieżka prefillu Gated DeltaNet",
+     "learn": "Analizy ChatLLM.cpp T2 i Crane T2 (chunked prefill GDN), przełącznik <code>fused_gdn_ch</code> i <code>qwen35.cpp</code>.",
+     "do": "Karta O08: najpierw który operator działa w B0, potem obie ścieżki przy stanie 64, 256 i 512 tokenów.",
+     "measure": "Z udziału GDN w O02 policz, ile najwyżej da lepsza ścieżka, i przewidź długość stanu, przy której wynik się odwraca.",
+     "check": "Wiesz, czym forma rekurencyjna różni się od chunked i co każda robi z pamięcią i z kolejnością sumowania, czyli z M3.",
+     "cards": [
+      "O08"
+     ],
+     "links": [
+      [
+       "Analiza ChatLLM.cpp, T2: chunked prefill GDN",
+       "eng:foldl--chatllm.cpp.md#t2-chunked-prefill-gated-deltanet-w-qwen35"
+      ],
+      [
+       "Analiza Crane, T2: chunked prefill GDN",
+       "eng:lucasjinreal--crane.md#t2-chunked-prefill-gated-deltanet-w-formie-ut-i-port-kernela-fla"
+      ],
+      [
+       "llama.cpp: src/models/qwen35.cpp",
+       "lcpp:src/models/qwen35.cpp"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "marzec",
+   "title": "Marzec: decyzja G1 i duża zmiana",
+   "weeks": [
+    {
+     "id": "T13",
+     "dates": "01.03–07.03",
+     "title": "Bramka G1: łatki do llama.cpp czy własny silnik",
+     "learn": "Sekcja 34.6 i Twoje rekordy O01–O08; <code>llama2.c</code> jako wzór całego forwardu w jednym pliku.",
+     "do": "Karta O09: udział pracy poza mnożeniami i rekurencją, prototyp jednej warstwy, przewidywany zysk obu gałęzi. Napisz abstrakt na DSS (B0, profil, decyzja) i wyślij, gdy ruszy CFP 2027.",
+     "measure": "Przewidź zysk każdej gałęzi jako Σ udział × (1 − 1/przyspieszenie), ze źródłem każdego przyspieszenia: zmierzona łatka, prototyp albo założenie.",
+     "check": "Decyzja zapisana z trzema warunkami i liczbami; bronisz jej w dwóch zdaniach.",
+     "cards": [
+      "O09"
+     ],
+     "links": [
+      [
+       "Sekcja 34: program optymalizacji",
+       "arch:docs/34-inference-optimization.md"
+      ],
+      [
+       "Karpathy: llama2.c, run.c",
+       "https://github.com/karpathy/llama2.c/blob/master/run.c"
+      ],
+      [
+       "DSS AI Edition: informacje dla prelegentów",
+       "https://ml.dssconf.pl/cfp/pl/"
+      ]
+     ],
+     "dss": "Slajd decyzji G1."
+    },
+    {
+     "id": "T14",
+     "dates": "08.03–14.03",
+     "title": "Na co wydać odzyskaną pamięć",
+     "learn": "Eksperyment 33.7 (okno stanu przy <code>n_ctx</code> 1&#8239;024) i M-2026-11-24: <code>n_ctx</code> 2&#8239;048 to 138,9&#8239;MB.",
+     "do": "Karta O10: <code>n_ubatch</code> 64 i 128 razy <code>n_ctx</code> 1&#8239;024 i 1&#8239;536 na zaadoptowanym buildzie.",
+     "measure": "Przewidź, czy 8,6&#8239;MB lepiej wydać na około 5% krótszy element, czy na dłuższe okno polskiego posta.",
+     "check": "Zamieniasz megabajty na milisekundy i na tokeny posta, i wybierasz.",
+     "cards": [
+      "O10"
+     ],
+     "links": [
+      [
+       "Sekcja 33: eksperymenty R1 (33.7)",
+       "arch:docs/33-r1-experiments.md"
+      ],
+      [
+       "M-2026-11-24: spike na Macu i iPadzie",
+       "arch:docs/measurements/2026-11-24-decision-runtime-spike/index.md"
+      ]
+     ]
+    },
+    {
+     "id": "T15",
+     "dates": "15.03–21.03",
+     "title": "Precyzja stanu i budżet dryfu",
+     "learn": "Guo i in. o kalibracji (temperatura w odczycie) i analiza ChatLLM.cpp, T7 (stan GDN w F16).",
+     "do": "Karta O11: KV cache w <code>q8_0</code> i stan rekurencyjny w F16, każde z M3 wobec niezmienionego silnika.",
+     "measure": "Przewidź największą różnicę prawdopodobieństw dla obu zmian. Budżet to 0,01, a sama różnica Mac–iOS wynosi już 0,009675.",
+     "check": "Wyjaśniasz, dlaczego porównujesz zawsze ze stockiem, a nie z poprzednim krokiem.",
+     "cards": [
+      "O11"
+     ],
+     "links": [
+      [
+       "Guo i in.: On Calibration of Modern Neural Networks",
+       "https://arxiv.org/abs/1706.04599"
+      ],
+      [
+       "Analiza ChatLLM.cpp, T7: stan GDN w F16",
+       "eng:foldl--chatllm.cpp.md#t7-stan-rekurencyjny-gated-deltanet-w-f16"
+      ]
+     ],
+     "dss": "Odrzucona optymalizacja, jeśli wypadnie poza 0,01: dlaczego jej nie ma."
+    },
+    {
+     "id": "T16",
+     "dates": "22.03–28.03",
+     "title": "Gałąź G1, tydzień 1",
+     "learn": "Gałąź A: analiza CTranslate2, T29 (aktualizacja i odczyt stanu GDN w jednej pętli). Gałąź B: <code>llama2.c</code> i kod Qwen3.5, forward od embeddingu do logitów.",
+     "do": "Karta O12: łatka o najwyższym przewidywanym zysku (A) albo forward <code>pico-t</code> w <code>bench/</code>, warstwa po warstwie, z parytetem do 0,01 (B).",
+     "measure": "Każda łatka i każdy kamień milowy prototypu ma własne M1, M2 i M3 wobec B0.",
+     "check": "Pokazujesz diff łatki albo warstwy i jego wpływ na M1 jednym zdaniem.",
+     "cards": [
+      "O12"
+     ],
+     "links": [
+      [
+       "Analiza CTranslate2, T29: rekurencja GDN w jednej pętli",
+       "eng:opennmt--ctranslate2.md#t29-rekurencja-gateddeltanet-na-cpu-z-aktualizacją-stanu-i-odczytem-w-jednej-pętli"
+      ],
+      [
+       "Karpathy: llama2.c, run.c",
+       "https://github.com/karpathy/llama2.c/blob/master/run.c"
+      ],
+      [
+       "Transformers: kod modelu Qwen3.5",
+       "https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modeling_qwen3_5.py"
+      ],
+      [
+       "Katalog: techniki pasujące do unpolar",
+       "https://bajor.github.io/open-source-inference-engines/unpolar/"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kwiecien",
+   "title": "Kwiecień: domknięcie i dowody",
+   "weeks": [
+    {
+     "id": "T17",
+     "dates": "29.03–04.04",
+     "title": "Gałąź G1, tydzień 2",
+     "learn": "Analizy ExLlamaV3: T18 (fuzje wokół scanu GDN) i T16 (stan GDN w FP16), jako źródło następnej łatki albo kernela.",
+     "do": "Karta O12: następna łatka (A) albo pełny forward z odczytem kodów (B).",
+     "measure": "Porównanie z B0 i z najlepszą dotychczasową łatką; M3 zawsze wobec stocku.",
+     "check": "Wiesz, która zmiana dała najwięcej i ile kosztowała w pamięci i w dryfie.",
+     "cards": [
+      "O12"
+     ],
+     "links": [
+      [
+       "Analiza ExLlamaV3, T18: fuzje wokół scanu GDN",
+       "eng:turboderp-org--exllamav3.md#t18-fuzje-wokół-scanu-gdn-bramki-beta-i-g-w-jednym-kernelu-i-gated-rmsnorm-w-jednym-przejściu"
+      ],
+      [
+       "Analiza ExLlamaV3, T16: stan GDN w FP16",
+       "eng:turboderp-org--exllamav3.md#t16-stan-rekurencyjny-gdn-w-fp16-z-jednym-zaokrągleniem-na-przebieg"
+      ]
+     ]
+    },
+    {
+     "id": "T18",
+     "dates": "05.04–11.04",
+     "title": "Gałąź G1, tydzień 3: wydanie albo porównanie",
+     "learn": "ADR-0052 i karta 078a: jak zmiana silnika trafia do aplikacji jako wydanie DecisionKit po zielonym pomiarze na urządzeniach.",
+     "do": "Karta O12: wydanie DecisionKit z zaadoptowanymi zmianami (REL-02, PERF-11) albo prototyp B z pełnym porównaniem.",
+     "measure": "M1, M2 i M3 wobec B0 na trzech urządzeniach.",
+     "check": "Na stronie Postęp widać każdy krok od B0 z rekordem.",
+     "cards": [
+      "O12",
+      "078a"
+     ],
+     "links": [
+      [
+       "Postęp: trajektoria od B0",
+       "postep.html"
+      ]
+     ]
+    },
+    {
+     "id": "T19",
+     "dates": "12.04–18.04",
+     "title": "Pierwszy element tak tani jak rozgrzany",
+     "learn": "WWDC21 o diagnozowaniu pamięci i o tym, jak strony mapowanego pliku trafiają do pamięci.",
+     "do": "Karta O13: pierwszy i drugi element świeżego procesu, rozgrzewka po załadowaniu modelu, czas życia handlera (33.9).",
+     "measure": "Przewidź, jaka część z 14% to doczytywanie stron mapowanych wag.",
+     "check": "Umiesz rozłożyć różnicę między świeżym a rozgrzanym procesem na przyczyny.",
+     "cards": [
+      "O13"
+     ],
+     "links": [
+      [
+       "WWDC21: Detect and diagnose memory issues",
+       "https://developer.apple.com/videos/play/wwdc2021/10180/"
+      ],
+      [
+       "M-2026-11-27: iPhone Air",
+       "arch:docs/measurements/2026-11-27-floor-iphone/index.md"
+      ]
+     ]
+    },
+    {
+     "id": "T20",
+     "dates": "19.04–25.04",
+     "title": "Co widzi użytkownik",
+     "learn": "Apple Power Profiler i eksperyment 33.6 (tempo napływu postów przy przewijaniu).",
+     "do": "Karta O14: tempo napływu na X, odsetek postów ocenionych, zanim zniknęły z ekranu, 35 minut energii, Mac z trzema pytaniami; ustalasz budżet latencji przez kartę 079.",
+     "measure": "Przewidź, ile postów ucieka nieocenionych przy B0, a ile po optymalizacjach.",
+     "check": "Masz budżet latencji uzasadniony pomiarem przewijania, a nie intuicją.",
+     "cards": [
+      "O14",
+      "079"
+     ],
+     "links": [
+      [
+       "Apple: Power Profiler",
+       "https://developer.apple.com/documentation/xcode/measuring-your-app-s-power-use-with-power-profiler"
+      ],
+      [
+       "Sekcja 33: eksperymenty R1 (33.7)",
+       "arch:docs/33-r1-experiments.md"
+      ]
+     ],
+     "dss": "Wykres: posty ocenione na czas, B0 i teraz."
+    },
+    {
+     "id": "T21",
+     "dates": "26.04–02.05",
+     "title": "Pomiar końcowy i zamrożenie dowodów",
+     "learn": "Sekcja 34.7: co prezentacja pokazuje i skąd biorą się liczby.",
+     "do": "Karta O15: pełny protokół 078 na końcowym buildzie obok B0, trajektoria na stronie Postęp i lista liczb do prezentacji.",
+     "measure": "Końcowe M1–M5 na trzech urządzeniach wobec B0.",
+     "check": "Każda liczba z przyszłych slajdów ma rekord.",
+     "cards": [
+      "O15",
+      "078"
+     ],
+     "links": [
+      [
+       "Sekcja 34: program optymalizacji",
+       "arch:docs/34-inference-optimization.md"
+      ],
+      [
+       "Postęp: trajektoria od B0",
+       "postep.html"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "maj",
+   "title": "Maj: próba, film i wersja konferencyjna",
+   "weeks": [
+    {
+     "id": "T22",
+     "dates": "03.05–09.05",
+     "title": "Próba w pracy",
+     "learn": "Twoje rekordy i strona Postęp; nic nowego.",
+     "do": "20 minut i pytania: (1) jedna decyzja na iPhonie, (2) mapa ograniczeń, (3) gdzie idzie czas i pamięć, (4) eksperymenty: sukces, porażka i niespodzianka, (5) G1, (6) wnioski. Poproś słuchaczy, by własnymi słowami wskazali koniec prefillu i powiedzieli, co mierzył wykres.",
+     "measure": "Zanotuj, które slajdy wymagały powtórzenia i ile czasu zajęła każda część.",
+     "check": "Masz trzy niejasności i jedno pytanie bez dobrej odpowiedzi.",
+     "cards": [],
+     "links": [
+      [
+       "Postęp: trajektoria od B0",
+       "postep.html"
+      ]
+     ]
+    },
+    {
+     "id": "T23",
+     "dates": "10.05–16.05",
+     "title": "Powtórka eksperymentu po feedbacku",
+     "learn": "Najtrudniejsze pytanie z próby.",
+     "do": "Zmień jedną zmienną, która odpowie na to pytanie, i zmierz w zapisanym środowisku; popraw slajdy.",
+     "measure": "Przewidywanie przed pomiarem, jak przy każdej karcie.",
+     "check": "Odpowiedź poparta rekordem; gdy wynik się odwraca, pokazujesz warunki obu prób.",
+     "cards": [],
+     "links": [
+      [
+       "Sekcja 34: program optymalizacji",
+       "arch:docs/34-inference-optimization.md"
+      ]
+     ]
+    },
+    {
+     "id": "T24",
+     "dates": "17.05–23.05",
+     "title": "Film na własny kanał",
+     "learn": "Twoje nagrania z urządzenia i wykresy z rekordów.",
+     "do": "10–15 minut: para postów, profil, jeden eksperyment, trajektoria i linki do repozytoriów i rekordów. Sprawdź zasady CFP, jeśli materiał pokrywa się z wykładem.",
+     "measure": "Bez nowych pomiarów.",
+     "check": "Zmontowany odcinek.",
+     "cards": [],
+     "links": [
+      [
+       "DSS AI Edition: informacje dla prelegentów",
+       "https://ml.dssconf.pl/cfp/pl/"
+      ]
+     ]
+    },
+    {
+     "id": "T25",
+     "dates": "24.05–30.05",
+     "title": "Wersja konferencyjna",
+     "learn": "Pytania o przyczynowość, kalibrację i skalowanie z próby.",
+     "do": "Pełny wykład z metodą i ograniczeniami, demo nagrane na urządzeniu (bez demo na żywo), napisy i źródła pod slajdami; wersja VoD jako zapas.",
+     "measure": "Bez nowych pomiarów.",
+     "check": "Wykład działa bez sieci i bez konta Entire.",
+     "cards": [],
+     "links": [
+      [
+       "DSS AI Edition: informacje dla prelegentów",
+       "https://ml.dssconf.pl/cfp/pl/"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "czerwiec",
+   "title": "Czerwiec: DSS AI Edition 2027",
+   "weeks": [
+    {
+     "id": "T26",
+     "dates": "31.05–06.06",
+     "title": "Kontrola końcowa",
+     "learn": "Wymagania organizatora dla wybranego formatu.",
+     "do": "Dźwięk, czytelność kodu, źródła; jeśli organizator przyjmie VoD, przekaż je w jego formacie i terminie.",
+     "measure": "Bez nowych pomiarów.",
+     "check": "Gotowy pakiet: nagranie, slajdy, wykresy z urządzenia i linki do powtarzalnego eksperymentu.",
+     "cards": [],
+     "links": [
+      [
+       "DSS AI Edition: informacje dla prelegentów",
+       "https://ml.dssconf.pl/cfp/pl/"
+      ]
+     ]
+    },
+    {
+     "id": "T27",
+     "dates": "czerwiec",
+     "title": "DSS AI Edition",
+     "learn": "Termin podaje organizator. Edycja 2026: 18 czerwca online z VoD i 19 czerwca stacjonarnie w Warszawie.",
+     "do": "Wystąpienie.",
+     "measure": "Po wystąpieniu: zapisz pytania z sali jako karty na wydanie po prezentacji.",
+     "check": "Opowiedziałeś, jak pomiar prowadził optymalizację silnika na iPhonie.",
+     "cards": [],
+     "links": [
+      [
+       "DSS AI Edition: informacje dla prelegentów",
+       "https://ml.dssconf.pl/cfp/pl/"
+      ],
+      [
+       "ADR-0055: do DSS tylko inferencja",
+       "arch:docs/adr/0055-inference-only-until-dss-2027.md"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -20,14 +20,18 @@ optimized ([AGENTS.md](../../../AGENTS.md) rules 2 to 4).
    `docs/measurements/`, `docs/specs/budgets.example.yaml`,
    `docs/specs/memory-ledger.example.yaml`, `docs/18-risks-and-unknowns.md`,
    `docs/31-privacy-consent-and-legal-notices.md` (31.2), `docs/08-ml-architecture.md`
-   (8.10) and the ADRs. Expected result: the list of changed facts. Nothing
+   (8.10), `docs/34-inference-optimization.md`, `docs/optimization-delivery/`
+   and the ADRs. Expected result: the list of changed facts. Nothing
    changed: stop.
 2. **Update the facts.** Actor: agent. Change the numbers in
    `data/charts.json` and the text in `src/*.html`. Each number keeps its
    source link and tag; a new limit gets a section in the order of rule 4. A
    new measurement updates the experiment table on `src/eksperymenty.html`.
    Failure: two architecture files disagree; show both on the page with their
-   sources and tell the owner, never pick one silently.
+   sources and tell the owner, never pick one silently. When an optimization
+   card changed its week or got a measurement record, update
+   `data/plan.json` or `data/progress.json` too, and run `make pdf` after a
+   plan change.
 3. **Rebuild and check.** Actor: agent. `make build`, then `make check`.
    Expected result: `ok` from the tests, the freshness check and the site
    check. Open the changed pages in a browser and look at every changed chart:

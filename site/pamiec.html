@@ -3,15 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pamięć · unpolar: limity R1</title>
+<title>Pamięć · unpolar: plan do DSS, limity R1 i postęp</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site">
-  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
-  <span>stan na 2026-12-05 · architektura @ <code>5e7c8d2</code></span>
+  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
+  <span>stan na 2026-12-06 · architektura @ <code>555d3a9</code></span>
 </header>
-<nav class="pages"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="pamiec.html" class="here">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="raporty.html">Raporty</a><a href="pytania.html">Pytania z review</a></nav>
+<nav class="pages"><a href="index.html">Start</a>
+<a href="plan.html">Plan do DSS</a>
+<a href="postep.html">Postęp</a>
+<a href="mapa.html">Mapa limitów</a>
+<a href="pamiec.html" class="here">Pamięć</a>
+<a href="model.html">Model i słownik</a>
+<a href="kontekst.html">Kontekst i filtry</a>
+<a href="czas.html">Czas na element</a>
+<a href="inne.html">Inne limity</a>
+<a href="optymalizacje.html">Optymalizacje</a>
+<a href="eksperymenty.html">Eksperymenty</a>
+<a href="raporty.html">Raporty</a>
+<a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Pamięć: 130 MB na iPhonie i iPadzie, 730 MB na Macu</h1>
 <div class="meta">Gdzie jest limit, kto go narzuca, ile zostało i co można z tym zrobić</div>
@@ -93,7 +105,7 @@ egzekwuje <span class="tag">zmierzone</span>. Eksperyment 33.13 (presja
 pamięci) jest zablokowany
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">33.13</a>).</p>
 <p><strong>Co zmierzono.</strong> Stock pico, 8 sekwencji: szczyt 390–414&#8239;MB;
-1 sekwencja: 234–248&#8239;MB. Ledger sumuje się do 330,6&#8239;MB. Zapas wobec
+1 sekwencja: 234–248&#8239;MB. Ledger sumuje się do 329,6&#8239;MB. Zapas wobec
 730&#8239;MB to około 316&#8239;MB. Wierszy z Metalem i 2 sekwencjami nikt nie zmierzył; trzeba je zmierzyć na buildzie R1.</p>
 <p><strong>Plan B.</strong> Jeśli macOS egzekwuje limit poniżej potrzeb profilu,
 inferencja przenosi się do login itemu <code>SMAppService</code> przez XPC, co
@@ -102,17 +114,18 @@ wymaga zgody użytkownika (App Review 2.4.5).</p>
 <h2 id="ledger">4. Na co idzie pamięć: ledger</h2>
 <p>Ledger to spis wszystkiego, co zajmuje pamięć w handlerze, z wartością
 i źródłem dla każdej pozycji. PERF-03 sumuje pozycje i zatrzymuje build, gdy
-suma przekracza limit profilu. Dla iOS suma to 122,8 z 130&#8239;MB: silnik 115,8&#8239;MB
-i produkt 7,0&#8239;MB <span class="tag">zmierzone</span>, poza dwiema pozycjami produktu, cache wyników 2,0&#8239;MB i <code>redactor</code> 1,0&#8239;MB, które są szacunkami
+suma przekracza limit profilu. Dla iOS suma to 121,8 z 130&#8239;MB: silnik 115,8&#8239;MB
+i produkt 6,0&#8239;MB <span class="tag">zmierzone</span>, poza cache'em wyników 2,0&#8239;MB, który jest szacunkiem;
+pozycja <code>redactor</code> (1,0&#8239;MB) zniknęła 2026-12-06 razem ze zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>)
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/memory-ledger.example.yaml">memory-ledger</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.4</a>).</p>
-<figure class="chart" id="ios-ledger"><svg viewBox="0 0 700 306" role="img" aria-label="Ledger pamięci iOS: stan rekurencyjny 40,4 MB, BLAS 26,9, słownik 14,7, KV cache 12,6, narzut alokatora 10,0, bufor obliczeń 9,9, produkt 7,0, wagi 1,0, logity 0,3; suma 122,8 z 130 MB."><defs><pattern id="c-ios-ledger-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-ios-ledger-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">Stan rekurencyjny, 2 sekwencje</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="10" width="287.3" height="16"/><text class="muted" x="573.3" y="22.0" text-anchor="start">40,4 MB</text><text x="20.0" y="50.0" text-anchor="start">Bufor BLAS w dekodowaniu</text><rect class="seg3" fill="url(#c-ios-ledger-dots)" x="280" y="38" width="191.3" height="16"/><text class="muted" x="477.3" y="50.0" text-anchor="start">26,9 MB, chwilowy</text><text x="20.0" y="78.0" text-anchor="start">Słownik, 40 000 tokenów</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="66" width="104.5" height="16"/><text class="muted" x="390.5" y="78.0" text-anchor="start">14,7 MB</text><text x="20.0" y="106.0" text-anchor="start">KV cache, n_ctx 1 024</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="94" width="89.6" height="16"/><text class="muted" x="375.6" y="106.0" text-anchor="start">12,6 MB</text><text x="20.0" y="134.0" text-anchor="start">Narzut alokatora</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="122" width="71.1" height="16"/><text class="muted" x="357.1" y="134.0" text-anchor="start">10,0 MB</text><text x="20.0" y="162.0" text-anchor="start">Bufor obliczeń, n_ubatch 64</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="150" width="70.4" height="16"/><text class="muted" x="356.4" y="162.0" text-anchor="start">9,9 MB</text><text x="20.0" y="190.0" text-anchor="start">Produkt: handler, cache, redactor</text><rect class="seg2" x="280" y="178" width="49.8" height="16"/><text class="muted" x="335.8" y="190.0" text-anchor="start">4,0 + 2,0 + 1,0 MB</text><text x="20.0" y="218.0" text-anchor="start">Wagi zmapowane (plik 575,6 MB)</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="206" width="7.1" height="16"/><text class="muted" x="293.1" y="218.0" text-anchor="start">1,0 MB</text><text x="20.0" y="246.0" text-anchor="start">Logity, 2 wiersze</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="234" width="2.1" height="16"/><text class="muted" x="288.1" y="246.0" text-anchor="start">0,3 MB</text><text class="muted" x="20.0" y="298.0" text-anchor="start">kreskowanie: silnik, stałe · kropki: silnik, tylko w czasie dekodowania · szare: produkt</text></svg><figcaption>Rysunek 3. Ledger profilu <code>ios-decision</code>: <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma 122,8 z 130&#8239;MB. Źródło: decision-profiles i memory-ledger (przykłady w docs/specs), pomiary M-2026-11-24.</figcaption></figure>
+<figure class="chart" id="ios-ledger"><svg viewBox="0 0 700 306" role="img" aria-label="Ledger pamięci iOS: stan rekurencyjny 40,4 MB, BLAS 26,9, słownik 14,7, KV cache 12,6, narzut alokatora 10,0, bufor obliczeń 9,9, produkt 6,0, wagi 1,0, logity 0,3; suma 121,8 z 130 MB."><defs><pattern id="c-ios-ledger-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-ios-ledger-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">Stan rekurencyjny, 2 sekwencje</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="10" width="287.3" height="16"/><text class="muted" x="573.3" y="22.0" text-anchor="start">40,4 MB</text><text x="20.0" y="50.0" text-anchor="start">Bufor BLAS w dekodowaniu</text><rect class="seg3" fill="url(#c-ios-ledger-dots)" x="280" y="38" width="191.3" height="16"/><text class="muted" x="477.3" y="50.0" text-anchor="start">26,9 MB, chwilowy</text><text x="20.0" y="78.0" text-anchor="start">Słownik, 40 000 tokenów</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="66" width="104.5" height="16"/><text class="muted" x="390.5" y="78.0" text-anchor="start">14,7 MB</text><text x="20.0" y="106.0" text-anchor="start">KV cache, n_ctx 1 024</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="94" width="89.6" height="16"/><text class="muted" x="375.6" y="106.0" text-anchor="start">12,6 MB</text><text x="20.0" y="134.0" text-anchor="start">Narzut alokatora</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="122" width="71.1" height="16"/><text class="muted" x="357.1" y="134.0" text-anchor="start">10,0 MB</text><text x="20.0" y="162.0" text-anchor="start">Bufor obliczeń, n_ubatch 64</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="150" width="70.4" height="16"/><text class="muted" x="356.4" y="162.0" text-anchor="start">9,9 MB</text><text x="20.0" y="190.0" text-anchor="start">Produkt: handler i cache wyników</text><rect class="seg2" x="280" y="178" width="42.7" height="16"/><text class="muted" x="328.7" y="190.0" text-anchor="start">4,0 + 2,0 MB</text><text x="20.0" y="218.0" text-anchor="start">Wagi zmapowane (plik 575,6 MB)</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="206" width="7.1" height="16"/><text class="muted" x="293.1" y="218.0" text-anchor="start">1,0 MB</text><text x="20.0" y="246.0" text-anchor="start">Logity, 2 wiersze</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="234" width="2.1" height="16"/><text class="muted" x="288.1" y="246.0" text-anchor="start">0,3 MB</text><text class="muted" x="20.0" y="298.0" text-anchor="start">kreskowanie: silnik, stałe · kropki: silnik, tylko w czasie dekodowania · szare: produkt</text></svg><figcaption>Rysunek 3. Ledger profilu <code>ios-decision</code>: <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma 121,8 z 130&#8239;MB. Źródło: decision-profiles i memory-ledger (przykłady w docs/specs), pomiary M-2026-11-24.</figcaption></figure>
 <p><strong>Co z tego wynika.</strong> Największa pozycja to stan rekurencyjny dwóch
 sekwencji (40,4&#8239;MB), którego nie zmniejszy żadne ustawienie, tylko inny model.
 Druga to bufor BLAS w czasie dekodowania (26,9&#8239;MB), cena za 1,9–2,8× szybkości.
-Słownik po przycięciu to 14,7&#8239;MB. W ledgerze nie ma jeszcze tokenizera do
-liczenia okna zapisu (0,29–0,31&#8239;MB), różnicy między handlerem a procesem
-aplikacji ani name taggera.</p>
+Słownik po przycięciu to 14,7&#8239;MB. W ledgerze nie ma jeszcze różnicy między
+handlerem a procesem aplikacji (karta O04). Tokenizer do okna zapisu i name tagger
+nie są już potrzebne: R1 tnie stan tokenizerem samego modelu.</p>
 <p>Kolejność kroków na iPhonie: start procesu 2,1&#8239;MB, po załadowaniu modelu
 17,4&#8239;MB (głównie słownik), po utworzeniu kontekstu 75,5&#8239;MB (KV cache, stan,
 bufory), po pierwszym dekodowaniu 118,9&#8239;MB (BLAS i narzut alokatora).</p>

@@ -13,4 +13,10 @@ check:
 hooks:
 	git config core.hooksPath .githooks
 
-.PHONY: build check hooks
+# Prints the A4 plan with headless Chromium (not in CI); rerun after data/plan.json changes.
+pdf:
+	$(PYTHON) scripts/build.py
+	$(PYTHON) scripts/pdf.py
+	$(PYTHON) scripts/build.py
+
+.PHONY: build check hooks pdf

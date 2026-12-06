@@ -1,10 +1,10 @@
 <!-- title: Inne limity -->
 <h1>Inne limity: silnik, kolejka, urządzenia i to, czego nie ustalono</h1>
-<div class="meta">Limity spoza pamięci, kontekstu, czasu i redakcji, oraz pełna lista rozbieżności w architekturze</div>
+<div class="meta">Limity spoza pamięci, modelu, kontekstu i czasu, oraz pełna lista rozbieżności w architekturze</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Poza czterema głównymi limitami architektura ma kilkanaście mniejszych. Część
+<p>Poza limitami pamięci, modelu, kontekstu i czasu architektura ma kilkanaście mniejszych. Część
 to twarde ograniczenia sprzętu i App Store, część to granice, które projekt
 sam ustawił dla przewidywalności, a wiele ma jeszcze wartość <code>null</code>.
 Każdy budżet z <code>null</code> blokuje wydanie, dopóki ktoś nie wpisze liczby
@@ -45,7 +45,7 @@ cofania <span class="tag">zmierzone</span>
 
 <h2 id="tekst">3. Bajty tekstu posta</h2>
 <p><code>item_text_byte_cap</code> ogranicza, ile tekstu wtyczka w ogóle wyciąga z posta,
-zanim tekst zostanie przycięty do okna zapisu. Wartość <code>null</code>, bez
+zanim tekst zostanie przycięty do okna stanu. Wartość <code>null</code>, bez
 pomiaru <span class="tag">decyzja</span>. Sprawdza go BUDGET-04.</p>
 
 <h2 id="ladowanie">4. Czas ładowania modelu</h2>

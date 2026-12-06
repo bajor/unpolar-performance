@@ -3,23 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Raporty wydajności · unpolar: limity R1</title>
+<title>Raporty wydajności · unpolar: plan do DSS, limity R1 i postęp</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site">
-  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
-  <span>stan na 2026-12-05 · architektura @ <code>5e7c8d2</code></span>
+  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
+  <span>stan na 2026-12-06 · architektura @ <code>555d3a9</code></span>
 </header>
-<nav class="pages"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="raporty.html" class="here">Raporty</a><a href="pytania.html">Pytania z review</a></nav>
+<nav class="pages"><a href="index.html">Start</a>
+<a href="plan.html">Plan do DSS</a>
+<a href="postep.html">Postęp</a>
+<a href="mapa.html">Mapa limitów</a>
+<a href="pamiec.html">Pamięć</a>
+<a href="model.html">Model i słownik</a>
+<a href="kontekst.html">Kontekst i filtry</a>
+<a href="czas.html">Czas na element</a>
+<a href="inne.html">Inne limity</a>
+<a href="optymalizacje.html">Optymalizacje</a>
+<a href="eksperymenty.html">Eksperymenty</a>
+<a href="raporty.html" class="here">Raporty</a>
+<a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Raporty wydajności repozytoriów R1</h1>
-<div class="meta">Raport po każdym pushu produktu, inferencji i treningu · bramka PERF-12</div>
+<div class="meta">Raport po każdym pushu produktu i inferencji · bramka PERF-12</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Przed każdym pushem repozytoria <code>unpolar</code>, <code>unpolar-inference</code>
-i <code>unpolar-training</code> zapisują tu raport z tego, co push zrobił
+<p>Przed każdym pushem repozytoria <code>unpolar</code> i <code>unpolar-inference</code>
+zapisują tu raport (<code>unpolar-training</code> dołączy w R2, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>) z tego, co push zrobił
 z wydajnością: każdą wartość z rekordów wydajności, jej zmianę wobec bazy
 oraz regresje i poprawy z commitem, przyczyną i komendą, która je odtwarza.
 Robi to skill <code>perf-report</code> każdego repozytorium, a push bez raportu
@@ -56,8 +68,6 @@ bramek, ani kosztu agentów, ani zrzutów ekranu, ani danych użytkownika.</p>
 <h3 id="r-unpolar"><code>unpolar</code></h3>
 <p>Jeszcze brak raportów.</p>
 <h3 id="r-unpolar-inference"><code>unpolar-inference</code></h3>
-<p>Jeszcze brak raportów.</p>
-<h3 id="r-unpolar-training"><code>unpolar-training</code></h3>
 <p>Jeszcze brak raportów.</p>
 
 </main>

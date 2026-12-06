@@ -1,0 +1,138 @@
+{
+ "shape": "iPhone Air, pico-t, stan 256 tokenów, jedno pytanie",
+ "reference": "F0",
+ "steps": [
+  {
+   "id": "F0",
+   "date": "2026-11-27",
+   "label": "Feasibility w procesie aplikacji: llama.cpp <code>b12110</code> bez zmian, <code>n_ubatch</code> 64",
+   "short": "stock, n_ubatch 64",
+   "card": null,
+   "item_ms": 1339,
+   "peak_mb": 118.69,
+   "max_dp": null,
+   "decision": "odniesienie, dopóki karta 078 nie zmierzy B0",
+   "record": "arch:docs/measurements/2026-11-27-floor-iphone/index.md"
+  },
+  {
+   "id": "F1",
+   "date": "2026-11-27",
+   "label": "To samo z <code>n_ubatch</code> 128",
+   "short": "stock, n_ubatch 128",
+   "card": "O10",
+   "item_ms": 1267,
+   "peak_mb": 127.31,
+   "max_dp": 0.001781,
+   "decision": "do wyboru: zostaje 2,69&#8239;MB zapasu, czeka na O10",
+   "record": "arch:docs/measurements/2026-11-27-floor-iphone/index.md"
+  },
+  {
+   "id": "B0",
+   "date": null,
+   "label": "R1 w prawdziwym handlerze Safari, llama.cpp <code>b12110</code> bez zmian, trzy urządzenia",
+   "short": "B0",
+   "card": "078",
+   "item_ms": null,
+   "peak_mb": null,
+   "max_dp": null,
+   "decision": "—",
+   "record": null
+  },
+  {
+   "id": "O05",
+   "date": null,
+   "label": "Liczba wątków i trwała pula wątków",
+   "short": "wątki",
+   "card": "O05",
+   "item_ms": null,
+   "peak_mb": null,
+   "max_dp": null,
+   "decision": "—",
+   "record": null
+  },
+  {
+   "id": "O07",
+   "date": null,
+   "label": "Iloczyn int8 zamiast dekwantyzacji i SGEMM",
+   "short": "int8",
+   "card": "O07",
+   "item_ms": null,
+   "peak_mb": null,
+   "max_dp": null,
+   "decision": "—",
+   "record": null
+  },
+  {
+   "id": "O08",
+   "date": null,
+   "label": "Ścieżka prefillu Gated DeltaNet",
+   "short": "GDN",
+   "card": "O08",
+   "item_ms": null,
+   "peak_mb": null,
+   "max_dp": null,
+   "decision": "—",
+   "record": null
+  },
+  {
+   "id": "O10",
+   "date": null,
+   "label": "Odzyskana pamięć: mikro-batch albo dłuższe okno",
+   "short": "zapas",
+   "card": "O10",
+   "item_ms": null,
+   "peak_mb": null,
+   "max_dp": null,
+   "decision": "—",
+   "record": null
+  },
+  {
+   "id": "O11",
+   "date": null,
+   "label": "Stan rekurencyjny F16 i KV cache q8_0",
+   "short": "precyzja",
+   "card": "O11",
+   "item_ms": null,
+   "peak_mb": null,
+   "max_dp": null,
+   "decision": "—",
+   "record": null
+  },
+  {
+   "id": "O12",
+   "date": null,
+   "label": "Gałąź wybrana w G1",
+   "short": "G1",
+   "card": "O12",
+   "item_ms": null,
+   "peak_mb": null,
+   "max_dp": null,
+   "decision": "—",
+   "record": null
+  },
+  {
+   "id": "O13",
+   "date": null,
+   "label": "Rozgrzewka i pierwszy element",
+   "short": "rozgrzewka",
+   "card": "O13",
+   "item_ms": null,
+   "peak_mb": null,
+   "max_dp": null,
+   "decision": "—",
+   "record": null
+  },
+  {
+   "id": "O15",
+   "date": null,
+   "label": "Pomiar końcowy wobec B0",
+   "short": "koniec",
+   "card": "O15",
+   "item_ms": null,
+   "peak_mb": null,
+   "max_dp": null,
+   "decision": "—",
+   "record": null
+  }
+ ]
+}

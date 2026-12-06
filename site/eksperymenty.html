@@ -3,22 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eksperymenty · unpolar: limity R1</title>
+<title>Eksperymenty · unpolar: plan do DSS, limity R1 i postęp</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site">
-  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
-  <span>stan na 2026-12-05 · architektura @ <code>5e7c8d2</code></span>
+  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
+  <span>stan na 2026-12-06 · architektura @ <code>555d3a9</code></span>
 </header>
-<nav class="pages"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html" class="here">Eksperymenty</a><a href="raporty.html">Raporty</a><a href="pytania.html">Pytania z review</a></nav>
+<nav class="pages"><a href="index.html">Start</a>
+<a href="plan.html">Plan do DSS</a>
+<a href="postep.html">Postęp</a>
+<a href="mapa.html">Mapa limitów</a>
+<a href="pamiec.html">Pamięć</a>
+<a href="model.html">Model i słownik</a>
+<a href="kontekst.html">Kontekst i filtry</a>
+<a href="czas.html">Czas na element</a>
+<a href="inne.html">Inne limity</a>
+<a href="optymalizacje.html">Optymalizacje</a>
+<a href="eksperymenty.html" class="here">Eksperymenty</a>
+<a href="raporty.html">Raporty</a>
+<a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Eksperymenty sekcji 33: co zmierzono, a co stoi</h1>
 <div class="meta">Każdy limit na tej stronie opiera się na jednym z tych pomiarów albo czeka na niego</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Z 17 eksperymentów R1 trzy są zrobione (33.3, 33.7, 33.18), pięć częściowo,
+<p>Od 2026-12-06 pięć z 17 eksperymentów jest odłożonych razem z zakresem,
+któremu służą (33.5, 33.14, 33.17, 33.18 i 33.20, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>); po R1 silnik mierzy
+program optymalizacji (karty O01–O15, strona <a href="postep.html">Postęp</a>).
+Wcześniej trzy były zrobione (33.3, 33.7, 33.18), pięć częściowo,
 siedem zablokowanych, a dwa nie ruszyły. Najczęstsza blokada to ręczne
 włączenie rozszerzenia Safari w Ustawieniach na każdym urządzeniu, którego nie
 da się zautomatyzować: przez nią nikt jeszcze nie zmierzył <code>pico-t</code> w prawdziwym handlerze (33.4), więc każda liczba pamięci i czasu <code>pico-t</code> na iOS pochodzi z procesu aplikacji; w handlerze zmierzono tylko limit i stock pico (M-2026-11-11)
@@ -29,7 +44,7 @@ da się zautomatyzować: przez nią nikt jeszcze nie zmierzył <code>pico-t</cod
 <tr><th>Nr</th><th>Pytanie</th><th>Stan</th><th>Wynik w jednym zdaniu</th><th>Strona</th></tr>
 <tr><td>33.3</td><td><code>pico-t</code> na iPhonie floor</td><td>zrobione, zaliczone</td><td>szczyt 118,88–118,93&#8239;MB w 3 świeżych procesach, 4&#8239;170–4&#8239;400&#8239;ms na post przy 10 filtrach</td><td><a href="pamiec.html#cap-130">Pamięć</a></td></tr>
 <tr><td>33.4</td><td>Silnik w handlerze Safari</td><td>zablokowane (ręczny przełącznik)</td><td>brak wierszy; handler pod inferencją niezmierzony</td><td><a href="pamiec.html#kernel">Pamięć</a></td></tr>
-<tr><td>33.5</td><td>Tokenizer zapisu obok silnika</td><td>częściowo</td><td>trzy warianty o 50,9–117,2&#8239;MB za dużo; słownik zbudowany offline i mapowany kosztuje 0,29–0,31&#8239;MB (tylko proces aplikacji)</td><td><a href="model.html#optymalizacje">Model</a></td></tr>
+<tr><td>33.5</td><td>Tokenizer zapisu obok silnika</td><td>odłożone: R1 tnie stan tokenizerem modelu; wcześniej częściowo</td><td>trzy warianty o 50,9–117,2&#8239;MB za dużo; słownik zbudowany offline i mapowany kosztuje 0,29–0,31&#8239;MB (tylko proces aplikacji)</td><td><a href="model.html#optymalizacje">Model</a></td></tr>
 <tr><td>33.6</td><td>Tempo napływu postów przy przewijaniu</td><td>zablokowane (przełącznik, Twoje sesje)</td><td>brak wierszy; to wejście do docelowej latencji</td><td><a href="czas.html#cel-079">Czas</a></td></tr>
 <tr><td>33.7</td><td>Czy prompt mieści się w kontekście</td><td>zrobione (porażka jako jeden limit, zaliczone dla angielskiego)</td><td>okno 640 tokenów po angielsku, 192 po polsku, inne pisma wcale</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
 <tr><td>33.8</td><td>Energia długiej sesji</td><td>częściowo (tylko iPhone)</td><td>30,8 punktu baterii na godzinę przy pełnym obciążeniu; sesja 1,30–1,37× wolniejsza od świeżego procesu</td><td><a href="czas.html#energia">Czas</a></td></tr>
@@ -38,12 +53,12 @@ da się zautomatyzować: przez nią nikt jeszcze nie zmierzył <code>pico-t</cod
 <tr><td>33.11</td><td>Zachowanie Safari przy przełącznikach stron</td><td>zablokowane</td><td>brak wierszy</td><td></td></tr>
 <tr><td>33.12</td><td>Klucz poziomu gamingowego na iPadzie floor</td><td>zablokowane (App Store Connect)</td><td>brak wierszy</td><td></td></tr>
 <tr><td>33.13</td><td>Czy macOS egzekwuje limit pamięci</td><td>zablokowane</td><td>brak wierszy; limit Maca nieznany</td><td><a href="pamiec.html#mac">Pamięć</a></td></tr>
-<tr><td>33.14</td><td>Strona dokumentów bez konta Entire</td><td>częściowo</td><td>czyta się bez logowania; kopiowanie niesprawdzone</td><td></td></tr>
+<tr><td>33.14</td><td>Strona dokumentów bez konta Entire</td><td>częściowo; odłożone z importem stron</td><td>czyta się bez logowania; kopiowanie niesprawdzone</td><td></td></tr>
 <tr><td>33.15</td><td>Laboratorium urządzeń bez obsługi</td><td>częściowo</td><td>przełącznik Safari jest krokiem ręcznym; zerwany tunel kończy się kodem 0 bez błędu</td><td></td></tr>
 <tr><td>33.16</td><td>Julia-1 na Core ML w handlerze</td><td>nie ruszyło (opcjonalne, najpierw Twoja decyzja)</td><td>brak wierszy</td><td><a href="model.html#optymalizacje">Model</a></td></tr>
-<tr><td>33.17</td><td>Przegląd beta ekranu importu</td><td>zablokowane (App Store Connect)</td><td>brak wierszy</td><td></td></tr>
-<tr><td>33.18</td><td>Szybkość redakcji i polskie dane</td><td>zrobione (porażka czasu, zaliczone wykrycie); powtórka z trzema detektorami czeka</td><td>iPhone p95 8,24&#8239;ms wobec budżetu 1&#8239;ms; 47 z 47 wartości</td><td><a href="redakcja.html#pomiary">Redakcja</a></td></tr>
-<tr><td>33.20</td><td>CloudKit dla synchronizowanych typów</td><td>nie ruszyło</td><td>brak wierszy</td><td></td></tr>
+<tr><td>33.17</td><td>Przegląd beta ekranu importu</td><td>odłożone z importem stron</td><td>brak wierszy</td><td></td></tr>
+<tr><td>33.18</td><td>Szybkość redakcji i polskie dane</td><td>zrobione (porażka czasu, zaliczone wykrycie); odłożone z redakcją</td><td>iPhone p95 8,24&#8239;ms wobec budżetu 1&#8239;ms; 47 z 47 wartości</td><td></td></tr>
+<tr><td>33.20</td><td>CloudKit dla synchronizowanych typów</td><td>odłożone z synchronizacją</td><td>brak wierszy</td><td></td></tr>
 </table></div>
 
 <h2 id="rekordy">Rekordy pomiarów</h2>

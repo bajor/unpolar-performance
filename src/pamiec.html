@@ -79,7 +79,7 @@ egzekwuje <span class="tag">zmierzone</span>. Eksperyment 33.13 (presja
 pamięci) jest zablokowany
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">33.13</a>).</p>
 <p><strong>Co zmierzono.</strong> Stock pico, 8 sekwencji: szczyt 390–414&#8239;MB;
-1 sekwencja: 234–248&#8239;MB. Ledger sumuje się do 330,6&#8239;MB. Zapas wobec
+1 sekwencja: 234–248&#8239;MB. Ledger sumuje się do 329,6&#8239;MB. Zapas wobec
 730&#8239;MB to około 316&#8239;MB. Wierszy z Metalem i 2 sekwencjami nikt nie zmierzył; trzeba je zmierzyć na buildzie R1.</p>
 <p><strong>Plan B.</strong> Jeśli macOS egzekwuje limit poniżej potrzeb profilu,
 inferencja przenosi się do login itemu <code>SMAppService</code> przez XPC, co
@@ -88,17 +88,18 @@ wymaga zgody użytkownika (App Review 2.4.5).</p>
 <h2 id="ledger">4. Na co idzie pamięć: ledger</h2>
 <p>Ledger to spis wszystkiego, co zajmuje pamięć w handlerze, z wartością
 i źródłem dla każdej pozycji. PERF-03 sumuje pozycje i zatrzymuje build, gdy
-suma przekracza limit profilu. Dla iOS suma to 122,8 z 130&#8239;MB: silnik 115,8&#8239;MB
-i produkt 7,0&#8239;MB <span class="tag">zmierzone</span>, poza dwiema pozycjami produktu, cache wyników 2,0&#8239;MB i <code>redactor</code> 1,0&#8239;MB, które są szacunkami
+suma przekracza limit profilu. Dla iOS suma to 121,8 z 130&#8239;MB: silnik 115,8&#8239;MB
+i produkt 6,0&#8239;MB <span class="tag">zmierzone</span>, poza cache'em wyników 2,0&#8239;MB, który jest szacunkiem;
+pozycja <code>redactor</code> (1,0&#8239;MB) zniknęła 2026-12-06 razem ze zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>)
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/memory-ledger.example.yaml">memory-ledger</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.4</a>).</p>
 <!-- chart:ios-ledger -->
 <p><strong>Co z tego wynika.</strong> Największa pozycja to stan rekurencyjny dwóch
 sekwencji (40,4&#8239;MB), którego nie zmniejszy żadne ustawienie, tylko inny model.
 Druga to bufor BLAS w czasie dekodowania (26,9&#8239;MB), cena za 1,9–2,8× szybkości.
-Słownik po przycięciu to 14,7&#8239;MB. W ledgerze nie ma jeszcze tokenizera do
-liczenia okna zapisu (0,29–0,31&#8239;MB), różnicy między handlerem a procesem
-aplikacji ani name taggera.</p>
+Słownik po przycięciu to 14,7&#8239;MB. W ledgerze nie ma jeszcze różnicy między
+handlerem a procesem aplikacji (karta O04). Tokenizer do okna zapisu i name tagger
+nie są już potrzebne: R1 tnie stan tokenizerem samego modelu.</p>
 <p>Kolejność kroków na iPhonie: start procesu 2,1&#8239;MB, po załadowaniu modelu
 17,4&#8239;MB (głównie słownik), po utworzeniu kontekstu 75,5&#8239;MB (KV cache, stan,
 bufory), po pierwszym dekodowaniu 118,9&#8239;MB (BLAS i narzut alokatora).</p>

@@ -68,6 +68,21 @@ code {
   padding: 0 0.2em;
 }
 ol.points { padding-left: 2em; }
+pre {
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.82em;
+  background: var(--wash);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.6rem 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.refs {
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
 ol.points > li { margin-bottom: 0.8rem; }
 .box {
   border: 1px solid var(--ink);

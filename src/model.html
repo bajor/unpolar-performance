@@ -96,10 +96,10 @@ podstawie wyniku badania.</p>
 
 <h2 id="optymalizacje">6. Co można zrobić z modelem</h2>
 <ol class="points">
-<li><strong>Przyjęte:</strong> przycięcie słownika do 40&#8239;000 tokenów, osobna kalibracja
-<code>pico-t</code>, słownik do liczenia okna zapisu zbudowany offline i mapowany
-(0,29–0,31&#8239;MB zamiast 68&#8239;MB w procesie aplikacji; w handlerze
-jeszcze niezmierzone).</li>
+<li><strong>Przyjęte:</strong> przycięcie słownika do 40&#8239;000 tokenów i osobna kalibracja
+<code>pico-t</code>. Słownik do liczenia okna zapisu, zbudowany offline i mapowany
+(0,29–0,31&#8239;MB zamiast 68&#8239;MB w procesie aplikacji), czeka na R2 razem
+z zapisem: R1 tnie stan tokenizerem samego modelu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).</li>
 <li><strong>Odrzucone:</strong> 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock pico na iOS (każdy przebieg na iPhonie zabity).</li>
 <li><strong>Otwarte:</strong> Julia-1 na Core ML, alternatywa dla iPhone'a i iPada, która nie jest modelem basal (33.16 czeka na Twoją decyzję); destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
 opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings

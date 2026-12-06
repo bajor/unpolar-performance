@@ -3,22 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inne limity · unpolar: limity R1</title>
+<title>Inne limity · unpolar: plan do DSS, limity R1 i postęp</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site">
-  <span><span class="dot"></span>unpolar · limity R1 i skąd się biorą</span>
-  <span>stan na 2026-12-05 · architektura @ <code>5e7c8d2</code></span>
+  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
+  <span>stan na 2026-12-06 · architektura @ <code>555d3a9</code></span>
 </header>
-<nav class="pages"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="redakcja.html">Redakcja</a><a href="inne.html" class="here">Inne limity</a><a href="optymalizacje.html">Optymalizacje</a><a href="eksperymenty.html">Eksperymenty</a><a href="raporty.html">Raporty</a><a href="pytania.html">Pytania z review</a></nav>
+<nav class="pages"><a href="index.html">Start</a>
+<a href="plan.html">Plan do DSS</a>
+<a href="postep.html">Postęp</a>
+<a href="mapa.html">Mapa limitów</a>
+<a href="pamiec.html">Pamięć</a>
+<a href="model.html">Model i słownik</a>
+<a href="kontekst.html">Kontekst i filtry</a>
+<a href="czas.html">Czas na element</a>
+<a href="inne.html" class="here">Inne limity</a>
+<a href="optymalizacje.html">Optymalizacje</a>
+<a href="eksperymenty.html">Eksperymenty</a>
+<a href="raporty.html">Raporty</a>
+<a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Inne limity: silnik, kolejka, urządzenia i to, czego nie ustalono</h1>
-<div class="meta">Limity spoza pamięci, kontekstu, czasu i redakcji, oraz pełna lista rozbieżności w architekturze</div>
+<div class="meta">Limity spoza pamięci, modelu, kontekstu i czasu, oraz pełna lista rozbieżności w architekturze</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Poza czterema głównymi limitami architektura ma kilkanaście mniejszych. Część
+<p>Poza limitami pamięci, modelu, kontekstu i czasu architektura ma kilkanaście mniejszych. Część
 to twarde ograniczenia sprzętu i App Store, część to granice, które projekt
 sam ustawił dla przewidywalności, a wiele ma jeszcze wartość <code>null</code>.
 Każdy budżet z <code>null</code> blokuje wydanie, dopóki ktoś nie wpisze liczby
@@ -59,7 +71,7 @@ cofania <span class="tag">zmierzone</span>
 
 <h2 id="tekst">3. Bajty tekstu posta</h2>
 <p><code>item_text_byte_cap</code> ogranicza, ile tekstu wtyczka w ogóle wyciąga z posta,
-zanim tekst zostanie przycięty do okna zapisu. Wartość <code>null</code>, bez
+zanim tekst zostanie przycięty do okna stanu. Wartość <code>null</code>, bez
 pomiaru <span class="tag">decyzja</span>. Sprawdza go BUDGET-04.</p>
 
 <h2 id="ladowanie">4. Czas ładowania modelu</h2>
