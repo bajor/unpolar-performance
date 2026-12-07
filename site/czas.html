@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-06 · architektura @ <code>0d2729b</code></span>
+  <span>stan na 2026-12-07 · architektura @ <code>fb5ca00</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -26,7 +26,7 @@
 <a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Czas na element: ile czeka post, zanim filtr zdecyduje</h1>
-<div class="meta">Koszt jednego posta, Twój budżet 5&#8239;s, okno najnowszych postów, cache decyzji, governor i energia</div>
+<div class="meta">Koszt jednego posta, Twój budżet 5&#8239;s, okno widocznych postów i idle prefetch, cache decyzji, governor i energia</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
@@ -121,8 +121,8 @@ pokazuje je w Ustawieniach z wartością domyślną i ikoną „i”
 a wartości spoza zakresu nie da się utworzyć.</p>
 <div class="scroll"><table>
 <tr><th>Ustawienie</th><th class="num">Domyślnie</th><th>Zakres</th><th>Co ogranicza</th></tr>
-<tr><td>Timeout</td><td class="num">5&#8239;s</td><td>3–30&#8239;s, co 1&#8239;s</td><td>jak długo od pojawienia się post może jeszcze dostać decyzję</td></tr>
-<tr><td>Okno</td><td class="num">10 postów</td><td>1–10</td><td>ile ostatnio widzianych postów może dostać decyzję</td></tr>
+<tr><td>Timeout</td><td class="num">5&#8239;s</td><td>3–30&#8239;s, co 1&#8239;s</td><td>ile czasu od pojawienia się posta handler ma na rozpoczęcie obliczenia</td></tr>
+<tr><td>Okno</td><td class="num">10 postów</td><td>1–10</td><td>ile postów kwalifikuje się do kolejki z pierwszeństwem dla widocznych</td></tr>
 <tr><td>Rozmiar cache'u</td><td class="num">2&#8239;000 wpisów</td><td>100–10&#8239;000 i nigdy ponad 2,0&#8239;MB</td><td>ile zadanych pytań handler pamięta</td></tr>
 </table></div>
 <p>Cel 5&#8239;s, domyślny timeout 5&#8239;s, okno najwyżej 10, cache LRU sprawdzany najpierw
@@ -135,45 +135,29 @@ z pełnym cache'em.</p>
 
 <p><strong>Jak to działa, krok po kroku</strong> (29.9.1):</p>
 <ol class="points">
-<li><strong>Post się pojawia.</strong> Content script daje każdemu pojawieniu się posta
-(sighting) kolejny numer w ramach aktywacji: post pojawia się, gdy wchodzi z zewnątrz
-w okno prefetch, i pojawia się na nowo, gdy wchodzi na ekran. Post na ekranie ma więc
-zawsze nowszy numer i termin niż posty z prefetch za nim, a post z prefetch, który dostał
-<code>expired</code>, jest pytany znowu, gdy stanie się widoczny. Posty widziane naraz
-dostają numery najpierw te z prefetch, a widoczne na końcu. Termin (deadline) to czas zegarowy pojawienia się plus timeout.
-Każde <code>Activated</code>, czyli powrót do karty, numeruje i datuje wszystkie posty
-strony od nowa.</li>
-<li><strong>Okno.</strong> Gdy H to najwyższy dotychczasowy numer, pytane są tylko
-pojawienia o numerze powyżej H minus okno. Background wyrzuca czekający post na tej
-linii albo poniżej i post po terminie. Numer i termin każdego posta (w milisekundach
-zegara) jadą w kopercie wiadomości obok tokenu aktywacji. Gdy H się zmienia, background
-wysyła <code>Window(token, H)</code>: wiadomość bez postów, z odpowiedzią od razu,
-najwyżej jedną w locie, jak <code>Supersede</code>. Content script (<code>Date.now()</code>)
-i handler (<code>Date()</code>) czytają ten sam zegar urządzenia, a termin dalszy niż
-timeout handler traktuje jak „teraz plus timeout”, więc zmiana zegara go nie wydłuży.</li>
-<li><strong>Sprawdzenia w handlerze.</strong> Gdy wiadomość przychodzi, handler odpowiada
-z cache'u na każdy post, który tam ma, a post starszej aktywacji dostaje
-<code>superseded</code>; wiadomość bez niczego do policzenia dostaje odpowiedź od razu.
-Przed każdym dekodowaniem sprawdza jeszcze (c) termin: post, któremu zostało mniej czasu,
-niż ma trwać dekodowanie, dostaje <code>expired</code>, bo jego wynik przyszedłby za późno;
-(d) okno: post o numerze na linii najnowszego H minus okno albo poniżej dostaje
-<code>superseded</code>. Czas dekodowania to ostatnie dekodowanie, a dla pierwszego posta
-procesu zmierzony koszt profilu plus czas ładowania modelu, jeśli model nie jest
-załadowany. Rozpoczętego dekodowania nic nie przerywa.</li>
-<li><strong>Jedna odpowiedź na wiadomość.</strong> Handler odpowiada na wiadomość raz,
-gdy rozstrzygnie wszystkie jej posty, więc oceniony post czekałby na dekodowania za
-nim. Dlatego przed każdym dekodowaniem handler liczy jego koniec jako „teraz plus czas
-ostatniego dekodowania”; jeśli wypada po terminie posta z tej wiadomości, który już ma
-decyzję, odpowiada od razu, a posty, które jeszcze liczyłby, oddaje jako
-<code>deferred</code>. Background wkłada je z powrotem do kolejki z ich numerami
-i terminami.</li>
-<li><strong>Bez ponownej próby w tym samym pojawieniu.</strong> Post, który dostał
-<code>superseded</code> albo <code>expired</code>, nie jest pytany znowu aż do następnego
-pojawienia, które zapyta go od nowa albo trafi w cache. Post, który zostaje na ekranie
-po terminie, zostaje więc nieprzyciemniony: miałeś go przed oczami przez cały timeout.</li>
-<li><strong>Spóźniona decyzja nie jest pokazywana.</strong> Wynik, który przyjdzie po
-terminie, nie przyciemnia posta, żeby post nie zmienił się w trakcie czytania.
-Wynik trafia jednak do cache'u i odpowiada przy następnym pojawieniu.</li>
+<li><strong>Widoczne posty pierwsze.</strong> Na aktywnej karcie widoczne posty
+mają pierwszeństwo, zaczynając od tych, które weszły na ekran najpóźniej.
+Nowe wejście na ekran dostaje własny termin. Gdy nic widocznego nie czeka ani
+nie jest liczone, wolne miejsca w tym samym oknie N zajmują kolejne posty
+poza ekranem. Najwyżej jeden taki post jest liczony naraz.</li>
+<li><strong>Okno.</strong> Background przesyła najnowszą wersję listy
+w <code>Window(token, sequence, visible, prefetch)</code>. Wiadomość zawiera
+identyfikatory i kolejność, bez tekstu. Handler odrzuca czekającą pracę, którą
+usunęła nowsza lista.</li>
+<li><strong>Sprawdzenia w handlerze.</strong> Cache odpowiada pierwszy. Przed
+rozpoczęciem obliczenia handler sprawdza aktualność karty, okno i czas pozostały
+do terminu. Jeżeli szacowany czas obliczenia przekracza pozostały czas,
+oczekujące pytanie wygasa. Obliczenie w toku kończy się. Nowy widoczny post
+może przez to poczekać na koniec jednego prefetcha.</li>
+<li><strong>Jedna odpowiedź na wiadomość.</strong> Jeśli następne obliczenie
+opóźniłoby gotowy wynik poza jego termin, handler zwraca gotowy wynik od razu
+i oznacza resztę jako <code>deferred</code>. Powrót do kolejki zachowuje
+pierwotny termin i wymaga aktualnego miejsca w oknie.</li>
+<li><strong>Gotowy wynik po czasie.</strong> Po terminie może nadal przyciemnić
+post, jeśli karta, widoczne pojawienie i wersja treści pozostały aktualne.
+Spóźniona odpowiedź dla posta, który zszedł z ekranu, może się przydać przy
+kolejnym trafieniu w cache. Pracę, która wygasła przed rozpoczęciem,
+można podjąć dopiero przy nowym pojawieniu.</li>
 <li><strong>Cache.</strong> Jeden wpis to jeden post zapytany jednym pytaniem: stan posta,
 skrót pytania, model i skalibrowane prawdopodobieństwa odpowiedzi. Z prawdopodobieństw
 wynika „przyciemnić czy nie”, więc zmiana progu też nie uruchamia modelu. Wpisy są
@@ -191,44 +175,24 @@ w aplikacji działa od następnego pokazania strony w Safari.</li>
 </ol>
 <div class="box">
 <p><span class="label">Przykład</span> <span class="tag">założenie</span></p>
-<p>Wyliczone z M-2026-11-27 przy ustawieniach domyślnych (29.9.1). Jedno pytanie na
-iPhonie floor to około 2,1&#8239;s na post w długiej sesji. Przewijasz w jedną sekundę
-posty p1–p12. p1, widziany pierwszy, trafia od razu do wolnego handlera i jest liczony,
-bo dekodowania nic nie przerywa. Gdy się skończy, H to już 12, więc p2 dostaje
-<code>superseded</code> bez dekodowania, a handler bierze najnowszy widoczny post; jego
-dekodowanie kończy się około 4,3&#8239;s, przed jego terminem, a trzecie skończyłoby się
-po nim, więc reszta dostaje <code>expired</code>. Strona dostaje dwie decyzje: p1 i jeden
-widoczny post; pozostałe zostają widoczne. Gdy wrócisz do p1, to nowe pojawienie
-i trafienie w cache.</p>
+<p>Przy szacunku 2,1&#8239;s na obliczenie (29.9.1) p1 zaczyna się liczyć od
+razu. Po sekundzie przewijania jest poza ekranem, a widoczny jest p12.
+Wynik p1 po około 2,1&#8239;s trafia do cache'u. p12 zaczyna się następny
+i kończy po około 4,2&#8239;s, przed swoim terminem 6&#8239;s. Jeżeli wciąż jest
+widoczny, decyzja może go przyciemnić. Do p1 można wrócić i skorzystać z cache'u.</p>
 </div>
-<p><strong>Co się dzieje po przekroczeniu.</strong> Post bez decyzji zostaje widoczny
-(fail open), także gdy zostaje na ekranie po terminie, aż pojawi się znowu. Przy
-szybkim przewijaniu więcej postów zostaje nieprzyciemnionych niż przed tą decyzją,
-celowo: przy wyliczonym koszcie iPhone ocenia w 5&#8239;s dwa posty (ADR-0057). Ile postów
-przepuszczają timeout i okno przy prawdziwym przewijaniu, pokaże eksperyment 33.6
-(zablokowany ręcznym przełącznikiem rozszerzenia) w karcie O14; jeśli mało,
-decydujesz, czy zmienić wartości domyślne
+<p><strong>Po przekroczeniu.</strong> Post bez wyniku pozostaje widoczny.
+Późny gotowy wynik może zmienić jego wygląd podczas czytania. To koszt
+decyzji z 2026-12-07. Eksperyment 33.6 w karcie O14 nadal ma sprawdzić,
+ile postów kwalifikuje się w prawdziwej sesji przewijania
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">33.6</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/optimization-delivery/tasks/O14-user-view.md">O14</a>).</p>
-<p><strong>Bramki</strong> <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">sekcja 20</a>):
-PERF-10 zatrzymuje wydanie, gdy p95 sesji przewijania wymaganego urządzenia po
-pierwszych trzech minutach przekracza 5&#8239;000&#8239;ms. PERF-06 sprawdza na feedzie
-200 postów, że liczone są tylko najnowsze pojawienia z okna, że post po terminie albo
-wypchnięty dostaje odpowiedź bez dekodowania i nigdy nie jest pokazany, że wiadomość,
-której następne dekodowanie spóźniłoby oceniony post, oddaje resztę jako
-<code>deferred</code>, że powrót do posta trafia w cache, że LRU przesuwa trafienie na
-początek i usuwa z końca, oraz że <code>DecisionSettings</code> przyjmuje końce zakresów,
-a odrzuca wartość o krok dalej. PERF-01 uruchamia jeden przypadek z cache'em pełnym
-do 10&#8239;000 wpisów i wymaga, żeby zmieścił się w 130&#8239;MB. CFG-01 sprawdza, że
-konfiguracja synchronizowana nie ma pola na <code>DecisionSettings</code>.</p>
-<p><strong>Co odrzucono</strong> <span class="tag">decyzja</span> (ADR-0057): samo okno
-bez terminu, bo post na końcu pełnego okna czekałby na iPhonie około 21&#8239;s
-(wyliczone); jeden post na wiadomość, bo choć dotrzymałby każdego terminu bez reguły
-<code>deferred</code>, traci grupowanie, które przy powrocie do strony odpowiada na posty
-z cache'u jedną wiadomością; pokazywanie decyzji po terminie, bo post przyciemniłby
-się w trakcie czytania; cache ograniczony tylko bajtami, bo chciałeś liczby wpisów do
-wyboru. Granica bajtów zostaje jako twardy limit ledgera.</p>
+<p><strong>Bramki.</strong> PERF-10 zatrzymuje wydanie, gdy p95 sesji
+przewijania na wymaganym urządzeniu, po jej pierwszych trzech minutach,
+przekracza 5&#8239;000&#8239;ms. PERF-06 sprawdza pierwszeństwo widocznych
+postów, idle prefetch, odrzucanie nieaktualnych wyników i zachowanie cache'u.
+PERF-01 ma przypadek z pełnym cache'em
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">sekcja 20</a>).</p>
 
 <h2 id="governor">5. Governor po ludzku</h2>
 <p>Governor to strażnik w rozszerzeniu, który pilnuje pamięci, czasu, temperatury
@@ -263,8 +227,7 @@ zasilaniu, więc nie mają pomiaru energii.</p>
 27&#8239;MB), kopia stanu dla pytania zamiast liczenia od zera (2&#8239;846 wobec
 8&#8239;594&#8239;ms na iPadzie), jedno pytanie na stronę na iPhonie i iPadzie, do trzech na Macu,
 cache prawdopodobieństw LRU sprawdzany przed dekodowaniem: powrót do posta, zmiana
-progu albo odpowiedzi, które przyciemniają, nie uruchamia modelu; okno 10 najnowszych
-postów, timeout 5&#8239;s i odpowiedź <code>deferred</code> (ADR-0057).</li>
+progu albo odpowiedzi, które przyciemniają, nie uruchamia modelu; okno do 10 postów z pierwszeństwem dla widocznych, timeout 5&#8239;s i odpowiedź <code>deferred</code> (ADR-0057).</li>
 <li><strong>Przyjęte warunkowo:</strong> Metal na Macu (1,5× w próbie); karta 078 kwalifikuje go w handlerze, a Twój wybór pojawia się tylko wtedy, gdy nie okaże się szybszy od CPU.</li>
 <li><strong>Do wyboru:</strong> <code>n_ubatch</code> 128 skraca post z jednym pytaniem o 5,4% (1&#8239;339 → 1&#8239;267&#8239;ms) za około 8,6&#8239;MB szczytu; 13% dotyczyło dziesięciu pytań, kształtu sprzed ADR-0045 <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.3</a>, karta O10); reagowanie na własny pomiar latencji zamiast na <code>thermalState</code>, który według 29.9 tylko potwierdza (rekord 33.8 podaje to jako wybór dla właściciela).</li>

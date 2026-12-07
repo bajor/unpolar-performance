@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-06 · architektura @ <code>0d2729b</code></span>
+  <span>stan na 2026-12-07 · architektura @ <code>fb5ca00</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -99,7 +99,7 @@ tokeny i scalenia z łańcucha, który go buduje, żeby tokenizer umiał do nieg
 Pozostałe wiersze embeddingu i scalenia znikają.</li>
 </ol>
 <p><strong>Wynik.</strong> 40&#8239;000 z 248&#8239;320 tokenów i 39&#8239;433 z 247&#8239;587 scaleń,
-plik 575&#8239;619&#8239;136 bajtów. Q8_0 zapisuje każdy wiersz w osobnym bloku bajtów,
+plik 575&#8239;619&#8239;136 bajtów. Q8_0 zapisuje wiersz jako ciąg bloków,
 więc wiersze tabeli embeddingu wycina się w całości, bez ponownej kwantyzacji i bez
 treningu: tabela maleje z 270,2 do 43,5&#8239;MB <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
@@ -204,6 +204,11 @@ pamięci wyznacza rozmiar słownika (<a href="#rozmiar">punkt 5</a>).</p>
 <p><strong>Po przekroczeniu.</strong> MODEL-01 (deklarowany rozmiar, pre-commit),
 MODEL-02 (bajty w zbudowanym produkcie) i MODEL-03 (<code>ArtifactValidation</code>
 odrzuca model przed aktywacją) zatrzymują build albo import.</p>
+<p><strong>Ile zostało.</strong> Plik <code>pico-t</code> ma 575,6&#8239;MB. Różnica do
+600&#8239;MB wynosi około 24,4&#8239;MB <span class="tag">wyliczone</span>. Limit ustala
+projekt dla profilu iOS. System liczy footprint handlera osobno
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.3</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
 <h3 id="wiekszy-model">Skoro wagi nie liczą się do pamięci, czy iPhone uniesie większy model?</h3>
 <p><strong>Nie.</strong> Mapowanie zwalnia z płacenia pamięcią za same wagi, ale trzy
 rzeczy i tak rosną razem z modelem:</p>

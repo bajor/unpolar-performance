@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-06 · architektura @ <code>0d2729b</code></span>
+  <span>stan na 2026-12-07 · architektura @ <code>fb5ca00</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -156,10 +156,15 @@ jak zachowują się pod ostrzeżeniem o pamięci, nikt nie zmierzył
 <span class="tag">założenie</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.3</a>).</p>
 <p id="przepakowanie"><strong>Przepakowanie wag (repacking): co to jest.</strong>
-llama.cpp może przy ładowaniu przepisać wagi do własnego bufora (extra buffer type,
-w logu <code>CPU_REPACK</code>) w innym układzie bloków; włącza to domyślne
-<code>use_extra_bufts</code>. Kopia wychodzi poza mapowanie i staje się brudną
-pamięcią procesu. Na Macu z pico przepakowanie zastąpiło 506&#8239;MiB zmapowanych wag
+Backend CPU llama.cpp może podczas ładowania przełożyć bloki wybranych tensorów
+do układu, którego wymagają wyspecjalizowane jądra mnożenia. Kod ARM obsługuje
+przeplatane bloki Q8_0. Flaga <code>use_extra_bufts</code> zezwala na wybór
+dodatkowego typu bufora. Gdy loader wybierze <code>CPU_REPACK</code>, zapisuje
+przełożone wagi w nowej pamięci procesu, liczonej do footprintu
+<span class="tag">zweryfikowane</span>
+(<a href="https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-cpu/repack.cpp">llama.cpp b12110, bufor repack</a>,
+<a href="https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-cpu/arch/arm/repack.cpp">implementacja ARM</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.4</a>). Na Macu z pico przepakowanie zastąpiło 506&#8239;MiB zmapowanych wag
 kopią 761,88&#8239;MiB: footprint po załadowaniu wzrósł ze 177 do 977&#8239;MB, szczyt
 z 248 do 1&#8239;009–1&#8239;165&#8239;MB, a prefill 256 tokenów trwał 3,37–3,44&#8239;s zamiast
 345–358&#8239;ms, około 10 razy dłużej <span class="tag">zmierzone</span>
@@ -172,15 +177,21 @@ Z <code>pico-t</code> domyślne ustawienie dało 590&#8239;MB po załadowaniu za
 Dlatego PERF-08 przyjmuje tylko <code>LLAMA_LOAD_MODE_MMAP</code> z <code>use_extra_bufts = false</code>
 <span class="tag">decyzja</span>.</p>
 <p><strong>Co kosztuje odmowa.</strong> W jedynym pomiarze nic: przepakowanie było
-wolniejsze, nie szybsze. Po co llama.cpp przepakowuje, architektura nie opisuje;
-zwykle chodzi o układ wygodniejszy dla jąder mnożenia na CPU
-<span class="tag">założenie</span>. Ceną odmowy jest zamknięta droga: program
-optymalizacji wyklucza układy przepakowane i każdą kopię wag, więc szybsze mnożenie
-(na przykład iloczyn int8 z karty O07) musi działać na wagach Q8_0 w układzie
-z pliku <span class="tag">decyzja</span>
+wolniejsze, nie szybsze. Brakuje izolowanego porównania czasu z włączonym i wyłączonym repackingiem
+w Safari na iOS. Program optymalizacji R1 wymaga wag Q8_0 w układzie bezpośrednio
+używanym z pliku. Karta O07 sprawdza taki iloczyn int8 <span class="tag">decyzja</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.1</a>).
 Jądro, które wymaga przepakowania, odpada, nawet gdyby na iPhonie było szybsze.</p>
 
+<p><strong>Co mieści się w pamięci.</strong> Słownik tokenizera przechowuje teksty,
+identyfikatory i reguły scaleń. Identyfikator tokenu wskazuje wiersz tablicy
+embeddingów wejściowych w pliku wag. Proces może też mieć stan rekurencyjny,
+czyli pamięć o przeczytanym tekście w warstwach Gated DeltaNet, oraz KV cache,
+czyli klucze i wartości pozycji historii w warstwach attention. Osobną pozycją
+jest bufor roboczy mnożenia w Accelerate. Przekroje pamięci z pomiaru mają
+odrębne pozycje dla tych składników <span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.4</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.1 i 34.5</a>).</p>
 <h2 id="metal">6. Metal na iOS: 74–76&#8239;MB za nic</h2>
 <p>Backend Metal w llama.cpp dolicza 74–76&#8239;MB footprintu nawet przy
 <code>n_gpu_layers</code> 0: 2,1&#8239;MB inicjalizacja urządzenia, 37,7&#8239;MB
