@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deterministyczna inferencja · unpolar: plan do DSS, limity R1 i postęp</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
+  <span>stan na 2026-12-08 · architektura @ <code>dd9db92</code></span>
+</header>
+<nav class="pages"><a href="index.html">Start</a>
+<a href="plan.html">Plan do DSS</a>
+<a href="postep.html">Postęp</a>
+<a href="mapa.html">Mapa limitów</a>
+<a href="pamiec.html">Pamięć</a>
+<a href="model.html">Model i słownik</a>
+<a href="determinizm.html" class="here">Determinizm (R2)</a>
+<a href="kontekst.html">Kontekst i filtry</a>
+<a href="czas.html">Czas na element</a>
+<a href="inne.html">Inne limity</a>
+<a href="optymalizacje.html">Optymalizacje</a>
+<a href="eksperymenty.html">Eksperymenty</a>
+<a href="raporty.html">Raporty</a>
+<a href="pytania.html">Pytania z review</a></nav>
+<main>
+<h1>Deterministyczna inferencja: ten sam post ma liczyć się tak samo</h1>
+<div class="meta">Research przyczyn, granica gwarancji i trzy tickety na R2; powtarzalność czeka na pomiar</div>
+
+<div class="box">
+<p><span class="label">Decyzja właściciela, 2026-12-08</span></p>
+<p>Ten sam post, model, filtr i konfiguracja na danym urządzeniu mają zwracać
+identyczne prawdopodobieństwa i decyzję o przyciemnieniu. Także po usunięciu
+wpisu z cache i restarcie handlera. <strong>Między urządzeniami mogą być
+różnice</strong>: Mac używa pico, iPhone i iPad <code>pico-t</code>.
+Wdrożenie jest zaplanowane na <strong>bezpłatne R2, po wykładzie w czerwcu
+2027</strong>, niezależnie od Premium. Nie dodaje bramki wydania R1
+<span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0061-deterministic-inference-in-r2.md">ADR-0061</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/35-deterministic-inference.md">sekcja 35</a>).</p>
+<p><strong>Stan:</strong> wymaganie, research i tickety są zapisane.
+Test powtarzalności całego pipeline’u nie został jeszcze wykonany.
+Dzisiejsze pomiary nie są dowodem losowych odpowiedzi ani dowodem pełnej
+deterministyczności <span class="tag">założenie</span>.</p>
+</div>
+
+<h2 id="gdzie">Gdzie obowiązuje gwarancja</h2>
+<p>Porównujemy dokładnie ten sam ograniczony tekst posta i kontekst, bajty
+pytania i odpowiedzi w ich kolejności, wagi, tokenizer, template, kalibrację,
+runtime oraz ustawienia wykonania na jednym urządzeniu. Dla decyzji stałe
+są też odpowiedzi zaznaczone do przyciemnienia i próg.
+Sam identyfikator posta nie wystarcza: post może zostać edytowany.
+Zmiana modelu, filtra, builda albo systemu wymaga nowej kwalifikacji
+<span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/35-deterministic-inference.md">35.1</a>).</p>
+<p>Cache przechowuje prawdopodobieństwa. Zmiana progu lub zestawu odpowiedzi
+do przyciemnienia przelicza samą regułę, bez ponownego uruchomienia sieci.
+Wygaśnięcie cache, inny poprzedni post ani rozgrzany prefix nie mogą zmieniać
+ponownie obliczonego wyniku <span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/09-data-architecture.md">tożsamość cache</a>).</p>
+
+<h2 id="przyczyny">Co może zmienić wynik bez losowania odpowiedzi</h2>
+<p>Pipeline odczytuje logits kodów odpowiedzi i z nich oblicza
+prawdopodobieństwa; nie generuje tekstu. To usuwa potrzebę losowania tokenu,
+ale nie ustala kolejności wszystkich operacji arytmetycznych
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/research/0001-inference-nondeterminism.md">research z przypiętymi źródłami</a>).</p>
+<div class="scroll"><table>
+<tr><th>Źródło różnicy</th><th>Mechanizm</th><th>Co wiemy o unpolar</th></tr>
+<tr><td>Batch, mikro-batch i prefix reuse</td><td>Liczenie całego promptu i pomijanie zapamiętanego prefixu mogą wybierać inne granice obliczeń i inne zaokrąglenia.</td><td>Dokumentacja llama.cpp <code>b12110</code> ostrzega o tym dla serwera. Nasze porównania reuse i ustawień już pokazały różnice; nie są testem identycznych powtórzeń <span class="tag">zmierzone</span>.</td></tr>
+<tr><td>Floating point i backend</td><td>Suma liczb zmiennoprzecinkowych zależy od kolejności dodawania; inne kernele, redukcje, precyzja i compiler mogą zmienić wynik.</td><td>To udokumentowany mechanizm, ale nie odtworzony błąd kolejnych wywołań naszego handlera <span class="tag">założenie</span>.</td></tr>
+<tr><td>Metal i opcje kompilacji</td><td>Apple dopuszcza przekształcenia floating point w trybie fast math. Stały build może jednak powtarzać dokładnie ten sam wynik.</td><td>R2 sprawdzi rzeczywiste biblioteki i flagi. Wyłączenie fast math nie jest samo w sobie dowodem deterministyczności <span class="tag">założenie</span>.</td></tr>
+<tr><td>Stan sesji i współbieżność</td><td>Nieodtworzony stan rekurencyjny/KV albo zbyt wcześnie użyty bufor może przenieść wpływ poprzedniego posta.</td><td>Hipoteza do audytu i testu <code>A, B, A</code>, bez potwierdzonego defektu <span class="tag">założenie</span>.</td></tr>
+<tr><td>Wejście i reguła filtra</td><td>Inny wycinek tekstu, kolejność odpowiedzi lub kolejność sumowania może zmienić wynik bez losowości sieci.</td><td>Trzeba porównać tekst, tokeny, logits, prawdopodobieństwa i sumę po kolei; R2 ustala stałą kolejność sumowania <span class="tag">decyzja</span>.</td></tr>
+</table></div>
+<p>Źródła i ograniczenia każdego wniosku:
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/research/0001-inference-nondeterminism.md">research</a>.
+Pomiary porównawcze:
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a> i
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>.</p>
+<p><strong>Stały seed nie wystarczy.</strong> Nie naprawia kolejności redukcji
+ani błędnego stanu sesji. Temperatura z pliku kalibracji skaluje
+prawdopodobieństwa i zostaje; nie jest parametrem losowania tekstu
+<span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/35-deterministic-inference.md">35.2–35.3</a>).</p>
+
+<h2 id="pomiar">Co zmierzono, a czego jeszcze nie</h2>
+<p>Na iPadzie kopia sekwencji różniła się od pełnego decode’u do
+<code>3.6e-03</code>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>),
+a dwa ustawienia <code>n_ubatch</code> dały różnicę do <code>1.781e-03</code>
+na urządzeniach iOS
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>)
+<span class="tag">zmierzone</span>. To różne sposoby wykonania obliczeń,
+nie dowód, że jedna stała ścieżka odpowiada losowo.</p>
+<p><strong>Budżet R2:</strong> zero zmienionych bitów prawdopodobieństw i zero
+zmienionych decyzji dla tego samego przypadku. Zapasu na dryf powtórzeń nie ma.
+MODEL-05 nadal osobno dopuszcza <code>0.01</code> między implementacjami;
+DEC-03 nie dziedziczy tej tolerancji ani wyjątku przy progu
+<span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">DEC-03</a>).
+Koszt usunięcia różnic w czasie i pamięci jest niezmierzony
+<span class="tag">założenie</span>; dotychczasowe budżety nadal obowiązują.</p>
+
+<h2 id="r2">Tickety R2 i warunek zaliczenia</h2>
+<ol class="points">
+<li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r2-delivery/tasks/DTI-01-characterize-inference-repeatability.md"><strong>DTI-01: znaleźć pierwszą różnicę.</strong></a>
+Repo inferencji mierzy każdy floor device osobno: cold/warm, reuse, <code>A, B, A</code>, eviction i restart; zapisuje pełną tożsamość oraz etap pierwszej rozbieżności.</li>
+<li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r2-delivery/tasks/DTI-02-deterministic-engine.md"><strong>DTI-02: deterministyczny silnik.</strong></a>
+Repo inferencji ustala jeden sposób liczenia, izoluje stan i wdraża DEC-03. Reuse zostaje, gdy zachowuje identyczny wynik; powstaje zweryfikowany tag DecisionKit.</li>
+<li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r2-delivery/tasks/DTI-03-qualify-deterministic-pipeline.md"><strong>DTI-03: cały pipeline produktu.</strong></a>
+Repo produktu przypina silnik i sprawdza realny handler, cache, restarty, progi i reveal. Wyniki trafiają tu przez rekordy i raporty.</li>
+</ol>
+<p>Plan testu to co najmniej trzy świeże procesy i 100 ponownych obliczeń
+każdego przypadku w każdym procesie, na każdym urządzeniu osobno
+<span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/35-deterministic-inference.md">35.4</a>).
+To próbka regresyjna, nie dowód dla wszystkich możliwych postów.
+Test porównuje bity przed zaokrągleniem na ekranie, omija cache przy ponownym
+liczeniu i osobno sprawdza cache hit. Każda różnica blokuje deklarację i wydanie
+R2. Timeout nadal daje <code>unavailable</code> i zostawia post widoczny.</p>
+
+</main>
+<footer class="site">
+  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
+  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
+  (publiczne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
+  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>

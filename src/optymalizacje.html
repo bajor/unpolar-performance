@@ -15,6 +15,12 @@ tej strony i nikt jej nie mierzył.</p>
 zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).</p>
 </div>
 
+<p>Od R2 optymalizacja musi zachować też dokładną powtarzalność na jednym
+urządzeniu: <a href="determinizm.html">deterministyczny pipeline i track DTI</a>.
+DEC-03 nie używa tolerancji MODEL-05 dla powtórzeń
+<span class="tag">decyzja</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.1</a>).</p>
+
 <h2 id="pamiec">Pamięć (limit 130&#8239;MB na iOS)</h2>
 <div class="scroll"><table>
 <tr><th>Dźwignia</th><th>Zysk</th><th>Koszt albo ryzyko</th><th>Stan</th></tr>
