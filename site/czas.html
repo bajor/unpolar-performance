@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-08 · architektura @ <code>dd9db92</code></span>
+  <span>stan na 2026-12-08 · architektura @ <code>d8bd9ae</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -185,12 +185,19 @@ widoczny, decyzja może go przyciemnić. Do p1 można wrócić i skorzystać z c
 <p><strong>Po przekroczeniu.</strong> Post bez wyniku pozostaje widoczny.
 Późny gotowy wynik może zmienić jego wygląd podczas czytania. To koszt
 decyzji z 2026-12-07. Eksperyment 33.6 w karcie O14 nadal ma sprawdzić,
-ile postów kwalifikuje się w prawdziwej sesji przewijania
+ile postów kwalifikuje się w prawdziwej sesji przewijania, osobno na X
+i Instagramie. <span class="tag">decyzja</span> R1 obejmuje oba pluginy;
+33.6 wymaga trzech sesji po 5 minut na każdej witrynie, a wyniku X nie
+można uznać za wynik Instagramu
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0062-r1-bundles-x-and-instagram.md">ADR-0062</a>)
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">33.6</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/optimization-delivery/tasks/O14-user-view.md">O14</a>).</p>
 <p><strong>Bramki.</strong> PERF-10 zatrzymuje wydanie, gdy p95 sesji
 przewijania na wymaganym urządzeniu, po jej pierwszych trzech minutach,
-przekracza 5&#8239;000&#8239;ms. PERF-06 sprawdza pierwszeństwo widocznych
+przekracza 5&#8239;000&#8239;ms. PERF-02 i karta 079 wymagają osobnej sesji
+300&#8239;s dla X i Instagramu na każdym wymaganym urządzeniu; brak wyniku
+którejkolwiek witryny blokuje kwalifikację. PERF-06 sprawdza dla obu pluginów
+pierwszeństwo widocznych
 postów, idle prefetch, odrzucanie nieaktualnych wyników i zachowanie cache'u.
 PERF-01 ma przypadek z pełnym cache'em
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">sekcja 20</a>).</p>
