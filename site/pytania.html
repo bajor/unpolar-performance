@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-08 · architektura @ <code>d8bd9ae</code></span>
+  <span>stan na 2026-12-09 · architektura @ <code>818b5be</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -153,6 +153,7 @@ scenariusz B12, sekcja 2.0, FILTER-01).</li>
 <div class="scroll"><table>
 <tr><th>Notatka</th><th>Co zmieniło się w architekturze</th><th>Gdzie tu</th></tr>
 <tr><td>Cel 5&#8239;s na post, timeout 5&#8239;s, tylko N najnowszych postów (najwyżej 10), cache LRU sprawdzany najpierw, ustawienia z limitami; wyjaśnienie latencji ma się znaleźć w tym repozytorium</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, sekcja 29.9.1, karty 040, 072a, 075 i 079</td><td><a href="czas.html#cel-079">Czas, punkt 3</a> i <a href="czas.html#czekanie">punkt 4</a></td></tr>
+<tr><td>Rozmowa z 2026-12-09: „niech okno faworyzuje 3 posty poza ekranem… jeśli jest wolny inference engine, niech kolejne robi do 10 poza ekranem”; cache'ować wszystkie posty po inferencji, przyciemnione i nie</td><td>poprawka <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a> z 2026-12-09, sekcja 29.9.1, PERF-06, karty 040 i 075</td><td><a href="czas.html#czekanie">Czas, punkt 4</a></td></tr>
 <tr><td>„nie synchronizujmy filtrów przez iCloud. Dodaj jako ADR”</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>; Mac trzyma od jednego do trzech pytań w swoim filtrze</td><td><a href="model.html#mac-iphone">Model, punkt 7</a></td></tr>
 <tr><td>„W R2 – redagowane w tle – queue, zapis już zredagowanego”</td><td>poprawka <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0046-redact-handles-and-names.md">ADR-0046</a>, sekcja 31.2 krok 3, karta 026c</td><td><a href="#q-redakcja">wyżej, str. 6</a></td></tr>
 <tr><td>Powiedzieć wprost, że R1 obsługuje tylko angielski i polski</td><td>sekcja 2.0</td><td><a href="model.html#jezyki">Model, punkt 4</a>, <a href="kontekst.html#decyzja">Kontekst, punkt 4</a></td></tr>
