@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-09 · architektura @ <code>818b5be</code></span>
+  <span>stan na 2026-12-09 · architektura @ <code>c1d1cd1</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -27,7 +27,7 @@
 <a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Czas na element: ile czeka post, zanim filtr zdecyduje</h1>
-<div class="meta">Koszt jednego posta, Twój budżet 5&#8239;s, trzy posty pod ekranem przed widocznymi, idle prefetch, cache decyzji, governor i energia</div>
+<div class="meta">Koszt jednego posta, Twój budżet 5&#8239;s, najpierw widoczne posty, zaraz po nich trzy pod ekranem, idle prefetch, cache decyzji, governor i energia</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
@@ -123,7 +123,7 @@ a wartości spoza zakresu nie da się utworzyć.</p>
 <div class="scroll"><table>
 <tr><th>Ustawienie</th><th class="num">Domyślnie</th><th>Zakres</th><th>Co ogranicza</th></tr>
 <tr><td>Timeout</td><td class="num">5&#8239;s</td><td>3–30&#8239;s, co 1&#8239;s</td><td>ile czasu od pojawienia się posta handler ma na rozpoczęcie obliczenia</td></tr>
-<tr><td>Okno</td><td class="num">10 postów</td><td>1–10</td><td>ile postów pod ekranem może dostać pracę: najbliższe 3 przed widocznymi, reszta tylko przy wolnym silniku</td></tr>
+<tr><td>Okno</td><td class="num">10 postów</td><td>1–10</td><td>ile postów pod ekranem może dostać pracę: najbliższe 3 zaraz po widocznych, reszta tylko przy wolnym silniku</td></tr>
 <tr><td>Rozmiar cache'u</td><td class="num">2&#8239;000 wpisów</td><td>100–10&#8239;000 i nigdy ponad 2,0&#8239;MB</td><td>ile zadanych pytań handler pamięta</td></tr>
 </table></div>
 <p>Cel 5&#8239;s, domyślny timeout 5&#8239;s, okno najwyżej 10, cache LRU sprawdzany najpierw
@@ -136,26 +136,28 @@ z pełnym cache'em.</p>
 
 <p><strong>Jak to działa, krok po kroku</strong> (29.9.1):</p>
 <ol class="points">
-<li><strong>Najpierw trzy posty pod ekranem.</strong> Od 2026-12-09 najpierw
-liczone są najbliższe 3 posty pod ekranem (lookahead; mniej, gdy okno jest
-mniejsze), po jednym na wiadomość, żeby post wjeżdżał na ekran już
-przyciemniony albo nie <span class="tag">decyzja</span> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, poprawka
-z 2026-12-09). Potem widoczne posty, od tych, które weszły na ekran
-najpóźniej. Gdy nic z tego nie czeka ani nie jest liczone, silnik liczy
+<li><strong>Najpierw widoczne, zaraz potem trzy pod ekranem.</strong> Najpierw
+liczone są widoczne posty, od tych, które weszły na ekran najpóźniej. Zaraz
+po nich najbliższe 3 posty pod ekranem (lookahead; mniej, gdy okno jest
+mniejsze), po jednym na wiadomość i tylko wtedy, gdy żadna widoczna praca
+nie czeka ani nie jest liczona, żeby post wjeżdżał na ekran już
+przyciemniony albo nie <span class="tag">decyzja</span> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, druga
+poprawka z 2026-12-09). Gdy nic z tego nie czeka ani nie jest liczone, silnik liczy
 kolejne posty pod ekranem, po jednym, do N, czyli domyślnie i najwyżej 10.
 „Pod ekranem” to post, którego górna krawędź jest na dolnej krawędzi ekranu
 albo niżej, w kolejności strony. Nowe wejście na ekran dostaje własny
 termin.</li>
 <li><strong>Okno.</strong> Background przesyła najnowszą wersję listy
-w <code>Window(token, sequence, lookahead, visible, prefetch)</code>. Wiadomość
+w <code>Window(token, sequence, visible, below)</code>. Wiadomość
 zawiera identyfikatory i kolejność, bez tekstu: najwyżej 16 widocznych
-i najwyżej N spod ekranu. Handler odrzuca czekającą pracę, którą
+i najwyżej N spod ekranu, od najbliższego; lookahead to początek tej
+listy. Handler odrzuca czekającą pracę, którą
 usunęła nowsza lista.</li>
 <li><strong>Sprawdzenia w handlerze.</strong> Cache odpowiada pierwszy. Przed
 rozpoczęciem obliczenia handler sprawdza aktualność karty, okno i czas pozostały
 do terminu. Jeżeli szacowany czas obliczenia przekracza pozostały czas,
 oczekujące pytanie wygasa. Obliczenie w toku kończy się. Nowy widoczny post
-może przez to poczekać na lookahead i na koniec jednego prefetcha.</li>
+czeka więc najwyżej na koniec jednego obliczenia posta spod ekranu.</li>
 <li><strong>Jedna odpowiedź na wiadomość.</strong> Jeśli następne obliczenie
 opóźniłoby gotowy wynik poza jego termin, handler zwraca gotowy wynik od razu
 i oznacza resztę jako <code>deferred</code>. Powrót do kolejki zachowuje
@@ -187,20 +189,26 @@ w aplikacji działa od następnego pokazania strony w Safari.</li>
 <div class="box">
 <p><span class="label">Przykład</span> <span class="tag">założenie</span></p>
 <p>Przy szacunku 2,1&#8239;s na obliczenie na iPhonie floor (29.9.1) otwierasz
-stronę z v1–v3 na ekranie i p1–p12 pod nim. Najpierw liczone są p1–p3, po
-jednym; każdy dostaje decyzję jeszcze pod ekranem, ostatni po około 6,3&#8239;s.
-v1–v3 miały termin 5&#8239;s, więc na iPhonie ich praca wygasa i zostają
-nieprzyciemnione, dopóki ich nie zobaczysz ponownie; Mac, około 0,95&#8239;s
-przy trzech pytaniach, zdąży z dwoma. Potem silnik liczy p4–p10, po jednym.
+stronę z v1–v3 na ekranie i p1–p12 pod nim. Najpierw liczone są widoczne:
+v1 i v2 mają decyzję po około 4,2&#8239;s, a v3 zostaje wtedy 0,8&#8239;s z jego
+5&#8239;s, mniej niż jedno obliczenie, więc jego praca wygasa i zostaje
+nieprzyciemniony, dopóki go nie zobaczysz ponownie; Mac, około 0,95&#8239;s
+przy trzech pytaniach, zdąży ze wszystkimi trzema po około 2,9&#8239;s. Zaraz
+potem liczone są p1–p3, po jednym; każdy dostaje decyzję jeszcze pod ekranem,
+na iPhonie ostatni po około 10,5&#8239;s. Potem silnik liczy p4–p10, po jednym.
 Gdy przewiniesz o jeden post, p1 wjeżdża na ekran już oceniony, a lookahead
 przesuwa się na p2–p4.</p>
 </div>
-<p><strong>Koszt lookaheadu</strong> <span class="tag">założenie</span>: zaraz po
-otwarciu strony iPhone nie zdąży z pierwszym ekranem, a gdy posty wjeżdżają
+<p><strong>Koszt kolejności „najpierw widoczne”</strong> <span class="tag">założenie</span>:
+posty pod ekranem czekają na widoczne. Na iPhonie p1 ma decyzję około
+6,3&#8239;s po otwarciu strony, więc jeśli przewiniesz wcześniej, wjedzie
+nieoceniony i dostanie pierwszeństwo jak widoczny. Gdy posty wjeżdżają
 szybciej niż jeden na obliczenie (około 2,1&#8239;s na iPhonie, 0,95&#8239;s na Macu),
-lookahead stale wyprzedza nieocenione widoczne posty i ich praca wygasa
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>). Pod presją pamięci albo czasu governor nie liczy żadnego posta
-pod ekranem, także lookaheadu.</p>
+widoczne zajmują silnik, lookahead czeka, a posty wjeżdżają nieocenione
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>). Odwrotna kolejność, lookahead przed widocznymi, którą
+wybrałeś najpierw 2026-12-09, zostawiała na iPhonie cały pierwszy ekran bez
+decyzji. Pod presją pamięci albo czasu governor najpierw przestaje liczyć
+posty pod ekranem poza lookaheadem, a o poziom niżej także lookahead.</p>
 <p><strong>Po przekroczeniu.</strong> Post bez wyniku pozostaje widoczny.
 Późny gotowy wynik może zmienić jego wygląd podczas czytania. To koszt
 decyzji z 2026-12-07. Eksperyment 33.6 w karcie O14 nadal ma sprawdzić,
@@ -216,7 +224,7 @@ przewijania na wymaganym urządzeniu, po jej pierwszych trzech minutach,
 przekracza 5&#8239;000&#8239;ms. PERF-02 i karta 079 wymagają osobnej sesji
 300&#8239;s dla X i Instagramu na każdym wymaganym urządzeniu; brak wyniku
 którejkolwiek witryny blokuje kwalifikację. PERF-06 sprawdza dla obu pluginów
-lookahead przed widocznymi postami, decyzję dla posta pod ekranem, idle prefetch, odrzucanie nieaktualnych wyników i zachowanie cache'u.
+widoczne posty przed lookaheadem i lookahead przed resztą okna, decyzję dla posta pod ekranem, idle prefetch, odrzucanie nieaktualnych wyników i zachowanie cache'u.
 PERF-01 ma przypadek z pełnym cache'em
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">sekcja 20</a>).</p>
 
@@ -227,8 +235,8 @@ nie tak, robi mniej i zostawia posty widoczne (fail open)
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.9</a>).</p>
 <ol class="points">
 <li><strong>Ocena dłuższa niż budżet 5&#8239;s przez kilka postów z rzędu:</strong> najpierw
-przestaje oceniać posty z wyprzedzeniem (prefetch), potem ocenia tylko widoczne,
-potem po jednym naraz, a na końcu pauzuje. Liczba „kilku” postów nie jest jeszcze
+przestaje oceniać posty pod ekranem poza lookaheadem (prefetch), potem także
+lookahead, czyli ocenia tylko widoczne, potem po jednym naraz, a na końcu pauzuje. Liczba „kilku” postów nie jest jeszcze
 ustalona.</li>
 <li><strong>Za dużo pamięci:</strong> gdy footprint między postami przekracza 80% limitu, zrzuca cache wyników, przy 90% wyładowuje
 model, a ładowania, które przekroczyłoby limit, nie zaczyna.</li>
@@ -253,7 +261,7 @@ zasilaniu, więc nie mają pomiaru energii.</p>
 27&#8239;MB), kopia stanu dla pytania zamiast liczenia od zera (2&#8239;846 wobec
 8&#8239;594&#8239;ms na iPadzie), jedno pytanie na stronę na iPhonie i iPadzie, do trzech na Macu,
 cache prawdopodobieństw LRU sprawdzany przed dekodowaniem: powrót do posta, zmiana
-progu albo odpowiedzi, które przyciemniają, nie uruchamia modelu; 3 posty pod ekranem przed widocznymi i okno do 10 postów pod ekranem, każde obliczenie w cache'u, timeout 5&#8239;s i odpowiedź <code>deferred</code> (ADR-0057).</li>
+progu albo odpowiedzi, które przyciemniają, nie uruchamia modelu; najpierw widoczne, zaraz po nich 3 posty pod ekranem i okno do 10 postów pod ekranem, każde obliczenie w cache'u, timeout 5&#8239;s i odpowiedź <code>deferred</code> (ADR-0057).</li>
 <li><strong>Przyjęte warunkowo:</strong> Metal na Macu (1,5× w próbie); karta 078 kwalifikuje go w handlerze, a Twój wybór pojawia się tylko wtedy, gdy nie okaże się szybszy od CPU.</li>
 <li><strong>Do wyboru:</strong> <code>n_ubatch</code> 128 skraca post z jednym pytaniem o 5,4% (1&#8239;339 → 1&#8239;267&#8239;ms) za około 8,6&#8239;MB szczytu; 13% dotyczyło dziesięciu pytań, kształtu sprzed ADR-0045 <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.3</a>, karta O10); reagowanie na własny pomiar latencji zamiast na <code>thermalState</code>, który według 29.9 tylko potwierdza (rekord 33.8 podaje to jako wybór dla właściciela).</li>

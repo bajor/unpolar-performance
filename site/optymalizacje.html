@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-09 · architektura @ <code>818b5be</code></span>
+  <span>stan na 2026-12-09 · architektura @ <code>c1d1cd1</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -86,7 +86,7 @@ DEC-03 nie używa tolerancji MODEL-05 dla powtórzeń
 <tr><th>Dźwignia</th><th>Zysk</th><th>Koszt albo ryzyko</th><th>Stan</th></tr>
 <tr><td>Accelerate BLAS</td><td>1,9–2,8× szybciej</td><td>około 27&#8239;MB w czasie dekodowania</td><td>przyjęte</td></tr>
 <tr><td>Cache prawdopodobieństw LRU, sprawdzany przed dekodowaniem</td><td>powrót do posta i zmiana progu bez ponownej inferencji</td><td>2&#8239;000 wpisów domyślnie (100–10&#8239;000), nigdy ponad 2,0&#8239;MB; około 200&#8239;B na wpis to założenie</td><td>przyjęte (ADR-0057)</td></tr>
-<tr><td>Timeout 5&#8239;s, 3 posty pod ekranem najpierw i okno do 10 pod ekranem</td><td>posty wjeżdżają na ekran już ocenione, a bezczynny silnik liczy dalej; każde obliczenie trafia do cache'u</td><td>przy otwarciu strony iPhone nie zdąży z pierwszym ekranem, a przy szybkim przewijaniu widoczne posty czekają za lookaheadem; wynik po czasie może przyciemnić post podczas czytania</td><td>zaktualizowane 2026-12-09 (<a href="czas.html#czekanie">ADR-0057</a>)</td></tr>
+<tr><td>Timeout 5&#8239;s, widoczne najpierw, zaraz po nich 3 posty pod ekranem i okno do 10 pod ekranem</td><td>posty wjeżdżają na ekran już ocenione, a bezczynny silnik liczy dalej; każde obliczenie trafia do cache'u</td><td>posty pod ekranem czekają na widoczne, więc przy szybkim przewijaniu wjeżdżają nieocenione, a na iPhonie trzeci widoczny post przy otwarciu strony nie zdąży w 5&#8239;s; wynik po czasie może przyciemnić post podczas czytania</td><td>zaktualizowane 2026-12-09 (<a href="czas.html#czekanie">ADR-0057</a>)</td></tr>
 <tr><td><code>n_ubatch</code> 128</td><td>5,4% przy jednym pytaniu (iPhone i iPad), 13% przy dziesięciu</td><td>8,7&#8239;MB; zostaje 2,32&#8239;MB</td><td>do wyboru; karta O10</td></tr>
 <tr><td>Metal na Macu</td><td>1,5× w próbie</td><td>74–76&#8239;MB; karta 078 sprawdza w handlerze</td><td>przyjęte; Twój wybór tylko, jeśli 078 nie przejdzie</td></tr>
 <tr><td>Własny pomiar przepustowości zamiast czekania na <code>thermalState</code></td><td>reakcja po minutach, nie po pół godzinie</td><td>dodatkowa logika w governorze</td><td>do wyboru (rekord 33.8)</td></tr>
