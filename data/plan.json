@@ -471,7 +471,7 @@
      "title": "Int8 czy dekwantyzacja i SGEMM",
      "a4": "O07: trzy buildy, czas i 26,9 MB bufora BLAS.",
      "learn": "<code>ggml-blas.cpp</code> (cała macierz wag do F32 przed <code>cblas_sgemm</code>), kernele Q8_0 w <code>quants.c</code> i analiza ExLlamaV3, T6 (dekwantyzacja w plastrach).",
-     "do": "Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06 i BLAS z priorytetową dekwantyzacją w plastrach (ExLlamaV3 T6), weryfikacja DEC-03 oraz MODEL-05 wobec referencji PyTorch/CPU FP32 z karty 071.",
+     "do": "Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06 i BLAS z priorytetową dekwantyzacją w plastrach (ExLlamaV3 T6), weryfikacja DEC-03 oraz MODEL-05 wobec referencji PyTorch/CPU FP32 z O07 / unpolar-training.",
      "measure": "Przewidź, ile z 26,9&#8239;MB bufora BLAS znika i ile milisekund element zyskuje lub traci. Accelerate był 1,9–2,8 raza szybszy od buildu bez niego, ale bez celu ARM.",
      "check": "Wyjaśniasz, dlaczego „szybsze mnożenie” nie musi dać szybszego elementu: dekwantyzacja kontra arytmetyka int8.",
      "cards": [

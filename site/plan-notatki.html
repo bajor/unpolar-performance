@@ -101,7 +101,7 @@
 <p class="refs"><a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/lucienhuangfu--ellm.md#t21-flagi-kompilacji-pod-procesor-docelowy-fat-lto-i-jeden-codegen-unit">Analiza eLLM, T21: flagi pod procesor</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-cpu/CMakeLists.txt">llama.cpp: ggml-cpu/CMakeLists.txt</a></p>
 <h3 id="t11">T11 · 15.02–21.02 · Int8 czy dekwantyzacja i SGEMM</h3>
 <p><strong>Ucz się.</strong> <code>ggml-blas.cpp</code> (cała macierz wag do F32 przed <code>cblas_sgemm</code>), kernele Q8_0 w <code>quants.c</code> i analiza ExLlamaV3, T6 (dekwantyzacja w plastrach).</p>
-<p><strong>Zrób.</strong> Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06 i BLAS z priorytetową dekwantyzacją w plastrach (ExLlamaV3 T6), weryfikacja DEC-03 oraz MODEL-05 wobec referencji PyTorch/CPU FP32 z karty 071.</p>
+<p><strong>Zrób.</strong> Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06 i BLAS z priorytetową dekwantyzacją w plastrach (ExLlamaV3 T6), weryfikacja DEC-03 oraz MODEL-05 wobec referencji PyTorch/CPU FP32 z O07 / unpolar-training.</p>
 <p><strong>Zmierz.</strong> Przewidź, ile z 26,9&#8239;MB bufora BLAS znika i ile milisekund element zyskuje lub traci. Accelerate był 1,9–2,8 raza szybszy od buildu bez niego, ale bez celu ARM.</p>
 <p><strong>Sprawdzian.</strong> Wyjaśniasz, dlaczego „szybsze mnożenie” nie musi dać szybszego elementu: dekwantyzacja kontra arytmetyka int8.</p>
 <p><strong>Na DSS.</strong> Kandydat na główną historię: 27&#8239;MB płacone za szybkość.</p>
