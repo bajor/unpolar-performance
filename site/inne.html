@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>dc933c6</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>6e3e91a</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -42,7 +42,7 @@ z rekordem pomiaru (BUDGET-03)
 <h2 id="silnik">1. Szczyt silnika w kontrakcie</h2>
 <p><strong>Gdzie.</strong> Kontrakt importu modelu w repozytorium inferencji ma pole
 <code>engine_peak_mb</code> dla każdego profilu. Dziś to <code>null</code>; ledger silnika
-sumuje się do 119,2&#8239;MB na iOS (ADR-0064; w handlerze iPada 33.4 zmierzono 113,13&#8239;MB, wstępne <code>incremental_load_reservation_bytes</code> = 110,23&#8239;MB dla Load Guardu i osobno mierzone <code>engine_load_increment_bytes</code> w 078) i 323,6&#8239;MB na Macu (wstępne <code>incremental_load_reservation_bytes</code> = 323,62&#8239;MB przed pomiarem bazowym handlera w karcie 078; <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">decision-profiles</a> rozbija pozycje na <code>pico-vocabulary</code> 72&#8239;MB i <code>llama-compute-and-runtime-ubatch128</code> 67&#8239;MB, a Metal u128 w M-2026-12-09 zmierzył 235,8&#8239;MB)
+sumuje się do 119,2&#8239;MB na iOS (ADR-0064; w handlerze iPada 33.4 zmierzono 113,13&#8239;MB, wstępne <code>incremental_load_reservation_bytes</code> = 110,23&#8239;MB dla Load Guardu i osobno mierzone <code>engine_load_increment_bytes</code> w 078) i 323,6&#8239;MB na Macu (wstępne <code>incremental_load_reservation_bytes</code> = 323,62&#8239;MB przed pomiarem bazowym handlera w karcie 078; <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">decision-profiles</a> rozbija pozycje na <code>pico-vocabulary</code> 72&#8239;MB i <code>llama-compute-and-runtime-ubatch128</code> 67&#8239;MB, a CLI <code>probe-mac-metal</code> u128 w M-2026-12-09 zmierzyło 235,8&#8239;MB — wczesna sonda <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/069p-macos-appex-metal-probe.md">069p</a> sprawdza wired pages <code>MTLResidencySet</code> i sygnał GPU <code>PERF-08</code> w sandboxowanym macOS <code>.appex</code> przed kartami 069/078)
 <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">decision-profiles</a>).</p>
 <p><strong>Skąd.</strong> To zadeklarowana granica, nie pomiar: zmienia ją tylko chroniona
@@ -91,7 +91,7 @@ urządzeniu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/d
 <tr><td>Handler</td><td class="num">1</td><td>jedno ładowanie albo jeden post naraz, nigdy dwa ładowania</td></tr>
 </table></div>
 <p>Wysyła tylko aktywna karta na pierwszym planie. Otwarte: czy Safari dostarcza
-nową wiadomość, gdy poprzednia jeszcze trwa <span class="tag">założenie</span>.</p>
+nową wiadomość, gdy poprzednia jeszcze trwa <span class="tag">założenie</span> (jeśli karta <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/023-safari-lifecycle-qualification.md">023</a> wykaże szeregowanie <code>sendNativeMessage</code>, skrypt <code>background</code> odpowiada popupowi <code>Paused(warmingUp)</code> lokalnie bez czekania na native, a handler zwalnia paczkę <code>ItemBatch</code> wcześniej po jednym dekodowaniu jako <code>deferred</code>).</p>
 
 <h2 id="null">6. Budżety bez wartości i wartości wstępne</h2>
 <p>Parametry testowe i ochronne (<code>warmup_iterations: 2</code>, <code>measured_iterations: 10</code>, <code>scroll_session</code>: <code>300&#8239;s</code> co <code>1&#8239;500&#8239;ms</code>, <code>classification_cap_per_minute: 60</code>, <code>native_batch.max_bytes: 32&#8239;768</code>) zostały uzupełnione jako <span class="tag">decyzja</span> w <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>. Wciąż pozostają z wartością <code>null</code> (i blokują wydanie do czasu pomiarów R1): <code>engine_peak_mb</code>, zimne ładowania handlera na minutę, sekundy CPU na 100 postów, przerwy w klatkach na minutę, zmiana energii w sesji, <code>model_load_ms</code> oraz dopuszczalne progi regresji. Protokół każe mierzyć każdą wartość w trzech kolejnych świeżych procesach na każdym urządzeniu floor (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.8</a>).</p>
@@ -113,7 +113,7 @@ ADR-0026).</p>
 <p><strong>Skąd.</strong> To reguły App Store: aktualizacja może poluzować klucze
 urządzeń, ale nigdy nie może dodać nowego, więc wybór w pierwszym wydaniu jest na
 zawsze. Od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> (2026-12-10) wymagane są <strong>dwa</strong> fizyczne urządzenia floor: <strong>jedno</strong> mobilne (domyślnie iPad Air M3 albo zastępczo iPhone Air, kierowane jako <code>floor-mobile</code> — nigdy oba naraz) oraz MacBook Air M4 16&#8239;GB (<code>floor-mac</code>). Drugie urządzenie mobilne i słabsze dopuszczone modele (iPhone 15 Pro i 16, iPady M1/M2, iPad mini A17 Pro, Maki M1–M3, także 8&#8239;GB) chroni 30% marginesu limitu pamięci i governor <span class="tag">założenie</span>. Czy klucz
-gamingowy wpuszcza iPada floor, sprawdzi 33.12 (zablokowany).</p>
+gamingowy wpuszcza iPada floor, sprawdzi 33.12 (opcjonalny kanarek po 018, bramka w karcie P17).</p>
 
 <h2 id="handler">9. Jak długo handler trzyma model</h2>
 <p>Nie wiadomo i decyduje o tym system, nie my. Handler bez modelu przetrwał
@@ -163,7 +163,7 @@ w architekturze 19 z nich; cztery zostały otwarte
 <div class="scroll"><table>
 <tr><th>Nr</th><th>Temat</th><th>Jedno miejsce mówi</th><th>Drugie miejsce mówi</th></tr>
 <tr><td>18</td><td>Liczba wpisów słownika pico</td><td>rekord słownika zapisu: 248&#8239;044</td><td>M-2026-11-24: 248&#8239;320 (33 tokeny dodane pominięte, reszta niewyjaśniona)</td></tr>
-<tr><td>21</td><td>Limit temperatury</td><td>budżety: <code>max_thermal_state.scroll_session_300s: fair</code></td><td>sesja 300&#8239;s kończyła się na <code>nominal</code>, a dłuższy bieg 2&#8239;100&#8239;s (<code>33.8</code>) osobno obserwuje przejście w <code>fair</code>/<code>serious</code> i pauzę governora</td></tr>
+<tr><td>21</td><td>Limit temperatury</td><td>budżety: <code>max_thermal_state.scroll_session_300s: fair</code></td><td>sesja 300&#8239;s kończyła się na <code>nominal</code>; pauzę termiczną <code>serious</code>/<code>critical</code> testuje deterministycznie 076 (B2), a <code>floor-ipad</code> mierzy energię 300&#8239;s saturated-duty + <code>powerlog</code> zamiast 2&#8239;100&#8239;s z <code>floor-iphone</code> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>)</td></tr>
 <tr><td>23</td><td>Jednostka szczytu przy zabiciu</td><td>sekcja 29: próbkowanie gubi około 30&#8239;MB</td><td>rekord M-2026-11-11 zostawia 187&#8239;938&#8239;KB nieprzeliczone; jeśli to KiB, luka to około 34&#8239;MB</td></tr>
 </table></div>
 

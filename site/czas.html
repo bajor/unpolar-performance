@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>dc933c6</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>6e3e91a</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -224,7 +224,7 @@ nie tak, robi mniej i zostawia posty widoczne (fail open)
 przestaje oceniać posty pod ekranem poza lookaheadem (prefetch), potem także
 lookahead, czyli ocenia tylko widoczne, potem po jednym naraz, a na końcu pauzuje. Liczba „kilku” postów nie jest jeszcze
 ustalona.</li>
-<li><strong>Za dużo pamięci:</strong> między postami zrzuca cache wyników, gdy <code>os_proc_available_memory() &lt; 35&#8239;MB</code> lub footprint przekracza <code>cap − 4&#8239;MB</code>, a wyładowuje model przy <code>&lt; 20&#8239;MB</code>, przekroczeniu limitu lub ostrzeżeniu pamięci (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>); zimne ładowanie modelu biegnie pod osobnym <code>load_warmup_timeout_ms</code> (15&#8239;s), żeby nie powodować livelocku pierwszego posta.</li>
+<li><strong>Za dużo pamięci:</strong> między postami zrzuca cache wyników przy <code>os_proc_available_memory() &lt; 35&#8239;MB</code>, footprintcie powyżej <code>cap − 4&#8239;MB</code> lub zdarzeniu <code>DispatchSource</code> <code>.warning</code> (na iOS/iPadOS i macOS <code>.appex</code>), a wyładowuje model przy <code>&lt; 20&#8239;MB</code>, przekroczeniu limitu lub zdarzeniu <code>DispatchSource</code> <code>.critical</code> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.9</a>); zimne ładowanie modelu biegnie pod osobnym <code>load_warmup_timeout_ms</code> (15&#8239;s), żeby nie powodować livelocku pierwszego posta.</li>
 <li><strong>Proces padł:</strong> po jednym zabiciu schodzi poziom niżej, po dwóch w ciągu
 60&#8239;s pauzuje stronę; po 10 minutach bez awarii wraca.</li>
 <li><strong>Za gorąco albo tryb oszczędzania energii:</strong> pauzuje inferencję.</li>
@@ -237,7 +237,7 @@ posta. Post, którego nie zdążył ocenić, zostaje widoczny.</p>
 30,8 punktu baterii na godzinę, czyli około 2,6 punktu na 5 minut. To górna
 granica: zwykłe przewijanie daje modelowi przerwy <span class="tag">zmierzone</span>.
 <code>thermalState</code> spóźnia się: stan <code>serious</code> pojawił się po 31,5 minuty,
-a spadek przepustowości był pełny po około 3 minutach. W kwalifikacji R1 (karta 079) sesję energii <code>sustained_battery_run</code> mierzy się na baterii dla obu platform: na <code>floor-ipad</code> przez Xcode Power Profiler / <code>powerlog</code> z obciążeniem 33.8, a na <code>floor-mac</code> przez <code>IOPSCopyPowerSourcesInfo</code> / <code>powermetrics</code>.</p>
+a spadek przepustowości był pełny po około 3 minutach. W kwalifikacji R1 (karta 079) sesję energii <code>sustained_battery_run</code> mierzy się na baterii osobno dla każdej platformy (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.7</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>): na <code>floor-ipad</code> przez 300&#8239;s obciążenia nasyconego + ręczny przegląd Xcode Power Profiler / <code>powerlog</code> (<code>powerlog_human_signoff_required: true</code>, bo bateria 28,9&#8239;Wh nie daje dwóch 5% kroków w krótkiej sesji), a na <code>floor-mac</code> przez 2&#8239;100&#8239;s (35&#8239;min) z 1% krokami <code>IOPSCopyPowerSourcesInfo</code> / <code>powermetrics</code>.</p>
 
 <h2 id="optymalizacje">7. Co można zrobić z czasem</h2>
 <ol class="points">
