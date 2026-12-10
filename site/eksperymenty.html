@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>5ae880f</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>57bb946</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -34,15 +34,15 @@
 <p>Od 2026-12-06 pięć z 17 eksperymentów jest odłożonych razem z zakresem,
 któremu służą (33.5 wycofane przez okno znakowe w <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>, a 33.14, 33.17, 33.18 i 33.20 z <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>); po R1 silnik mierzy
 program optymalizacji (karty O01–O15, strona <a href="postep.html">Postęp</a>).
-<strong>2026-12-09/10 zamknięto kluczowy eksperyment 33.4</strong> w prawdziwym
-<code>SafariWebExtensionHandler</code> na iPadzie Air M3 (<code>107,89&#8239;MiB</code> / <code>113,13&#8239;MB</code> szczytu wobec limitu kernela <code>180,00&#8239;MiB</code> / <code>188,74&#8239;MB</code>, czyli <code>72,11&#8239;MiB</code> zapasu) oraz powtórzono 33.7 z realnymi polskimi znakami i pięcioma odpowiedziami (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>). Od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> (2026-12-10) wymagane jest <strong>jedno</strong> fizyczne urządzenie mobilne (iPad albo iPhone, nie oba naraz) obok Maca, więc 33.4 jest zaliczone
+<strong>2026-12-09/10 zamknięto eksperyment 33.4 (warstwa feasibility, 1 poprawny PID; pełne 3 świeże procesy <code>BasalRuntime</code> w karcie 078)</strong> w prawdziwym
+<code>SafariWebExtensionHandler</code> na iPadzie Air M3 (<code>107,89&#8239;MiB</code> / <code>113,13&#8239;MB</code> szczytu wobec limitu kernela <code>180,00&#8239;MiB</code> / <code>188,74&#8239;MB</code>, czyli <code>72,11&#8239;MiB</code> zapasu) oraz powtórzono 33.7 z realnymi polskimi znakami i pięcioma odpowiedziami (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>). Od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> (2026-12-10) wymagane jest <strong>jedno</strong> fizyczne urządzenie mobilne (iPad albo iPhone, nie oba naraz) obok Maca, więc 33.4 jest zaliczone w warstwie feasibility
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">sekcja 33</a>).</p>
 </div>
 
 <div class="scroll"><table>
 <tr><th>Nr</th><th>Pytanie</th><th>Stan</th><th>Wynik w jednym zdaniu</th><th>Strona</th></tr>
 <tr><td>33.3</td><td><code>pico-t</code> na iPhonie floor</td><td>zrobione, zaliczone</td><td>szczyt 118,88–118,93&#8239;MB w 3 świeżych procesach, 4&#8239;170–4&#8239;400&#8239;ms na post przy 10 filtrach</td><td><a href="pamiec.html#cap-130">Pamięć</a></td></tr>
-<tr><td>33.4</td><td>Silnik w handlerze Safari</td><td><strong>zrobione, zaliczone</strong> (iPad floor, ADR-0065)</td><td>szczyt 107,89&#8239;MiB (113,13&#8239;MB) wobec limitu kernela 180,00&#8239;MiB (72,11&#8239;MiB zapasu), 2&#8239;924&#8239;ms przy 10 filtrach, 0,00 różnicy wobec aplikacji, powrót do 5,70&#8239;MiB po zwolnieniu (M-2026-12-09)</td><td><a href="pamiec.html#kernel">Pamięć</a></td></tr>
+<tr><td>33.4</td><td>Silnik w handlerze Safari</td><td><strong>zrobione, zaliczone (feasibility, 1 PID; 3-procesowe 078)</strong> (iPad floor, ADR-0065)</td><td>szczyt 107,89&#8239;MiB (113,13&#8239;MB) wobec limitu kernela 180,00&#8239;MiB (72,11&#8239;MiB zapasu), 2&#8239;924&#8239;ms przy 10 filtrach, 0,00 różnicy wobec aplikacji, powrót do 5,70&#8239;MiB po zwolnieniu (M-2026-12-09)</td><td><a href="pamiec.html#kernel">Pamięć</a></td></tr>
 <tr><td>33.5</td><td>Tokenizer zapisu obok silnika</td><td>wycofane (ADR-0064: okno w znakach/bajtach)</td><td>niezależne od modelu okno w znakach/bajtach nie wymaga osobnego tokenizera obok silnika</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
 <tr><td>33.6</td><td>Tempo napływu postów przy przewijaniu, osobno na X i Instagramie</td><td>zablokowane (przełącznik, Twoje sesje)</td><td>brak wierszy; po trzy sesje po 5 minut na każdej witrynie; pomiar X nie kwalifikuje Instagramu; nie ustala budżetu, tylko pokaże, ile postów przepuszczają timeout i okno</td><td><a href="czas.html#czekanie">Czas</a></td></tr>
 <tr><td>33.7</td><td>Czy prompt mieści się w kontekście</td><td><strong>zrobione i powtórzone 2026-12-09</strong> (5 odp., polskie znaki)</td><td>realny polski filtr 350 tokenów; okno 1&#8239;200 znaków (1&#8239;293&#8239;B) daje 901/1&#8239;024 (1&#8239;400 = 993); adversarialne diakrytyki = 1&#8239;081 przy 0 znaków posta → obowiązkowy test tokenów przy zapisie filtra (ADR-0064, M-2026-12-09)</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
