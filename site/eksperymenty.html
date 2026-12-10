@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>f888bc5</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>c644f59</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -50,7 +50,7 @@ program optymalizacji (karty O01–O15, strona <a href="postep.html">Postęp</a>
 <tr><td>33.9</td><td>Jak długo handler trzyma model</td><td>zablokowane (właściciel: karta O13)</td><td>brak wierszy; każde żądanie musi działać po zimnym starcie; pomiar w karcie <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/optimization-delivery/tasks/O13-fresh-and-warm.md">O13</a></td><td><a href="czas.html#model-kosztu">Czas</a></td></tr>
 <tr><td>33.10</td><td>Te same odczyty na różnych systemach</td><td>częściowo</td><td>iPad i iPhone bit w bit; Mac a iOS różnią się do 0,009675, blisko tolerancji 0,01</td><td><a href="model.html#kalibracja">Model</a></td></tr>
 <tr><td>33.11</td><td>Zachowanie Safari przy przełącznikach stron</td><td>zablokowane (właściciel: karta 023)</td><td>brak wierszy; testy <code>WINDOW_ID_NONE</code> i równoległego native messaging przeniesione do karty 023 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>)</td><td></td></tr>
-<tr><td>33.12</td><td>Klucz poziomu gamingowego na iPadzie floor</td><td>zablokowane (TestFlight; opcjonalny kanarek po 018, bramka w P17)</td><td>brak wierszy; opcjonalny wczesny kanarek po 018, a obowiązkowa bramka TestFlight przed zgłoszeniem R1 w karcie P17 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0026-app-store-device-restriction.md">ADR-0026</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>)</td><td></td></tr>
+<tr><td>33.12</td><td>Klucz poziomu gamingowego na iPadzie floor</td><td>zablokowane (TestFlight; opcjonalny kanarek po 018, bramka w P17)</td><td>brak wierszy; opcjonalny wczesny kanarek po 018, a obowiązkowa bramka TestFlight przed zewnętrzną betą R1 w karcie P17 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0026-app-store-device-restriction.md">ADR-0026</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0069-r1-testflight-beta-and-website-invitations.md">ADR-0069</a>)</td><td></td></tr>
 <tr><td>33.13</td><td>Czy macOS egzekwuje limit pamięci</td><td>zablokowane</td><td>brak wierszy; limit Maca nieznany</td><td><a href="pamiec.html#mac">Pamięć</a></td></tr>
 <tr><td>33.14</td><td>Strona dokumentów bez konta Entire</td><td>częściowo; odłożone z importem stron</td><td>czyta się bez logowania; kopiowanie niesprawdzone</td><td></td></tr>
 <tr><td>33.15</td><td>Laboratorium urządzeń bez obsługi</td><td>częściowo (podział na karty 017a, 017b i 017c)</td><td>przełącznik Safari jest krokiem ręcznym; zerwany tunel kończy się kodem 0 bez błędu; gotowość lokalna w 017a, Buildkite <code>device-lab</code> w 017b (po P09), a izolowany Mac podpisujący <code>release</code> w 017c (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>)</td><td></td></tr>

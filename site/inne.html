@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>f888bc5</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>c644f59</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -116,10 +116,7 @@ kontenera i cztery selektory tekstu, czyli 40 zapytań na przebieg po feedzie
 żadnego sprawdzania urządzenia w aplikacji <span class="tag">decyzja</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.5</a>,
 ADR-0026).</p>
-<p><strong>Skąd.</strong> To reguły App Store: aktualizacja może poluzować klucze
-urządzeń, ale nigdy nie może dodać nowego, więc wybór w pierwszym wydaniu jest na
-zawsze. Od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> (2026-12-10) wymagane są <strong>dwa</strong> fizyczne urządzenia floor: <strong>jedno</strong> mobilne (domyślnie iPad Air M3 albo zastępczo iPhone Air, kierowane jako <code>floor-mobile</code> — nigdy oba naraz) oraz MacBook Air M4 16&#8239;GB (<code>floor-mac</code>). Drugie urządzenie mobilne i słabsze dopuszczone modele (iPhone 15 Pro i 16, iPady M1/M2, iPad mini A17 Pro, Maki M1–M3, także 8&#8239;GB) chroni 30% marginesu limitu pamięci i governor <span class="tag">założenie</span>. Czy klucz
-gamingowy wpuszcza iPada floor, sprawdzi 33.12 (opcjonalny kanarek po 018, bramka w karcie P17).</p>
+<p><strong>Skąd.</strong> To reguły Apple (TestFlight w becie R1 zgodnie z <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0069-r1-testflight-beta-and-website-invitations.md">ADR-0069</a> oraz App Store po R1): aktualizacja może poluzować klucze urządzeń, ale nigdy nie może dodać nowego, więc wybór w pierwszym wydaniu jest na zawsze. Od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> (2026-12-10) wymagane są <strong>dwa</strong> fizyczne urządzenia floor: <strong>jedno</strong> mobilne (domyślnie iPad Air M3 albo zastępczo iPhone Air, kierowane jako <code>floor-mobile</code> — nigdy oba naraz) oraz MacBook Air M4 16&#8239;GB (<code>floor-mac</code>). Drugie urządzenie mobilne i słabsze dopuszczone modele (iPhone 15 Pro i 16, iPady M1/M2, iPad mini A17 Pro, Maki M1–M3, także 8&#8239;GB) chroni 30% marginesu limitu pamięci i governor <span class="tag">założenie</span>. Czy klucz gamingowy wpuszcza iPada floor, sprawdzi 33.12 (opcjonalny kanarek po 018, bramka w karcie P17).</p>
 
 <h2 id="handler">9. Jak długo handler trzyma model</h2>
 <p>Nie wiadomo i decyduje o tym system, nie my. Handler bez modelu przetrwał
