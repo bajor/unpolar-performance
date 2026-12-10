@@ -471,7 +471,7 @@
      "title": "Int8 czy dekwantyzacja i SGEMM",
      "a4": "O07: trzy buildy, czas i 26,9 MB bufora BLAS.",
      "learn": "<code>ggml-blas.cpp</code> (cała macierz wag do F32 przed <code>cblas_sgemm</code>), kernele Q8_0 w <code>quants.c</code> i analiza ExLlamaV3, T6 (dekwantyzacja w plastrach).",
-     "do": "Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06, i BLAS z dekwantyzacją w plastrach.",
+     "do": "Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06 i BLAS z priorytetową dekwantyzacją w plastrach (ExLlamaV3 T6), weryfikacja DEC-03 oraz MODEL-05 wobec referencji PyTorch/CPU FP32 z karty 071.",
      "measure": "Przewidź, ile z 26,9&#8239;MB bufora BLAS znika i ile milisekund element zyskuje lub traci. Accelerate był 1,9–2,8 raza szybszy od buildu bez niego, ale bez celu ARM.",
      "check": "Wyjaśniasz, dlaczego „szybsze mnożenie” nie musi dać szybszego elementu: dekwantyzacja kontra arytmetyka int8.",
      "cards": [
@@ -712,7 +712,7 @@
      "title": "Co widzi użytkownik",
      "a4": "O14: posty ocenione na czas, energia, budżet latencji.",
      "learn": "Apple Power Profiler i eksperyment 33.6 (tempo napływu postów przy przewijaniu).",
-     "do": "Karta O14: tempo napływu na X, odsetek postów ocenionych w Twoich 5&#8239;s, zanim zniknęły z ekranu, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout i okno, 35 minut energii, Mac z trzema pytaniami.",
+     "do": "Karta O14 (w et/unpolar/unpolar po przypięciu silnika O12 przez 078c): tempo napływu (items/min) i percentyle czasu widoczności na X i Instagramie, odsetek postów ocenionych w Twoich 5&#8239;s przed zniknięciem, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout (5&#8239;s) i okno lookahead (3), 35 minut energii, Mac do 9 pytań i floor-mobile do 3 (porównanie Mac Metal vs CPU w O15).",
      "measure": "Przewidź, ile postów ucieka nieocenionych przy B0, a ile po optymalizacjach.",
      "check": "Wiesz z pomiaru przewijania, ile postów przepuszcza budżet 5&#8239;s z domyślnym timeoutem i oknem, i czy chcesz zmienić wartości domyślne.",
      "cards": [

@@ -16,8 +16,9 @@ zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/do
 </div>
 
 <p>Od R2 optymalizacja musi zachować też dokładną powtarzalność na jednym
-urządzeniu: <a href="determinizm.html">deterministyczny pipeline i track DTI</a>.
-DEC-03 nie używa tolerancji MODEL-05 dla powtórzeń
+urządzeniu: <a href="determinizm.html">deterministyczny pipeline i track DTI</a>;
+już w kartach O05–O12 każdy krok rejestruje wynik bitowej powtarzalności <code>DEC-03</code>,
+obok tolerancji <code>MODEL-05</code> względem referencji (dla O07: PyTorch/CPU FP32 z karty 071)
 <span class="tag">decyzja</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.1</a>).</p>
 

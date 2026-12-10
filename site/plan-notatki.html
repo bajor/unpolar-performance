@@ -101,7 +101,7 @@
 <p class="refs"><a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/lucienhuangfu--ellm.md#t21-flagi-kompilacji-pod-procesor-docelowy-fat-lto-i-jeden-codegen-unit">Analiza eLLM, T21: flagi pod procesor</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-cpu/CMakeLists.txt">llama.cpp: ggml-cpu/CMakeLists.txt</a></p>
 <h3 id="t11">T11 · 15.02–21.02 · Int8 czy dekwantyzacja i SGEMM</h3>
 <p><strong>Ucz się.</strong> <code>ggml-blas.cpp</code> (cała macierz wag do F32 przed <code>cblas_sgemm</code>), kernele Q8_0 w <code>quants.c</code> i analiza ExLlamaV3, T6 (dekwantyzacja w plastrach).</p>
-<p><strong>Zrób.</strong> Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06, i BLAS z dekwantyzacją w plastrach.</p>
+<p><strong>Zrób.</strong> Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06 i BLAS z priorytetową dekwantyzacją w plastrach (ExLlamaV3 T6), weryfikacja DEC-03 oraz MODEL-05 wobec referencji PyTorch/CPU FP32 z karty 071.</p>
 <p><strong>Zmierz.</strong> Przewidź, ile z 26,9&#8239;MB bufora BLAS znika i ile milisekund element zyskuje lub traci. Accelerate był 1,9–2,8 raza szybszy od buildu bez niego, ale bez celu ARM.</p>
 <p><strong>Sprawdzian.</strong> Wyjaśniasz, dlaczego „szybsze mnożenie” nie musi dać szybszego elementu: dekwantyzacja kontra arytmetyka int8.</p>
 <p><strong>Na DSS.</strong> Kandydat na główną historię: 27&#8239;MB płacone za szybkość.</p>
@@ -169,7 +169,7 @@
 <p class="refs"><a href="https://developer.apple.com/videos/play/wwdc2021/10180/">WWDC21: Detect and diagnose memory issues</a> · <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27: iPhone Air</a></p>
 <h3 id="t20">T20 · 19.04–25.04 · Co widzi użytkownik</h3>
 <p><strong>Ucz się.</strong> Apple Power Profiler i eksperyment 33.6 (tempo napływu postów przy przewijaniu).</p>
-<p><strong>Zrób.</strong> Karta O14: tempo napływu na X, odsetek postów ocenionych w Twoich 5&#8239;s, zanim zniknęły z ekranu, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout i okno, 35 minut energii, Mac z trzema pytaniami.</p>
+<p><strong>Zrób.</strong> Karta O14 (w et/unpolar/unpolar po przypięciu silnika O12 przez 078c): tempo napływu (items/min) i percentyle czasu widoczności na X i Instagramie, odsetek postów ocenionych w Twoich 5&#8239;s przed zniknięciem, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout (5&#8239;s) i okno lookahead (3), 35 minut energii, Mac do 9 pytań i floor-mobile do 3 (porównanie Mac Metal vs CPU w O15).</p>
 <p><strong>Zmierz.</strong> Przewidź, ile postów ucieka nieocenionych przy B0, a ile po optymalizacjach.</p>
 <p><strong>Sprawdzian.</strong> Wiesz z pomiaru przewijania, ile postów przepuszcza budżet 5&#8239;s z domyślnym timeoutem i oknem, i czy chcesz zmienić wartości domyślne.</p>
 <p><strong>Na DSS.</strong> Wykres: posty ocenione na czas, B0 i teraz.</p>

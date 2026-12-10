@@ -15,7 +15,7 @@ z rekordem pomiaru (BUDGET-03)
 <h2 id="silnik">1. Szczyt silnika w kontrakcie</h2>
 <p><strong>Gdzie.</strong> Kontrakt importu modelu w repozytorium inferencji ma pole
 <code>engine_peak_mb</code> dla każdego profilu. Dziś to <code>null</code>; ledger silnika
-sumuje się do 119,2&#8239;MB na iOS (ADR-0064; w handlerze iPada 33.4 zmierzono 113,13&#8239;MB) i 323,6&#8239;MB na Macu (gdzie <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">decision-profiles</a> rozbija pozycje na <code>pico-vocabulary</code> 72&#8239;MB i <code>llama-compute-and-runtime-ubatch128</code> 67&#8239;MB, a Metal u128 w M-2026-12-09 zmierzył 235,8&#8239;MB)
+sumuje się do 119,2&#8239;MB na iOS (ADR-0064; w handlerze iPada 33.4 zmierzono 113,13&#8239;MB, wstępne <code>incremental_load_reservation_bytes</code> = 110,23&#8239;MB) i 323,6&#8239;MB na Macu (wstępne <code>incremental_load_reservation_bytes</code> = 323,62&#8239;MB do pomiaru bazowego handlera w karcie 078; <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">decision-profiles</a> rozbija pozycje na <code>pico-vocabulary</code> 72&#8239;MB i <code>llama-compute-and-runtime-ubatch128</code> 67&#8239;MB, a Metal u128 w M-2026-12-09 zmierzył 235,8&#8239;MB)
 <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">decision-profiles</a>).</p>
 <p><strong>Skąd.</strong> To zadeklarowana granica, nie pomiar: zmienia ją tylko chroniona
@@ -136,6 +136,6 @@ w architekturze 19 z nich; cztery zostały otwarte
 <div class="scroll"><table>
 <tr><th>Nr</th><th>Temat</th><th>Jedno miejsce mówi</th><th>Drugie miejsce mówi</th></tr>
 <tr><td>18</td><td>Liczba wpisów słownika pico</td><td>rekord słownika zapisu: 248&#8239;044</td><td>M-2026-11-24: 248&#8239;320 (33 tokeny dodane pominięte, reszta niewyjaśniona)</td></tr>
-<tr><td>21</td><td>Limit temperatury</td><td>budżety: <code>max_thermal_state: fair</code> dla 300&#8239;s</td><td>33.8: <code>fair</code> po 10 minutach; przy 300&#8239;s stan był <code>nominal</code>, więc to napięcie, nie sprzeczność</td></tr>
+<tr><td>21</td><td>Limit temperatury</td><td>budżety: <code>max_thermal_state.scroll_session_300s: fair</code></td><td>sesja 300&#8239;s kończyła się na <code>nominal</code>, a dłuższy bieg 2&#8239;100&#8239;s (<code>33.8</code>) osobno obserwuje przejście w <code>fair</code>/<code>serious</code> i pauzę governora</td></tr>
 <tr><td>23</td><td>Jednostka szczytu przy zabiciu</td><td>sekcja 29: próbkowanie gubi około 30&#8239;MB</td><td>rekord M-2026-11-11 zostawia 187&#8239;938&#8239;KB nieprzeliczone; jeśli to KiB, luka to około 34&#8239;MB</td></tr>
 </table></div>

@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>3137096</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>ec9a12a</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -198,17 +198,16 @@ decyzji. Pod presją pamięci albo czasu governor najpierw przestaje liczyć
 posty pod ekranem poza lookaheadem, a o poziom niżej także lookahead.</p>
 <p><strong>Po przekroczeniu.</strong> Post bez wyniku pozostaje widoczny.
 Późny gotowy wynik może zmienić jego wygląd podczas czytania. To koszt
-decyzji z 2026-12-07. Eksperyment 33.6 w karcie O14 nadal ma sprawdzić,
-ile postów kwalifikuje się w prawdziwej sesji przewijania, osobno na X
-i Instagramie. <span class="tag">decyzja</span> R1 obejmuje oba pluginy;
+decyzji z 2026-12-07. Eksperyment 33.6 w karcie O14 (w <code>et/unpolar/unpolar</code>, po przypięciu silnika O12 przez <code>078c</code>) sprawdza tempo napływu (<code>items/min</code>) i percentyle czasu widoczności oraz odsetek postów ocenionych w prawdziwej sesji przewijania, osobno na X
+i Instagramie (z limitem 3 pytań na <code>floor-mobile</code> i 9 na <code>floor-mac</code>; porównanie Mac Metal vs CPU zostaje w O15). <span class="tag">decyzja</span> R1 obejmuje oba pluginy;
 33.6 wymaga trzech sesji po 5 minut na każdej witrynie, a wyniku X nie
 można uznać za wynik Instagramu
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0062-r1-bundles-x-and-instagram.md">ADR-0062</a>)
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">33.6</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/optimization-delivery/tasks/O14-user-view.md">O14</a>).</p>
-<p><strong>Bramki.</strong> PERF-10 zatrzymuje wydanie, gdy p95 sesji
+<p><strong>Bramki.</strong> PERF-10 zatrzymuje wydanie, gdy p95 typowego obciążenia (<code>typical_60_80_tok</code>) sesji
 przewijania na wymaganym urządzeniu, po jej pierwszych trzech minutach,
-przekracza 5&#8239;000&#8239;ms. PERF-02 i karta 079 wymagają osobnej sesji
+przekracza 5&#8239;000&#8239;ms (maksymalny polski wariant <code>max_length_313_tok_pl</code> jest mierzony diagnostycznie w 078 i 079). PERF-02 i karta 079 wymagają osobnej sesji
 300&#8239;s dla X i Instagramu na każdym wymaganym urządzeniu; brak wyniku
 którejkolwiek witryny blokuje kwalifikację. PERF-06 sprawdza dla obu pluginów
 widoczne posty przed lookaheadem i lookahead przed resztą okna, decyzję dla posta pod ekranem, idle prefetch, odrzucanie nieaktualnych wyników i zachowanie cache'u.

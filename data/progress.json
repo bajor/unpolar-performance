@@ -29,7 +29,7 @@
   {
    "id": "B0",
    "date": null,
-   "label": "R1 w prawdziwym handlerze Safari, llama.cpp <code>b12110</code> bez zmian, trzy urządzenia",
+   "label": "R1 w prawdziwym handlerze Safari, llama.cpp <code>b12110</code> bez zmian, dwa wymagane urządzenia floor (<code>floor-mobile</code> + <code>floor-mac</code>, ADR-0065)",
    "short": "B0",
    "card": "078",
    "item_ms": null,
