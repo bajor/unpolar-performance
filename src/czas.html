@@ -210,8 +210,7 @@ posta. Post, którego nie zdążył ocenić, zostaje widoczny.</p>
 30,8 punktu baterii na godzinę, czyli około 2,6 punktu na 5 minut. To górna
 granica: zwykłe przewijanie daje modelowi przerwy <span class="tag">zmierzone</span>.
 <code>thermalState</code> spóźnia się: stan <code>serious</code> pojawił się po 31,5 minuty,
-a spadek przepustowości był pełny po około 3 minutach. iPad i Mac są stale na
-zasilaniu, więc nie mają pomiaru energii.</p>
+a spadek przepustowości był pełny po około 3 minutach. W kwalifikacji R1 (karta 079) sesję energii <code>sustained_battery_run</code> mierzy się na baterii dla obu platform: na <code>floor-ipad</code> przez Xcode Power Profiler / <code>powerlog</code> z obciążeniem 33.8, a na <code>floor-mac</code> przez <code>IOPSCopyPowerSourcesInfo</code> / <code>powermetrics</code>.</p>
 
 <h2 id="optymalizacje">7. Co można zrobić z czasem</h2>
 <ol class="points">
