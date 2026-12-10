@@ -31,7 +31,7 @@ dozwolony prompt. DEC-02 nie aktywuje modelu, który go nie mieści
 <li><strong>Adversarialny filtr z dozwolonych diakrytyków (<code>ŹĆŃŚĄĘŁÓŻ</code>, 300 + 5×60):</strong> <strong>1&#8239;081 tokenów <code>pico-t</code> już przy poście 0 znaków</strong> (przekracza <code>n_ctx</code> 1&#8239;024). Sam limit znaków nie gwarantuje więc zmieszczenia — ADR-0064 wprowadził obowiązkowy test dokładnej liczby tokenów <code>pico-t</code> przy zapisie filtra.</li>
 </ul>
 <!-- chart:prompt-fit -->
-<p>Wykres powyżej zachowuje dla porównania serię historyczną 10-odpowiedziową z M-2026-11-26. Od ADR-0064 okno stanu jest niezależne od modelu (kandydaci w <code>budgets.example.yaml</code>: <code>storage_char_limit: 1200</code>, <code>item_text_byte_cap: 1400</code>; końcowe liczby blokuje właściciel w karcie 026c).</p>
+<p>Wykres powyżej zachowuje dla porównania serię historyczną 10-odpowiedziową z M-2026-11-26. Od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a> okno stanu jest zablokowane na <code>storage_char_limit: 1200</code> i <code>item_text_byte_cap: 2400</code> na podstawie M-2026-12-09 (potwierdzone w karcie 026c).</p>
 
 <h2 id="pisma">3. Dlaczego filtr po ukraińsku nie mieści się wcale</h2>
 <p><code>pico-t</code> zachował tylko tokeny łacińskie. Cyrylica i znaki chińskie
@@ -61,9 +61,7 @@ a komunikat wskaże pierwszy odrzucony znak.</li>
 <li><strong>Limity liczą znaki</strong>, tak jak dziś: pytanie do 300, odpowiedź do 60.
 Przy zestawie znaków łacińskich limit w znakach naprawdę ogranicza prompt,
 czego nie dało się zrobić dla wszystkich pism.</li>
-<li><strong>Okno i limity znaków dobiera się razem, pod polski.</strong> Do czasu powtórki
-33.7 przy pięciu odpowiedziach obowiązuje okno 192 tokeny i limity 300/60.
-Potem właściciel wpisuje okno i oba limity w karcie 026c.</li>
+<li><strong>Okno i limity znaków dobiera się razem, pod polski.</strong> Po powtórce 33.7 z pięciu odpowiedziami (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a> blokuje okno na <code>1&#8239;200</code> znakach / <code>2&#8239;400&#8239;B</code> UTF-8 przy limitach filtra 300/60 oraz obowiązkowym teście dokładnych tokenów <code>pico-t</code> (<code>PromptFitPort</code>) przy zapisie, co karta 026c potwierdza.</li>
 <li><strong>Edytor pokazuje, ile znaków zostało</strong> pod pytaniem i każdą
 odpowiedzią, z ikoną „i”, która wyjaśnia powód limitu (Twoje wymaganie
 z 2026-12-05, karta 074).</li>
@@ -72,8 +70,7 @@ który się nie mieści” znika. DEC-02 zostaje kontrolą przy aktywacji modelu
 </ol>
 <p><strong>Trade-off.</strong> Krótsze limity filtra kupują dłuższe okno posta. Przy
 dziesięciu odpowiedziach polskie pytanie skrócone do 170 znaków dawało okno
-256 tokenów zamiast 192 <span class="tag">zmierzone</span>. Przy pięciu odpowiedziach filtr jest krótszy, więc okno będzie większe niż 192 <span class="tag">założenie</span>, ale o ile,
-pokaże dopiero powtórka 33.7 (pomiar na Macu, bez urządzenia).</p>
+256 tokenów zamiast 192 <span class="tag">zmierzone</span>. Przy pięciu odpowiedziach powtórka 33.7 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) zmierzyła w <code>pico-t</code> okno <strong>1&#8239;200 znaków</strong> (<code>901/1&#8239;024</code> tokenów, <code>123</code> zapasu) i <code>1&#8239;400</code> znaków (<code>993/1&#8239;024</code>), co zablokowało okno <code>1&#8239;200</code> znaków / <code>2&#8239;400&#8239;B</code> UTF-8 w <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>.</p>
 
 <h2 id="optymalizacje">5. Co można zrobić z kontekstem</h2>
 <ol class="points">
@@ -81,7 +78,7 @@ pokaże dopiero powtórka 33.7 (pomiar na Macu, bez urządzenia).</p>
 (ADR-0042), filtry tylko po angielsku i polsku z limitami w znakach
 (ADR-0053).</li>
 <li><strong>Odrzucone:</strong> <code>n_ctx</code> 2&#8239;048 (ponad limitem pamięci), poleganie wyłącznie na limitach w znakach bez testu tokenów (adversarialne polskie diakrytyki = 1&#8239;081 tokenów przy 0 znaków posta), skracanie stanu, żeby zmieścić pytanie (łamie REQ-RUNTIME-PROMPTS).</li>
-<li><strong>Zrobione 2026-12-09:</strong> powtórka 33.7 przy pięciu odpowiedziach z realnymi polskimi diakrytykami i najdroższymi znakami zestawu ADR-0053 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>); właściciel zamyka wybór liczb w karcie 026c (kandydaci: 1&#8239;200 znaków / 1&#8239;400&#8239;B).</li>
+<li><strong>Zrobione 2026-12-09/10:</strong> powtórka 33.7 przy pięciu odpowiedziach z realnymi polskimi diakrytykami i najdroższymi znakami zestawu ADR-0053 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>); <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a> blokuje <code>storage_char_limit: 1200</code> i <code>item_text_byte_cap: 2400</code> (potwierdzenie w karcie 026c).</li>
 <li><strong>Pomysły spoza architektury</strong> <span class="tag">pomysł</span>:
 zmierzyć <code>n_ctx</code> 1&#8239;536 (przy <code>n_ubatch</code> 128 szczyt wypadłby między 125,5 a 138,9&#8239;MB, przy 64 niżej); zmierzyć też wariant z krótszymi odpowiedziami. Sam wybór limitów pytania i odpowiedzi należy do Ciebie w karcie 026c (ADR-0053 pkt 4): pięć polskich odpowiedzi po 60 znaków kosztuje do 255 tokenów, więc limit 40 znaków oddałby postowi około 60 tokenów pico okna (wyliczone).</li>
 </ol>
