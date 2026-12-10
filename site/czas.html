@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-09 · architektura @ <code>c1d1cd1</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>1834437</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -52,7 +52,7 @@ decyduje o szybkości tak samo jak o pamięci. Post 142 tokenów to 279&#8239;ms
 prefillu, post 762 tokenów to 1&#8239;318&#8239;ms.</p>
 
 <h2 id="pomiary">2. Co zmierzono</h2>
-<figure class="chart" id="item-time"><svg viewBox="0 0 700 194" role="img" aria-label="Czas na post: iPhone 1 filtr 1 339 ms w ciepłym przebiegu, iPad 1 filtr 1 151 ms, iPhone długa sesja około 2 100 ms wyliczone, iPhone 10 filtrów 4 170 do 4 400 ms, długa sesja 5 728 ms."><defs><pattern id="c-item-time-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-item-time-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">iPhone Air, 1 filtr, ciepły przebieg</text><rect class="seg0" fill="url(#c-item-time-hatch)" x="310" y="10" width="59.7" height="16"/><text class="muted" x="375.7" y="22.0" text-anchor="start">1 339 ms</text><text x="20.0" y="50.0" text-anchor="start">iPad Air M3, 1 filtr</text><rect class="seg0" fill="url(#c-item-time-hatch)" x="310" y="38" width="51.4" height="16"/><text class="muted" x="367.4" y="50.0" text-anchor="start">1 151 ms</text><text x="20.0" y="78.0" text-anchor="start">iPhone, 1 filtr, długa sesja</text><rect class="seg3" fill="url(#c-item-time-dots)" x="310" y="66" width="93.7" height="16"/><text class="muted" x="409.7" y="78.0" text-anchor="start">około 2 100 ms (wyliczone)</text><text x="20.0" y="106.0" text-anchor="start">iPhone, 10 filtrów, świeży proces</text><rect class="seg2" x="310" y="94" width="196.3" height="16"/><text class="muted" x="512.3" y="106.0" text-anchor="start">4 170–4 400 ms</text><text x="20.0" y="134.0" text-anchor="start">iPhone, 10 filtrów, długa sesja, p50</text><rect class="seg2" x="310" y="122" width="255.6" height="16"/><text class="muted" x="571.6" y="134.0" text-anchor="start">5 728 ms</text><text class="muted" x="20.0" y="186.0" text-anchor="start">kreskowanie: zmierzone · kropki: wyliczone · szare: dziesięć filtrów, historycznie</text></svg><figcaption>Rysunek 2. Czas na post przy stanie 256 tokenów pico. Długa sesja z jednym filtrem: 1&#8239;339&#8239;ms × 5&#8239;728 / 3&#8239;656 (stosunek sesji do ciepłego przebiegu przy dziesięciu filtrach). Dziesięć filtrów to kształt sprzed ADR-0045; produkt zadaje jedno pytanie na iPhonie i iPadzie i do trzech na Macu. Budżet to 5&#8239;000&#8239;ms (ADR-0057). Źródła: M-2026-11-27, M-2026-11-26, 33.8, sekcja 18.</figcaption></figure>
+<figure class="chart" id="item-time"><svg viewBox="0 0 700 250" role="img" aria-label="Czas na post: Mac Metal u128 3 filtry 337 ms, Mac CPU u512 3 filtry 819 ms, iPad 1 filtr BLAS ON 1 116 ms, iPhone 1 filtr 1 339 ms w ciepłym przebiegu, iPhone długa sesja około 2 100 ms wyliczone, iPad handler 33.4 10 filtrów 2 924 ms, iPad 10 filtrów BLAS OFF 5 593 ms."><defs><pattern id="c-item-time-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-item-time-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">Mac M4 Metal u128, 3 filtry</text><rect class="seg0" fill="url(#c-item-time-hatch)" x="310" y="10" width="15.0" height="16"/><text class="muted" x="331.0" y="22.0" text-anchor="start">337 ms</text><text x="20.0" y="50.0" text-anchor="start">Mac M4 CPU u512, 3 filtry</text><rect class="seg0" fill="url(#c-item-time-hatch)" x="310" y="38" width="36.5" height="16"/><text class="muted" x="352.5" y="50.0" text-anchor="start">819 ms</text><text x="20.0" y="78.0" text-anchor="start">iPad Air M3, 1 filtr (BLAS ON)</text><rect class="seg0" fill="url(#c-item-time-hatch)" x="310" y="66" width="49.8" height="16"/><text class="muted" x="365.8" y="78.0" text-anchor="start">1 116 ms</text><text x="20.0" y="106.0" text-anchor="start">iPhone Air, 1 filtr, ciepły</text><rect class="seg0" fill="url(#c-item-time-hatch)" x="310" y="94" width="59.7" height="16"/><text class="muted" x="375.7" y="106.0" text-anchor="start">1 339 ms</text><text x="20.0" y="134.0" text-anchor="start">iPhone, 1 filtr, długa sesja</text><rect class="seg3" fill="url(#c-item-time-dots)" x="310" y="122" width="93.7" height="16"/><text class="muted" x="409.7" y="134.0" text-anchor="start">około 2 100 ms (wyliczone)</text><text x="20.0" y="162.0" text-anchor="start">iPad handler 33.4, 10 filtrów</text><rect class="seg2" x="310" y="150" width="130.5" height="16"/><text class="muted" x="446.5" y="162.0" text-anchor="start">2 924 ms</text><text x="20.0" y="190.0" text-anchor="start">iPad BLAS OFF, 10 filtrów</text><rect class="seg2" x="310" y="178" width="249.5" height="16"/><text class="muted" x="565.5" y="190.0" text-anchor="start">5 593 ms</text><text class="muted" x="20.0" y="242.0" text-anchor="start">kreskowanie: zmierzone (1–3 filtry) · kropki: wyliczone · szare: 10 filtrów</text></svg><figcaption>Rysunek 2. Czas na post przy stanie 256 tokenów. Mac Metal u128 (3 filtry, M-2026-12-09) jest 2,4–3,1× szybszy od CPU; iPad handler 33.4 (10 filtrów, M-2026-12-09) 2&#8239;924&#8239;ms; iPad bez BLAS spowalnia do 5&#8239;593&#8239;ms. Budżet to 5&#8239;000&#8239;ms (ADR-0057). Źródła: M-2026-12-09, M-2026-11-27, 33.8.</figcaption></figure>
 <p>Uwaga do źródła: rekord iPhone'a w nagłówku tabeli mówi „świeży proces na
 każdy przypadek”, a kilka linii niżej nazywa przypadek z dziesięcioma filtrami
 z tej samej tabeli ciepłym przebiegiem (warm sweep), 14% szybszym od świeżego procesu. Od
@@ -84,7 +84,7 @@ Architektura dobrała, jak to mierzyć: p95 czasu na post w 300-sekundowej sesji
 przewijania (PERF-02), liczone po jej pierwszych trzech minutach, czyli w stanie
 ustalonym, a nie w świeżym procesie <span class="tag">decyzja</span>.</p>
 <p><strong>Do czego służy.</strong> Karta 079 nie wylicza już tej liczby, tylko sprawdza ją
-na trzech urządzeniach floor, w sesji przewijania, przy oknie stanu. PERF-10
+na dwóch wymaganych urządzeniach floor (jedno mobilne <code>floor-mobile</code> — iPad albo iPhone, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> — plus <code>floor-mac</code>), w sesji przewijania, przy oknie stanu. PERF-10
 zatrzymuje wydanie, gdy p95 wymaganego urządzenia przekracza 5&#8239;000&#8239;ms; takie
 urządzenie wraca do Ciebie z rekordem, a karcie 079 nie wolno zmienić celu, timeoutu
 ani okna, żeby przejść
@@ -93,11 +93,10 @@ ani okna, żeby przejść
 BUDGET-03 przyjmuje tę liczbę bez rekordu pomiaru, bo to Twój cel, a nie wynik
 pomiaru, i cytuje ADR-0057. Governor czyta ten sam budżet w działaniu
 (<a href="#governor">punkt 5</a>).</p>
-<p><strong>Ile zostaje zapasu.</strong> iPhone z jednym pytaniem przy stanie 256 tokenów:
+<p><strong>Ile zostaje zapasu.</strong> Mac M4 na Metalu (<code>n_ubatch</code> 128, 3 pytania, stan 256): <strong>337&#8239;ms</strong>, czyli niecałe 7% budżetu 5&#8239;s <span class="tag">zmierzone</span> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>). iPad Air M3 (1 pytanie, stan 256, BLAS ON): <strong>1&#8239;116&#8239;ms</strong> (10 pytań w handlerze 33.4: 2&#8239;924&#8239;ms). iPhone z jednym pytaniem przy stanie 256 tokenów:
 1&#8239;339&#8239;ms w ciepłym przebiegu <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>),
-około 2,1&#8239;s w długiej sesji, czyli około 42% budżetu (wyliczone, punkt 2). Mac z trzema
-pytaniami: około 0,95&#8239;s (wyliczone, ADR-0045 decyzja 9). Sesji przewijania ani pełnego
+około 2,1&#8239;s w długiej sesji, czyli około 42% budżetu (wyliczone, punkt 2). Sesji przewijania ani pełnego
 okna stanu nie zmierzono jeszcze na żadnym urządzeniu; zrobi to karta 079
 <span class="tag">założenie</span>.</p>
 <p><strong>Dlaczego stan ustalony, a nie pojedyncze przebiegi.</strong> Gdyby budżet ustawić
@@ -238,8 +237,7 @@ nie tak, robi mniej i zostawia posty widoczne (fail open)
 przestaje oceniać posty pod ekranem poza lookaheadem (prefetch), potem także
 lookahead, czyli ocenia tylko widoczne, potem po jednym naraz, a na końcu pauzuje. Liczba „kilku” postów nie jest jeszcze
 ustalona.</li>
-<li><strong>Za dużo pamięci:</strong> gdy footprint między postami przekracza 80% limitu, zrzuca cache wyników, przy 90% wyładowuje
-model, a ładowania, które przekroczyłoby limit, nie zaczyna.</li>
+<li><strong>Za dużo pamięci:</strong> między postami zrzuca cache wyników, gdy <code>os_proc_available_memory() &lt; 35&#8239;MB</code> lub footprint przekracza <code>cap − 4&#8239;MB</code>, a wyładowuje model przy <code>&lt; 20&#8239;MB</code>, przekroczeniu limitu lub ostrzeżeniu pamięci (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>); zimne ładowanie modelu biegnie pod osobnym <code>load_warmup_timeout_ms</code> (15&#8239;s), żeby nie powodować livelocku pierwszego posta.</li>
 <li><strong>Proces padł:</strong> po jednym zabiciu schodzi poziom niżej, po dwóch w ciągu
 60&#8239;s pauzuje stronę; po 10 minutach bez awarii wraca.</li>
 <li><strong>Za gorąco albo tryb oszczędzania energii:</strong> pauzuje inferencję.</li>
@@ -262,9 +260,8 @@ zasilaniu, więc nie mają pomiaru energii.</p>
 8&#8239;594&#8239;ms na iPadzie), jedno pytanie na stronę na iPhonie i iPadzie, do trzech na Macu,
 cache prawdopodobieństw LRU sprawdzany przed dekodowaniem: powrót do posta, zmiana
 progu albo odpowiedzi, które przyciemniają, nie uruchamia modelu; najpierw widoczne, zaraz po nich 3 posty pod ekranem i okno do 10 postów pod ekranem, każde obliczenie w cache'u, timeout 5&#8239;s i odpowiedź <code>deferred</code> (ADR-0057).</li>
-<li><strong>Przyjęte warunkowo:</strong> Metal na Macu (1,5× w próbie); karta 078 kwalifikuje go w handlerze, a Twój wybór pojawia się tylko wtedy, gdy nie okaże się szybszy od CPU.</li>
-<li><strong>Do wyboru:</strong> <code>n_ubatch</code> 128 skraca post z jednym pytaniem o 5,4% (1&#8239;339 → 1&#8239;267&#8239;ms) za około 8,6&#8239;MB szczytu; 13% dotyczyło dziesięciu pytań, kształtu sprzed ADR-0045 <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.3</a>, karta O10); reagowanie na własny pomiar latencji zamiast na <code>thermalState</code>, który według 29.9 tylko potwierdza (rekord 33.8 podaje to jako wybór dla właściciela).</li>
+<li><strong>Przyjęte (zmierzone 2026-12-09):</strong> Metal na Macu (<code>n_gpu_layers = -1</code>, <code>n_ubatch = 128</code>) jest <strong>2,49–3,12× szybszy</strong> od CPU+BLAS (337,1 vs 818,5–1&#8239;068,3&#8239;ms dla 3 filtrów; MODEL-05 max 0,0017 &le; 0,01; <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>); karta 078 kwalifikuje go w handlerze Safari.</li>
+<li><strong>Odrzucone w R1 (ADR-0064):</strong> <code>n_ubatch</code> 128 na iOS — skraca post z jednym pytaniem o 5,4% (1&#8239;339 → 1&#8239;267&#8239;ms), ale kosztuje 8,6&#8239;MB szczytu i na iPhonie (127,68 + 6,0 = 133,68&#8239;MB) przekracza 130&#8239;MB; wraca dopiero w programie optymalizacji (karta O10) po zwolnieniu pamięci.</li>
 <li><strong>Pomysły spoza architektury</strong> <span class="tag">pomysł</span>: 6 wątków było
 na iPadzie o około 5% szybsze od 4, ale nie ma wiersza iPhone'a, energii ani
 szczytu; mniejsze okno stanu skraca prefill niemal proporcjonalnie.</li>

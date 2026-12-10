@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-09 · architektura @ <code>c1d1cd1</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>1834437</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -32,22 +32,20 @@
 <div class="box">
 <p><span class="label">W skrócie</span></p>
 <p>Od 2026-12-06 pięć z 17 eksperymentów jest odłożonych razem z zakresem,
-któremu służą (33.5, 33.14, 33.17, 33.18 i 33.20, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>); po R1 silnik mierzy
+któremu służą (33.5 wycofane przez okno znakowe w <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>, a 33.14, 33.17, 33.18 i 33.20 z <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>); po R1 silnik mierzy
 program optymalizacji (karty O01–O15, strona <a href="postep.html">Postęp</a>).
-Wcześniej trzy były zrobione (33.3, 33.7, 33.18), pięć częściowo,
-siedem zablokowanych, a dwa nie ruszyły. Najczęstsza blokada to ręczne
-włączenie rozszerzenia Safari w Ustawieniach na każdym urządzeniu, którego nie
-da się zautomatyzować: przez nią nikt jeszcze nie zmierzył <code>pico-t</code> w prawdziwym handlerze (33.4), więc każda liczba pamięci i czasu <code>pico-t</code> na iOS pochodzi z procesu aplikacji; w handlerze zmierzono tylko limit i stock pico (M-2026-11-11)
+<strong>2026-12-09/10 zamknięto kluczowy eksperyment 33.4</strong> w prawdziwym
+<code>SafariWebExtensionHandler</code> na iPadzie Air M3 (<code>107,89&#8239;MiB</code> / <code>113,13&#8239;MB</code> szczytu wobec limitu kernela <code>180,00&#8239;MiB</code> / <code>188,74&#8239;MB</code>, czyli <code>72,11&#8239;MiB</code> zapasu) oraz powtórzono 33.7 z realnymi polskimi znakami i pięcioma odpowiedziami (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>). Od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> (2026-12-10) wymagane jest <strong>jedno</strong> fizyczne urządzenie mobilne (iPad albo iPhone, nie oba naraz) obok Maca, więc 33.4 jest zaliczone
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">sekcja 33</a>).</p>
 </div>
 
 <div class="scroll"><table>
 <tr><th>Nr</th><th>Pytanie</th><th>Stan</th><th>Wynik w jednym zdaniu</th><th>Strona</th></tr>
 <tr><td>33.3</td><td><code>pico-t</code> na iPhonie floor</td><td>zrobione, zaliczone</td><td>szczyt 118,88–118,93&#8239;MB w 3 świeżych procesach, 4&#8239;170–4&#8239;400&#8239;ms na post przy 10 filtrach</td><td><a href="pamiec.html#cap-130">Pamięć</a></td></tr>
-<tr><td>33.4</td><td>Silnik w handlerze Safari</td><td>zablokowane (ręczny przełącznik)</td><td>brak wierszy; handler pod inferencją niezmierzony</td><td><a href="pamiec.html#kernel">Pamięć</a></td></tr>
-<tr><td>33.5</td><td>Tokenizer zapisu obok silnika</td><td>odłożone: R1 tnie stan tokenizerem modelu; wcześniej częściowo</td><td>trzy warianty o 50,9–117,2&#8239;MB za dużo; słownik zbudowany offline i mapowany kosztuje 0,29–0,31&#8239;MB (tylko proces aplikacji)</td><td><a href="model.html#optymalizacje">Model</a></td></tr>
+<tr><td>33.4</td><td>Silnik w handlerze Safari</td><td><strong>zrobione, zaliczone</strong> (iPad floor, ADR-0065)</td><td>szczyt 107,89&#8239;MiB (113,13&#8239;MB) wobec limitu kernela 180,00&#8239;MiB (72,11&#8239;MiB zapasu), 2&#8239;924&#8239;ms przy 10 filtrach, 0,00 różnicy wobec aplikacji, powrót do 5,70&#8239;MiB po zwolnieniu (M-2026-12-09)</td><td><a href="pamiec.html#kernel">Pamięć</a></td></tr>
+<tr><td>33.5</td><td>Tokenizer zapisu obok silnika</td><td>wycofane (ADR-0064: okno w znakach/bajtach)</td><td>niezależne od modelu okno w znakach/bajtach nie wymaga osobnego tokenizera obok silnika</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
 <tr><td>33.6</td><td>Tempo napływu postów przy przewijaniu, osobno na X i Instagramie</td><td>zablokowane (przełącznik, Twoje sesje)</td><td>brak wierszy; po trzy sesje po 5 minut na każdej witrynie; pomiar X nie kwalifikuje Instagramu; nie ustala budżetu, tylko pokaże, ile postów przepuszczają timeout i okno</td><td><a href="czas.html#czekanie">Czas</a></td></tr>
-<tr><td>33.7</td><td>Czy prompt mieści się w kontekście</td><td>zrobione (porażka jako jeden limit, zaliczone dla angielskiego)</td><td>okno 640 tokenów po angielsku, 192 po polsku, inne pisma wcale</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
+<tr><td>33.7</td><td>Czy prompt mieści się w kontekście</td><td><strong>zrobione i powtórzone 2026-12-09</strong> (5 odp., polskie znaki)</td><td>realny polski filtr 350 tokenów; okno 1&#8239;200 znaków (1&#8239;293&#8239;B) daje 901/1&#8239;024 (1&#8239;400 = 993); adversarialne diakrytyki = 1&#8239;081 przy 0 znaków posta → obowiązkowy test tokenów przy zapisie filtra (ADR-0064, M-2026-12-09)</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
 <tr><td>33.8</td><td>Energia długiej sesji</td><td>częściowo (tylko iPhone)</td><td>30,8 punktu baterii na godzinę przy pełnym obciążeniu; sesja 1,30–1,37× wolniejsza od świeżego procesu</td><td><a href="czas.html#energia">Czas</a></td></tr>
 <tr><td>33.9</td><td>Jak długo handler trzyma model</td><td>zablokowane</td><td>brak wierszy; każde żądanie musi działać po zimnym starcie</td><td><a href="czas.html#model-kosztu">Czas</a></td></tr>
 <tr><td>33.10</td><td>Te same odczyty na różnych systemach</td><td>częściowo</td><td>iPad i iPhone bit w bit; Mac a iOS różnią się do 0,009675, blisko tolerancji 0,01</td><td><a href="model.html#kalibracja">Model</a></td></tr>
@@ -71,6 +69,7 @@ z metodą, surowymi danymi i skrótami narzędzi. Najważniejsze dla limitów:</
 <li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-11-extension-model-load/index.md">M-2026-11-11</a>: ładowanie stock pico w handlerze; każdy przebieg na iPhonie zabity.</li>
 <li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>: spike silnika na Macu i iPadzie: Metal, słownik, <code>pico-t</code>, kształty.</li>
 <li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>: pierwszy pełny przebieg na iPhonie floor.</li>
+<li><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>: poprawione 33.7 z polskimi diakrytykami i 5 odpowiedziami, Mac Metal vs CPU (2,49–3,12×), iPad BLAS ON vs OFF (−25,6&#8239;MiB za 1,99× wolniej) oraz zaliczone 33.4 w prawdziwym handlerze Safari na iPadzie Air M3 (107,89&#8239;MiB / 113,13&#8239;MB szczytu).</li>
 </ul>
 
 <h2 id="kolejnosc">Czego plan nie wyraża</h2>

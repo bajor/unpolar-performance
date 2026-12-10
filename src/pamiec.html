@@ -5,11 +5,9 @@
 <div class="box">
 <p><span class="label">W skrócie</span></p>
 <p>Inferencja działa w procesie rozszerzenia Safari (handler), a nie w aplikacji.
-Na iPhonie i iPadzie kernel zabija ten proces po przekroczeniu 188,7&#8239;MB.
+Na iPhonie i iPadzie kernel zabija ten proces po przekroczeniu 188,7&#8239;MB (180&#8239;MiB).
 Sami ustawiliśmy limit 130&#8239;MB, czyli 70% tej wartości, bo próbkowanie
-gubi do 30&#8239;MB szczytu. <code>pico-t</code> zajmuje 118,9&#8239;MB, więc zostaje
-11,1&#8239;MB, a przy <code>n_ubatch</code> 128 tylko 2,32&#8239;MB. Na Macu zapasu
-jest dużo, ale nie wiadomo, czy macOS w ogóle egzekwuje swój limit.</p>
+gubi do 30&#8239;MB szczytu. W prawdziwym handlerze Safari na iPadzie (33.4, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) <code>pico-t</code> zajmuje <strong>113,13&#8239;MB (107,89&#8239;MiB)</strong> — zostaje <strong>16,87&#8239;MB</strong> pod limitem 130&#8239;MB i <strong>75,61&#8239;MB</strong> pod limitem kernela; <code>n_ubatch</code> 128 odrzucono w R1 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>). Na Macu na Metalu (<code>u128</code>, 3 filtry) szczyt to 235,8&#8239;MB wobec 730&#8239;MB, choć nadal nie wiadomo, czy macOS egzekwuje swój limit.</p>
 </div>
 
 <!-- chart:mem-budgets -->
@@ -38,35 +36,25 @@ Stock pico (812&#8239;MB) w handlerze: każdy przebieg na iPhonie Air zabity, iP
 urządzenia, których nikt nie mierzył (iPhone 15 Pro, iPady M1 i M2), i chroni
 je tylko ten margines
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.3</a>).</p>
-<p><strong>Co zmierzono.</strong> Wszystkie liczby pochodzą z procesu aplikacji, nie
-z handlera, bo eksperyment 33.4 czeka na ręczne włączenie rozszerzenia
-w Ustawieniach <span class="tag">zmierzone</span>.</p>
+<p><strong>Co zmierzono.</strong> Eksperyment 33.4 został <strong>zaliczone w prawdziwym handlerze Safari</strong> na iPadzie Air M3 (<code>pid=2401</code>, <code>entry_point=content-script</code>) — i zgodnie z <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> jedno wymagane urządzenie mobilne (iPad albo iPhone) wystarcza. Poniżej porównanie handlera i procesu aplikacji <span class="tag">zmierzone</span>:</p>
 <div class="scroll"><table>
-<tr><th>Urządzenie</th><th>Kształt</th><th class="num">Szczyt</th><th class="num">Zapas</th><th>Rekord</th></tr>
-<tr><td>iPhone Air</td><td><code>n_ubatch</code> 64, stan 256, 10 filtrów, 3 świeże procesy</td><td class="num">118,88–118,93&#8239;MB</td><td class="num">11,1&#8239;MB</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>, 33.3</td></tr>
-<tr><td>iPhone Air</td><td><code>n_ubatch</code> 64, stan 512</td><td class="num">119,16&#8239;MB</td><td class="num">10,84&#8239;MB</td><td>M-2026-11-27</td></tr>
-<tr><td>iPhone Air</td><td><code>n_ubatch</code> 128, 15 filtrów</td><td class="num">127,68&#8239;MB</td><td class="num"><strong>2,32&#8239;MB</strong></td><td>M-2026-11-27</td></tr>
-<tr><td>iPad Air M3</td><td><code>n_ubatch</code> 64, 10 filtrów</td><td class="num">118,69–118,72&#8239;MB</td><td class="num">11,3&#8239;MB</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-26-33-3-picot-on-device/index.md">M-2026-11-26</a>, 33.3</td></tr>
-<tr><td>iPad Air M3</td><td><code>n_ubatch</code> 128</td><td class="num">125,47–125,85&#8239;MB</td><td class="num">4,2&#8239;MB</td><td>M-2026-11-26</td></tr>
+<tr><th>Urządzenie</th><th>Kształt</th><th class="num">Szczyt</th><th class="num">Zapas do 130</th><th>Rekord</th></tr>
+<tr><td><strong>iPad Air M3 (handler 33.4)</strong></td><td><code>n_ubatch</code> 64, stan 256, 10 filtrów, BLAS ON</td><td class="num"><strong>113,13&#8239;MB (107,89&#8239;MiB)</strong></td><td class="num"><strong>16,87&#8239;MB</strong> (75,6&#8239;MB do kernela)</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>, 33.4</td></tr>
+<tr><td>iPad Air M3 (aplikacja)</td><td><code>n_ubatch</code> 64, stan 256, 10 filtrów, BLAS ON / OFF</td><td class="num">118,9 / 92,1&#8239;MB</td><td class="num">11,1 / 37,9&#8239;MB</td><td>M-2026-12-09</td></tr>
+<tr><td>iPhone Air (aplikacja)</td><td><code>n_ubatch</code> 64, stan 256, 10 filtrów, 3 świeże procesy</td><td class="num">118,88–118,93&#8239;MB</td><td class="num">11,1&#8239;MB</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>, 33.3</td></tr>
+<tr><td>iPhone Air (aplikacja)</td><td><code>n_ubatch</code> 64, stan 512</td><td class="num">119,16&#8239;MB</td><td class="num">10,84&#8239;MB</td><td>M-2026-11-27</td></tr>
+<tr><td>iPhone Air (aplikacja)</td><td><code>n_ubatch</code> 128, 15 filtrów (wycofane dla R1, ADR-0064)</td><td class="num">127,68&#8239;MB</td><td class="num"><strong>2,32&#8239;MB</strong></td><td>M-2026-11-27</td></tr>
 </table></div>
-<p>Samo okno UI dokłada 9,8&#8239;MB (128,50&#8239;MB z oknem). Handler nie ma okna,
-więc tej kwoty nie liczymy, ale pokazuje, jak mały jest zapas: jedno okno
-zjadłoby prawie cały.</p>
+<p>Handler Safari na iPadzie jest o 5,5&#8239;MiB <em>lżejszy</em> od procesu aplikacji, bo nie ładuje UIKit; po zwolnieniu modelu i kontekstu (<code>llama_free</code> + <code>llama_model_free</code>) footprint spada do 5,98&#8239;MB (5,70&#8239;MiB), uwalniając cały bufor BLAS. Samo okno UI dokłada 9,8&#8239;MB (128,50&#8239;MB z oknem).</p>
 <p><strong>Co się dzieje po przekroczeniu.</strong> W buildzie i wydaniu:
 PERF-01 (szczyt na urządzeniu), PERF-03 (suma ledgera, patrz niżej) i PERF-11
 (każdy push repozytorium inferencji) zatrzymują proces
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">sekcja 20</a>).
-W działaniu governor zrzuca cache, gdy footprint między postami przekracza 80% limitu, wyładowuje model przy 90%
-i odmawia załadowania, które przekroczyłoby limit. Każda jego akcja zostawia
-elementy widoczne (fail open)
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29</a>).</p>
+W działaniu governor patrzy na realny zapas wolnej pamięci (<code>os_proc_available_memory()</code>), a nie na płaskie 80%/90% limitu: między postami zrzuca cache przy <code>&lt; 35&#8239;MB</code> wolnej pamięci lub <code>cap − 4&#8239;MB</code>, a wyładowuje model przy <code>&lt; 20&#8239;MB</code>, przekroczeniu limitu lub ostrzeżeniu o pamięci; każda akcja zostawia elementy widoczne (fail open)
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.9</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>).</p>
 <div class="box">
-<p><span class="label">Rozstrzygnięte 2026-12-05</span> <span class="tag">decyzja</span></p>
-<p>90% z 130&#8239;MB to 117&#8239;MB, a każdy zmierzony szczyt oceny <code>pico-t</code>
-przy <code>n_ctx</code> 1&#8239;024 wynosi 118,3–127,7&#8239;MB. Gdyby governor czytał
-footprint w trakcie oceny, wyładowywałby model przy każdym poście. Architektura
-ustaliła więc, że oba progi czytają footprint między postami, a szczyt w trakcie
-oceny ograniczają ledger (PERF-03) i pomiar na urządzeniu (PERF-01)
+<p><span class="label">Rozstrzygnięte 2026-12-09 (ADR-0064)</span> <span class="tag">decyzja</span></p>
+<p>Surowa telemetria M-2026-11-27 (<code>iphone-candidate-d-1.jsonl</code>: 112,71&#8239;MB po dekodowaniu vs 112,84&#8239;MB szczytu) oraz bezpośredni test BLAS ON vs OFF na iPadzie (M-2026-12-09: 113,4 vs 87,8&#8239;MiB) pokazały, że <code>ggml-blas</code> trzyma bufor ~26,8&#8239;MB <strong>stale między postami</strong> aż do zniszczenia kontekstu. Dlatego dawne progi 80% (104&#8239;MB) i 90% (117&#8239;MB) kasowałyby cache i wyładowywały model po każdym poście — zastąpiono je progami zapasu <code>os_proc_available_memory()</code> (&lt; 35&#8239;MB / &lt; 20&#8239;MB), a <code>n_ubatch</code> 128 wycofano w R1
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.9</a>).</p>
 </div>
 
@@ -78,9 +66,7 @@ do 2&#8239;152&#8239;MB nie została zabita, więc nie wiadomo, czy macOS ten li
 egzekwuje <span class="tag">zmierzone</span>. Eksperyment 33.13 (presja
 pamięci) jest zablokowany
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">33.13</a>).</p>
-<p><strong>Co zmierzono.</strong> Stock pico, 8 sekwencji: szczyt 390–414&#8239;MB;
-1 sekwencja: 234–248&#8239;MB. Ledger sumuje się do 329,6&#8239;MB. Zapas wobec
-730&#8239;MB to około 316&#8239;MB. Wierszy z Metalem i 2 sekwencjami nikt nie zmierzył; trzeba je zmierzyć na buildzie R1.</p>
+<p><strong>Co zmierzono.</strong> W <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a> zmierzono pełny offload na Metal (<code>n_gpu_layers = -1</code>, 25/25 warstw na <code>MTL0</code>, 2 sekwencje) na Macu M4: dla 3 filtrów <code>s256</code> szczyt to <strong>235,8&#8239;MB (224,9&#8239;MiB)</strong> przy <code>n_ubatch</code> 128 i 256,0&#8239;MB (244,1&#8239;MiB) przy 512 — ponad 470&#8239;MB zapasu wobec limitu 730&#8239;MB <span class="tag">zmierzone</span>. Starsze pomiary z M-2026-11-11 (8 sekwencji: 390–414&#8239;MB) miały Metal podlinkowany przy <code>n_gpu_layers</code> 0; karta 078 potwierdzi szczyt i wired pages w handlerze Safari.</p>
 <p><strong>Plan B.</strong> Jeśli macOS egzekwuje limit poniżej potrzeb profilu,
 inferencja przenosi się do login itemu <code>SMAppService</code> przez XPC, co
 wymaga zgody użytkownika (App Review 2.4.5).</p>
@@ -88,9 +74,7 @@ wymaga zgody użytkownika (App Review 2.4.5).</p>
 <h2 id="ledger">4. Na co idzie pamięć: ledger</h2>
 <p>Ledger to spis wszystkiego, co zajmuje pamięć w handlerze, z wartością
 i źródłem dla każdej pozycji. PERF-03 sumuje pozycje i zatrzymuje build, gdy
-suma przekracza limit profilu. Dla iOS suma to 121,8 z 130&#8239;MB: silnik 115,8&#8239;MB
-i produkt 6,0&#8239;MB <span class="tag">zmierzone</span>, poza cache'em wyników 2,0&#8239;MB, który jest szacunkiem;
-pozycja <code>redactor</code> (1,0&#8239;MB) zniknęła 2026-12-06 razem ze zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>)
+suma przekracza limit profilu. Po <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> suma dla iOS to <strong>125,2 z 130&#8239;MB</strong>: silnik 119,2&#8239;MB (wszystkie pozycje stałe do zwolnienia kontekstu, łącznie z 26,9&#8239;MB BLAS i 13,4&#8239;MB narzutu alokatora ze stanu 512 na iPhonie) i produkt 6,0&#8239;MB <span class="tag">zmierzone</span>, poza cache'em wyników 2,0&#8239;MB, który jest szacunkiem; w rzeczywistym handlerze Safari na iPadzie (33.4, M-2026-12-09) zmierzony szczyt wyniósł <strong>113,13&#8239;MB</strong>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/memory-ledger.example.yaml">memory-ledger</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.4</a>).</p>
 <!-- chart:ios-ledger -->
@@ -176,9 +160,9 @@ Znika tylko wtedy, gdy Metal nie jest wkompilowany: rozszerzenie nie może
 ustawić zmiennej <code>GGML_METAL_DEVICES=0</code>, a lista urządzeń „tylko CPU”
 nic nie zmienia (90,49 wobec 90,52&#8239;MB). Na iPadzie Core ML na GPU był wolniejszy od CPU, a llama.cpp z Metalem nie zwrócił pierwszych logitów. Dlatego iOS buduje llama.cpp z <code>GGML_METAL=OFF</code>,
 a PERF-08 sprawdza <code>nm</code> i <code>otool</code>, że w buildzie iOS nie ma
-symbolu Metal. Na Macu Metal zostaje, bo 730&#8239;MB go mieści i dał
-1,5× szybkość, ale karta 078 zatrzymuje wydanie Maca, jeśli w handlerze nie
-okaże się szybszy od CPU.</p>
+symbolu Metal. Na Macu pełny offload na Metal (<code>n_gpu_layers = -1</code>) w
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>
+dał <strong>2,49–3,12× przyspieszenia</strong> wobec CPU+BLAS (337,1&#8239;ms i 235,8&#8239;MB przy <code>u128</code> dla 3 filtrów; zgodność MODEL-05 = 0,0017 &le; 0,01), podczas gdy sam wkompilowany Metal przy <code>n_gpu_layers = 0</code> był wolniejszy od CPU (1&#8239;358 vs 1&#8239;068&#8239;ms); karta 078 kwalifikuje ten build w handlerze Safari.</p>
 
 <h2 id="ksztalt">7. Stan rekurencyjny, KV cache, kontekst i mikro-batch</h2>
 <p id="stan-kv"><strong>Co to jest stan rekurencyjny, a co KV cache.</strong> pico ma

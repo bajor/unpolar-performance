@@ -1,19 +1,11 @@
 <!-- title: Kontekst i filtry -->
 <h1>Kontekst i filtry: 1&#8239;024 tokeny na post i pytanie</h1>
-<div class="meta">Dlaczego okno stanu na iOS to dziś 192 tokeny i jak Twoja decyzja z 2026-12-05 to zmienia</div>
+<div class="meta">Dlaczego okno stanu na iOS liczymy w znakach/bajtach i co pokazała powtórka 33.7 z realnymi polskimi znakami</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
 <p>Na iPhonie i iPadzie model widzi naraz najwyżej 1&#8239;024 tokeny <code>pico-t</code>
-(<code>n_ctx</code>). Muszą się w nich zmieścić: szablon promptu, tekst posta
-przycięty do okna stanu i pytanie filtra z odpowiedziami. R1 niczego nie zapisuje,
-więc dawne „okno zapisu” to dziś okno stanu: najwięcej tekstu posta, które czyta
-model; DecisionKit przycina post tokenizerem samego modelu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>). Najwięcej miejsca nie zabiera post, tylko filtr: najdłuższy filtr zmierzony 2026-11-26 (pytanie 300 znaków i dziesięć odpowiedzi) kosztuje po polsku 722 tokeny razem z szablonem. Dlatego dla polskiego zostaje okno 192 tokenów, a dla
-angielskiego 640. Filtry po ukraińsku, chińsku albo z emoji nie mieszczą się
-wcale. Od 2026-12-05 filtry pisze się tylko po angielsku i polsku, a ich limity
-liczą znaki, a od 2026-12-06 architektura mówi wprost: R1 obsługuje tylko angielski
-i polski <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/02-product-business-architecture.md">sekcja 2.0</a>).</p>
+(<code>n_ctx</code>). Od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> okno stanu jest niezależne od modelu — liczone w znakach Unicode / bajtach UTF-8, bez osobnego tokenizera obok silnika (wycofano 33.5). Powtórka 33.7 z realnymi polskimi diakrytykami i pięcioma odpowiedziami (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) pokazała, że realny polski filtr (292 + 5×60 znaków) kosztuje <strong>350 tokenów <code>pico-t</code></strong>: okno <strong>1&#8239;200 znaków</strong> (1&#8239;293&#8239;B) daje 901/1&#8239;024 tokenów (123 zapasu), 1&#8239;400 znaków daje 993, a 1&#8239;600 przekracza limit (1&#8239;076). Jednocześnie adversarialny filtr z samych dozwolonych polskich diakrytyków (<code>ŹĆŃŚĄĘŁÓŻ</code>) zajmuje <strong>1&#8239;081 tokenów przy poście 0 znaków</strong> — dlatego oprócz limitu znaków (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>) zapis filtra wymaga dokładnego testu zmieszczenia w <code>pico-t</code> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>) <span class="tag">decyzja</span>.</p>
 </div>
 
 <!-- chart:context-split -->
@@ -32,15 +24,14 @@ dozwolony prompt. DEC-02 nie aktywuje modelu, który go nie mieści
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/02-product-business-architecture.md">sekcja 2</a>).</p>
 
 <h2 id="dopasowanie">2. Ile okna zostaje dla posta</h2>
-<p>Eksperyment 33.7 policzył na Macu, bez urządzenia, tokeny całego promptu
-z najdłuższym filtrem, jaki obowiązywał 2026-11-26: pytanie 300 znaków i dziesięć
-odpowiedzi po 60 znaków. <span class="tag">zmierzone</span> Dziś odpowiedzi jest najwyżej pięć (ADR-0042), a tego kształtu nikt jeszcze nie zmierzył
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-26-33-7-prompt-fit/index.md">M-2026-11-26, 33.7</a>).</p>
+<p>W starszym pomiarze M-2026-11-26 (10 odpowiedzi, z usuniętymi polskimi diakrytykami w skrypcie — patrz errata w rekordzie) dla polskiego mieściło się okno 192 tokenów pico. <strong>2026-12-09 powtórzono 33.7</strong> dla aktualnych pięciu odpowiedzi (ADR-0042) na realnych polskich tekstach z diakrytykami (<code>1,0795&#8239;B/znak</code>) oraz na adversarialnych filtrach z dozwolonego zestawu ADR-0053 <span class="tag">zmierzone</span>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09, 33.7</a>):</p>
+<ul>
+<li><strong>Realny polski filtr (292 + 5×60 znaków):</strong> 350 tokenów <code>pico-t</code> (angielski: 197). Okno <strong>1&#8239;200 znaków</strong> (1&#8239;293&#8239;B) daje 901/1&#8239;024 tokenów (123 zapasu; odpowiednik 384 tokenów pico = 917 tokenów <code>pico-t</code>, czyli 2× więcej niż przy 10 odpowiedziach), <strong>1&#8239;400 znaków</strong> daje 993/1&#8239;024, a 1&#8239;600 znaków przekracza kontekst (1&#8239;076).</li>
+<li><strong>Adversarialny filtr z dozwolonych diakrytyków (<code>ŹĆŃŚĄĘŁÓŻ</code>, 300 + 5×60):</strong> <strong>1&#8239;081 tokenów <code>pico-t</code> już przy poście 0 znaków</strong> (przekracza <code>n_ctx</code> 1&#8239;024). Sam limit znaków nie gwarantuje więc zmieszczenia — ADR-0064 wprowadził obowiązkowy test dokładnej liczby tokenów <code>pico-t</code> przy zapisie filtra.</li>
+</ul>
 <!-- chart:prompt-fit -->
-<p>Do 2026-12-06 okno liczyło się w tokenach pełnego pico, żeby zapisany wiersz był taki
-sam na każdym urządzeniu; od kiedy R1 nic nie zapisuje, jednostkę ustali karta 026c. Na iOS ten sam tekst kosztuje więcej tokenów
-<code>pico-t</code> (<a href="model.html#slownik">Model, punkt 2</a>), więc 192
-tokeny pico polskiego posta to około 272 tokeny w prompcie.</p>
+<p>Wykres powyżej zachowuje dla porównania serię historyczną 10-odpowiedziową z M-2026-11-26. Od ADR-0064 okno stanu jest niezależne od modelu (kandydaci w <code>budgets.example.yaml</code>: <code>storage_char_limit: 1200</code>, <code>item_text_byte_cap: 1400</code>; końcowe liczby blokuje właściciel w karcie 026c).</p>
 
 <h2 id="pisma">3. Dlaczego filtr po ukraińsku nie mieści się wcale</h2>
 <p><code>pico-t</code> zachował tylko tokeny łacińskie. Cyrylica i znaki chińskie
@@ -89,12 +80,8 @@ pokaże dopiero powtórka 33.7 (pomiar na Macu, bez urządzenia).</p>
 <li><strong>Przyjęte:</strong> jeden filtr na domenę, z jednym pytaniem na iPhonie i iPadzie i do trzech na Macu (ADR-0045), najwyżej pięć odpowiedzi
 (ADR-0042), filtry tylko po angielsku i polsku z limitami w znakach
 (ADR-0053).</li>
-<li><strong>Odrzucone:</strong> <code>n_ctx</code> 2&#8239;048 (ponad limitem pamięci), limity
-w bajtach (przepuszczają filtry ukraińskie i chińskie, które się nie mieszczą),
-limity w tokenach (użytkownik nie widzi tokenów, a liczba zmienia się
-z modelem), skracanie stanu, żeby zmieścić pytanie (łamie REQ-RUNTIME-PROMPTS).</li>
-<li><strong>Do zrobienia teraz:</strong> powtórka 33.7 przy pięciu odpowiedziach dla
-angielskiego i polskiego, z najdroższymi znakami zestawu.</li>
+<li><strong>Odrzucone:</strong> <code>n_ctx</code> 2&#8239;048 (ponad limitem pamięci), poleganie wyłącznie na limitach w znakach bez testu tokenów (adversarialne polskie diakrytyki = 1&#8239;081 tokenów przy 0 znaków posta), skracanie stanu, żeby zmieścić pytanie (łamie REQ-RUNTIME-PROMPTS).</li>
+<li><strong>Zrobione 2026-12-09:</strong> powtórka 33.7 przy pięciu odpowiedziach z realnymi polskimi diakrytykami i najdroższymi znakami zestawu ADR-0053 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>); właściciel zamyka wybór liczb w karcie 026c (kandydaci: 1&#8239;200 znaków / 1&#8239;400&#8239;B).</li>
 <li><strong>Pomysły spoza architektury</strong> <span class="tag">pomysł</span>:
 zmierzyć <code>n_ctx</code> 1&#8239;536 (przy <code>n_ubatch</code> 128 szczyt wypadłby między 125,5 a 138,9&#8239;MB, przy 64 niżej); zmierzyć też wariant z krótszymi odpowiedziami. Sam wybór limitów pytania i odpowiedzi należy do Ciebie w karcie 026c (ADR-0053 pkt 4): pięć polskich odpowiedzi po 60 znaków kosztuje do 255 tokenów, więc limit 40 znaków oddałby postowi około 60 tokenów pico okna (wyliczone).</li>
 </ol>

@@ -19,24 +19,23 @@ optymalizacji (<a href="plan.html">Plan</a>, <a href="postep.html">Postęp</a>).
 
 <h2 id="zapas">Ile zostało pod każdym limitem</h2>
 <!-- chart:headroom -->
-<p>Cztery limity są zużyte w ponad 95%: pamięć iPhone'a przy <code>n_ubatch</code> 128, plik modelu na iOS, kontekst przy polskim filtrze i tolerancja odczytów Mac–iOS. Czas na post ma od 2026-12-06 Twój limit 5&#8239;s
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>);
-iPhone z jednym pytaniem zużywa z niego w długiej sesji około 42%, ale to liczba
-wyliczona, nie zmierzona (<a href="czas.html#cel-079">Czas na element</a>).</p>
+<p>Najbliżej limitu są plik modelu iOS (96%) i tolerancja odczytów Mac–iOS po CPU (97%).
+W prawdziwym handlerze Safari na iPadzie (33.4, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) <code>pico-t</code> zużywa <strong>87%</strong> limitu 130&#8239;MB (113,1&#8239;MB, 75,6&#8239;MB zapasu do kernela), <code>n_ubatch</code> 128 wycofano dla R1 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>), Mac na Metalu (<code>u128</code>) zużywa 32% limitu 730&#8239;MB i zaledwie 7% budżetu 5&#8239;s (337&#8239;ms dla 3 filtrów), a polski kontekst przy 5 odpowiedziach i oknie 1&#8239;200 znaków zajmuje 88% (901 z 1&#8239;024 tokenów).
+Czas na post na iPhonie w długiej sesji z jednym pytaniem to szacunek około 42% budżetu 5&#8239;s (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, <a href="czas.html#cel-079">Czas na element</a>).</p>
 
 <h2 id="tabela">Wszystkie limity w jednej tabeli</h2>
 <div class="scroll"><table>
 <tr><th>Limit</th><th class="num">Wartość</th><th>Kto go narzuca</th><th class="num">Zmierzone</th><th>Strona</th></tr>
 <tr><td>Pamięć procesu rozszerzenia, iOS</td><td class="num">188,7&#8239;MB</td><td>kernel (jetsam), twardy</td><td class="num">—</td><td><a href="pamiec.html#kernel">Pamięć</a></td></tr>
-<tr><td>Nasz limit pamięci, iOS</td><td class="num">130&#8239;MB</td><td>my: 70% limitu kernela</td><td class="num">118,9&#8239;MB</td><td><a href="pamiec.html#cap-130">Pamięć</a></td></tr>
-<tr><td>Nasz limit pamięci, Mac</td><td class="num">730&#8239;MB</td><td>my: 70% z 1&#8239;048,6&#8239;MB, egzekwowanie nieznane</td><td class="num">414&#8239;MB</td><td><a href="pamiec.html#mac">Pamięć</a></td></tr>
+<tr><td>Nasz limit pamięci, iOS</td><td class="num">130&#8239;MB</td><td>my: 70% limitu kernela</td><td class="num">113,1&#8239;MB (handler iPad 33.4); 119,2&#8239;MB (iPhone aplikacja)</td><td><a href="pamiec.html#cap-130">Pamięć</a></td></tr>
+<tr><td>Nasz limit pamięci, Mac</td><td class="num">730&#8239;MB</td><td>my: 70% z 1&#8239;048,6&#8239;MB, egzekwowanie nieznane</td><td class="num">235,8&#8239;MB (Metal u128, 3 filtry)</td><td><a href="pamiec.html#mac">Pamięć</a></td></tr>
 <tr><td>Plik modelu, iOS</td><td class="num">600&#8239;MB</td><td>my: rozmiar <code>pico-t</code> przy Q8_0</td><td class="num">575,6&#8239;MB</td><td><a href="model.html#plik">Model</a></td></tr>
 <tr><td>Plik modelu, Mac</td><td class="num">900&#8239;MB</td><td>my: mieści stock pico</td><td class="num">811,8&#8239;MB</td><td><a href="model.html#plik">Model</a></td></tr>
 <tr><td>Słownik iOS</td><td class="num">40&#8239;000 tokenów</td><td>wynik dwóch limitów powyżej</td><td class="num">14,7&#8239;MB</td><td><a href="model.html#slownik">Model</a></td></tr>
-<tr><td>Kontekst iOS (<code>n_ctx</code>)</td><td class="num">1&#8239;024 tokeny</td><td>pamięć (2&#8239;048 = 138,9&#8239;MB)</td><td class="num">994 przy polskim filtrze</td><td><a href="kontekst.html#dlaczego-1024">Kontekst</a></td></tr>
-<tr><td>Okno stanu posta (R1 nic nie zapisuje)</td><td class="num">192 tokeny pico</td><td>kontekst minus najdłuższy polski filtr; jednostkę ustali 026c</td><td class="num">33.7</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
-<tr><td>Filtr</td><td class="num">300 + 5 × 60 znaków</td><td>Ty: angielski i polski, w znakach (ADR-0053)</td><td class="num">722 tokeny po polsku przy 10 odpowiedziach</td><td><a href="kontekst.html#decyzja">Kontekst</a></td></tr>
-<tr><td>Czas na post, p95</td><td class="num">5&#8239;000&#8239;ms</td><td>Ty (ADR-0057, 2026-12-06)</td><td class="num">1&#8239;339&#8239;ms (ciepły przebieg; w sesji około 2,1&#8239;s wyliczone)</td><td><a href="czas.html#cel-079">Czas</a></td></tr>
+<tr><td>Kontekst iOS (<code>n_ctx</code>)</td><td class="num">1&#8239;024 tokeny</td><td>pamięć (2&#8239;048 = 138,9&#8239;MB)</td><td class="num">901 przy polskim filtrze (5 odp., okno 1&#8239;200 zn.)</td><td><a href="kontekst.html#dlaczego-1024">Kontekst</a></td></tr>
+<tr><td>Okno stanu posta (znaki/bajty, ADR-0064)</td><td class="num">kandydat 1&#8239;200 zn. / 1&#8239;400&#8239;B</td><td>niezależne od modelu, blokowane w 026c</td><td class="num">33.7 (M-2026-12-09)</td><td><a href="kontekst.html#dopasowanie">Kontekst</a></td></tr>
+<tr><td>Filtr</td><td class="num">300 + 5 × 60 znaków + test tokenów</td><td>Ty: PL/EN w znakach (ADR-0053) + test <code>pico-t</code> przy zapisie (ADR-0064)</td><td class="num">350 tokenów (realny PL), 1&#8239;081 (adversarial)</td><td><a href="kontekst.html#decyzja">Kontekst</a></td></tr>
+<tr><td>Czas na post, p95</td><td class="num">5&#8239;000&#8239;ms</td><td>Ty (ADR-0057, 2026-12-06)</td><td class="num">337&#8239;ms Mac Metal (3 f.); 1&#8239;116&#8239;ms iPad (1 f.); ~2,1&#8239;s iPhone sesja (wyliczone)</td><td><a href="czas.html#cel-079">Czas</a></td></tr>
 <tr><td>Timeout, okno, cache</td><td class="num">5&#8239;s, 10 postów, 2&#8239;000 wpisów</td><td>Ty, z zakresami architektury (ADR-0057)</td><td class="num">—</td><td><a href="czas.html#czekanie">Czas</a></td></tr>
 <tr><td>Szczyt silnika, kolejka, ładowanie, urządzenia</td><td class="num">różne</td><td>kontrakt, App Store, my</td><td class="num">częściowo</td><td><a href="inne.html">Inne limity</a></td></tr>
 <tr><td>Tolerancja odczytów Mac a iOS</td><td class="num">0,01</td><td>my (MODEL-05)</td><td class="num">0,009675</td><td><a href="eksperymenty.html">Eksperymenty</a></td></tr>
@@ -48,18 +47,16 @@ i rekordy pomiarów opisane na stronie <a href="eksperymenty.html">Eksperymenty<
 
 <h2 id="niewiadome">Czego jeszcze nie wiemy</h2>
 <ol class="points">
-<li><strong>Jak zachowuje się prawdziwy handler z <code>pico-t</code>.</strong> Każda liczba pamięci i czasu <code>pico-t</code> na iOS pochodzi z procesu aplikacji, bo 33.4 czeka na ręczne włączenie rozszerzenia. W handlerze zmierzono tylko jego limit i stock pico (M-2026-11-11).</li>
+<li><strong>Kwalifikacja produkcyjnego <code>BasalRuntime</code> w Swift</strong> na dwóch wymaganych urządzeniach floor (jedno mobilne <code>floor-mobile</code> + <code>floor-mac</code>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a>), w tym wired pages dla Metalu na Macu (karta 078). Sam silnik w prawdziwym handlerze Safari (33.4) przeszedł już na iPadzie Air M3 (<code>113,13&#8239;MB</code>, <code>M-2026-12-09</code>).</li>
 <li><strong>Czy macOS w ogóle egzekwuje swój limit</strong> (33.13 zablokowany).</li>
 <li><strong>Czy budżet 5&#8239;s wytrzymuje prawdziwą sesję przewijania</strong> przy pełnym oknie
 stanu (karta 079) i ile postów przepuszczają timeout i okno, czyli jak szybko posty
 napływają przy przewijaniu (33.6, karta O14).</li>
 <li><strong>Energia na iPadzie i Macu</strong>: oba są stale na zasilaniu, więc nie ma pomiaru.</li>
-<li><strong>Prawdziwe okno dla polskiego przy pięciu odpowiedziach</strong> (powtórka 33.7).</li>
+<li><strong>Klucz <code>iphone-performance-gaming-tier</code> w TestFlight na iPadzie</strong> (33.12).</li>
 </ol>
 
 <h2 id="rozbieznosci">Rozbieżności w architekturze</h2>
 <p>Przy zbieraniu liczb do tej strony wyszły 23 miejsca, w których pliki
 architektury mówiły co innego. 2026-12-05 architektura poprawiła 19 z nich,
-w tym progi governora: czyta on footprint między postami, bo każdy szczyt
-<code>pico-t</code> w trakcie oceny przekracza 90% limitu. Cztery są otwarte;
-obie listy są na stronie <a href="inne.html#rozbieznosci">Inne limity</a>.</p>
+a 2026-12-09/10 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> i <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) zamknęła też rozbieżność #19 (przyspieszenie Metalu na Macu: realnie 2,49–3,12× zamiast niepotwierdzonego 1,5×) i doprecyzowała progi governora (oparte na zapasie <code>os_proc_available_memory()</code>, bo bufor BLAS jest stały między postami). Zostały trzy drobne pozycje otwarte; pełne listy są na stronie <a href="inne.html#rozbieznosci">Inne limity</a>.</p>
