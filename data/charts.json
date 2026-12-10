@@ -185,14 +185,14 @@
         "text": "0,001704 z 0,01 (17%)"
       },
       {
-        "label": "Czas na post, Mac Metal 3 f.",
-        "value": 6.7,
-        "text": "337 z 5 000 ms (7%)"
+        "label": "Czas na post, Mac Metal 10 f.",
+        "value": 13.2,
+        "text": "659 z 5 000 ms (13%, 9 f. ~620)"
       },
       {
-        "label": "Czas na post, iPhone sesja",
-        "value": 42,
-        "text": "2,1 z 5 s (42%, wyliczone)",
+        "label": "Czas na post, iPad 3 f. (szac.)",
+        "value": 30.9,
+        "text": "~1 545 z 5 000 ms (31%)",
         "fill": 3
       }
     ],
@@ -643,8 +643,8 @@
     "type": "bars",
     "max": 6500,
     "label_width": 290,
-    "alt": "Czas na post: Mac Metal u128 3 filtry 337 ms, Mac CPU u512 3 filtry 819 ms, iPad 1 filtr BLAS ON 1 116 ms, iPhone 1 filtr 1 339 ms w ciepłym przebiegu, iPhone długa sesja około 2 100 ms wyliczone, iPad handler 33.4 10 filtrów 2 924 ms, iPad 10 filtrów BLAS OFF 5 593 ms.",
-    "caption": "Rysunek 2. Czas na post przy stanie 256 tokenów. Mac Metal u128 (3 filtry, M-2026-12-09) jest 2,4–3,1× szybszy od CPU; iPad handler 33.4 (10 filtrów, M-2026-12-09) 2&#8239;924&#8239;ms; iPad bez BLAS spowalnia do 5&#8239;593&#8239;ms. Budżet to 5&#8239;000&#8239;ms (ADR-0057). Źródła: M-2026-12-09, M-2026-11-27, 33.8.",
+    "alt": "Czas na post: Mac Metal u128 3 filtry 337 ms, Mac Metal u512 10 filtrów 659 ms (9 filtrów około 620 ms), iPad 1 filtr 1 116 ms, iPad 3 filtry około 1 545 ms wyliczone, iPad handler 33.4 10 filtrów 2 924 ms, iPad 10 filtrów BLAS OFF 5 593 ms.",
+    "caption": "Rysunek 2. Czas na post przy stanie 256 tokenów. Od ADR-0066 (2026-12-10) domena ma do 3 pytań na iOS/iPadOS (iPad ~1&#8239;545&#8239;ms, 31% budżetu 5&#8239;s) i do 9 na macOS (Mac Metal 10 filtrów = 659&#8239;ms, więc 9 pytań ~620&#8239;ms, 12% budżetu). Źródła: M-2026-12-09, M-2026-11-27, ADR-0066.",
     "rows": [
       {
         "label": "Mac M4 Metal u128, 3 filtry",
@@ -652,9 +652,9 @@
         "text": "337 ms"
       },
       {
-        "label": "Mac M4 CPU u512, 3 filtry",
-        "value": 819,
-        "text": "819 ms"
+        "label": "Mac M4 Metal u512, 10 filtrów",
+        "value": 659,
+        "text": "659 ms (9 f. ~620 ms)"
       },
       {
         "label": "iPad Air M3, 1 filtr (BLAS ON)",
@@ -662,14 +662,15 @@
         "text": "1 116 ms"
       },
       {
-        "label": "iPhone Air, 1 filtr, ciepły",
-        "value": 1339,
-        "text": "1 339 ms"
+        "label": "iPad Air M3, 3 filtry (handler)",
+        "value": 1545,
+        "text": "~1 545 ms (wyliczone)",
+        "fill": 3
       },
       {
-        "label": "iPhone, 1 filtr, długa sesja",
-        "value": 2100,
-        "text": "około 2 100 ms (wyliczone)",
+        "label": "iPhone, 3 filtry, długa sesja",
+        "value": 2900,
+        "text": "~2 900 ms (wyliczone)",
         "fill": 3
       },
       {
@@ -685,6 +686,6 @@
         "fill": 2
       }
     ],
-    "key": "kreskowanie: zmierzone (1–3 filtry) · kropki: wyliczone · szare: 10 filtrów"
+    "key": "kreskowanie: zmierzone · kropki: wyliczone (3 pytania) · szare: 10 filtrów na iPadzie"
   }
 }

@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>1834437</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>1cb36f3</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -104,7 +104,7 @@ pokaże dopiero powtórka 33.7 (pomiar na Macu, bez urządzenia).</p>
 
 <h2 id="optymalizacje">5. Co można zrobić z kontekstem</h2>
 <ol class="points">
-<li><strong>Przyjęte:</strong> jeden filtr na domenę, z jednym pytaniem na iPhonie i iPadzie i do trzech na Macu (ADR-0045), najwyżej pięć odpowiedzi
+<li><strong>Przyjęte:</strong> jeden filtr na domenę, do 3 pytań na iPhonie i iPadzie i do 9 na Macu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>, zmieniający ADR-0045), najwyżej pięć odpowiedzi
 (ADR-0042), filtry tylko po angielsku i polsku z limitami w znakach
 (ADR-0053).</li>
 <li><strong>Odrzucone:</strong> <code>n_ctx</code> 2&#8239;048 (ponad limitem pamięci), poleganie wyłącznie na limitach w znakach bez testu tokenów (adversarialne polskie diakrytyki = 1&#8239;081 tokenów przy 0 znaków posta), skracanie stanu, żeby zmieścić pytanie (łamie REQ-RUNTIME-PROMPTS).</li>

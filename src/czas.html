@@ -4,21 +4,14 @@
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Czas jednego posta to wczytanie jego tekstu (prefill stanu) plus koszt pytania: około 170&#8239;ms na iPadzie i Macu, około 260&#8239;ms na iPhonie (wyliczone z tabeli rekordu). Od ADR-0045 strona zadaje na iPhonie i iPadzie jedno pytanie, a od 2026-12-05 na Macu do trzech, każde kolejne wolniej o 167–179&#8239;ms na post.
-Na iPhonie jeden filtr przy stanie 256 tokenów kosztuje 1&#8239;339&#8239;ms w ciepłym przebiegu, a w długiej sesji około 2,1&#8239;s (wyliczone, nie zmierzone).
-2026-12-06 ustaliłeś budżet: 5&#8239;s na post (p95) na każdym urządzeniu. Post, który nie dostanie
-decyzji w 5&#8239;s od pojawienia się, zostaje widoczny; model ocenia tylko 10 ostatnio widzianych
-postów, a raz zadane pytania pamięta w cache
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>).</p>
+<p>Czas jednego posta to wczytanie jego tekstu (prefill stanu) plus koszt każdego pytania: ~36&#8239;ms na Macu M4 z Metalem, ~193&#8239;ms w handlerze Safari na iPadzie Air M3 (M-2026-12-09), ~260&#8239;ms na iPhonie Air. Ponieważ 10 filtrów zajęło na iPadzie 2&#8239;924&#8239;ms, a na Macu M4 na Metalu 659&#8239;ms, <strong>2026-12-10 podniosłeś limit do 3 pytań na domenę na iOS/iPadOS (~1&#8239;545&#8239;ms na iPadzie) i do 9 pytań na macOS (~620&#8239;ms na Macu)</strong> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>), z wczesnym przerwaniem przy pierwszym trafieniu. Budżet pozostaje 5&#8239;s na post (p95) na każdym wymaganym urządzeniu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>).</p>
 </div>
 
 <h2 id="model-kosztu">1. Z czego składa się czas</h2>
 <p><code>czas posta = prefill(stan) + N × c</code>, gdzie stan to tekst posta w oknie
-stanu, N to liczba pytań (jedno na iPhonie i iPadzie, do trzech na Macu), a c to stały koszt pytania, około 170&#8239;ms na iPadzie i na Macu; na iPhonie każdy dodatkowy filtr kosztował około 260&#8239;ms, a na iPadzie w 33.3 około 195&#8239;ms (wyliczone z tabel rekordów). c nie zależy od długości stanu: 164–196&#8239;ms dla stanów od
-142 do 762 tokenów, bo stan liczy się raz, a pytanie dostaje jego kopię
-(<code>llama_memory_seq_cp</code>) <span class="tag">zmierzone</span>
+stanu, N to liczba pytań (do 3 na iPhonie i iPadzie, do 9 na Macu od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>, z wczesnym wyjściem po pierwszym trafieniu), a c to stały koszt pytania: ~36&#8239;ms na Macu z Metalem, ~193&#8239;ms na iPadzie w handlerze 33.4, ~260&#8239;ms na iPhonie. c nie zależy od długości stanu, bo stan liczy się raz, a każde kolejne pytanie dostaje jego kopię (<code>llama_memory_seq_cp</code>, bez dodatkowej pamięci) <span class="tag">zmierzone</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.5</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>).</p>
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>).</p>
 <!-- chart:prefill-question -->
 <p>Wniosek: przy jednym filtrze większość czasu to prefill stanu, więc okno stanu
 decyduje o szybkości tak samo jak o pamięci. Post 142 tokenów to 279&#8239;ms
@@ -66,12 +59,7 @@ ani okna, żeby przejść
 BUDGET-03 przyjmuje tę liczbę bez rekordu pomiaru, bo to Twój cel, a nie wynik
 pomiaru, i cytuje ADR-0057. Governor czyta ten sam budżet w działaniu
 (<a href="#governor">punkt 5</a>).</p>
-<p><strong>Ile zostaje zapasu.</strong> Mac M4 na Metalu (<code>n_ubatch</code> 128, 3 pytania, stan 256): <strong>337&#8239;ms</strong>, czyli niecałe 7% budżetu 5&#8239;s <span class="tag">zmierzone</span> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>). iPad Air M3 (1 pytanie, stan 256, BLAS ON): <strong>1&#8239;116&#8239;ms</strong> (10 pytań w handlerze 33.4: 2&#8239;924&#8239;ms). iPhone z jednym pytaniem przy stanie 256 tokenów:
-1&#8239;339&#8239;ms w ciepłym przebiegu <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>),
-około 2,1&#8239;s w długiej sesji, czyli około 42% budżetu (wyliczone, punkt 2). Sesji przewijania ani pełnego
-okna stanu nie zmierzono jeszcze na żadnym urządzeniu; zrobi to karta 079
-<span class="tag">założenie</span>.</p>
+<p><strong>Ile zostaje zapasu.</strong> Mac M4 na Metalu (stan 256): 3 pytania = 337&#8239;ms, 10 pytań = 659&#8239;ms, więc <strong>9 pytań to ok. 620&#8239;ms (12% budżetu 5&#8239;s)</strong> <span class="tag">zmierzone</span> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>). iPad Air M3 (handler 33.4, stan 256): 10 pytań = 2&#8239;924&#8239;ms (prefill 967&#8239;ms + 193&#8239;ms/pytanie), więc <strong>3 pytania to ok. 1&#8239;545&#8239;ms (31% budżetu 5&#8239;s)</strong>; przy stanie 512 ok. 2&#8239;271&#8239;ms (45%). Opcjonalny iPhone Air: 1 pytanie = 1&#8239;339&#8239;ms ciepły (~2,1&#8239;s w długiej sesji), 3 pytania ok. 2,9&#8239;s w długiej sesji (58% budżetu, wyliczone). Sesji przewijania przy 3/9 pytaniach nie zmierzono jeszcze na żadnym urządzeniu; zrobi to karta 079 <span class="tag">założenie</span>.</p>
 <p><strong>Dlaczego stan ustalony, a nie pojedyncze przebiegi.</strong> Gdyby budżet ustawić
 z pojedynczych przebiegów, w zwykłym przewijaniu po kilku minutach każdy post
 byłby „za wolny”, a governor stale by zwalniał. Twoje 5&#8239;s leży powyżej kosztu
@@ -230,7 +218,7 @@ zasilaniu, więc nie mają pomiaru energii.</p>
 <ol class="points">
 <li><strong>Przyjęte:</strong> Accelerate BLAS (1,9–2,8× szybciej na iPadzie za około
 27&#8239;MB), kopia stanu dla pytania zamiast liczenia od zera (2&#8239;846 wobec
-8&#8239;594&#8239;ms na iPadzie), jedno pytanie na stronę na iPhonie i iPadzie, do trzech na Macu,
+8&#8239;594&#8239;ms na iPadzie), do 3 pytań na stronę na iPhonie i iPadzie i do 9 na Macu (ADR-0066), z wczesnym wyjściem po pierwszym trafieniu,
 cache prawdopodobieństw LRU sprawdzany przed dekodowaniem: powrót do posta, zmiana
 progu albo odpowiedzi, które przyciemniają, nie uruchamia modelu; najpierw widoczne, zaraz po nich 3 posty pod ekranem i okno do 10 postów pod ekranem, każde obliczenie w cache'u, timeout 5&#8239;s i odpowiedź <code>deferred</code> (ADR-0057).</li>
 <li><strong>Przyjęte (zmierzone 2026-12-09):</strong> Metal na Macu (<code>n_gpu_layers = -1</code>, <code>n_ubatch = 128</code>) jest <strong>2,49–3,12× szybszy</strong> od CPU+BLAS (337,1 vs 818,5–1&#8239;068,3&#8239;ms dla 3 filtrów; MODEL-05 max 0,0017 &le; 0,01; <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>); karta 078 kwalifikuje go w handlerze Safari.</li>

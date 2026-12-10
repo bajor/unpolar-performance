@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>1834437</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>1cb36f3</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -112,9 +112,8 @@ czy lepiej zostać przy jednym filtrze na stronę?</strong> Decyzja z 2026-12-05
 domeny może mieć do trzech pytań, na iPhonie i iPadzie jedno
 <span class="tag">decyzja</span>
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0045-one-filter-per-domain.md">ADR-0045</a>, decyzje 8–10).
-Od 2026-12-06 filtry w ogóle się nie synchronizują, więc wszystkie trzy pytania są
-częścią filtra tego Maca
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>).
+Od 2026-12-06 filtry w ogóle się nie synchronizują
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>), a od <strong>2026-12-10 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>)</strong> po pomiarach M-2026-12-09 (iPad 33.4: 2&#8239;924&#8239;ms dla 10 filtrów; Mac Metal: 659&#8239;ms dla 10 filtrów) limit podniesiono do <strong>3 pytań na iOS/iPadOS</strong> i <strong>9 pytań na macOS</strong> — wszystkie w lokalnym <code>FilterRevision</code> urządzenia.
 <ul>
 <li><strong>Pamięć się nie zmienia.</strong> Każde pytanie dostaje kopię stanu posta w tej
 samej drugiej sekwencji, więc kolejne pytania nie podnoszą szczytu: na iPhonie 1, 5,
