@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>ff72eed</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>72053b0</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -237,7 +237,7 @@ posta. Post, którego nie zdążył ocenić, zostaje widoczny.</p>
 30,8 punktu baterii na godzinę, czyli około 2,6 punktu na 5 minut. To górna
 granica: zwykłe przewijanie daje modelowi przerwy <span class="tag">zmierzone</span>.
 <code>thermalState</code> spóźnia się: stan <code>serious</code> pojawił się po 31,5 minuty,
-a spadek przepustowości był pełny po około 3 minutach. W kwalifikacji R1 (karta 079) sesję energii <code>sustained_battery_run</code> mierzy się na baterii osobno dla każdej platformy (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.7</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>): na <code>floor-ipad</code> przez 300&#8239;s obciążenia nasyconego + ręczny przegląd Xcode Power Profiler / <code>powerlog</code> (<code>powerlog_human_signoff_required: true</code>, bo bateria 28,9&#8239;Wh nie daje dwóch 5% kroków w krótkiej sesji), a na <code>floor-mac</code> przez 2&#8239;100&#8239;s (35&#8239;min) z 1% krokami <code>IOPSCopyPowerSourcesInfo</code> / <code>powermetrics</code>.</p>
+a spadek przepustowości był pełny po około 3 minutach. W kwalifikacji R1 (karta 079) sesję energii <code>sustained_battery_run</code> mierzy się na baterii osobno dla każdej platformy (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.7</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>): na <code>floor-ipad</code> przez 300&#8239;s obciążenia nasyconego + ręczny przegląd Xcode Power Profiler / <code>powerlog</code> (<code>powerlog_human_signoff_required: true</code>, bo bateria 28,9&#8239;Wh nie daje dwóch 5% kroków w krótkiej sesji), a na <code>floor-mac</code> przez 2&#8239;100&#8239;s (35&#8239;min) pod <code>caffeinate -dimsu</code> z 1% krokami <code>IOPSCopyPowerSourcesInfo</code> + Power Profiler (bez <code>sudo</code> / <code>powermetrics</code>).</p>
 
 <h2 id="optymalizacje">7. Co można zrobić z czasem</h2>
 <ol class="points">
