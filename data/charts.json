@@ -210,8 +210,8 @@
     "type": "bars",
     "max": 45,
     "label_width": 260,
-    "alt": "Ledger pamięci iOS: stan rekurencyjny 40,4 MB, BLAS 26,9 stały do zwolnienia kontekstu, słownik 14,7, narzut alokatora 13,4, KV cache 12,6, bufor obliczeń 9,9, produkt 6,0, wagi 1,0, logity 0,3; suma 125,2 z 130 MB (silnik 119,2 MB; zmierzony szczyt w handlerze iPada 33.4 to 113,1 MB).",
-    "caption": "Rysunek 3. Ledger profilu <code>ios-decision</code>: <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma 125,2 z 130&#8239;MB (silnik 119,2&#8239;MB; bufor BLAS jest stały do zniszczenia kontekstu — ADR-0064; zmierzony handler iPada 33.4 miał 113,1&#8239;MB). Źródło: decision-profiles (ADR-0064), M-2026-11-27, M-2026-12-09.",
+    "alt": "Ledger pamięci iOS: stan rekurencyjny 40,4 MB, BLAS 26,9 stały do zwolnienia kontekstu, słownik 14,7, narzut alokatora 13,4, KV cache 12,6, bufor obliczeń 9,9, cache wyników 2,0 (handler 4,0 wliczony w silnik), wagi 1,0, logity 0,3; suma 121,2 z 130 MB (silnik 119,2 MB; zmierzony szczyt w handlerze iPada 33.4 to 113,13 MB).",
+    "caption": "Rysunek 3. Ledger profilu <code>ios-decision</code>: <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma 121,2 z 130&#8239;MB (silnik 119,2&#8239;MB + cache wyników 2,0&#8239;MB; <code>handler-baseline</code> ma <code>max_bytes: 0</code>, bo jest wliczony w szczyt silnika — ADR-0064; zmierzony handler iPada 33.4 miał 113,13&#8239;MB). Źródło: memory-ledger i decision-profiles (ADR-0064), M-2026-11-27, M-2026-12-09.",
     "rows": [
       {
         "label": "Stan rekurencyjny, 2 sekwencje",
@@ -244,9 +244,9 @@
         "text": "9,9 MB"
       },
       {
-        "label": "Produkt: handler i cache wyników",
-        "value": 6.0,
-        "text": "4,0 + 2,0 MB",
+        "label": "Produkt: cache (handler w silniku)",
+        "value": 2.0,
+        "text": "2,0 MB (handler 4,0 w silniku)",
         "fill": 2
       },
       {

@@ -48,9 +48,9 @@ je tylko ten margines
 <p>Handler Safari na iPadzie jest o 5,5&#8239;MiB <em>lżejszy</em> od procesu aplikacji, bo nie ładuje UIKit; po zwolnieniu modelu i kontekstu (<code>llama_free</code> + <code>llama_model_free</code>) footprint spada do 5,98&#8239;MB (5,70&#8239;MiB), uwalniając cały bufor BLAS. Samo okno UI dokłada 9,8&#8239;MB (128,50&#8239;MB z oknem).</p>
 <p><strong>Co się dzieje po przekroczeniu.</strong> W buildzie i wydaniu:
 PERF-01 (szczyt na urządzeniu), PERF-03 (suma ledgera, patrz niżej) i PERF-11
-(każdy push repozytorium inferencji) zatrzymują proces
+(uruchamiany w Buildkite <code>device-lab</code> na branchach <code>main</code>, nightly, release i <code>perf/*</code>, z pominięciem zmian <code>docs-only</code> i bez blokowania lokalnego <code>pre-push</code> — <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>) zatrzymują proces
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">sekcja 20</a>).
-W działaniu governor patrzy na realny zapas wolnej pamięci (<code>os_proc_available_memory()</code>), a nie na płaskie 80%/90% limitu: między postami zrzuca cache przy <code>&lt; 35&#8239;MB</code> wolnej pamięci lub <code>cap − 4&#8239;MB</code>, a wyładowuje model przy <code>&lt; 20&#8239;MB</code>, przekroczeniu limitu lub ostrzeżeniu o pamięci; każda akcja zostawia elementy widoczne (fail open)
+W działaniu governor patrzy na realny zapas wolnej pamięci (<code>os_proc_available_memory()</code>), a nie na płaskie 80%/90% limitu: między postami zrzuca cache przy <code>&lt; 35&#8239;MB</code> wolnej pamięci lub <code>cap − 4&#8239;MB</code>, a wyładowuje model przy <code>&lt; 20&#8239;MB</code>, przekroczeniu limitu lub ostrzeżeniu o pamięci; przed sprawdzeniem przyrostowej rezerwacji w load guardzie najpierw opróżnia <code>result-cache</code>, żeby zmiana filtrów nie wywołała fałszywej odmowy ładowania; każda akcja zostawia elementy widoczne (fail open)
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.9</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>).</p>
 <div class="box">
 <p><span class="label">Rozstrzygnięte 2026-12-09 (ADR-0064)</span> <span class="tag">decyzja</span></p>
@@ -74,7 +74,7 @@ wymaga zgody użytkownika (App Review 2.4.5).</p>
 <h2 id="ledger">4. Na co idzie pamięć: ledger</h2>
 <p>Ledger to spis wszystkiego, co zajmuje pamięć w handlerze, z wartością
 i źródłem dla każdej pozycji. PERF-03 sumuje pozycje i zatrzymuje build, gdy
-suma przekracza limit profilu. Po <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> suma dla iOS to <strong>125,2 z 130&#8239;MB</strong>: silnik 119,2&#8239;MB (wszystkie pozycje stałe do zwolnienia kontekstu, łącznie z 26,9&#8239;MB BLAS i 13,4&#8239;MB narzutu alokatora ze stanu 512 na iPhonie) i produkt 6,0&#8239;MB <span class="tag">zmierzone</span>, poza cache'em wyników 2,0&#8239;MB, który jest szacunkiem; w rzeczywistym handlerze Safari na iPadzie (33.4, M-2026-12-09) zmierzony szczyt wyniósł <strong>113,13&#8239;MB</strong>
+suma przekracza limit profilu. Po <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> i usunięciu podwójnego liczenia bazowego handlera suma dla iOS to <strong>121,2 z 130&#8239;MB</strong> (zapas konserwatywny 8,8&#8239;MB): silnik 119,2&#8239;MB (wszystkie pozycje stałe do zwolnienia kontekstu, łącznie z 26,9&#8239;MB BLAS i 13,4&#8239;MB narzutu alokatora ze stanu 512 na iPhonie) oraz <code>result-cache</code> 2,0&#8239;MB (szacunek), natomiast <code>handler-baseline</code> (4,0&#8239;MB) ma <code>max_bytes: 0</code>, bo jest już wliczony w zmierzony szczyt silnika; w rzeczywistym handlerze Safari na iPadzie (33.4, M-2026-12-09) zmierzony szczyt wyniósł <strong>113,13&#8239;MB</strong>, co z 2,0&#8239;MB cache daje <strong>14,87&#8239;MB</strong> zapasu
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/memory-ledger.example.yaml">memory-ledger</a>,
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.4</a>).</p>
 <!-- chart:ios-ledger -->
@@ -96,9 +96,10 @@ pliku są czytane z dysku, gdy model ich dotyka, i należą do page cache
 systemu. Strona czysta, czyli nigdy niezapisana, nie wlicza się do
 <code>phys_footprint</code>, którym kernel mierzy proces. Dlatego zmapowanie
 812&#8239;MB pliku pico i dotknięcie każdej strony kosztowało 0,39–0,48&#8239;MB
-footprintu, a kopia wag na stercie kosztuje ich pełny rozmiar
+footprintu, a kopia wag na stercie kosztuje ich pełny rozmiar. W R1 domyślny model jest osadzony dokładnie raz w podpisanym frameworku tylko do odczytu <code>UnpolarBundledModel.framework</code> w <code>Frameworks/</code>, współdzielonym przez <code>.app</code> i <code>.appex</code> (zero duplikatów na dysku i zero kopiowania do App Group; karta <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">071a</a>)
 <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29</a>).</p>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29</a>,
+<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.2–30.3</a>).</p>
 <p id="strony"><strong>Co znaczy „czyta tylko niektóre strony modelu”.</strong> Plik
 jest podzielony na strony pamięci. Zaraz po zmapowaniu w pamięci nie ma żadnej
 z nich: system czyta stronę z dysku dopiero wtedy, gdy model jej dotknie, i trzyma

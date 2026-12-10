@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>1cb36f3</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>02dbc5b</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -264,17 +264,13 @@ podstawie wyniku badania.</p>
 
 <h2 id="optymalizacje">10. Co można zrobić z modelem</h2>
 <ol class="points">
-<li><strong>Przyjęte:</strong> przycięcie słownika do 40&#8239;000 tokenów i osobna kalibracja
-<code>pico-t</code>. Słownik do liczenia okna zapisu, zbudowany offline i mapowany
-(0,29–0,31&#8239;MB zamiast 68&#8239;MB w procesie aplikacji), czeka z zapisem na Premium, R2 lub później: R1 tnie stan tokenizerem samego modelu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).</li>
+<li><strong>Przyjęte:</strong> deterministyczne, bezkorpusowe przycięcie słownika do 40&#8239;000 tokenów domknięte względem scaleń BPE z równym budżetem na polskie znaki diakrytyczne (<code>ąćęłńóśźż</code>) i angielskie subwordy (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/08-ml-architecture.md">sekcja 8.10</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>; limit pliku <code>&le; 600&#8239;MB</code>, ponowny pomiar 33.7 w karcie <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/071-derive-and-bundle-pico-t.md">071</a>, zmierzone globalne <code>pico-t</code> 575,6&#8239;MB jako fallback), osobna kalibracja oraz jednokrotne zapakowanie w podpisany, read-only <code>UnpolarBundledModel.framework</code> w <code>Frameworks/</code> współdzielony przez aplikację i rozszerzenie (karta <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">071a</a>; powyżej progu 200&#8239;MB iOS wyświetla monit o pobranie przez sieć komórkową — <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/18-risks-and-unknowns.md">sekcja 18</a>). Słownik do liczenia okna zapisu (0,29–0,31&#8239;MB mapowany) czeka z zapisem na Premium w R2 lub później: R1 tnie stan tokenizerem samego modelu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).</li>
 <li><strong>Odrzucone:</strong> 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock pico na iOS (każdy przebieg na iPhonie zabity).</li>
 <li><strong>Otwarte:</strong> Julia-1 na Core ML, alternatywa dla iPhone'a i iPada, która nie jest modelem basal (33.16 czeka na Twoją decyzję); destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
 opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings
 <span class="tag">założenie</span>.</li>
 <li><strong>Pomysł spoza architektury</strong> <span class="tag">pomysł</span>: wybierać
-40&#8239;000 tokenów według częstości w polskim i angielskim tekście zamiast rangi
-scalenia. Przy tym samym rozmiarze mogłoby to zmniejszyć mnożnik dla polskiego,
-ale wymaga legalnego korpusu do policzenia częstości.</li>
+40&#8239;000 tokenów według częstości w korpusie polskiego i angielskiego tekstu zamiast deterministycznej puli bezkorpusowej z sekcji 8.10; przy tym samym rozmiarze mogłoby to jeszcze bardziej zmniejszyć mnożnik dla polskiego, ale wymaga legalnego korpusu do policzenia częstości.</li>
 </ol>
 
 </main>
