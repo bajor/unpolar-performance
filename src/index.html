@@ -9,7 +9,7 @@ Ma trzy części. Pierwsza to Twój plan do wykładu na DSS AI w czerwcu 2027
 i postęp programu optymalizacji inferencji, zmierzony krok po kroku. Druga
 wyjaśnia każdy limit R1: gdzie jest, kto go narzuca, co zmierzono, ile zostało
 zapasu i co można zoptymalizować. Trzecia zbiera raporty wydajności, które
-repozytoria produktu i inferencji zapisują tu po każdym pushu. Od 2026-12-06
+repozytoria produktu i inferencji zapisują tu (w trybie advisory/weekly, bramka PERF-12). Od 2026-12-06
 R1 to sama inferencja (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>): zbieranie, redakcja, import i synchronizacja
 czekają na wydania po wykładzie. Zbieranie danych, także „−” na postach,
 redakcja dla zapisu, eksport i fine-tuning należą wyłącznie do Premium,
@@ -55,7 +55,7 @@ oraz decyzje i pytania z 2026-12-06 (5&#8239;s na post, filtry bez synchronizacj
 </ol>
 
 <h2 id="raporty">Raporty wydajności</h2>
-<p>Po każdym pushu repozytoria <code>unpolar</code> i <code>unpolar-inference</code>
+<p>W trybie advisory/weekly repozytoria <code>unpolar</code> i <code>unpolar-inference</code>
 zapisują tu raport (<code>unpolar-training</code> dołączy z programem Premium w R2 lub później): każdą wartość z rekordów
 wydajności, jej zmianę wobec bazy, regresje i poprawy z commitem, przyczyną
 i komendą, która je odtwarza. Raporty lądują w
@@ -68,7 +68,7 @@ ma, więc lista jest pusta.</p>
 <ul>
 <li>Lista repozytoriów, sekcja 5.1, opisuje tę stronę i jej raporty:
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/05-monorepo.md">docs/05-monorepo.md</a>.</li>
-<li>Bramka PERF-12 wymaga raportu przed każdym pushem tamtych repozytoriów:
+<li>Bramka PERF-12 zbiera raporty wydajności w trybie advisory/weekly (bez blokowania każdego lokalnego pusha):
 <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">docs/20-enforcement.md</a>.</li>
 <li>Karta P01a buduje tu format raportów, wiersze metryk i check; karty P03c
 i 066g (oraz 066h, odłożona z programem Premium do R2 lub później) dają repozytoriom skill <code>perf-report</code>,

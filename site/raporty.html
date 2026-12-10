@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>6fe0d03</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>865364c</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -27,16 +27,15 @@
 <a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Raporty wydajności repozytoriów R1</h1>
-<div class="meta">Raport po każdym pushu produktu i inferencji · bramka PERF-12</div>
+<div class="meta">Raporty produktu i inferencji (advisory/weekly) · bramka PERF-12</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Przed każdym pushem repozytoria <code>unpolar</code> i <code>unpolar-inference</code>
-zapisują tu raport (<code>unpolar-training</code> dołączy z programem Premium w R2 lub później, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>; <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>) z tego, co push zrobił
+<p>W trybie advisory/weekly (po zakończeniu prac nad danym krokiem lub tygodniowo, bez blokowania lokalnego <code>pre-push</code> i PR-ów) repozytoria <code>unpolar</code> i <code>unpolar-inference</code>
+zapisują tu raport (<code>unpolar-training</code> dołączy z programem Premium w R2 lub później, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>; <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>) z tego, co seria commitów zrobiła
 z wydajnością: każdą wartość z rekordów wydajności, jej zmianę wobec bazy
 oraz regresje i poprawy z commitem, przyczyną i komendą, która je odtwarza.
-Robi to skill <code>perf-report</code> każdego repozytorium, a push bez raportu
-zatrzymuje bramka PERF-12
+Robi to skill <code>perf-report</code> każdego repozytorium w ramach bramki PERF-12
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">sekcja 20</a>).
 Raporty zastąpiły repozytorium <code>unpolar-dss</code>, usunięte 2026-12-05.</p>
 </div>
