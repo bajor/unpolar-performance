@@ -14,6 +14,8 @@ The site lists them at <https://bajor.github.io/unpolar-performance/raporty.html
 | `reports/unpolar-training/` | the `perf-report` skill of `et/unpolar/unpolar-training` (card 066h) | one report per pushed range of the training framework |
 | `reports/metrics/<repo>.csv` | the metrics helper (card P01a) | one row for every value of every performance record a range added |
 
+Note: `et/unpolar/unpolar-sites` (ADR-0068, card `036d`) runs `verify-performance-sync` and writes no `PERF-12` report chain here; plugin size and runtime impact are measured in `et/unpolar/unpolar`, whose reports note `github.com/bajor/unpolar-site-releases` pin moves.
+
 A report is `reports/<repo>/<YYYY-MM-DD>-<to7>.md`, dated by the author date
 (UTC) of the range's last commit. Each report starts where the previous
 report of its repository ended; the first starts at `root`.

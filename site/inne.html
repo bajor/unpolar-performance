@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-10 · architektura @ <code>4cea344</code></span>
+  <span>stan na 2026-12-10 · architektura @ <code>f888bc5</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -99,9 +99,15 @@ nową wiadomość, gdy poprzednia jeszcze trwa <span class="tag">założenie</sp
 <h2 id="skrypty">7. Skrypty stron</h2>
 <p>Skrypt wtyczki strony działa na każdej podstronie swojej witryny, nawet gdy
 strona jest wyłączona, więc PERF-04 ogranicza jego rozmiar w bajtach, osobno dla
-wtyczki i dla silnika dokumentów stron. Liczb jeszcze nie ma. Najgorszy dozwolony
-dokument strony to 8 reguł jednego kontenera i cztery selektory tekstu, czyli
-40 zapytań na przebieg po feedzie 200 postów
+wtyczki i dla silnika dokumentów stron. W R1 wbudowane wtyczki (<code>x</code> i
+<code>instagram</code>) żyją w <code>et/unpolar/unpolar-sites</code> i są
+publikowane przez <code>github.com/bajor/unpolar-site-releases</code>
+(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0068-sites-repository-in-r1-and-github-releases.md">ADR-0068</a>),
+z bramką PERF-04 zarówno w <code>unpolar-sites</code>, jak i na zbudowanym
+rozszerzeniu w <code>unpolar</code>; silnik dokumentów stron pozostaje odłożony do R2+.
+Liczb jeszcze nie ma. Najgorszy dozwolony dokument strony to 8 reguł jednego
+kontenera i cztery selektory tekstu, czyli 40 zapytań na przebieg po feedzie
+200 postów
 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/06-plugin-architecture.md">sekcja 6</a>).</p>
 
 <h2 id="urzadzenia">8. Na jakich urządzeniach to działa</h2>
