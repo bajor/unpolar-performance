@@ -7,6 +7,7 @@ build:
 
 check:
 	$(PYTHON) -m unittest discover --start-directory $(ROOT)/tests
+	$(PYTHON) $(ROOT)/scripts/check_reports.py --reports-dir $(ROOT)/reports
 	$(PYTHON) $(ROOT)/scripts/build.py --check
 	$(PYTHON) $(ROOT)/scripts/check_site.py $(ROOT)/site
 
