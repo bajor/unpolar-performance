@@ -39,10 +39,33 @@ from report_schema import (
 )
 from report_source_check import check_report_against_source, extract_commit_shas
 
-FENCE_OPEN_RE = re.compile(r"^```([^\s`]*)\s*$")
+FENCE_OPEN_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})(.*)$")
+SHORT_OR_FULL_SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
 MD_IMAGE_RE = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
 HTML_IMG_RE = re.compile(r"""<img\b[^>]*\bsrc=["']([^"']+)["']""", re.IGNORECASE)
 WRITEUP_LABELS = ("- Rows:", "- Commits:", "- Why:", "- Reproduce:")
+
+
+def _match_fence_open(line: str) -> tuple[str, int, str] | None:
+    """Return (fence_char, fence_len, info_token) for a CommonMark opening fence, else None."""
+    match = FENCE_OPEN_RE.match(line)
+    if not match:
+        return None
+    marker, rest = match.group(1), match.group(2)
+    if marker[0] == "`" and "`" in rest:
+        return None
+    stripped = rest.strip()
+    info = stripped.split()[0] if stripped else ""
+    return marker[0], len(marker), info
+
+
+def _is_fence_close(line: str, fence_char: str, fence_len: int) -> bool:
+    """Return True if line is a CommonMark closing fence matching fence_char and >= fence_len."""
+    stripped = line.lstrip(" ")
+    if len(line) - len(stripped) > 3:
+        return False
+    tail = stripped.rstrip()
+    return len(tail) >= fence_len and set(tail) == {fence_char}
 
 
 @dataclass(frozen=True)
@@ -94,6 +117,8 @@ def parse_report_file(entry: ChainEntry) -> ParsedReport:
     current_section: str | None = None
     header_lines: list[str] = []
     in_fence = False
+    fence_char = "`"
+    fence_len = 3
     fence_start = 0
     fence_info = ""
     fence_source = ""
@@ -101,7 +126,7 @@ def parse_report_file(entry: ChainEntry) -> ParsedReport:
 
     for idx, line in enumerate(raw_lines):
         if in_fence:
-            if line.strip() == "```":
+            if _is_fence_close(line=line, fence_char=fence_char, fence_len=fence_len):
                 excerpts.append(
                     Excerpt(line_no=fence_start + 1, info=fence_info, source_line=fence_source, lines=fence_lines)
                 )
@@ -112,11 +137,11 @@ def parse_report_file(entry: ChainEntry) -> ParsedReport:
                 sections[current_section].append(line)
             continue
 
-        open_match = FENCE_OPEN_RE.match(line)
-        if open_match:
+        fence_open = _match_fence_open(line)
+        if fence_open is not None:
             in_fence = True
+            fence_char, fence_len, fence_info = fence_open
             fence_start = idx
-            fence_info = open_match.group(1)
             fence_source = raw_lines[idx - 1].strip() if idx > 0 else ""
             fence_lines = []
             if current_section is not None:
@@ -291,16 +316,20 @@ def _parse_writeups(
     current_title: str | None = None
     current_lines: list[str] = []
     in_fence = False
+    fence_char = "`"
+    fence_len = 3
 
     for line in lines:
         if in_fence:
-            if line.strip() == "```":
+            if _is_fence_close(line=line, fence_char=fence_char, fence_len=fence_len):
                 in_fence = False
             if current_title is not None:
                 current_lines.append(line)
             continue
-        if FENCE_OPEN_RE.match(line):
+        fence_open = _match_fence_open(line)
+        if fence_open is not None:
             in_fence = True
+            fence_char, fence_len, _ = fence_open
             if current_title is not None:
                 current_lines.append(line)
             continue
@@ -406,15 +435,19 @@ def _check_report_sections_and_content(
     if parsed.rows_count is not None and parsed.rows_count != len(report_rows):
         errors.append(f"{label}: '- Records:' states {parsed.rows_count} row(s), CSV has {len(report_rows)}")
 
+    seen_sections: set[str] = set()
     for sec in parsed.section_order:
+        if sec in seen_sections:
+            errors.append(f"{label}: duplicate section '## {sec}'")
+        seen_sections.add(sec)
         if sec not in REQUIRED_SECTIONS:
             errors.append(f"{label}: unexpected section '## {sec}' outside report format")
     for req in REQUIRED_SECTIONS:
         if req not in parsed.section_order:
             errors.append(f"{label}: missing required section '## {req}'")
-    known_in_order = [s for s in parsed.section_order if s in REQUIRED_SECTIONS]
-    if len(known_in_order) == len(REQUIRED_SECTIONS) and known_in_order != list(REQUIRED_SECTIONS):
-        errors.append(f"{label}: sections are out of order (got {known_in_order}, expected {list(REQUIRED_SECTIONS)})")
+    known_unique = list(dict.fromkeys(s for s in parsed.section_order if s in REQUIRED_SECTIONS))
+    if len(known_unique) == len(REQUIRED_SECTIONS) and known_unique != list(REQUIRED_SECTIONS):
+        errors.append(f"{label}: sections are out of order (got {known_unique}, expected {list(REQUIRED_SECTIONS)})")
 
     path_lines = parsed.sections.get("Path", [])
     path_bullets = [ln for ln in path_lines if ln.startswith("- ") and ln.strip() != "- None"]
@@ -572,6 +605,8 @@ def _check_covers(
         return []
 
     target = covers_sha.strip()
+    if not SHORT_OR_FULL_SHA_RE.match(target):
+        return [f"{repo}: commit '{target}' is not a valid 7-40 hex commit SHA"]
     covered_tokens = {e.range_to for e in chain} | changes_shas
     if any(tok.startswith(target) or target.startswith(tok) for tok in covered_tokens if len(tok) >= 7):
         return []

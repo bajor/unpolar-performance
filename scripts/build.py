@@ -202,11 +202,20 @@ def _report_charts(lines: list[str]) -> list[tuple[str, str]]:
     charts: list[tuple[str, str]] = []
     seen: set[str] = set()
     in_fence = False
+    fence_char = "`"
+    fence_len = 3
+    fence_open_re = re.compile(r"^\s{0,3}(`{3,}|~{3,})(.*)$")
     for line in lines:
-        if line.startswith("```"):
-            in_fence = not in_fence
-            continue
         if in_fence:
+            stripped = line.lstrip(" ")
+            tail = stripped.rstrip()
+            if len(line) - len(stripped) <= 3 and len(tail) >= fence_len and set(tail) == {fence_char}:
+                in_fence = False
+            continue
+        open_match = fence_open_re.match(line)
+        if open_match and not (open_match.group(1)[0] == "`" and "`" in open_match.group(2)):
+            in_fence = True
+            fence_char, fence_len = open_match.group(1)[0], len(open_match.group(1))
             continue
         for match in REPORT_CHART_LINK_RE.finditer(line):
             alt, rel = match.group(1).strip(), match.group(2).strip()
