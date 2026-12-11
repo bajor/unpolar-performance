@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-11 · architektura @ <code>dcb3032</code></span>
+  <span>stan na 2026-12-11 · architektura @ <code>70d751d</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -59,7 +59,7 @@ obok tolerancji <code>MODEL-05</code> względem referencji (dla O07: PyTorch/CPU
 <tr><td><code>n_ctx</code> 2&#8239;048</td><td>większe okno posta</td><td>138,9&#8239;MB, ponad limitem</td><td>odrzucone</td></tr>
 <tr><td><code>n_ctx</code> 1&#8239;536</td><td>większe okno posta albo dłuższe filtry</td><td>przy <code>n_ubatch</code> 128 szczyt gdzieś między 125,5 a 138,9&#8239;MB, przy 64 niżej</td><td>pomysł; mierzy go karta O10</td></tr>
 <tr><td>Kwantyzacja KV cache (llama.cpp ma parametry typu cache)</td><td>część z 12&#8239;MiB KV cache</td><td>mały zysk, bo 6 z 24 warstw to attention; wpływ na odpowiedzi nieznany</td><td>pomysł; mierzy go karta O11</td></tr>
-<tr><td>Destylowany, mniejszy uczeń</td><td>mniejszy plik, stan i czas</td><td>trening, korpus, licencja nauczyciela, inne odpowiedzi niż Mac</td><td>odłożone: trening w programie Premium, R2 lub później po wykładzie (<a href="model.html#destylacja">ADR-0054</a>)</td></tr>
+<tr><td>Destylowany, mniejszy uczeń</td><td>mniejszy plik, stan i czas</td><td>trening, korpus, licencja nauczyciela, inne odpowiedzi niż Mac</td><td>odłożone: trening standalone od R2 / zarządzane Premium od R3 po wykładzie (<a href="model.html#destylacja">ADR-0054</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>)</td></tr>
 </table></div>
 
 <h2 id="model">Model i słownik</h2>

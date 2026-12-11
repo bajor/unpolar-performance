@@ -15,8 +15,8 @@ synchronizują się między urządzeniami. R1 obsługuje tylko angielski i polsk
 </div>
 
 <h2 id="rodzina">1. Dlaczego pico, a nie inny model</h2>
-<p>Wymaganie REQ-BASAL-MODELS dopuszcza tylko modele basal albo z nich wyprowadzone.
-Reguła licencyjna (REQ-COMMERCIAL-USE) zostawia z nich jedynie pico: modele
+<p>W R1 oraz dla domyślnych modeli dostarczanych przez projekt wymaganie REQ-BASAL-MODELS dopuszcza tylko modele basal albo z nich wyprowadzone (R1 używa <code>basal</code> grzecznościowo jako wbudowanych domyślnych modeli). Od 2026-12-11 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>) w <strong>R2</strong> użytkownicy będą mogli podpinać <strong>dowolne własne modele (nie tylko basal, BYOM)</strong> niezależnie na iOS/iPadOS i macOS — wyłącznie takie, które spełniają twarde wymagania współwyznaczane przez limity z tej strony, silnik <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">unpolar-inference</a> oraz aplikację (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">sekcja 36</a>, bloker <code>BYOM-01</code> przed startem R2).
+Reguła licencyjna (REQ-COMMERCIAL-USE) zostawia dla domyślnych modeli R1 jedynie pico: modele
 basal-2.0 pochodzą od Bielika, którego warunki zabraniają przetwarzania danych
 osobowych, a <code>basal-omni-1.0-mini</code> ma 6&#8239;172&#8239;MB, siedem razy więcej niż
 limit pliku na Macu (900&#8239;MB) <span class="tag">decyzja</span>
@@ -138,10 +138,9 @@ przesunęły się o maksymalnie 0,320 po polsku i 0,384 po angielsku
 0,8 może więc na iPhonie przyciemnić inne posty.</p>
 <p><strong>Inaczej to jeszcze nie gorzej.</strong> Żeby powiedzieć „gorzej”, trzeba
 porównać odpowiedzi z etykietami, czyli z tym, co powinno wyjść. Tego R1 nie
-robi: trening i pomiar wobec oryginału czekają na program Premium,
-najwcześniej R2 lub później, po wykładzie
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).
-W programie Premium (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) każdy rekord pokaże wartości oryginałów na zestawie retencji, czyli ile
+robi: trening i pomiar wobec oryginału czekają na R2 (narzędzie standalone) i zarządzany program Premium w R3 lub później, po wykładzie
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>).
+W treningu (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a> zmieniony przez ADR-0071) każdy rekord pokaże wartości oryginałów na zestawie retencji, czyli ile
 przycięcie tam kosztuje; w R1 ta liczba niczego nie blokuje
 <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">8.10</a>).</p>
@@ -169,7 +168,7 @@ dla domeny na każdym z nich <span class="tag">decyzja</span>
 <p><strong>Skąd ten limit.</strong> To nie jest limit pamięci: zmapowane wagi prawie
 nie liczą się do footprintu (<a href="pamiec.html#mapowanie">Pamięć, punkt 5</a>).
 Limit pliku ogranicza rozmiar pobierania i miejsca na dysku, presję na page
-cache i rozmiar modeli osobistych w Premium. 600&#8239;MB to rozmiar, który mieści
+cache i rozmiar własnych modeli w R2/R3. 600&#8239;MB to rozmiar, który mieści
 <code>pico-t</code> przy Q8_0 <span class="tag">decyzja</span> z 2026-11-20
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.3</a>).
 Na Macu limit to 900&#8239;MB i mieści stock pico (811,8&#8239;MB). Razem z limitem
@@ -222,8 +221,8 @@ odtwarzał rozkład odpowiedzi większego modelu (nauczyciela). Dla iOS byłby t
 uczeń o architekturze pico z mniejszą liczbą warstw, więc mniejszym plikiem
 i mniejszym stanem w pamięci.</p>
 <p><strong>Twoja decyzja z 2026-12-05.</strong> Destylacja zostaje: jako zapasowa droga
-dla iOS i jako badanie treningowe w programie Premium, R2 lub później
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) <span class="tag">decyzja</span>
+dla iOS i jako badanie treningowe od R2 (standalone) / R3 lub później (zarządzane Premium,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>) <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>).
 Badanie obejmuje większe otwarte modele w dwóch rolach: jako nauczyciela i jako
 autora syntetycznego korpusu po polsku i angielsku. Druga rola usuwa dzisiejszą
