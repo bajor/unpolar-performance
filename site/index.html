@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-11 · architektura @ <code>dcb3032</code></span>
+  <span>stan na 2026-12-11 · architektura @ <code>70d751d</code></span>
 </header>
 <nav class="pages"><a href="index.html" class="here">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -38,10 +38,9 @@ wyjaśnia każdy limit R1: gdzie jest, kto go narzuca, co zmierzono, ile został
 zapasu i co można zoptymalizować. Trzecia zbiera raporty wydajności, które
 repozytoria produktu i inferencji zapisują tu (w trybie advisory/weekly, bramka PERF-12). Od 2026-12-06
 R1 to sama inferencja (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>): zbieranie, redakcja, import i synchronizacja
-czekają na wydania po wykładzie. Zbieranie danych, także „−” na postach,
-redakcja dla zapisu, eksport i fine-tuning należą wyłącznie do Premium,
-najwcześniej R2 lub później (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) <span class="tag">decyzja</span>.
-Lokalne filtrowanie pozostaje bezpłatne; limity zbierania zniknęły z tej strony.
+czekają na wydania po wykładzie. Od 2026-12-11 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>)
+<strong>R2 jest w całości darmowe i open source</strong>: dodaje opt-in zbieranie danych (z redakcją, prywatną synchronizacją iCloud samych zebranych danych oraz lokalnym self-exportem dla każdego użytkownika) oraz import <strong>dowolnego zgodnego modelu (nie tylko basal, BYOM)</strong> spełniającego limity współwyznaczane przez tę stronę, silnik <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">unpolar-inference</a> i aplikację (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">sekcja 36</a> — twardy bloker projektowy <code>BYOM-01</code> przed implementacją R2). Wszystkie płatne funkcje Premium (zarządzany trening w chmurze, upload do dostawcy za zgodą, billing) zostały przesunięte do <strong>R3 lub później</strong> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a> zmieniony przez ADR-0071) <span class="tag">decyzja</span>.
+Lokalne filtrowanie pozostaje bezpłatne; limity zbierania zniknęły z tej strony (R1).
 Liczby pochodzą z
 <a href="https://github.com/bajor/unpolar-architecture">architektury unpolar</a>,
 która wygrywa, gdy coś się różni.</p>
@@ -83,7 +82,7 @@ oraz decyzje i pytania z 2026-12-06 (5&#8239;s na post, filtry bez synchronizacj
 
 <h2 id="raporty">Raporty wydajności</h2>
 <p>W trybie advisory/weekly repozytoria <code>unpolar</code> i <code>unpolar-inference</code>
-zapisują tu raport (<code>unpolar-training</code> dołączy z programem Premium w R2 lub później): każdą wartość z rekordów
+zapisują tu raport (<code>unpolar-training</code> dołączy jako narzędzie standalone w R2 i pod zarządzany trening Premium w R3 lub później): każdą wartość z rekordów
 wydajności, jej zmianę wobec bazy, regresje i poprawy z commitem, przyczyną
 i komendą, która je odtwarza. Raporty lądują w
 <a href="https://github.com/bajor/unpolar-performance/tree/main/reports">reports/</a>
@@ -98,7 +97,7 @@ ma, więc lista jest pusta.</p>
 <li>Bramka PERF-12 zbiera raporty wydajności w trybie advisory/weekly (bez blokowania każdego lokalnego pusha):
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">docs/20-enforcement.md</a>.</li>
 <li>Karta P01a buduje tu format raportów, wiersze metryk i check; karty P03c
-i 066g (oraz 066h, odłożona z programem Premium do R2 lub później) dają repozytoriom skill <code>perf-report</code>,
+i 066g (oraz 066h, odłożona z repozytorium treningowym do R2) dają repozytoriom skill <code>perf-report</code>,
 który podaje ten adres jako miejsce raportów:
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md">P01a</a>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P03c-product-performance-report-skill.md">P03c</a>,
