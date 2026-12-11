@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-11 · architektura @ <code>4ecad36</code></span>
+  <span>stan na 2026-12-11 · architektura @ <code>dcb3032</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -37,9 +37,9 @@ lokalnie, na urządzeniu, ocenia każdy post i przyciemnia te, które filtr
 wskazuje. Model działa w procesie rozszerzenia Safari, który ma twarde limity
 pamięci, a na iOS ten sam model musi się zmieścić w 130&#8239;MB. Z tego jednego
 faktu wynika większość limitów na tej stronie.</p>
-<p>Od 2026-12-06 R1 to sama inferencja (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>): limity zbierania i redakcji
+<p>Od 2026-12-06 R1 to sama inferencja (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>): limity zbierania i redakcji
 zniknęły z tej mapy. Zbieranie, zapis, synchronizacja zebranych danych i
-fine-tuning to wyłącznie Premium w R2 lub później (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>)
+fine-tuning to wyłącznie Premium w R2 lub później (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>)
 <span class="tag">decyzja</span>, a pozostałe to ograniczenia, w których działa program
 optymalizacji (<a href="plan.html">Plan</a>, <a href="postep.html">Postęp</a>).</p>
 </div>
@@ -47,8 +47,8 @@ optymalizacji (<a href="plan.html">Plan</a>, <a href="postep.html">Postęp</a>).
 <h2 id="zapas">Ile zostało pod każdym limitem</h2>
 <figure class="chart" id="headroom"><svg viewBox="0 0 700 284" role="img" aria-label="Zużycie limitów w procentach: pamięć iPad handler 33.4 87 procent, pamięć iPhone aplikacja 92 procent, Mac Metal u128 32 procent, plik modelu 96, kontekst polski 5 odpowiedzi i okno 1 200 znaków 88 procent, tolerancja odczytów 97, czas na post iPad 1 filtr 22 procent i Mac Metal 3 filtry 7 procent."><defs><pattern id="c-headroom-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-headroom-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">Pamięć iPad, handler 33.4</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="10" width="225.4" height="16"/><text class="muted" x="515.0" y="22.0" text-anchor="start">113,1 z 130 MB (87%)</text><text x="20.0" y="50.0" text-anchor="start">Pamięć iPhone, aplikacja u64</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="38" width="237.6" height="16"/><text class="muted" x="515.0" y="50.0" text-anchor="start">119,2 z 130 MB (92%)</text><text x="20.0" y="78.0" text-anchor="start">Pamięć Mac, Metal u128</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="66" width="83.7" height="16"/><text class="muted" x="515.0" y="78.0" text-anchor="start">235,8 z 730 MB (32%)</text><text x="20.0" y="106.0" text-anchor="start">Plik modelu iOS</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="94" width="248.5" height="16"/><text class="muted" x="515.0" y="106.0" text-anchor="start">575,6 z 600 MB (96%)</text><text x="20.0" y="134.0" text-anchor="start">Kontekst PL, 5 odp., 1 200 zn.</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="122" width="228.0" height="16"/><text class="muted" x="515.0" y="134.0" text-anchor="start">901 z 1 024 tokenów (88%)</text><text x="20.0" y="162.0" text-anchor="start">Tolerancja Mac–iOS (CPU)</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="150" width="250.7" height="16"/><text class="muted" x="515.0" y="162.0" text-anchor="start">0,009675 z 0,01 (97%)</text><text x="20.0" y="190.0" text-anchor="start">Tolerancja Mac Metal–CPU</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="178" width="44.0" height="16"/><text class="muted" x="515.0" y="190.0" text-anchor="start">0,001704 z 0,01 (17%)</text><text x="20.0" y="218.0" text-anchor="start">Czas na post, Mac Metal 10 f.</text><rect class="seg0" fill="url(#c-headroom-hatch)" x="220" y="206" width="34.2" height="16"/><text class="muted" x="515.0" y="218.0" text-anchor="start">659 z 5 000 ms (13%, 9 f. ~620)</text><text x="20.0" y="246.0" text-anchor="start">Czas na post, iPad 3 f. (szac.)</text><rect class="seg3" fill="url(#c-headroom-dots)" x="220" y="234" width="80.1" height="16"/><text class="muted" x="515.0" y="246.0" text-anchor="start">~1 545 z 5 000 ms (31%)</text><line class="limit" x1="479.1" y1="2" x2="479.1" y2="260"/><text class="muted" x="479.1" y="276.0" text-anchor="end">limit = 100%</text></svg><figcaption>Rysunek 1. Ile każdego limitu zużywa zmierzona wartość; iPhone długiej sesji to szacunek (2,1 z 5&#8239;s, ADR-0057). Źródła: M-2026-12-09 (iPad 33.4 handler, Mac Metal u128, 33.7 z polskimi diakrytykami) i wcześniejsze rekordy na stronach limitów.</figcaption></figure>
 <p>Najbliżej limitu są plik modelu iOS (96%) i tolerancja odczytów Mac–iOS po CPU (97%).
-W prawdziwym handlerze Safari na iPadzie (33.4, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) <code>pico-t</code> zużywa <strong>87%</strong> limitu 130&#8239;MB (113,1&#8239;MB, 75,6&#8239;MB zapasu do kernela), <code>n_ubatch</code> 128 wycofano dla R1 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>), Mac na Metalu (<code>u128</code>) zużywa 32% limitu 730&#8239;MB i zaledwie 7% budżetu 5&#8239;s (337&#8239;ms dla 3 filtrów), a polski kontekst przy 5 odpowiedziach i oknie 1&#8239;200 znaków zajmuje 88% (901 z 1&#8239;024 tokenów).
-Czas na post na iPhonie w długiej sesji z jednym pytaniem to szacunek około 42% budżetu 5&#8239;s (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, <a href="czas.html#cel-079">Czas na element</a>).</p>
+W prawdziwym handlerze Safari na iPadzie (33.4, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) <code>pico-t</code> zużywa <strong>87%</strong> limitu 130&#8239;MB (113,1&#8239;MB, 75,6&#8239;MB zapasu do kernela), <code>n_ubatch</code> 128 wycofano dla R1 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>), Mac na Metalu (<code>u128</code>) zużywa 32% limitu 730&#8239;MB i zaledwie 7% budżetu 5&#8239;s (337&#8239;ms dla 3 filtrów), a polski kontekst przy 5 odpowiedziach i oknie 1&#8239;200 znaków zajmuje 88% (901 z 1&#8239;024 tokenów).
+Czas na post na iPhonie w długiej sesji z jednym pytaniem to szacunek około 42% budżetu 5&#8239;s (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, <a href="czas.html#cel-079">Czas na element</a>).</p>
 
 <h2 id="tabela">Wszystkie limity w jednej tabeli</h2>
 <div class="scroll"><table>
@@ -67,14 +67,14 @@ Czas na post na iPhonie w długiej sesji z jednym pytaniem to szacunek około 42
 <tr><td>Szczyt silnika, kolejka, ładowanie, urządzenia</td><td class="num">różne</td><td>kontrakt, App Store, my</td><td class="num">częściowo</td><td><a href="inne.html">Inne limity</a></td></tr>
 <tr><td>Tolerancja odczytów Mac a iOS</td><td class="num">0,01</td><td>my (MODEL-05)</td><td class="num">0,009675</td><td><a href="eksperymenty.html">Eksperymenty</a></td></tr>
 </table></div>
-<p>Źródła: <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">sekcja 29</a>
-(budżety i limity), <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">sekcja 30</a>
-(profile inferencji), <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>
+<p>Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">sekcja 29</a>
+(budżety i limity), <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30</a>
+(profile inferencji), <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/budgets.example.yaml">budgets.example.yaml</a>
 i rekordy pomiarów opisane na stronie <a href="eksperymenty.html">Eksperymenty</a>.</p>
 
 <h2 id="niewiadome">Czego jeszcze nie wiemy</h2>
 <ol class="points">
-<li><strong>Kwalifikacja produkcyjnego <code>BasalRuntime</code> w Swift</strong> na dwóch wymaganych urządzeniach floor (jedno mobilne <code>floor-mobile</code> + <code>floor-mac</code>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a>), w tym wired pages dla Metalu na Macu (karta 078). Sam silnik w prawdziwym handlerze Safari (33.4) przeszedł już na iPadzie Air M3 (<code>113,13&#8239;MB</code>, <code>M-2026-12-09</code>).</li>
+<li><strong>Kwalifikacja produkcyjnego <code>BasalRuntime</code> w Swift</strong> na dwóch wymaganych urządzeniach floor (jedno mobilne <code>floor-mobile</code> + <code>floor-mac</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a>), w tym wired pages dla Metalu na Macu (karta 078). Sam silnik w prawdziwym handlerze Safari (33.4) przeszedł już na iPadzie Air M3 (<code>113,13&#8239;MB</code>, <code>M-2026-12-09</code>).</li>
 <li><strong>Czy macOS w ogóle egzekwuje swój limit</strong> (33.13 zablokowany).</li>
 <li><strong>Czy budżet 5&#8239;s wytrzymuje prawdziwą sesję przewijania</strong> przy pełnym oknie
 stanu (karta 079) i ile postów przepuszczają timeout i okno, czyli jak szybko posty
@@ -86,13 +86,13 @@ napływają przy przewijaniu (33.6, karta O14).</li>
 <h2 id="rozbieznosci">Rozbieżności w architekturze</h2>
 <p>Przy zbieraniu liczb do tej strony wyszły 23 miejsca, w których pliki
 architektury mówiły co innego. 2026-12-05 architektura poprawiła 19 z nich,
-a 2026-12-09/10 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> i <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) zamknęła też rozbieżność #19 (przyspieszenie Metalu na Macu: realnie 2,49–3,12× zamiast niepotwierdzonego 1,5×) i doprecyzowała progi governora (oparte na zapasie <code>os_proc_available_memory()</code>, bo bufor BLAS jest stały między postami). Zostały trzy drobne pozycje otwarte; pełne listy są na stronie <a href="inne.html#rozbieznosci">Inne limity</a>.</p>
+a 2026-12-09/10 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> i <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) zamknęła też rozbieżność #19 (przyspieszenie Metalu na Macu: realnie 2,49–3,12× zamiast niepotwierdzonego 1,5×) i doprecyzowała progi governora (oparte na zapasie <code>os_proc_available_memory()</code>, bo bufor BLAS jest stały między postami). Zostały trzy drobne pozycje otwarte; pełne listy są na stronie <a href="inne.html#rozbieznosci">Inne limity</a>.</p>
 
 </main>
 <footer class="site">
   Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
-  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
-  (publiczne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
+  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
   Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
   <span class="tag">decyzja</span> wybór projektowy albo właściciela,
   <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.

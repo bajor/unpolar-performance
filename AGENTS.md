@@ -9,7 +9,7 @@ left, and which optimizations are adopted, rejected or open. It is published by
 GitHub Pages at <https://bajor.github.io/unpolar-performance/>.
 
 The source of every fact is the architecture repository
-`et/unpolar/unpolar-architecture` on Entire. This page restates its numbers to
+`github.com/bajor/unpolar-architecture` on GitHub. This page restates its numbers to
 explain them; it never decides anything. When the two differ, the architecture
 wins and this page is fixed.
 
@@ -19,7 +19,7 @@ wins and this page is fixed.
    `footprint`), as the owner reads them. Code, commit messages and this file
    stay in English.
 2. Every number links its source: the architecture file on
-   `https://entire.com/et/unpolar/unpolar-architecture/files/<path>` and, for
+   `https://github.com/bajor/unpolar-architecture/blob/main/<path>` and, for
    a measurement, its record folder (`M-2026-11-27`) and experiment (`33.3`).
    `scripts/check_site.py` fails a page with no such link.
 3. Every claim carries one tag: `zmierzone` (a measurement record),

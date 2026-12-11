@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build  # noqa: E402
 import check_site  # noqa: E402
 
-SOURCE = '<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29</a>'
+SOURCE = '<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29</a>'
 
 
 def page(body: str) -> str:
@@ -42,6 +42,36 @@ class CheckSiteTest(unittest.TestCase):
     def test_given_a_chart_without_a_caption_when_checked_then_it_is_reported(self):
         files = {"a.html": page(f"<figure><svg></svg></figure>{SOURCE}")}
         self.assertEqual(self.problems(files), ["a.html: 1 figures but 0 captions"])
+
+    def test_given_a_legacy_entire_link_alongside_github_source_when_checked_then_it_is_reported(self):
+        legacy = '<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30</a>'
+        problems = self.problems({"a.html": page(f"{SOURCE}{legacy}")})
+        self.assertIn("a.html: legacy reference entire.com/et/unpolar is forbidden", problems)
+        self.assertIn("a.html: legacy reference et/unpolar/ is forbidden", problems)
+
+    def test_given_legacy_hosts_and_stale_website_url_when_checked_then_each_is_reported(self):
+        body = (
+            f"{SOURCE}"
+            "<p>unpolar-inference-releases unpolar-site-releases Buildkite "
+            '<a href="https://bajor.github.io/unpolar/">old</a></p>'
+        )
+        problems = self.problems({"a.html": page(body)})
+        self.assertIn("a.html: legacy reference unpolar-inference-releases is forbidden", problems)
+        self.assertIn("a.html: legacy reference unpolar-site-releases is forbidden", problems)
+        self.assertIn("a.html: legacy reference buildkite is forbidden", problems)
+        self.assertIn("a.html: legacy reference stale website URL bajor.github.io/unpolar is forbidden", problems)
+
+    def test_given_current_github_pages_urls_when_checked_then_nothing_is_reported(self):
+        body = (
+            f"{SOURCE}"
+            '<a href="https://bajor.github.io/unpolar-website/">site</a>'
+            '<a href="https://bajor.github.io/unpolar-performance/">perf</a>'
+        )
+        self.assertEqual(self.problems({"a.html": page(body)}), [])
+
+    def test_given_reports_readme_when_checked_for_legacy_references_then_none_are_found(self):
+        readme = Path(__file__).resolve().parent.parent / "reports" / "README.md"
+        self.assertEqual(check_site.legacy_problems(name="reports/README.md", text=readme.read_text(encoding="utf-8")), [])
 
 
 class ReportsListTest(unittest.TestCase):

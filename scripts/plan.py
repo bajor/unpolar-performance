@@ -7,7 +7,7 @@ fields are trusted HTML fragments; links use three short prefixes, expanded here
 
 import html
 
-ARCH = "https://entire.com/et/unpolar/unpolar-architecture/files/"
+ARCH = "https://github.com/bajor/unpolar-architecture/blob/main/"
 ENGINES = "https://github.com/bajor/open-source-inference-engines/blob/main/analyses/"
 LLAMA_CPP = "https://github.com/ggml-org/llama.cpp/blob/b12110/"
 PREFIXES = {"arch:": ARCH, "eng:": ENGINES, "lcpp:": LLAMA_CPP}

@@ -10,13 +10,13 @@ i postęp programu optymalizacji inferencji, zmierzony krok po kroku. Druga
 wyjaśnia każdy limit R1: gdzie jest, kto go narzuca, co zmierzono, ile zostało
 zapasu i co można zoptymalizować. Trzecia zbiera raporty wydajności, które
 repozytoria produktu i inferencji zapisują tu (w trybie advisory/weekly, bramka PERF-12). Od 2026-12-06
-R1 to sama inferencja (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>): zbieranie, redakcja, import i synchronizacja
+R1 to sama inferencja (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>): zbieranie, redakcja, import i synchronizacja
 czekają na wydania po wykładzie. Zbieranie danych, także „−” na postach,
 redakcja dla zapisu, eksport i fine-tuning należą wyłącznie do Premium,
-najwcześniej R2 lub później (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) <span class="tag">decyzja</span>.
+najwcześniej R2 lub później (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) <span class="tag">decyzja</span>.
 Lokalne filtrowanie pozostaje bezpłatne; limity zbierania zniknęły z tej strony.
 Liczby pochodzą z
-<a href="https://entire.com/et/unpolar/unpolar-architecture">architektury unpolar</a>,
+<a href="https://github.com/bajor/unpolar-architecture">architektury unpolar</a>,
 która wygrywa, gdy coś się różni.</p>
 </div>
 
@@ -67,22 +67,22 @@ ma, więc lista jest pusta.</p>
 <h2 id="architektura">Powiązanie z architekturą</h2>
 <ul>
 <li>Lista repozytoriów, sekcja 5.1, opisuje tę stronę i jej raporty:
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/05-monorepo.md">docs/05-monorepo.md</a>.</li>
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/05-monorepo.md">docs/05-monorepo.md</a>.</li>
 <li>Bramka PERF-12 zbiera raporty wydajności w trybie advisory/weekly (bez blokowania każdego lokalnego pusha):
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">docs/20-enforcement.md</a>.</li>
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">docs/20-enforcement.md</a>.</li>
 <li>Karta P01a buduje tu format raportów, wiersze metryk i check; karty P03c
 i 066g (oraz 066h, odłożona z programem Premium do R2 lub później) dają repozytoriom skill <code>perf-report</code>,
 który podaje ten adres jako miejsce raportów:
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md">P01a</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/P03c-product-performance-report-skill.md">P03c</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/066g-inference-performance-report-skill.md">066g</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/066h-training-performance-report-skill.md">066h</a>.</li>
-<li>Cel do wykładu i zakres R1: <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>; program optymalizacji, którego kroki
-pokazują strony Plan i Postęp: <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">sekcja 34</a> i
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/optimization-delivery/README.md">backlog optymalizacji</a>.</li>
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md">P01a</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P03c-product-performance-report-skill.md">P03c</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/066g-inference-performance-report-skill.md">066g</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/066h-training-performance-report-skill.md">066h</a>.</li>
+<li>Cel do wykładu i zakres R1: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>; program optymalizacji, którego kroki
+pokazują strony Plan i Postęp: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34</a> i
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/README.md">backlog optymalizacji</a>.</li>
 <li><code>AGENTS.md</code> architektury każe po zmianie limitu, pomiaru albo
 eksperymentu odświeżyć tę stronę skillem <code>refresh-limits</code>:
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/AGENTS.md">AGENTS.md</a>.</li>
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/AGENTS.md">AGENTS.md</a>.</li>
 </ul>
 
 <h2 id="utrzymanie">Jak strona jest utrzymywana</h2>

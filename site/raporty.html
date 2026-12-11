@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-11 · architektura @ <code>4ecad36</code></span>
+  <span>stan na 2026-12-11 · architektura @ <code>dcb3032</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -32,11 +32,11 @@
 <div class="box">
 <p><span class="label">W skrócie</span></p>
 <p>W trybie advisory/weekly (po zakończeniu prac nad danym krokiem lub tygodniowo, bez blokowania lokalnego <code>pre-push</code> i PR-ów) repozytoria <code>unpolar</code> i <code>unpolar-inference</code>
-zapisują tu raport (<code>unpolar-training</code> dołączy z programem Premium w R2 lub później, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>; <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>; natomiast <code>unpolar-sites</code> uruchamia <code>verify-performance-sync</code> w <code>036d</code> bez własnego łańcucha PERF-12, bo wpływ rozmiaru i runtime wtyczek mierzy <code>unpolar</code> i odnotowuje przesunięcia pinu <code>github.com/bajor/unpolar-site-releases</code>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0068-sites-repository-in-r1-and-github-releases.md">ADR-0068</a>) z tego, co seria commitów zrobiła
+zapisują tu raport (<code>unpolar-training</code> dołączy z programem Premium w R2 lub później, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>; <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>; natomiast <code>unpolar-sites</code> uruchamia <code>verify-performance-sync</code> w <code>036d</code> bez własnego łańcucha PERF-12, bo wpływ rozmiaru i runtime wtyczek mierzy <code>unpolar</code> i odnotowuje przesunięcia pinu GitHub Releases <code>github.com/bajor/unpolar-sites</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0068-sites-repository-in-r1-and-github-releases.md">ADR-0068</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>) z tego, co seria commitów zrobiła
 z wydajnością: każdą wartość z rekordów wydajności, jej zmianę wobec bazy
 oraz regresje i poprawy z commitem, przyczyną i komendą, która je odtwarza.
 Robi to skill <code>perf-report</code> każdego repozytorium w ramach bramki PERF-12
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">sekcja 20</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">sekcja 20</a>).
 Raporty zastąpiły repozytorium <code>unpolar-dss</code>, usunięte 2026-12-05.</p>
 </div>
 
@@ -47,7 +47,7 @@ w <a href="https://github.com/bajor/unpolar-performance/tree/main/reports">githu
 <li>Wiersze metryk: <code>reports/metrics/&lt;repozytorium&gt;.csv</code>, jeden wiersz na
 każdą wartość, zapisywany przez helper, nigdy ręcznie.</li>
 <li>Format i check (<code>scripts/check_reports.py</code>) dostarcza karta
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md">P01a</a>;
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md">P01a</a>;
 skille repozytoriów dają karty P03c, 066g i 066h.</li>
 </ul>
 
@@ -73,8 +73,8 @@ bramek, ani kosztu agentów, ani zrzutów ekranu, ani danych użytkownika.</p>
 </main>
 <footer class="site">
   Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
-  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
-  (publiczne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
+  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
   Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
   <span class="tag">decyzja</span> wybór projektowy albo właściciela,
   <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.

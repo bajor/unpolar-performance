@@ -8,12 +8,21 @@ in the architecture repository.
 Usage: python3 scripts/check_site.py SITE_DIR
 """
 
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-SOURCE_PREFIX = "https://entire.com/et/unpolar/unpolar-architecture"
+SOURCE_PREFIX = "https://github.com/bajor/unpolar-architecture/blob/main/"
+LEGACY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("entire.com/et/unpolar", re.compile(r"entire\.com/et/unpolar", re.IGNORECASE)),
+    ("et/unpolar/", re.compile(r"et/unpolar/", re.IGNORECASE)),
+    ("unpolar-inference-releases", re.compile(r"unpolar-inference-releases", re.IGNORECASE)),
+    ("unpolar-site-releases", re.compile(r"unpolar-site-releases", re.IGNORECASE)),
+    ("buildkite", re.compile(r"\bbuildkite\b", re.IGNORECASE)),
+    ("stale website URL bajor.github.io/unpolar", re.compile(r"bajor\.github\.io/unpolar(?:/|[\"'<>)\s]|$)", re.IGNORECASE)),
+)
 FETCHING = {("link", "href"), ("img", "src"), ("script", "src"), ("source", "srcset"), ("iframe", "src")}
 
 
@@ -39,12 +48,23 @@ class Page(HTMLParser):
             self.captions += 1
 
 
+def legacy_problems(name: str, text: str) -> list[str]:
+    return [
+        f"{name}: legacy reference {label} is forbidden"
+        for label, pattern in LEGACY_PATTERNS
+        if pattern.search(text)
+    ]
+
+
 def check(site: Path) -> list[str]:
     pages = {p.name: p for p in site.glob("*.html")}
     parsed = {}
+    texts = {}
     for name, path in pages.items():
+        text = path.read_text(encoding="utf-8")
+        texts[name] = text
         parser = Page()
-        parser.feed(path.read_text())
+        parser.feed(text)
         parsed[name] = parser
     problems = []
     for name, page in parsed.items():
@@ -58,6 +78,7 @@ def check(site: Path) -> list[str]:
                      if urlsplit(url).scheme or url.startswith("//")]
         if not any(link.startswith(SOURCE_PREFIX) for link in page.links):
             problems.append(f"{name}: links no source in the architecture repository")
+        problems += legacy_problems(name=name, text=texts[name])
         for link in page.links:
             parts = urlsplit(link)
             if parts.scheme:
