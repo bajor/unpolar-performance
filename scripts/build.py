@@ -36,6 +36,7 @@ REPORT_REPOS = ("unpolar", "unpolar-inference")
 NOTES_PAGE, A4_PAGE, A4_PDF = "plan-notatki.html", "plan-a4.html", "plan-a4.pdf"
 PDF_DIGEST = A4_PDF + ".sha256"  # in src/: the SHA-256 of the plan-a4.html the PDF was printed from
 REPO_FILES = "https://github.com/bajor/unpolar-performance/blob/main/"
+REPORT_CHART_LINK_RE = re.compile(r"!\[([^\]]*)\]\((charts/[^)\s]+\.svg)\)")
 TITLE_MARKER = re.compile(r"\A<!-- title: (.+?) -->\n")
 # SVG geometry: every chart is 700 units wide, as the ipad-review-export figures.
 WIDTH, LEFT, RIGHT = 700, 20, 680
@@ -196,8 +197,28 @@ def figure(chart_id: str, spec: dict) -> str:
     return f'<figure class="chart" id="{chart_id}">{svg}<figcaption>{spec["caption"]}</figcaption></figure>'
 
 
+def _report_charts(lines: list[str]) -> list[tuple[str, str]]:
+    """Extract deduplicated (label, relative_path) chart links outside fenced code blocks."""
+    charts: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    in_fence = False
+    for line in lines:
+        if line.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        for match in REPORT_CHART_LINK_RE.finditer(line):
+            alt, rel = match.group(1).strip(), match.group(2).strip()
+            if rel in seen:
+                continue
+            seen.add(rel)
+            charts.append((alt or Path(rel).stem, rel))
+    return charts
+
+
 def reports_list(reports: Path) -> str:
-    """One list per repository, newest report first, each linking its Markdown file on GitHub."""
+    """One list per repository, newest report first, linking each report and its charts on GitHub."""
     out = []
     for repo in REPORT_REPOS:
         files = sorted((reports / repo).glob("*.md"), reverse=True)
@@ -207,9 +228,18 @@ def reports_list(reports: Path) -> str:
             continue
         items = []
         for report in files:
-            lines = report.read_text().splitlines()
+            lines = report.read_text(encoding="utf-8").splitlines()
             title = lines[0].lstrip("#").strip() if lines and lines[0].startswith("# ") else report.stem
-            items.append(f'<li><a href="{REPO_FILES}reports/{repo}/{report.name}">{esc(title)}</a></li>')
+            link = f'<a href="{REPO_FILES}reports/{repo}/{report.name}">{esc(title)}</a>'
+            charts = _report_charts(lines)
+            if charts:
+                chart_links = ", ".join(
+                    f'<a href="{REPO_FILES}reports/{repo}/{rel}">{esc(chart_label)}</a>'
+                    for chart_label, rel in charts
+                )
+                items.append(f"<li>{link} — wykresy: {chart_links}</li>")
+            else:
+                items.append(f"<li>{link}</li>")
         out.append("<ul>" + "".join(items) + "</ul>")
     return "\n".join(out)
 
@@ -220,7 +250,9 @@ def progress_html(data: dict, cards: dict[str, str]) -> str:
     return progress.table(data=data, cards=cards) + figures
 
 
-def page(name: str, text: str, pages: list[dict], charts: dict, meta: dict, extra: dict[str, str]) -> str:
+def page(
+    name: str, text: str, pages: list[dict], charts: dict, meta: dict, extra: dict[str, str], reports: Path = REPORTS
+) -> str:
     match = TITLE_MARKER.match(text)
     if not match:
         raise SystemExit(f"{name}: first line must be <!-- title: ... -->")
@@ -229,7 +261,7 @@ def page(name: str, text: str, pages: list[dict], charts: dict, meta: dict, extr
     if missing:
         raise SystemExit(f"{name}: unknown chart {sorted(missing)}")
     body = CHART_MARKER.sub(lambda m: figure(m.group(1), charts[m.group(1)]), body)
-    body = body.replace(REPORTS_MARKER, reports_list(REPORTS))
+    body = body.replace(REPORTS_MARKER, reports_list(reports))
     for marker, content in extra.items():
         body = body.replace(marker, content)
     here = ' class="here"'
@@ -240,10 +272,25 @@ def page(name: str, text: str, pages: list[dict], charts: dict, meta: dict, extr
             .replace("{{as_of}}", esc(meta["as_of"])).replace("{{source_commit}}", esc(meta["source_commit"])))
 
 
-def build(out: Path) -> None:
+def validate_meta(meta: dict) -> None:
+    """Validate optional per-repository source_commits map in data/meta.json."""
+    if "source_commits" not in meta:
+        return
+    sc = meta["source_commits"]
+    if not isinstance(sc, dict):
+        raise SystemExit("data/meta.json: source_commits must be a JSON object")
+    for repo_name, sha in sc.items():
+        if not isinstance(repo_name, str) or not repo_name.strip():
+            raise SystemExit("data/meta.json: source_commits keys must be non-empty strings")
+        if sha is not None and (not isinstance(sha, str) or not sha.strip()):
+            raise SystemExit(f"data/meta.json: source_commits[{repo_name!r}] must be a non-empty SHA string or null")
+
+
+def build(out: Path, reports: Path = REPORTS) -> None:
     pages = json.loads((DATA / "pages.json").read_text())
     charts = json.loads((DATA / "charts.json").read_text())
     meta = json.loads((DATA / "meta.json").read_text())
+    validate_meta(meta)
     owner_plan = json.loads((DATA / "plan.json").read_text())
     extra = {PLAN_MARKER: plan_pages.page_body(owner_plan),
              PROGRESS_MARKER: progress_html(json.loads((DATA / "progress.json").read_text()), owner_plan["cards"])}
@@ -252,7 +299,9 @@ def build(out: Path) -> None:
     for entry in pages:
         text = (SRC / entry["file"]).read_text()
         used |= set(CHART_MARKER.findall(text))
-        (out / entry["file"]).write_text(page(entry["file"], text, pages, charts, meta, extra))
+        (out / entry["file"]).write_text(
+            page(entry["file"], text, pages, charts, meta, extra, reports=reports)
+        )
     unused = charts.keys() - used
     if unused:
         raise SystemExit(f"charts defined but used on no page: {sorted(unused)}")
