@@ -712,7 +712,7 @@
      "title": "Co widzi użytkownik",
      "a4": "O14: posty ocenione na czas, energia, budżet latencji.",
      "learn": "Apple Power Profiler i eksperyment 33.6 (tempo napływu postów przy przewijaniu).",
-     "do": "Karta O14 (w et/unpolar/unpolar po przypięciu silnika O12 przez 078c): tempo napływu (items/min) i percentyle czasu widoczności na X i Instagramie, odsetek postów ocenionych w Twoich 5&#8239;s przed zniknięciem, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout (5&#8239;s) i okno lookahead (3), 35 minut energii, Mac do 9 pytań i floor-mobile do 3 (porównanie Mac Metal vs CPU w O15).",
+     "do": "Karta O14 (w github.com/bajor/unpolar po przypięciu silnika O12 przez 078c): tempo napływu (items/min) i percentyle czasu widoczności na X i Instagramie, odsetek postów ocenionych w Twoich 5&#8239;s przed zniknięciem, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout (5&#8239;s) i okno lookahead (3), 35 minut energii, Mac do 9 pytań i floor-mobile do 3 (porównanie Mac Metal vs CPU w O15).",
      "measure": "Przewidź, ile postów ucieka nieocenionych przy B0, a ile po optymalizacjach.",
      "check": "Wiesz z pomiaru przewijania, ile postów przepuszcza budżet 5&#8239;s z domyślnym timeoutem i oknem, i czy chcesz zmienić wartości domyślne.",
      "cards": [
@@ -821,7 +821,7 @@
      "learn": "Pytania o przyczynowość, kalibrację i skalowanie z próby.",
      "do": "Pełny wykład z metodą i ograniczeniami, demo nagrane na urządzeniu (bez demo na żywo), napisy i źródła pod slajdami; wersja VoD jako zapas.",
      "measure": "Bez nowych pomiarów.",
-     "check": "Wykład działa bez sieci i bez konta Entire.",
+     "check": "Wykład działa bez sieci i bez logowania.",
      "cards": [],
      "links": [
       [

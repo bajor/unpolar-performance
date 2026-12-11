@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-11 · architektura @ <code>4ecad36</code></span>
+  <span>stan na 2026-12-11 · architektura @ <code>dcb3032</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -37,9 +37,9 @@ obie strony, decyzja należy do Ciebie. <strong>otwarte</strong>: czeka na pomia
 albo badanie. <strong>pomysł</strong>: nie ma go w architekturze, to propozycja
 tej strony i nikt jej nie mierzył.</p>
 <p>Od 2026-12-06 otwarte dźwignie inferencji sprawdza program optymalizacji
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">sekcja 34</a>, karty O01–O15), a każdy zmierzony krok trafia na stronę
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34</a>, karty O01–O15), a każdy zmierzony krok trafia na stronę
 <a href="postep.html">Postęp</a>. Dźwignie redakcji zniknęły stąd razem ze
-zbieraniem (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).</p>
+zbieraniem (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).</p>
 </div>
 
 <p>Od R2 optymalizacja musi zachować też dokładną powtarzalność na jednym
@@ -47,7 +47,7 @@ urządzeniu: <a href="determinizm.html">deterministyczny pipeline i track DTI</a
 już w kartach O05–O12 każdy krok rejestruje wynik bitowej powtarzalności <code>DEC-03</code>,
 obok tolerancji <code>MODEL-05</code> względem referencji (dla O07: PyTorch/CPU FP32 z O07 / unpolar-training)
 <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.1</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.1</a>).</p>
 
 <h2 id="pamiec">Pamięć (limit 130&#8239;MB na iOS)</h2>
 <div class="scroll"><table>
@@ -75,7 +75,7 @@ obok tolerancji <code>MODEL-05</code> względem referencji (dla O07: PyTorch/CPU
 <div class="scroll"><table>
 <tr><th>Dźwignia</th><th>Zysk</th><th>Koszt albo ryzyko</th><th>Stan</th></tr>
 <tr><td>Filtry tylko po angielsku i polsku, limity w znakach + test tokenów <code>pico-t</code></td><td>dozwolony filtr zawsze mieści się w <code>n_ctx</code> 1&#8239;024 (nawet przy gęstych diakrytykach)</td><td>brak filtrów w innych pismach i z emoji</td><td>przyjęte (ADR-0053, ADR-0064)</td></tr>
-<tr><td>Jeden filtr na domenę, do pięciu odpowiedzi, do 3 pytań na iOS/iPadOS i do 9 na macOS</td><td>do 3 niezależnych pytań na iOS (~1&#8239;545&#8239;ms na iPadzie) i do 9 na macOS (~620–720&#8239;ms na Macu M4 Metal) bez dodatkowej pamięci, z early exit</td><td>każde kolejne pytanie dokłada ~193&#8239;ms na iPadzie / ~47&#8239;ms na Macu Metal</td><td>przyjęte 2026-12-10 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>)</td></tr>
+<tr><td>Jeden filtr na domenę, do pięciu odpowiedzi, do 3 pytań na iOS/iPadOS i do 9 na macOS</td><td>do 3 niezależnych pytań na iOS (~1&#8239;545&#8239;ms na iPadzie) i do 9 na macOS (~620–720&#8239;ms na Macu M4 Metal) bez dodatkowej pamięci, z early exit</td><td>każde kolejne pytanie dokłada ~193&#8239;ms na iPadzie / ~47&#8239;ms na Macu Metal</td><td>przyjęte 2026-12-10 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>)</td></tr>
 <tr><td>Filtry bez synchronizacji, każde urządzenie ma własne</td><td>filtr próbujesz wobec modelu, który go uruchamia</td><td>filtr dla domeny piszesz na każdym urządzeniu osobno</td><td>przyjęte 2026-12-06 (<a href="model.html#mac-iphone">ADR-0056</a>)</td></tr>
 <tr><td>Powtórka 33.7 przy pięciu odpowiedziach z polskimi diakrytykami</td><td>okno 1&#8239;200 znaków daje 901/1&#8239;024 (123 zapasu; 1&#8239;400 = 993)</td><td>adversarialne diakrytyki wymagają testu tokenów przy zapisie</td><td><strong>zrobione 2026-12-09</strong> (M-2026-12-09); zatwierdzenie w 026c</td></tr>
 <tr><td>Limit odpowiedzi 40 zamiast 60 znaków</td><td>do około 85 tokenów <code>pico-t</code> promptu więcej na post po polsku, czyli około 60 tokenów pico okna (wyliczone)</td><td>krótsze etykiety odpowiedzi</td><td>do wyboru (026c, ADR-0053 pkt 4)</td></tr>
@@ -94,15 +94,15 @@ obok tolerancji <code>MODEL-05</code> względem referencji (dla O07: PyTorch/CPU
 </table></div>
 
 <p>Źródła liczb są na stronach poszczególnych limitów; główne:
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">sekcja 29</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">sekcja 30</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/33-r1-experiments.md">sekcja 33</a>.</p>
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">sekcja 29</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/33-r1-experiments.md">sekcja 33</a>.</p>
 
 </main>
 <footer class="site">
   Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
-  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
-  (publiczne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
+  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
   Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
   <span class="tag">decyzja</span> wybór projektowy albo właściciela,
   <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.

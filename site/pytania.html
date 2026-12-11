@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-11 · architektura @ <code>4ecad36</code></span>
+  <span>stan na 2026-12-11 · architektura @ <code>dcb3032</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -34,7 +34,7 @@
 <p>Na pytania odpowiadam niżej, prosto i z odnośnikiem do strony, która
 rozwija temat. Notatki, które były poleceniami, trafiły do
 architektury
-(<a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>,
+(<a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>,
 commity z 2026-12-05 i 2026-12-06) albo na tę stronę. Review z 2026-12-06
 przyniosło cztery decyzje (5&#8239;s na post, filtry bez synchronizacji, redakcja
 w tle w R2, tylko angielski i polski) i sześć pytań o pamięć i słownik.</p>
@@ -47,7 +47,7 @@ granica czasu oceny jednego posta (p95), od której wydanie uznajemy za za wolne
 Do 2026-12-05 nie miała wartości, bo pomiar mówi, ile coś trwa, a nie, ile wolno.
 2026-12-06 ustaliłeś ją na 5&#8239;000&#8239;ms w długiej sesji; karta 079 już jej nie
 wylicza, tylko sprawdza na trzech urządzeniach <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>).
 <a href="czas.html#cel-079">Więcej: Czas na element, punkt 3.</a></li>
 
 <li id="q-mmap"><strong>Str. 3, „zmapowane tylko do odczytu”: co to znaczy w tym
@@ -91,7 +91,7 @@ po której redakcja się poddaje i zapisuje oznaczenie bez tekstu, żeby nigdy n
 zapisać czyjegoś telefonu (dziś tylko 20&#8239;ms w harnessie, a najgorsze wywołanie
 trwało 22,75&#8239;ms). <code>redactor</code> to 1&#8239;MB zarezerwowany na redakcję w budżecie
 130&#8239;MB; z name taggerem prawdopodobnie za mało.
-Od 2026-12-06 redakcja czeka ze zbieraniem na Premium, R2 lub później (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), więc strona Redakcja zniknęła.
+Od 2026-12-06 redakcja czeka ze zbieraniem na Premium, R2 lub później (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), więc strona Redakcja zniknęła.
 Tego samego dnia wybrałeś dla R2 redakcję w tle: stuknięcie minusa od razu zapisuje
 oznaczenie bez tekstu, wstawia post do kolejki i wraca; kolejka w handlerze redaguje
 go trzema detektorami (finders) i dopisuje do oznaczenia wyłącznie zredagowany tekst.
@@ -101,8 +101,8 @@ oznaczenie zostaje bez tekstu, jak dotąd (fail closed); niezredagowany tekst is
 tylko w pamięci, póki czeka w kolejce. Granicę kolejki, timeout i pozycję <code>redactor</code> ustali powtórka
 33.18 z trzema detektorami, gdy R2 zaplanuje zbieranie
 <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0046-redact-handles-and-names.md">ADR-0046</a>, poprawka z 2026-12-06;
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/31-privacy-consent-and-legal-notices.md">31.2</a>, krok 3).</li>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0046-redact-handles-and-names.md">ADR-0046</a>, poprawka z 2026-12-06;
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/31-privacy-consent-and-legal-notices.md">31.2</a>, krok 3).</li>
 </ol>
 
 <h2 id="pytania-2026-12-05">Pytania z 2026-12-05</h2>
@@ -111,19 +111,19 @@ tylko w pamięci, póki czeka w kolejce. Granicę kolejki, timeout i pozycję <c
 czy lepiej zostać przy jednym filtrze na stronę?</strong> Decyzja z 2026-12-05: na Macu filtr
 domeny może mieć do trzech pytań, na iPhonie i iPadzie jedno
 <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0045-one-filter-per-domain.md">ADR-0045</a>, decyzje 8–10).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0045-one-filter-per-domain.md">ADR-0045</a>, decyzje 8–10).
 Od 2026-12-06 filtry w ogóle się nie synchronizują
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>), a od <strong>2026-12-10 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>)</strong> po pomiarach M-2026-12-09 (iPad 33.4: 2&#8239;924&#8239;ms dla 10 filtrów; Mac Metal: 659&#8239;ms dla 10 filtrów) limit podniesiono do <strong>3 pytań na iOS/iPadOS</strong> i <strong>9 pytań na macOS</strong> — wszystkie w lokalnym <code>FilterRevision</code> urządzenia.
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>), a od <strong>2026-12-10 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>)</strong> po pomiarach M-2026-12-09 (iPad 33.4: 2&#8239;924&#8239;ms dla 10 filtrów; Mac Metal: 659&#8239;ms dla 10 filtrów) limit podniesiono do <strong>3 pytań na iOS/iPadOS</strong> i <strong>9 pytań na macOS</strong> — wszystkie w lokalnym <code>FilterRevision</code> urządzenia.
 <ul>
 <li><strong>Pamięć się nie zmienia.</strong> Każde pytanie dostaje kopię stanu posta w tej
 samej drugiej sekwencji, więc kolejne pytania nie podnoszą szczytu: na iPhonie 1, 5,
 10 i 15 pytań dało 118,69, 118,82, 118,98 i 119,00&#8239;MB <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>).</li>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27</a>).</li>
 <li><strong>Kontekst się nie zmienia.</strong> Każde pytanie to osobny prompt ze wspólnym
 stanem.</li>
 <li><strong>Rośnie czas, więc więcej pytań to wolniejsze filtrowanie.</strong> Na MacBooku Air
 M4 każde pytanie kosztuje 167–179&#8239;ms <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>),
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>),
 więc post 256 tokenów z jednym pytaniem to około 0,6&#8239;s, a z trzema około
 0,95&#8239;s (wyliczone). Na iPhonie dodatkowe pytanie to około 260&#8239;ms przy
 1,34&#8239;s na post z jednym, dlatego tam zostaje jedno.</li>
@@ -135,7 +135,7 @@ każdym urządzeniu osobno (<a href="model.html#mac-iphone">Model, punkt 7</a>).
 <li><strong>Ikona „i” mówi to w aplikacji.</strong> Na iPhonie i iPadzie: że jedno pytanie
 trzyma krótko czas oczekiwania każdego posta. Na Macu: że można mieć do trzech
 i że każde kolejne dokłada około 170&#8239;ms na post
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/074-filter-editor-and-try-it.md">karta 074</a>,
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/074-filter-editor-and-try-it.md">karta 074</a>,
 ADR-0056).</li>
 </ul></li>
 <li id="q-licznik"><strong>Licznik znaków z ikoną (i).</strong> Dopisane do architektury
@@ -144,18 +144,18 @@ zostało, a ikona „i” w kółku wyjaśnia, na Macu po najechaniu, a na iPhon
 po stuknięciu, że model czyta post i filtr razem, najwyżej 1&#8239;024 tokeny, więc
 dłuższy filtr zostawia mniej posta, a litery spoza angielskiego i polskiego
 kosztują więcej
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/074-filter-editor-and-try-it.md">karta 074</a>,
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/074-filter-editor-and-try-it.md">karta 074</a>,
 scenariusz B12, sekcja 2.0, FILTER-01).</li>
 </ol>
 
 <h2 id="review-2026-12-06">Review z 2026-12-06: decyzje</h2>
 <div class="scroll"><table>
 <tr><th>Notatka</th><th>Co zmieniło się w architekturze</th><th>Gdzie tu</th></tr>
-<tr><td>Cel 5&#8239;s na post, timeout 5&#8239;s, tylko N najnowszych postów (najwyżej 10), cache LRU sprawdzany najpierw, ustawienia z limitami; wyjaśnienie latencji ma się znaleźć w tym repozytorium</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, sekcja 29.9.1, karty 040, 072a, 075 i 079</td><td><a href="czas.html#cel-079">Czas, punkt 3</a> i <a href="czas.html#czekanie">punkt 4</a></td></tr>
-<tr><td>Rozmowa z 2026-12-09: „niech okno faworyzuje 3 posty poza ekranem… jeśli jest wolny inference engine, niech kolejne robi do 10 poza ekranem”; cache'ować wszystkie posty po inferencji, przyciemnione i nie</td><td>poprawka <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a> z 2026-12-09, sekcja 29.9.1, PERF-06, karty 040 i 075</td><td><a href="czas.html#czekanie">Czas, punkt 4</a></td></tr>
-<tr><td>Rozmowa z 2026-12-09, po pokazaniu kosztu: „najpierw licz posty na ekranie i od razu potem trzy kolejne poza ekranem”</td><td>druga poprawka <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a> z 2026-12-09, sekcja 29.9.1, ślad w 30.2, PERF-06, karty 040, 040-bdd i 075</td><td><a href="czas.html#czekanie">Czas, punkt 4</a></td></tr>
-<tr><td>„nie synchronizujmy filtrów przez iCloud. Dodaj jako ADR”</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>; Mac trzyma od jednego do trzech pytań w swoim filtrze</td><td><a href="model.html#mac-iphone">Model, punkt 7</a></td></tr>
-<tr><td>„W R2 – redagowane w tle – queue, zapis już zredagowanego”</td><td>poprawka <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0046-redact-handles-and-names.md">ADR-0046</a>, sekcja 31.2 krok 3, karta 026c</td><td><a href="#q-redakcja">wyżej, str. 6</a></td></tr>
+<tr><td>Cel 5&#8239;s na post, timeout 5&#8239;s, tylko N najnowszych postów (najwyżej 10), cache LRU sprawdzany najpierw, ustawienia z limitami; wyjaśnienie latencji ma się znaleźć w tym repozytorium</td><td><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, sekcja 29.9.1, karty 040, 072a, 075 i 079</td><td><a href="czas.html#cel-079">Czas, punkt 3</a> i <a href="czas.html#czekanie">punkt 4</a></td></tr>
+<tr><td>Rozmowa z 2026-12-09: „niech okno faworyzuje 3 posty poza ekranem… jeśli jest wolny inference engine, niech kolejne robi do 10 poza ekranem”; cache'ować wszystkie posty po inferencji, przyciemnione i nie</td><td>poprawka <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a> z 2026-12-09, sekcja 29.9.1, PERF-06, karty 040 i 075</td><td><a href="czas.html#czekanie">Czas, punkt 4</a></td></tr>
+<tr><td>Rozmowa z 2026-12-09, po pokazaniu kosztu: „najpierw licz posty na ekranie i od razu potem trzy kolejne poza ekranem”</td><td>druga poprawka <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a> z 2026-12-09, sekcja 29.9.1, ślad w 30.2, PERF-06, karty 040, 040-bdd i 075</td><td><a href="czas.html#czekanie">Czas, punkt 4</a></td></tr>
+<tr><td>„nie synchronizujmy filtrów przez iCloud. Dodaj jako ADR”</td><td><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>; Mac trzyma od jednego do trzech pytań w swoim filtrze</td><td><a href="model.html#mac-iphone">Model, punkt 7</a></td></tr>
+<tr><td>„W R2 – redagowane w tle – queue, zapis już zredagowanego”</td><td>poprawka <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0046-redact-handles-and-names.md">ADR-0046</a>, sekcja 31.2 krok 3, karta 026c</td><td><a href="#q-redakcja">wyżej, str. 6</a></td></tr>
 <tr><td>Powiedzieć wprost, że R1 obsługuje tylko angielski i polski</td><td>sekcja 2.0</td><td><a href="model.html#jezyki">Model, punkt 4</a>, <a href="kontekst.html#decyzja">Kontekst, punkt 4</a></td></tr>
 <tr><td>Wyjaśnić słownik w tym repozytorium</td><td>bez zmian; fakty z 8.10, 29.2, 29.3 i ADR-0053</td><td><a href="model.html#slownik">Model, punkty 2–7</a></td></tr>
 </table></div>
@@ -210,7 +210,7 @@ naraz: 130&#8239;MB szczytu i 600&#8239;MB pliku. 40&#8239;000 tokenów mieści 
 inaczej, więc prawdopodobieństwa przesuwają się o maksymalnie 0,320 po polsku
 i 0,384 po angielsku <span class="tag">zmierzone</span>. To znaczy „inaczej”, nie
 udowodnione „gorzej”: jakości wobec etykiet R1 nie mierzy, bo trening i pomiar
-czekają na Premium, R2 lub później (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>).
+czekają na Premium, R2 lub później (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>).
 <a href="model.html#kalibracja">Więcej: Model, punkt 6.</a></li>
 </ol>
 
@@ -218,9 +218,9 @@ czekają na Premium, R2 lub później (<a href="https://entire.com/et/unpolar/un
 <div class="scroll"><table>
 <tr><th>Str.</th><th>Notatka</th><th>Co zrobiłem</th></tr>
 <tr><td>2, 11</td><td>„to dodaj je” / „dodaj”: brak wiersza <code>unpolar-dss</code> w liście repozytoriów</td><td>Wiersz dodany w sekcji 5.1; po usunięciu repo tego samego dnia zastąpił go wiersz <code>unpolar-performance</code> z raportami</td></tr>
-<tr><td>3, 11</td><td>„nie odrzucamy destylacji; może destylacja z większych modeli w OSS”</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>; sekcje 18 i 33.3 (<a href="model.html#destylacja">Model, punkt 9</a>)</td></tr>
+<tr><td>3, 11</td><td>„nie odrzucamy destylacji; może destylacja z większych modeli w OSS”</td><td><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>; sekcje 18 i 33.3 (<a href="model.html#destylacja">Model, punkt 9</a>)</td></tr>
 <tr><td>4, 5</td><td>„dodaj to już teraz do repo dss, wszystkie ograniczenia”; „wszystkie takie rzeczy dawaj na GitHuba”</td><td>Ta strona: wyjaśnienia limitów oraz <a href="raporty.html">raporty wydajności</a>, które po usunięciu <code>unpolar-dss</code> 2026-12-05 lądują tutaj (bramka PERF-12, karty P01a, P03c, 066g i 066h)</td></tr>
-<tr><td>5</td><td>„zmień na angielski i polski”</td><td><a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>; sekcja 2.0 zmieniona</td></tr>
+<tr><td>5</td><td>„zmień na angielski i polski”</td><td><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>; sekcja 2.0 zmieniona</td></tr>
 <tr><td>5</td><td>„narzuć limity długości pytań i odpowiedzi; pozwól tylko pytania po angielsku i polsku”; „limit na ilość znaków w filtrze”</td><td>ADR-0053: zestaw znaków, limity w znakach, okno pod polski; sekcje 7, 20 (FILTER-01), 30.5, 33.7, karta 026c (<a href="kontekst.html#decyzja">Kontekst, punkt 4</a>)</td></tr>
 <tr><td>10</td><td>„robimy sync w R1”</td><td>Protokół agenta nie wyklucza już <code>device-sync</code></td></tr>
 </table></div>
@@ -232,8 +232,8 @@ modeli i tak zapisałem w ADR-0054; jeśli chodziło o coś więcej, dopisz.</p>
 </main>
 <footer class="site">
   Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
-  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
-  (publiczne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
+  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
   Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
   <span class="tag">decyzja</span> wybór projektowy albo właściciela,
   <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.

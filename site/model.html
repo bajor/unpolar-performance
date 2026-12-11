@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-11 · architektura @ <code>4ecad36</code></span>
+  <span>stan na 2026-12-11 · architektura @ <code>dcb3032</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -47,7 +47,7 @@ Reguła licencyjna (REQ-COMMERCIAL-USE) zostawia z nich jedynie pico: modele
 basal-2.0 pochodzą od Bielika, którego warunki zabraniają przetwarzania danych
 osobowych, a <code>basal-omni-1.0-mini</code> ma 6&#8239;172&#8239;MB, siedem razy więcej niż
 limit pliku na Macu (900&#8239;MB) <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.4</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.4</a>).
 pico to Qwen3.5-0.8B-Base dostrojony przez basal: 24 warstwy, z czego 18 to
 Gated DeltaNet (warstwy rekurencyjne ze stałym stanem) i 6 to attention, Q8_0,
 licencja Apache-2.0.</p>
@@ -65,15 +65,15 @@ odczyt wiersza dla każdego tokenu tekstu, a dalsze warstwy liczą już na tych
 wierszach. W pico ta sama tabela (<code>token_embd.weight</code>, tzw. tied embedding)
 służy też na wyjściu, gdzie runtime odczytuje kody odpowiedzi
 <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/08-ml-architecture.md">8.10</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">8.10</a>).</p>
 <p><strong>Ile to kosztuje w pamięci.</strong> Wiersze wag leżą w pliku modelu, który
 jest zmapowany i prawie nie liczy się do limitu
 (<a href="pamiec.html#mapowanie">Pamięć, punkt 5</a>). llama.cpp trzyma jednak
 osobno w pamięci procesu dane samego słownika: około 0,28&#8239;KB na zachowany token,
 czyli 72&#8239;MB dla 248&#8239;320 tokenów pico, 30,1&#8239;MB dla 100&#8239;000 i 14,7&#8239;MB
 dla 40&#8239;000 tokenów <code>pico-t</code> <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.2</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.2</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
 <figure class="chart" id="vocab-memory"><svg viewBox="0 0 700 116" role="img" aria-label="Pamięć słownika: pełne pico 72 MB, 100 tysięcy tokenów 30,1 MB, pico-t 14,7 MB, wobec limitu 130 MB."><defs><pattern id="c-vocab-memory-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-vocab-memory-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">pico, 248 320 tokenów</text><rect class="seg0" fill="url(#c-vocab-memory-hatch)" x="270" y="10" width="169.7" height="16"/><text class="muted" x="445.7" y="22.0" text-anchor="start">około 72 MB</text><text x="20.0" y="50.0" text-anchor="start">pico-t100k, 100 000 tokenów</text><rect class="seg0" fill="url(#c-vocab-memory-hatch)" x="270" y="38" width="71.0" height="16"/><text class="muted" x="346.9" y="50.0" text-anchor="start">30,1 MB</text><text x="20.0" y="78.0" text-anchor="start">pico-t, 40 000 tokenów</text><rect class="seg0" fill="url(#c-vocab-memory-hatch)" x="270" y="66" width="34.6" height="16"/><text class="muted" x="310.6" y="78.0" text-anchor="start">14,7 MB</text><line class="limit" x1="576.4" y1="2" x2="576.4" y2="92"/><text class="muted" x="576.4" y="108.0" text-anchor="end">limit iOS 130 MB</text></svg><figcaption>Rysunek 1. Słownik kosztuje około 0,28&#8239;KB pamięci procesu na token. Pełny słownik pico zająłby ponad połowę limitu iOS. Źródło: M-2026-11-24.</figcaption></figure>
 <p><strong>„Przycięty słownik” i „przycięty tokenizer” to jedna zmiana widziana
 z dwóch stron.</strong> Przycięty słownik to krótsza lista, więc mniej pamięci
@@ -83,7 +83,7 @@ tokeny bajtowe.</p>
 
 <h2 id="wybor">3. Które tokeny zostają w <code>pico-t</code> i jak je wybrano</h2>
 <p>Reguła przycięcia <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/08-ml-architecture.md">8.10</a>):</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">8.10</a>):</p>
 <ol class="points">
 <li><strong>Zawsze zostają</strong> tokeny, bez których model nie działa: wszystkie 256
 tokenów bajtowych, 33 tokeny sterujące i zdefiniowane przez użytkownika (szablon
@@ -103,15 +103,15 @@ Pozostałe wiersze embeddingu i scalenia znikają.</li>
 plik 575&#8239;619&#8239;136 bajtów. Q8_0 zapisuje wiersz jako ciąg bloków,
 więc wiersze tabeli embeddingu wycina się w całości, bez ponownej kwantyzacji i bez
 treningu: tabela maleje z 270,2 do 43,5&#8239;MB <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
 <p><strong>Skutek dla tekstu.</strong> Dłuższe polskie kawałki odpadają częściej niż
 angielskie, bo przy budowie słownika były rzadsze i dostały wyższą rangę scalenia
 <span class="tag">założenie</span>. Ten sam tekst potrzebuje w <code>pico-t</code>
 więcej tokenów: polski 1,387–1,430 raza, angielski 1,021–1,027 raza
 <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-26-33-7-prompt-fit/index.md">M-2026-11-26, 33.7</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-26-33-7-prompt-fit/index.md">M-2026-11-26, 33.7</a>).
 Wcześniejszy pomiar na innych tekstach dał 1,39–1,45 dla polskiego i 1,027 dla
-angielskiego (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>);
+angielskiego (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>);
 33.7 odtworzył go niezależnie. Cyrylica i pismo chińskie rozpadają się na tokeny
 bajtowe (<a href="kontekst.html#pisma">Kontekst, punkt 3</a>).</p>
 <figure class="chart" id="token-inflation"><svg viewBox="0 0 700 172" role="img" aria-label="Tokeny pico-t na token pico: angielski 1,027, polski do 1,430, emoji do 1,258, ukraiński do 4,812, chiński do 5,211."><defs><pattern id="c-token-inflation-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-token-inflation-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">angielski</text><rect class="seg0" fill="url(#c-token-inflation-hatch)" x="220" y="10" width="65.0" height="16"/><text class="muted" x="291.0" y="22.0" text-anchor="start">1,021–1,027×</text><text x="20.0" y="50.0" text-anchor="start">polski</text><rect class="seg0" fill="url(#c-token-inflation-hatch)" x="220" y="38" width="90.6" height="16"/><text class="muted" x="316.6" y="50.0" text-anchor="start">1,387–1,430×</text><text x="20.0" y="78.0" text-anchor="start">post z emoji</text><rect class="seg0" fill="url(#c-token-inflation-hatch)" x="220" y="66" width="79.7" height="16"/><text class="muted" x="305.7" y="78.0" text-anchor="start">1,234–1,258×</text><text x="20.0" y="106.0" text-anchor="start">ukraiński</text><rect class="seg0" fill="url(#c-token-inflation-hatch)" x="220" y="94" width="304.8" height="16"/><text class="muted" x="530.8" y="106.0" text-anchor="start">4,709–4,812×</text><text x="20.0" y="134.0" text-anchor="start">chiński</text><rect class="seg0" fill="url(#c-token-inflation-hatch)" x="220" y="122" width="330.0" height="16"/><text class="muted" x="556.0" y="134.0" text-anchor="start">5,109–5,211×</text><line class="mark" x1="283.3" y1="2" x2="283.3" y2="148"/><text class="muted" x="283.3" y="164.0" text-anchor="start">pełny słownik = 1</text></svg><figcaption>Rysunek 2. Ile razy więcej tokenów potrzebuje ten sam tekst po przycięciu słownika. Pasek do górnej granicy zmierzonego zakresu. Źródło: M-2026-11-26 (33.7).</figcaption></figure>
@@ -122,8 +122,8 @@ i polski. Filtry, ich limity, przycięcie słownika i pomiary są zrobione pod t
 języki i pod żaden inny. Posty w innych językach nie są blokowane, ale nie są
 obsługiwane: żaden limit ani pomiar R1 nie jest dla nich dobrany
 <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/02-product-business-architecture.md">sekcja 2.0</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">sekcja 2.0</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>).</p>
 <p>Słownik pokazuje, dlaczego: <code>pico-t</code> zachował tylko tokeny pisma
 łacińskiego, więc tekst ukraiński potrzebuje 4,7–4,8 raza więcej tokenów, a chiński
 5,1–5,2 raza <span class="tag">zmierzone</span> (M-2026-11-26, 33.7). Filtr da się
@@ -142,8 +142,8 @@ i szczyt 118,3&#8239;MB na iPadzie (118,9&#8239;MB na iPhonie), czyli mieści si
 ale plik 643&#8239;051&#8239;712 bajtów (643,1&#8239;MB) i szczyt 138,3&#8239;MB na Macu (build
 bez Metalu, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64; iPada nie mierzono),
 oba ponad limitami <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.3</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.3</a>).
 Sekcja 29.3 wnioskuje z tego, że punkt cięcia leży gdzieś między 40 a 60 tys.
 tokenów; niczego między 40 a 100 tys. nie zmierzono.</p>
 
@@ -154,7 +154,7 @@ R1 nie mierzy.</strong></p>
 kawałki, <code>pico-t</code> zwraca bit w bit te same skalibrowane prawdopodobieństwa
 co pico: największa różnica 0,000e+00 na 10 promptach i każdym kodzie odpowiedzi
 <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).
 To sprawdzian tych samych kawałków (exact pieces); MODEL-05 zostawia go jako test
 poprawności przycięcia.</p>
 <p><strong>Podział tekstu nie jest taki sam.</strong> Prawdziwy tekst dzieli się
@@ -167,16 +167,16 @@ przesunęły się o maksymalnie 0,320 po polsku i 0,384 po angielsku
 porównać odpowiedzi z etykietami, czyli z tym, co powinno wyjść. Tego R1 nie
 robi: trening i pomiar wobec oryginału czekają na program Premium,
 najwcześniej R2 lub później, po wykładzie
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).
-W programie Premium (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) każdy rekord pokaże wartości oryginałów na zestawie retencji, czyli ile
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).
+W programie Premium (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) każdy rekord pokaże wartości oryginałów na zestawie retencji, czyli ile
 przycięcie tam kosztuje; w R1 ta liczba niczego nie blokuje
 <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/08-ml-architecture.md">8.10</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">8.10</a>).</p>
 <p><strong>Co z tym robi architektura.</strong> <code>pico-t</code> ma własny plik
 kalibracji, dopasowany do własnego GGUF, a nie do pico. MODEL-05 raportuje
 rozbieżność na korpusie fixture'ów, każdy model z własnym podziałem tekstu; jaka
 rozbieżność jest do przyjęcia, decydujesz Ty <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md">MODEL-05</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">MODEL-05</a>).
 Większy słownik zmniejszyłby różnicę (100&#8239;000 tokenów: polski 1,16 raza), ale
 się nie mieści (<a href="#rozmiar">punkt 5</a>).</p>
 
@@ -190,7 +190,7 @@ urządzenie trzyma własne: filtr piszesz i próbujesz na urządzeniu, które go
 uruchamia, wobec jego modelu. Na Macu filtr domeny ma od jednego do trzech
 pytań, na iPhonie i iPadzie jedno. Użytkownik z Makiem i iPhone'em pisze filtr
 dla domeny na każdym z nich <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>).</p>
 
 <h2 id="plik">8. Plik modelu na iOS: najwyżej 600&#8239;MB</h2>
 <p><strong>Skąd ten limit.</strong> To nie jest limit pamięci: zmapowane wagi prawie
@@ -198,7 +198,7 @@ nie liczą się do footprintu (<a href="pamiec.html#mapowanie">Pamięć, punkt 5
 Limit pliku ogranicza rozmiar pobierania i miejsca na dysku, presję na page
 cache i rozmiar modeli osobistych w Premium. 600&#8239;MB to rozmiar, który mieści
 <code>pico-t</code> przy Q8_0 <span class="tag">decyzja</span> z 2026-11-20
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.3</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.3</a>).
 Na Macu limit to 900&#8239;MB i mieści stock pico (811,8&#8239;MB). Razem z limitem
 pamięci wyznacza rozmiar słownika (<a href="#rozmiar">punkt 5</a>).</p>
 <figure class="chart" id="model-file"><svg viewBox="0 0 700 262" role="img" aria-label="Plik modelu: pico-t 575,6 MB wobec limitu iOS 600 MB, wersja 100 tysięcy tokenów 643 MB; stock pico 811,8 MB wobec limitu Maca 900 MB."><defs><pattern id="c-model-file-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-model-file-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text class="title" x="20.0" y="20.0" text-anchor="start">iOS: plik pico-t (MB), zapas 24,4</text><rect class="track" x="20" y="50" width="660" height="22"/><rect class="used" fill="url(#c-model-file-hatch)" x="20" y="50" width="474.9" height="22"/><line class="mark" x1="550.5" y1="44" x2="550.5" y2="78"/><line class="limit" x1="515.0" y1="44" x2="515.0" y2="78"/><text class="muted" x="515.0" y="40.0" text-anchor="end">limit 600</text><text class="muted" x="550.5" y="40.0" text-anchor="start">100 tys. tokenów: 643</text><text class="muted" x="494.9" y="94.0" text-anchor="end">pico-t 575,6</text><text class="title" x="20.0" y="140.0" text-anchor="start">Mac: plik stock pico (MB), zapas około 88</text><rect class="track" x="20" y="170" width="660" height="22"/><rect class="used" fill="url(#c-model-file-hatch)" x="20" y="170" width="535.8" height="22"/><line class="limit" x1="614.0" y1="164" x2="614.0" y2="198"/><text class="muted" x="614.0" y="160.0" text-anchor="start">limit 900</text><text class="muted" x="555.8" y="214.0" text-anchor="end">pico 811,8</text><text class="muted" x="20.0" y="252.0" text-anchor="start">kreskowanie: zmierzone · gruba linia: limit lub budżet · przerywana: inne punkty odniesienia</text></svg><figcaption>Rysunek 3. Limity plików modeli; każdy pasek ma własną skalę. Źródło: M-2026-11-24, sekcja 29.3.</figcaption></figure>
@@ -208,21 +208,21 @@ odrzuca model przed aktywacją) zatrzymują build albo import.</p>
 <p><strong>Ile zostało.</strong> Plik <code>pico-t</code> ma 575,6&#8239;MB. Różnica do
 600&#8239;MB wynosi około 24,4&#8239;MB <span class="tag">wyliczone</span>. Limit ustala
 projekt dla profilu iOS. System liczy footprint handlera osobno
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.3</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.3</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
 <h3 id="wiekszy-model">Skoro wagi nie liczą się do pamięci, czy iPhone uniesie większy model?</h3>
 <p><strong>Nie.</strong> Mapowanie zwalnia z płacenia pamięcią za same wagi, ale trzy
 rzeczy i tak rosną razem z modelem:</p>
 <ol class="points">
 <li><strong>Plik.</strong> Limit 600&#8239;MB to osobny limit i program optymalizacji
 wprost wyklucza nim większy słownik albo model <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.1</a>).</li>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.1</a>).</li>
 <li><strong>Brudna pamięć procesu.</strong> Z 115,8&#8239;MB silnika w ledgerze iOS tylko
 1,0&#8239;MB to zmapowane wagi. Reszta to pamięć, którą proces sam zapisuje i która
 liczy się do limitu: stan rekurencyjny 40,4, słownik 14,7, KV cache 12,6, narzut
 alokatora 10,0, bufor obliczeń 9,9&#8239;MB oraz bufor BLAS 26,9&#8239;MB w czasie
 dekodowania <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.4</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.4</a>).
 Stan wynika z architektury modelu (29.3), słownik rośnie o 0,28&#8239;KB na token, KV
 cache z liczbą warstw attention, a bufor BLAS z rozmiarem macierzy wag, którą
 zamienia na F32 (34.5 trop 1); model z większą liczbą albo szerszymi warstwami
@@ -231,12 +231,12 @@ podniesie te pozycje <span class="tag">założenie</span>. Na iPhonie zostaje dz
 z pomiaru: stock pico to te same 24 warstwy, tylko z pełnym słownikiem, i w żadnej
 zmierzonej konfiguracji nie zmieścił się w 130&#8239;MB, najlepiej 178,0&#8239;MB na
 iPadzie <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).
 Szczegóły pozycji: <a href="pamiec.html#stan-kv">Pamięć, punkt 7</a>.</li>
 <li><strong>Czas.</strong> Każdy token posta przechodzi przez wszystkie warstwy. Na
 iPhonie prefill stanu 256 tokenów przez 24 warstwy <code>pico-t</code> to około
 1&#8239;070–1&#8239;115&#8239;ms, około 230–240 tokenów na sekundę (wyliczone z M-2026-11-27,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md">34.3</a>).
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.3</a>).
 Więcej albo szersze warstwy to więcej obliczeń na token
 <span class="tag">założenie</span>, a budżet to 5&#8239;s na post
 (<a href="czas.html#cel-079">Czas na element</a>).</li>
@@ -250,8 +250,8 @@ uczeń o architekturze pico z mniejszą liczbą warstw, więc mniejszym plikiem
 i mniejszym stanem w pamięci.</p>
 <p><strong>Twoja decyzja z 2026-12-05.</strong> Destylacja zostaje: jako zapasowa droga
 dla iOS i jako badanie treningowe w programie Premium, R2 lub później
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>) <span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>).
 Badanie obejmuje większe otwarte modele w dwóch rolach: jako nauczyciela i jako
 autora syntetycznego korpusu po polsku i angielsku. Druga rola usuwa dzisiejszą
 blokadę: nie ma legalnego polskiego korpusu, a modele basal nie piszą tekstu.</p>
@@ -264,7 +264,7 @@ podstawie wyniku badania.</p>
 
 <h2 id="optymalizacje">10. Co można zrobić z modelem</h2>
 <ol class="points">
-<li><strong>Przyjęte:</strong> deterministyczne, bezkorpusowe przycięcie słownika do 40&#8239;000 tokenów domknięte względem scaleń BPE z równym budżetem na polskie znaki diakrytyczne ograniczone wyłącznie do alfabetu EN/PL (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>, z jawnym limitem przeciw obcym tokenom typu <code>ó</code>) i angielskie subwordy (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/08-ml-architecture.md">sekcja 8.10</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>; limit pliku <code>&le; 600&#8239;MB</code>, ponowny pomiar 33.7 w karcie <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/071-ios-default-derivation.md">071</a>, zmierzone globalne <code>pico-t</code> 575,6&#8239;MB jako fallback), osobna kalibracja oraz jednokrotne zapakowanie w podpisany, read-only <code>UnpolarBundledModel.framework</code> z binarnym stubem Mach-O <code>BundledModelMarker</code> (<code>Embed &amp; Sign</code> tylko w <code>.app</code>, <code>Do Not Embed</code> + <code>@rpath</code> w <code>.appex</code> przeciw <code>ITMS-90206</code>; karta <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">071a</a>; powyżej progu 200&#8239;MB iOS wyświetla monit o pobranie przez sieć komórkową — <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/18-risks-and-unknowns.md">sekcja 18</a>). Pochodne R1 <code>pico-t</code> publikowane jest jako asset GitHub Release w <code>github.com/bajor/unpolar-inference-releases</code>, a stockowe <code>pico</code> pobierane jest tylko do odczytu z Hugging Face — bez żadnego uploadu na Hugging Face w R1 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>). Osobny słownik do liczenia okna zapisu (0,29–0,31&#8239;MB mapowany) został wycofany dla R1 i R2+ (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> decyzja 7) na rzecz niezależnego od modelu okna <code>storage_char_limit: 1200</code> / <code>item_text_byte_cap: 2400</code> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>).</li>
+<li><strong>Przyjęte:</strong> deterministyczne, bezkorpusowe przycięcie słownika do 40&#8239;000 tokenów domknięte względem scaleń BPE z równym budżetem na polskie znaki diakrytyczne ograniczone wyłącznie do alfabetu EN/PL (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>, z jawnym limitem przeciw obcym tokenom typu <code>ó</code>) i angielskie subwordy (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">sekcja 8.10</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>; limit pliku <code>&le; 600&#8239;MB</code>, ponowny pomiar 33.7 w karcie <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071-ios-default-derivation.md">071</a>, zmierzone globalne <code>pico-t</code> 575,6&#8239;MB jako fallback), osobna kalibracja oraz jednokrotne zapakowanie w podpisany, read-only <code>UnpolarBundledModel.framework</code> z binarnym stubem Mach-O <code>BundledModelMarker</code> (<code>Embed &amp; Sign</code> tylko w <code>.app</code>, <code>Do Not Embed</code> + <code>@rpath</code> w <code>.appex</code> przeciw <code>ITMS-90206</code>; karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">071a</a>; powyżej progu 200&#8239;MB iOS wyświetla monit o pobranie przez sieć komórkową — <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/18-risks-and-unknowns.md">sekcja 18</a>). Pochodne R1 <code>pico-t</code> publikowane jest jako asset GitHub Release w <code>github.com/bajor/unpolar-inference</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>), a stockowe <code>pico</code> pobierane jest tylko do odczytu z Hugging Face — bez żadnego uploadu na Hugging Face w R1 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>). Osobny słownik do liczenia okna zapisu (0,29–0,31&#8239;MB mapowany) został wycofany dla R1 i R2+ (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> decyzja 7) na rzecz niezależnego od modelu okna <code>storage_char_limit: 1200</code> / <code>item_text_byte_cap: 2400</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>).</li>
 <li><strong>Odrzucone:</strong> 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock pico na iOS (każdy przebieg na iPhonie zabity).</li>
 <li><strong>Otwarte:</strong> Julia-1 na Core ML, alternatywa dla iPhone'a i iPada, która nie jest modelem basal (33.16 czeka na Twoją decyzję); destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
 opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings
@@ -276,8 +276,8 @@ opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings
 </main>
 <footer class="site">
   Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
-  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
-  (publiczne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
+  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
   Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
   <span class="tag">decyzja</span> wybór projektowy albo właściciela,
   <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.

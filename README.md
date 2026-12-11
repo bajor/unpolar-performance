@@ -13,7 +13,7 @@ each push, under [reports/](reports/README.md), listed at
 <https://bajor.github.io/unpolar-performance/raporty.html>.
 
 Published at <https://bajor.github.io/unpolar-performance/>. The facts come
-from the unpolar architecture (`et/unpolar/unpolar-architecture` on Entire);
+from the unpolar architecture (`github.com/bajor/unpolar-architecture` on GitHub);
 this page explains them and never overrides them.
 
 ## Working on it

@@ -6,7 +6,8 @@ description: "Bring the unpolar-performance page up to date with the unpolar arc
 # Refresh the limits page
 
 Goal: every number on the page equals its source in
-`et/unpolar/unpolar-architecture` at one named commit, and every page still
+`github.com/bajor/unpolar-architecture` at one named commit (linked via
+`https://github.com/bajor/unpolar-architecture/blob/main/...`), and every page still
 explains where the limit sits, why, what was measured and what could be
 optimized ([AGENTS.md](../../../AGENTS.md) rules 2 to 4).
 

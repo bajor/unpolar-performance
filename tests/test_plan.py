@@ -27,7 +27,7 @@ class PlanLinksTest(unittest.TestCase):
         self.assertEqual(plan.expand("lcpp:include/llama.h"),
                          "https://github.com/ggml-org/llama.cpp/blob/b12110/include/llama.h")
         self.assertEqual(plan.expand("arch:docs/34-inference-optimization.md"),
-                         "https://entire.com/et/unpolar/unpolar-architecture/files/docs/34-inference-optimization.md")
+                         "https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md")
         self.assertEqual(plan.expand("postep.html"), "postep.html")
 
     def test_given_a_week_citing_a_card_without_a_file_when_rendered_then_the_build_stops_naming_it(self):

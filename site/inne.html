@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-11 · architektura @ <code>4ecad36</code></span>
+  <span>stan na 2026-12-11 · architektura @ <code>dcb3032</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -36,21 +36,21 @@ to twarde ograniczenia sprzętu i App Store, część to granice, które projekt
 sam ustawił dla przewidywalności, a wiele ma jeszcze wartość <code>null</code>.
 Każdy budżet z <code>null</code> blokuje wydanie, dopóki ktoś nie wpisze liczby
 z rekordem pomiaru (BUDGET-03)
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/budgets.example.yaml">budgets.example.yaml</a>).</p>
 </div>
 
 <h2 id="silnik">1. Szczyt silnika w kontrakcie</h2>
 <p><strong>Gdzie.</strong> Kontrakt importu modelu w repozytorium inferencji ma pole
 <code>engine_peak_mb</code> dla każdego profilu. Dziś to <code>null</code>; ledger silnika
-sumuje się do 119,2&#8239;MB na iOS (ADR-0064; w handlerze iPada 33.4 zmierzono 113,13&#8239;MB, wstępne <code>incremental_load_reservation_bytes</code> = 110,23&#8239;MB dla Load Guardu i osobno mierzone <code>engine_load_increment_bytes</code> w 078) i 323,6&#8239;MB na Macu (wstępne <code>incremental_load_reservation_bytes</code> = 323,62&#8239;MB przed pomiarem bazowym handlera w karcie 078; <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">decision-profiles</a> rozbija pozycje na <code>pico-vocabulary</code> 72&#8239;MB i <code>llama-compute-and-runtime-ubatch128</code> 67&#8239;MB, a CLI <code>probe-mac-metal</code> u128 w M-2026-12-09 zmierzyło 235,8&#8239;MB — wczesna sonda <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/069p-macos-appex-metal-probe.md">069p</a> sprawdza wired pages <code>MTLResidencySet</code> i sygnał GPU <code>PERF-08</code> w sandboxowanym macOS <code>.appex</code> przed kartami 069/078)
+sumuje się do 119,2&#8239;MB na iOS (ADR-0064; w handlerze iPada 33.4 zmierzono 113,13&#8239;MB, wstępne <code>incremental_load_reservation_bytes</code> = 110,23&#8239;MB dla Load Guardu i osobno mierzone <code>engine_load_increment_bytes</code> w 078) i 323,6&#8239;MB na Macu (wstępne <code>incremental_load_reservation_bytes</code> = 323,62&#8239;MB przed pomiarem bazowym handlera w karcie 078; <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/decision-profiles.example.yaml">decision-profiles</a> rozbija pozycje na <code>pico-vocabulary</code> 72&#8239;MB i <code>llama-compute-and-runtime-ubatch128</code> 67&#8239;MB, a CLI <code>probe-mac-metal</code> u128 w M-2026-12-09 zmierzyło 235,8&#8239;MB — wczesna sonda <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/069p-macos-appex-metal-probe.md">069p</a> sprawdza wired pages <code>MTLResidencySet</code> i sygnał GPU <code>PERF-08</code> w sandboxowanym macOS <code>.appex</code> przed kartami 069/078)
 <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/decision-profiles.example.yaml">decision-profiles</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/decision-profiles.example.yaml">decision-profiles</a>).</p>
 <p><strong>Skąd.</strong> To zadeklarowana granica, nie pomiar: zmienia ją tylko chroniona
 zmiana z cytowanym rekordem, a podniesienie jej to nowa wersja MAJOR kontraktu
 <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0052-engine-releases-flow-into-the-app.md">ADR-0052</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0052-engine-releases-flow-into-the-app.md">ADR-0052</a>).
 Reguła: stałe pozycje silnika plus największa chwilowa mieszczą się w szczycie.</p>
-<p><strong>Po przekroczeniu.</strong> Od karty 078a Buildkite <code>device-lab</code> mierzy na branchach <code>main</code>, nightly, release i <code>perf/*</code> (z pominięciem zmian <code>docs-only</code> i bez blokowania lokalnego <code>pre-push</code> — <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>) dwa wymagane urządzenia floor (jedno mobilne <code>floor-mobile</code> + <code>floor-mac</code>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a>), a PERF-11 odrzuca zmianę ponad granicą; wydanie
+<p><strong>Po przekroczeniu.</strong> Od karty 078a self-hosted runner GitHub Actions <code>device-lab</code> mierzy na branchach <code>main</code>, nightly, release i <code>perf/*</code> (z pominięciem zmian <code>docs-only</code> i bez blokowania lokalnego <code>pre-push</code> — <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>) dwa wymagane urządzenia floor (jedno mobilne <code>floor-mobile</code> + <code>floor-mac</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a>), a PERF-11 odrzuca zmianę ponad granicą; wydanie
 z <code>null</code> nie przejdzie.</p>
 
 <h2 id="sekwencje">2. Sekwencje w jednym dekodowaniu</h2>
@@ -65,22 +65,22 @@ sygnałem SIGABRT, a domyślne rezerwuje bufor na logity całego mikro-batcha
 <li><strong><code>n_rs_seq</code> 0.</strong> Wartość 1 podwaja stan rekurencyjny z 38,53 do
 77,07&#8239;MiB i podnosi szczyt Maca z 310,63 do 351,91&#8239;MB, a i tak nie daje
 cofania <span class="tag">zmierzone</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>).</li>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>).</li>
 </ul>
 <p>PERF-08 odrzuca build, który łamie którąkolwiek z tych reguł.</p>
 
 <h2 id="tekst">3. Bajty i znaki tekstu posta</h2>
-<p>Od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> okno stanu jest niezależne od modelu (<code>storage_char_limit</code> / <code>item_text_byte_cap</code>); na podstawie powtórki 33.7 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) dokument <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a> blokuje w <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a> wartości <code>storage_char_limit: 1200</code> i <code>item_text_byte_cap: 2400</code> (nie mają już <code>null</code>; potwierdzone w karcie 026c) <span class="tag">decyzja</span>. Sprawdza je BUDGET-04 razem z czysto-Swiftowym licznikiem tokenów BPE w <code>PromptFitPort</code> (bez ładowania modelu GGUF ani Metalu przy zapisie filtra).</p>
+<p>Od <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> okno stanu jest niezależne od modelu (<code>storage_char_limit</code> / <code>item_text_byte_cap</code>); na podstawie powtórki 33.7 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>) dokument <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a> blokuje w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/budgets.example.yaml">budgets.example.yaml</a> wartości <code>storage_char_limit: 1200</code> i <code>item_text_byte_cap: 2400</code> (nie mają już <code>null</code>; potwierdzone w karcie 026c) <span class="tag">decyzja</span>. Sprawdza je BUDGET-04 razem z czysto-Swiftowym licznikiem tokenów BPE w <code>PromptFitPort</code> (bez ładowania modelu GGUF ani Metalu przy zapisie filtra).</p>
 
 <h2 id="ladowanie">4. Czas ładowania modelu</h2>
-<p><code>model_load_ms</code> ma wartość <code>null</code> (osobno od per-post timeoutu działa <code>load_warmup_timeout_ms: 15&#8239;000&#8239;ms</code>, ADR-0064). Zmierzono <span class="tag">zmierzone</span>: na Macu M4 pierwsze uruchomienie Metalu po kompilacji kompiluje shadery w 4,67&#8239;s, kolejne świeże procesy ładują pico w 155–168&#8239;ms (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>; z zimnym page cache 4,9&#8239;s w M-2026-11-11); na iPadzie Air M3 w handlerze Safari (33.4) zimne ładowanie <code>pico-t</code> zajęło <strong>766,6&#8239;ms</strong>, a ciepłe w aplikacji 45–48&#8239;ms. Handler i aplikacja mapują wagi tylko do odczytu z jednego podpisanego <code>UnpolarBundledModel.framework</code> z binarnym stubem Mach-O <code>BundledModelMarker</code> (<code>Embed &amp; Sign</code> tylko w <code>.app</code>, <code>Do Not Embed</code> + <code>@rpath</code> w <code>.appex</code> jako ochrona przed odrzuceniem <code>ITMS-90206</code>; <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">karta 071a</a>, <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.2–30.3</a>). W dystrybucji R1 (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>) stockowe <code>pico</code> pobierane jest tylko do odczytu z Hugging Face, natomiast <code>pico-t</code> oraz dwa statyczne XCFrameworki <code>DecisionKit</code> (<code>LlamaRuntime.xcframework</code> dla iOS/simulator/macOS oraz macOS-only referencyjny <code>LlamaReference.xcframework</code>, o osobnych modułach Clanga) publikowane są na publicznym GitHub Releases (<code>github.com/bajor/unpolar-inference-releases</code>; zero uploadu na Hugging Face w R1), a funkcja „Try it” w aplikacji wyładowuje model przy zejściu w tło lub zamknięciu (ADR-0064).</p>
+<p><code>model_load_ms</code> ma wartość <code>null</code> (osobno od per-post timeoutu działa <code>load_warmup_timeout_ms: 15&#8239;000&#8239;ms</code>, ADR-0064). Zmierzono <span class="tag">zmierzone</span>: na Macu M4 pierwsze uruchomienie Metalu po kompilacji kompiluje shadery w 4,67&#8239;s, kolejne świeże procesy ładują pico w 155–168&#8239;ms (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>; z zimnym page cache 4,9&#8239;s w M-2026-11-11); na iPadzie Air M3 w handlerze Safari (33.4) zimne ładowanie <code>pico-t</code> zajęło <strong>766,6&#8239;ms</strong>, a ciepłe w aplikacji 45–48&#8239;ms. Handler i aplikacja mapują wagi tylko do odczytu z jednego podpisanego <code>UnpolarBundledModel.framework</code> z binarnym stubem Mach-O <code>BundledModelMarker</code> (<code>Embed &amp; Sign</code> tylko w <code>.app</code>, <code>Do Not Embed</code> + <code>@rpath</code> w <code>.appex</code> jako ochrona przed odrzuceniem <code>ITMS-90206</code>; <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">karta 071a</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.2–30.3</a>). W dystrybucji R1 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>) stockowe <code>pico</code> pobierane jest tylko do odczytu z Hugging Face, natomiast <code>pico-t</code> oraz dwa statyczne XCFrameworki <code>DecisionKit</code> (<code>LlamaRuntime.xcframework</code> dla iOS/simulator/macOS oraz macOS-only referencyjny <code>LlamaReference.xcframework</code>, o osobnych modułach Clanga) publikowane są na publicznym GitHub Releases (<code>github.com/bajor/unpolar-inference</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>; zero uploadu na Hugging Face w R1), a funkcja „Try it” w aplikacji wyładowuje model przy zejściu w tło lub zamknięciu (ADR-0064).</p>
 
 <h2 id="kolejka">5. Kolejka i batchowanie</h2>
 <p>To granice ustawione dla przewidywalności, nie zmierzone budżety; PERF-06
 sprawdza je testami na fixture'ach <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.2</a>).
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.2</a>).
 Okno, timeout i rozmiar cache'u są od 2026-12-06 Twoimi ustawieniami na każdym
-urządzeniu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>).</p>
+urządzeniu (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>).</p>
 <div class="scroll"><table>
 <tr><th>Granica</th><th class="num">Wartość</th><th>Po co</th></tr>
 <tr><td>Postów w jednej wiadomości do handlera</td><td class="num">8</td><td>mniej przełączeń między procesami</td></tr>
@@ -91,32 +91,33 @@ urządzeniu (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/d
 <tr><td>Handler</td><td class="num">1</td><td>jedno ładowanie albo jeden post naraz, nigdy dwa ładowania</td></tr>
 </table></div>
 <p>Wysyła tylko aktywna karta na pierwszym planie. Otwarte: czy Safari dostarcza
-nową wiadomość, gdy poprzednia jeszcze trwa <span class="tag">założenie</span> (jeśli karta <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/023-safari-lifecycle-qualification.md">023</a> wykaże szeregowanie <code>sendNativeMessage</code>, skrypt <code>background</code> odpowiada popupowi <code>Paused(warmingUp)</code> lokalnie bez czekania na native, a handler zwalnia paczkę <code>ItemBatch</code> wcześniej po jednym dekodowaniu jako <code>deferred</code>).</p>
+nową wiadomość, gdy poprzednia jeszcze trwa <span class="tag">założenie</span> (jeśli karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/023-safari-lifecycle-qualification.md">023</a> wykaże szeregowanie <code>sendNativeMessage</code>, skrypt <code>background</code> odpowiada popupowi <code>Paused(warmingUp)</code> lokalnie bez czekania na native, a handler zwalnia paczkę <code>ItemBatch</code> wcześniej po jednym dekodowaniu jako <code>deferred</code>).</p>
 
 <h2 id="null">6. Budżety bez wartości i wartości wstępne</h2>
-<p>Parametry testowe i ochronne (<code>warmup_iterations: 2</code>, <code>measured_iterations: 10</code>, <code>scroll_session</code>: <code>300&#8239;s</code> co <code>1&#8239;500&#8239;ms</code>, <code>classification_cap_per_minute: 60</code>, <code>native_batch.max_bytes: 32&#8239;768</code>) zostały uzupełnione jako <span class="tag">decyzja</span> w <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>. Wciąż pozostają z wartością <code>null</code> (i blokują wydanie do czasu pomiarów R1): <code>engine_peak_mb</code>, zimne ładowania handlera na minutę, sekundy CPU na 100 postów, przerwy w klatkach na minutę, zmiana energii w sesji, <code>model_load_ms</code> oraz dopuszczalne progi regresji. Protokół każe mierzyć każdą wartość w trzech kolejnych świeżych procesach na każdym urządzeniu floor (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.8</a>).</p>
+<p>Parametry testowe i ochronne (<code>warmup_iterations: 2</code>, <code>measured_iterations: 10</code>, <code>scroll_session</code>: <code>300&#8239;s</code> co <code>1&#8239;500&#8239;ms</code>, <code>classification_cap_per_minute: 60</code>, <code>native_batch.max_bytes: 32&#8239;768</code>) zostały uzupełnione jako <span class="tag">decyzja</span> w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/budgets.example.yaml">budgets.example.yaml</a>. Wciąż pozostają z wartością <code>null</code> (i blokują wydanie do czasu pomiarów R1): <code>engine_peak_mb</code>, zimne ładowania handlera na minutę, sekundy CPU na 100 postów, przerwy w klatkach na minutę, zmiana energii w sesji, <code>model_load_ms</code> oraz dopuszczalne progi regresji. Protokół każe mierzyć każdą wartość w trzech kolejnych świeżych procesach na każdym urządzeniu floor (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.8</a>).</p>
 
 <h2 id="skrypty">7. Skrypty stron</h2>
 <p>Skrypt wtyczki strony działa na każdej podstronie swojej witryny, nawet gdy
 strona jest wyłączona, więc PERF-04 ogranicza jego rozmiar w bajtach, osobno dla
 wtyczki i dla silnika dokumentów stron. W R1 wbudowane wtyczki (<code>x</code> i
-<code>instagram</code>) żyją w <code>et/unpolar/unpolar-sites</code> i są
-publikowane przez <code>github.com/bajor/unpolar-site-releases</code>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0068-sites-repository-in-r1-and-github-releases.md">ADR-0068</a>),
+<code>instagram</code>) żyją w <code>github.com/bajor/unpolar-sites</code> i publikują
+natywne GitHub Releases
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0068-sites-repository-in-r1-and-github-releases.md">ADR-0068</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>),
 z bramką PERF-04 zarówno w <code>unpolar-sites</code>, jak i na zbudowanym
 rozszerzeniu w <code>unpolar</code>; silnik dokumentów stron pozostaje odłożony do R2+.
 Liczb jeszcze nie ma. Najgorszy dozwolony dokument strony to 8 reguł jednego
 kontenera i cztery selektory tekstu, czyli 40 zapytań na przebieg po feedzie
 200 postów
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/06-plugin-architecture.md">sekcja 6</a>).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/06-plugin-architecture.md">sekcja 6</a>).</p>
 
 <h2 id="urzadzenia">8. Na jakich urządzeniach to działa</h2>
 <p><strong>Gdzie.</strong> iPhone i iPad tylko z kluczem
 <code>iphone-performance-gaming-tier</code>, Mac tylko Apple silicon, system od 26.0, bez
 żadnego sprawdzania urządzenia w aplikacji <span class="tag">decyzja</span>
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">29.5</a>,
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.5</a>,
 ADR-0026).</p>
-<p><strong>Skąd.</strong> To reguły Apple (TestFlight w becie R1 zgodnie z <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0069-r1-testflight-beta-and-website-invitations.md">ADR-0069</a> oraz App Store po R1): aktualizacja może poluzować klucze urządzeń, ale nigdy nie może dodać nowego, więc wybór w pierwszym wydaniu jest na zawsze. Od <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> (2026-12-10) wymagane są <strong>dwa</strong> fizyczne urządzenia floor: <strong>jedno</strong> mobilne (domyślnie iPad Air M3 albo zastępczo iPhone Air, kierowane jako <code>floor-mobile</code> — nigdy oba naraz) oraz MacBook Air M4 16&#8239;GB (<code>floor-mac</code>). Drugie urządzenie mobilne i słabsze dopuszczone modele (iPhone 15 Pro i 16, iPady M1/M2, iPad mini A17 Pro, Maki M1–M3, także 8&#8239;GB) chroni 30% marginesu limitu pamięci i governor <span class="tag">założenie</span>. Czy klucz gamingowy wpuszcza iPada floor, sprawdzi 33.12 (opcjonalny kanarek po 018, bramka w karcie P17).</p>
+<p><strong>Skąd.</strong> To reguły Apple (TestFlight w becie R1 zgodnie z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0069-r1-testflight-beta-and-website-invitations.md">ADR-0069</a> oraz App Store po R1): aktualizacja może poluzować klucze urządzeń, ale nigdy nie może dodać nowego, więc wybór w pierwszym wydaniu jest na zawsze. Od <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> (2026-12-10) wymagane są <strong>dwa</strong> fizyczne urządzenia floor: <strong>jedno</strong> mobilne (domyślnie iPad Air M3 albo zastępczo iPhone Air, kierowane jako <code>floor-mobile</code> — nigdy oba naraz) oraz MacBook Air M4 16&#8239;GB (<code>floor-mac</code>). Drugie urządzenie mobilne i słabsze dopuszczone modele (iPhone 15 Pro i 16, iPady M1/M2, iPad mini A17 Pro, Maki M1–M3, także 8&#8239;GB) chroni 30% marginesu limitu pamięci i governor <span class="tag">założenie</span>. Czy klucz gamingowy wpuszcza iPada floor, sprawdzi 33.12 (opcjonalny kanarek po 018, bramka w karcie P17).</p>
 
 <h2 id="handler">9. Jak długo handler trzyma model</h2>
 <p>Nie wiadomo i decyduje o tym system, nie my. Handler bez modelu przetrwał
@@ -137,15 +138,15 @@ pomija wiersze z mniej niż 12 polami, kończy na 64 wierszach i nie zeruje <cod
 <li>Odczyt baterii zmienia się co 5 punktów, więc sesja energii musi trwać około
 35 minut; zerwany tunel Wi-Fi kończy przypadek, a host zwraca kod 0.</li>
 </ul>
-<p>Źródła: <a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">sekcja 29</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/measurements/2026-11-27-33-8-energy/index.md">33.8</a>,
-<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/30-inference-placement.md">30.10</a>.</p>
+<p>Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">sekcja 29</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-27-33-8-energy/index.md">33.8</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.10</a>.</p>
 
 <h2 id="rozbieznosci">11. Rozbieżności w architekturze</h2>
 <p>Przy zbieraniu liczb do tej strony wyszły 23 miejsca, w których pliki
 architektury mówiły co innego. 2026-12-05 commit <code>ce20ee2</code> poprawił
 w architekturze 19 z nich; cztery zostały otwarte
-(<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/29-device-performance.md">sekcja 29</a> i rekordy pomiarów).</p>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">sekcja 29</a> i rekordy pomiarów).</p>
 <h3>Poprawione 2026-12-05</h3>
 <div class="scroll"><table>
 <tr><th>Nr</th><th>Temat</th><th>Jak</th></tr>
@@ -166,15 +167,15 @@ w architekturze 19 z nich; cztery zostały otwarte
 <div class="scroll"><table>
 <tr><th>Nr</th><th>Temat</th><th>Jedno miejsce mówi</th><th>Drugie miejsce mówi</th></tr>
 <tr><td>18</td><td>Liczba wpisów słownika pico</td><td>rekord słownika zapisu: 248&#8239;044</td><td>M-2026-11-24: 248&#8239;320 (33 tokeny dodane pominięte, reszta niewyjaśniona)</td></tr>
-<tr><td>21</td><td>Limit temperatury</td><td>budżety: <code>max_thermal_state.scroll_session_300s: fair</code></td><td>sesja 300&#8239;s kończyła się na <code>nominal</code>; pauzę termiczną <code>serious</code>/<code>critical</code> testuje deterministycznie 076 (B2), a <code>floor-ipad</code> mierzy energię 300&#8239;s saturated-duty + <code>powerlog</code> zamiast 2&#8239;100&#8239;s z <code>floor-iphone</code> (<a href="https://entire.com/et/unpolar/unpolar-architecture/files/docs/specs/budgets.example.yaml">budgets.example.yaml</a>)</td></tr>
+<tr><td>21</td><td>Limit temperatury</td><td>budżety: <code>max_thermal_state.scroll_session_300s: fair</code></td><td>sesja 300&#8239;s kończyła się na <code>nominal</code>; pauzę termiczną <code>serious</code>/<code>critical</code> testuje deterministycznie 076 (B2), a <code>floor-ipad</code> mierzy energię 300&#8239;s saturated-duty + <code>powerlog</code> zamiast 2&#8239;100&#8239;s z <code>floor-iphone</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/budgets.example.yaml">budgets.example.yaml</a>)</td></tr>
 <tr><td>23</td><td>Jednostka szczytu przy zabiciu</td><td>sekcja 29: próbkowanie gubi około 30&#8239;MB</td><td>rekord M-2026-11-11 zostawia 187&#8239;938&#8239;KB nieprzeliczone; jeśli to KiB, luka to około 34&#8239;MB</td></tr>
 </table></div>
 
 </main>
 <footer class="site">
   Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
-  ma źródło w repozytorium <a href="https://entire.com/et/unpolar/unpolar-architecture">et/unpolar/unpolar-architecture</a>
-  (publiczne, na Entire); gdy strona i architektura się różnią, rację ma architektura.
+  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
+  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
   Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
   <span class="tag">decyzja</span> wybór projektowy albo właściciela,
   <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.

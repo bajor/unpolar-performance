@@ -2,29 +2,29 @@
 
 The performance reports of the unpolar repositories land here under gate
 `PERF-12` of the unpolar architecture
-(<https://entire.com/et/unpolar/unpolar-architecture/files/docs/20-enforcement.md>).
+(<https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md>).
 The site lists them at <https://bajor.github.io/unpolar-performance/raporty.html>,
 and the main page links that list.
 
 This file is the single home of the report format, metrics CSV schema, metric
 directions, verdict rules, excerpt rules, and chart rules (delivered by
 architecture card
-[P01a](https://entire.com/et/unpolar/unpolar-architecture/files/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md)).
+[P01a](https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md)).
 
 ## Layout and chains
 
 | Path | Written by | Holds |
 |---|---|---|
-| `reports/unpolar/<YYYY-MM-DD>-<to7>.md` | `perf-report` skill of `et/unpolar/unpolar` (card `P03c`) | one report per recorded range of the product |
-| `reports/unpolar-inference/<YYYY-MM-DD>-<to7>.md` | `perf-report` skill of `et/unpolar/unpolar-inference` (card `066g`) | one report per recorded range of the decision engine |
-| `reports/unpolar-training/<YYYY-MM-DD>-<to7>.md` | `perf-report` skill of `et/unpolar/unpolar-training` (R2+, card `066h`, `ADR-0055`) | one report per recorded range of the training framework |
+| `reports/unpolar/<YYYY-MM-DD>-<to7>.md` | `perf-report` skill of `github.com/bajor/unpolar` (card `P03c`) | one report per recorded range of the product |
+| `reports/unpolar-inference/<YYYY-MM-DD>-<to7>.md` | `perf-report` skill of `github.com/bajor/unpolar-inference` (card `066g`) | one report per recorded range of the decision engine |
+| `reports/unpolar-training/<YYYY-MM-DD>-<to7>.md` | `perf-report` skill of `github.com/bajor/unpolar-training` (R2+, card `066h`, `ADR-0055`) | one report per recorded range of the training framework |
 | `reports/<repo>/charts/*.svg` | `scripts/report_charts.py --repo <repo>` | black-and-white SVG charts drawn from `reports/metrics/<repo>.csv` |
 | `reports/metrics/<repo>.csv` | `scripts/report_metrics.py --repo <repo>` | fixed-column CSV with one row per value of every record added in each range |
 
-Note: `et/unpolar/unpolar-sites` (`ADR-0068`, card `036d`) runs
+Note: `github.com/bajor/unpolar-sites` (`ADR-0068`, `ADR-0070`, card `036d`) runs
 `verify-performance-sync` and writes no `PERF-12` report chain here; plugin size
-and runtime impact are measured in `et/unpolar/unpolar`, whose reports note
-`github.com/bajor/unpolar-site-releases` pin moves.
+and runtime impact are measured in `github.com/bajor/unpolar`, whose reports note
+`github.com/bajor/unpolar-sites` GitHub Release pin moves.
 
 Each repository has its own linear chain:
 
