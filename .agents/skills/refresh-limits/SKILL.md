@@ -37,10 +37,17 @@ optimized ([AGENTS.md](../../../AGENTS.md) rules 2 to 4).
    Expected result: `ok` from the tests, the freshness check and the site
    check. Open the changed pages in a browser and look at every changed chart:
    no label cut at the edge, no label over another.
-4. **Record the source.** Set `as_of` (UTC date) and `source_commit` (short
-   SHA) in `data/meta.json`, rebuild, check, commit with a subject that names
-   what changed, and push `main`. CI publishes the site.
-5. **Confirm.** `gh run watch` on the push's workflow run ends green, and
+4. **Record the source and publish via Entire Trail (`ADR-0070`).** From a
+   fresh branch off `origin/main`, set `as_of` (UTC date) and `source_commit`
+   (short SHA of merged `github.com/bajor/unpolar-architecture` `main`) in
+   `data/meta.json`, rebuild (`make build && make check`), commit with a
+   subject that names what changed, publish with `entire trail create`
+   (`--project gh/bajor`), pass CI and independent review (`entire trail finding`),
+   verify merge gates (`entire trail merge --dry-run --json`), and merge to
+   `main` (`entire trail merge --json`). GitHub Actions publishes the site on
+   `main`.
+5. **Confirm.** `gh run watch` on the `main` merge's `Check and publish`
+   workflow run ends green, and
    <https://bajor.github.io/unpolar-performance/> shows the new `stan na`
    date.
 

@@ -61,6 +61,17 @@ class CheckSiteTest(unittest.TestCase):
         self.assertIn("a.html: legacy reference buildkite is forbidden", problems)
         self.assertIn("a.html: legacy reference stale website URL bajor.github.io/unpolar is forbidden", problems)
 
+    def test_given_stale_website_url_with_punctuation_query_or_fragment_when_checked_then_it_is_reported(self):
+        for variant in (
+            "https://bajor.github.io/unpolar.",
+            "https://bajor.github.io/unpolar,",
+            "https://bajor.github.io/unpolar#top",
+            "https://bajor.github.io/unpolar?x=1",
+        ):
+            with self.subTest(variant=variant):
+                problems = self.problems({"a.html": page(f"{SOURCE}<p>{variant}</p>")})
+                self.assertIn("a.html: legacy reference stale website URL bajor.github.io/unpolar is forbidden", problems)
+
     def test_given_current_github_pages_urls_when_checked_then_nothing_is_reported(self):
         body = (
             f"{SOURCE}"
