@@ -412,14 +412,46 @@ def load_record_text(text: str, path: str) -> dict[str, Any]:
     return parsed
 
 
+def _clean_budget_ref(token: str) -> str:
+    return token.strip().strip("'\"").strip("[]{},").lstrip("./")
+
+
 def extract_budget_cited_records(text: str) -> set[str]:
-    """Find dated measurement record paths cited in a budgets or profiles YAML file."""
+    """Find dated measurement record paths cited in budgets/profiles YAML (scalar, inline map/list, block list)."""
     found: set[str] = set()
-    pattern = re.compile(r"(?:cites|record|measurement)\s*:\s*['\"]?([^'\"\s#]+)['\"]?")
-    for match in pattern.finditer(text):
-        candidate = match.group(1).strip()
-        if "measurements/" in candidate:
-            found.add(candidate.lstrip("./"))
+    lines = text.splitlines()
+    inline_list_re = re.compile(r"\b(?:cites|record|measurement)\s*:\s*\[([^\]]*)\]")
+    scalar_re = re.compile(r"\b(?:cites|record|measurement)\s*:\s*([^\s,}\]#\[]+)")
+    block_key_re = re.compile(r"^(\s*)(?:-\s+)?(?:cites|record|measurement)\s*:\s*(?:#.*)?$")
+
+    for idx, line in enumerate(lines):
+        cleaned = _strip_yaml_comment(line)
+        for list_match in inline_list_re.finditer(cleaned):
+            for part in list_match.group(1).split(","):
+                ref = _clean_budget_ref(part)
+                if "measurements/" in ref:
+                    found.add(ref)
+        for scalar_match in scalar_re.finditer(cleaned):
+            ref = _clean_budget_ref(scalar_match.group(1))
+            if "measurements/" in ref:
+                found.add(ref)
+        block_match = block_key_re.match(cleaned)
+        if block_match:
+            key_indent = len(block_match.group(1))
+            j = idx + 1
+            while j < len(lines):
+                sub = _strip_yaml_comment(lines[j])
+                if not sub.strip():
+                    j += 1
+                    continue
+                sub_indent = len(sub) - len(sub.lstrip(" "))
+                stripped = sub.strip()
+                if sub_indent <= key_indent or not stripped.startswith("- "):
+                    break
+                ref = _clean_budget_ref(stripped[2:])
+                if "measurements/" in ref:
+                    found.add(ref)
+                j += 1
     return found
 
 
