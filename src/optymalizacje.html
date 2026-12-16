@@ -22,18 +22,15 @@ obok tolerancji <code>MODEL-05</code> względem referencji (dla O07: PyTorch/CPU
 <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.1</a>).</p>
 
-<p>Od R2 silnik decyzji ma się stać przenośną biblioteką w Rust w
-<code>unpolar-inference</code>, za tym samym <code>DecisionEngine</code>,
-konfigurowaną profilami celu, których warstwy tylko zawężają limity (track PE)
-<span class="tag">decyzja</span>
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0073-r2-portable-rust-decision-engine.md">ADR-0073</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/37-portable-inference-engine.md">sekcja 37</a>).
-Limity z tej strony obowiązują go bez zmian. Bramka G1 programu (łatki
-llama.cpp albo własny silnik na wykład) też się nie zmienia: jej profil i
-przyjęte łatki są wejściem i punktem odniesienia tracku PE
+<p>Od R2 <code>InferencePort</code> / <code>DecisionEngine</code> pozostaje otwarty na
+alternatywne backendy po czerwcu 2027, w tym opcjonalny fallback Core ML / ANE
+(<code>MLState</code>, karta
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>),
+przy zachowaniu wszystkich limitów z tej strony oraz bramki G1
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.6</a>).</p>
 
-<h2 id="pamiec">Pamięć (limit 130&#8239;MB na iOS)</h2>
+<h2 id="pamiec">Pamięć (limit 124&#8239;MiB na iOS, bramka real-load &lt; 115&#8239;MiB)</h2>
 <div class="scroll"><table>
 <tr><th>Dźwignia</th><th>Zysk</th><th>Koszt albo ryzyko</th><th>Stan</th></tr>
 <tr><td>Wagi mapowane, bez przepakowania (<code>use_extra_bufts = false</code>)</td><td>17,6 zamiast 590&#8239;MB po załadowaniu <code>pico-t</code></td><td>brak; PERF-08 pilnuje flagi</td><td>przyjęte</td></tr>
@@ -53,7 +50,7 @@ przyjęte łatki są wejściem i punktem odniesienia tracku PE
 <tr><td>Słownik 100&#8239;000 tokenów</td><td>polski tylko 1,16× więcej tokenów</td><td>plik 643&#8239;MB i szczyt 138,3&#8239;MB, oba ponad limitem</td><td>odrzucone</td></tr>
 <tr><td>Wybór tokenów według częstości w polskim i angielskim</td><td>mniej rozdmuchany polski przy 40&#8239;000 tokenów</td><td>potrzebny legalny korpus do liczenia</td><td>pomysł</td></tr>
 <tr><td>Model basal nano</td><td>mniej wszystkiego</td><td>jeszcze nie opublikowany</td><td>otwarte</td></tr>
-<tr><td>Julia-1 na Core ML</td><td>szybki enkoder</td><td>nie jest modelem basal</td><td>otwarte (33.16 nie ruszyło)</td></tr>
+<tr><td>Core ML / ANE (<code>MLState</code>) fallback backend (historycznie Julia-1)</td><td>odciążenie CPU / ANE w przyszłości</td><td>nowy backend za <code>DecisionEngine</code></td><td>odłożone do R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>, ADR-0072)</td></tr>
 </table></div>
 
 <h2 id="kontekst">Kontekst i filtry</h2>
@@ -72,8 +69,8 @@ przyjęte łatki są wejściem i punktem odniesienia tracku PE
 <tr><td>Accelerate BLAS</td><td>1,92–2,39× szybciej na Q8_0 (M-2026-12-09)</td><td>25,6&#8239;MiB (26,8&#8239;MB) stałe do zwolnienia kontekstu</td><td>przyjęte (33.4 zaliczone z BLAS ON)</td></tr>
 <tr><td>Cache prawdopodobieństw LRU, sprawdzany przed dekodowaniem</td><td>powrót do posta i zmiana progu bez ponownej inferencji</td><td>2&#8239;000 wpisów domyślnie (100–10&#8239;000), nigdy ponad 2,0&#8239;MB; około 200&#8239;B na wpis to założenie</td><td>przyjęte (ADR-0057)</td></tr>
 <tr><td>Timeout 5&#8239;s, widoczne najpierw, zaraz po nich 3 posty pod ekranem i okno do 10 pod ekranem</td><td>posty wjeżdżają na ekran już ocenione, a bezczynny silnik liczy dalej; każde obliczenie trafia do cache'u</td><td>posty pod ekranem czekają na widoczne, więc przy szybkim przewijaniu wjeżdżają nieocenione; wynik po czasie trafia do cache'u bez przyciemniania czytanej treści po terminie (ADR-0064)</td><td>zaktualizowane 2026-12-09 (<a href="czas.html#czekanie">ADR-0057, ADR-0064</a>)</td></tr>
-<tr><td><code>n_ubatch</code> 128 na iOS</td><td>5,4% przy jednym pytaniu, 13% przy dziesięciu</td><td>8,7&#8239;MB; na iPhonie 127,68 + 6,0 &gt; 130&#8239;MB</td><td>odrzucone w R1 (ADR-0064); wraca w O10</td></tr>
-<tr><td>Metal na Macu (<code>n_gpu_layers = -1</code>, <code>n_ubatch = 128</code>)</td><td><strong>2,49–3,12× szybciej</strong> (337 vs 819–1&#8239;068&#8239;ms dla 3 filtrów; M-2026-12-09)</td><td>74–76&#8239;MB (szczyt 235,8&#8239;MB wobec 730&#8239;MB); karta 078 sprawdza w handlerze</td><td>przyjęte (zmierzone 2026-12-09)</td></tr>
+<tr><td><code>n_ubatch</code> 128 na iOS</td><td>5,4% przy jednym pytaniu, 13% przy dziesięciu</td><td>8,2&#8239;MiB; na iPhonie 121,77 + 2,0 &approx; 124&#8239;MiB (za mało zapasu)</td><td>odrzucone w R1 (ADR-0064); wraca w O10</td></tr>
+<tr><td>Metal na Macu w trwałym serwisie XPC (<code>n_gpu_layers = -1</code>, <code>n_ubatch = 128</code>)</td><td><strong>2,49–3,12× szybciej</strong> (337 vs 819–1&#8239;068&#8239;ms dla 3 filtrów; brak cold-startów przy recyklingu <code>.appex</code>; ADR-0072, <code>072m</code>)</td><td>70,6–72,5&#8239;MiB (szczyt 224,9&#8239;MiB wobec 730&#8239;MiB); karty 078 i 072m kwalifikują w serwisie XPC</td><td>przyjęte (M-2026-12-09 + ADR-0072)</td></tr>
 <tr><td>Własny pomiar przepustowości zamiast czekania na <code>thermalState</code></td><td>reakcja po minutach, nie po pół godzinie</td><td>dodatkowa logika w governorze</td><td>do wyboru (rekord 33.8)</td></tr>
 <tr><td>6 wątków zamiast 4</td><td>około 5% na iPadzie</td><td>brak pomiaru iPhone'a, energii i szczytu</td><td>pomysł; mierzy go karta O05</td></tr>
 </table></div>

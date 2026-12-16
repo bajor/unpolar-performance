@@ -9,7 +9,7 @@
    "short": "stock, n_ubatch 64",
    "card": null,
    "item_ms": 1339,
-   "peak_mb": 118.69,
+   "peak_mib": 113.19,
    "max_dp": null,
    "decision": "odniesienie, dopóki karta 078 nie zmierzy B0",
    "record": "arch:docs/measurements/2026-11-27-floor-iphone/index.md"
@@ -21,9 +21,9 @@
    "short": "stock, n_ubatch 128",
    "card": "O10",
    "item_ms": 1267,
-   "peak_mb": 127.31,
+   "peak_mib": 121.41,
    "max_dp": 0.001781,
-   "decision": "do wyboru: zostaje 2,69&#8239;MB zapasu, czeka na O10",
+   "decision": "do wyboru: zostaje 2,59&#8239;MiB zapasu pod 124&#8239;MiB, czeka na O10",
    "record": "arch:docs/measurements/2026-11-27-floor-iphone/index.md"
   },
   {
