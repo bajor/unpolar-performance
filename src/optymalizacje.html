@@ -22,6 +22,17 @@ obok tolerancji <code>MODEL-05</code> względem referencji (dla O07: PyTorch/CPU
 <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.1</a>).</p>
 
+<p>Od R2 silnik decyzji ma się stać przenośną biblioteką w Rust w
+<code>unpolar-inference</code>, za tym samym <code>DecisionEngine</code>,
+konfigurowaną profilami celu, których warstwy tylko zawężają limity (track PE)
+<span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0073-r2-portable-rust-decision-engine.md">ADR-0073</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/37-portable-inference-engine.md">sekcja 37</a>).
+Limity z tej strony obowiązują go bez zmian. Bramka G1 programu (łatki
+llama.cpp albo własny silnik na wykład) też się nie zmienia: jej profil i
+przyjęte łatki są wejściem i punktem odniesienia tracku PE
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.6</a>).</p>
+
 <h2 id="pamiec">Pamięć (limit 130&#8239;MB na iOS)</h2>
 <div class="scroll"><table>
 <tr><th>Dźwignia</th><th>Zysk</th><th>Koszt albo ryzyko</th><th>Stan</th></tr>
