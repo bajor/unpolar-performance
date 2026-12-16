@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-16 · architektura @ <code>001343f</code></span>
+  <span>stan na 2026-12-16 · architektura @ <code>6bc65fa</code></span>
 </header>
 <nav class="pages"><a href="index.html" class="here">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -41,6 +41,11 @@ R1 to sama inferencja (<a href="https://github.com/bajor/unpolar-architecture/bl
 czekają na wydania po wykładzie. Od 2026-12-11 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>)
 <strong>R2 jest w całości darmowe i open source</strong>: dodaje opt-in zbieranie danych (z redakcją, prywatną synchronizacją iCloud samych zebranych danych oraz lokalnym self-exportem dla każdego użytkownika) oraz import <strong>dowolnego zgodnego modelu (nie tylko basal, BYOM)</strong> spełniającego limity współwyznaczane przez tę stronę, silnik <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">unpolar-inference</a> i aplikację (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">sekcja 36</a> — twardy bloker projektowy <code>BYOM-01</code> przed implementacją R2). Wszystkie płatne funkcje Premium (zarządzany trening w chmurze, upload do dostawcy za zgodą, billing) zostały przesunięte do <strong>R3 lub później</strong> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a> zmieniony przez ADR-0071) <span class="tag">decyzja</span>.
 Lokalne filtrowanie pozostaje bezpłatne; limity zbierania zniknęły z tej strony (R1).
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md"><strong>ADR-0072</strong></a> wprowadza cztery utwardzenia architektury R1 (bez dodawania treningu):
+(1) ujednolicenie wszystkich limitów i pomiarów pamięci w binarnych <strong>MiB</strong> z jawnymi wzorami zapasu (<code>124&#8239;MiB</code> iOS, <code>&lt; 115&#8239;MiB</code> pod obciążeniem, <code>730&#8239;MiB</code> na Macu; karta <code>066m</code>),
+(2) powtarzalny harness benchmarku kwantyzacji i polskiego słownika <code>pico-t</code> (<code>Q8_0</code> vs <code>Q5_K_M</code> vs <code>Q4_K_M</code>, karta <code>071b</code>),
+(3) obowiązkową bramkę realnego obciążenia iOS (6&#8239;GB RAM iPhone, 12–15 kart Safari, <code>ru_majflt</code>, 0 zabójstw Jetsam, <code>&lt; 115&#8239;MiB</code>, karta <code>078p</code>),
+(4) przeniesienie <code>macos-decision</code> do trwałego serwisu XPC (<code>072m</code>) za niezmienionym <code>InferencePort</code>/<code>DecisionEngine</code> — pozostawiając determinizm (<code>DTI</code>) oraz backend Core ML / ANE (<code>MLState</code>, <code>ANE-01</code>) w R2 <span class="tag">decyzja</span>.
 Liczby pochodzą z
 <a href="https://github.com/bajor/unpolar-architecture">architektury unpolar</a>,
 która wygrywa, gdy coś się różni.</p>
@@ -55,11 +60,11 @@ która wygrywa, gdy coś się różni.</p>
 szczytem pamięci i dryfem odczytów.</li>
 <li><a href="mapa.html"><strong>Mapa limitów</strong></a>: wszystkie limity w jednej tabeli,
 wykres zapasu pod każdym, czego jeszcze nie wiemy i rozbieżności w architekturze.</li>
-<li><a href="pamiec.html"><strong>Pamięć</strong></a>: 188,7&#8239;MB kernela i nasze 130&#8239;MB na
-iOS, 730&#8239;MB na Macu, ledger, mapowanie wag, Metal, kontekst i mikro-batch.</li>
+<li><a href="pamiec.html"><strong>Pamięć</strong></a>: 180&#8239;MiB kernela i nasze 124&#8239;MiB na
+iOS (bramka real-load <code>&lt; 115&#8239;MiB</code>, <code>ru_majflt</code>), 730&#8239;MiB w trwałym serwisie XPC na Macu, ledger w MiB, mapowanie wag, Metal, kontekst i mikro-batch.</li>
 <li><a href="model.html"><strong>Model i słownik</strong></a>: dlaczego pico, dlaczego własna inferencja zamiast Apple <code>SystemLanguageModel</code>, czym jest słownik,
-które tokeny zostają i dlaczego 40&#8239;000, czy przycięcie pogarsza model, tylko angielski
-i polski, plik do 600&#8239;MB, większy model i destylacja.</li>
+które tokeny zostają i dlaczego 40&#8239;000, benchmark kwantyzacji <code>Q8_0</code>/<code>Q5_K_M</code>/<code>Q4_K_M</code> (<code>071b</code>), tylko angielski
+i polski, plik do 572&#8239;MiB, większy model i destylacja.</li>
 <li><a href="determinizm.html"><strong>Deterministyczna inferencja (R2)</strong></a>:
 dlaczego brak losowania nie wystarcza, co może zmieniać wynik i trzy tickety,
 żeby ten sam post na tym samym urządzeniu liczył się identycznie.</li>

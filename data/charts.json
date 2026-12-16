@@ -1,80 +1,84 @@
 {
   "mem-budgets": {
     "type": "budget",
-    "alt": "Trzy paski: szczyt pamięci w handlerze Safari na iPadzie 113,1 MB wobec limitu 130 MB i limitu kernela 188,7 MB; iPhone w aplikacji 119,2 MB wobec 130; Mac na Metalu przy 3 filtrach i n_ubatch 128: 235,8 MB wobec 730 i 1 048,6 MB.",
-    "caption": "Rysunek 1. Szczyt pamięci wobec naszego limitu i limitu kernela; każdy pasek ma własną skalę. Przerywana ramka na iPhonie to odrzucona w R1 dopłata za <code>n_ubatch</code> 128 (ADR-0064). Źródła: M-2026-12-09 (iPad 33.4 handler, Mac Metal u128), M-2026-11-27 (iPhone aplikacja).",
+    "alt": "Trzy paski w binarnych MiB (ADR-0072): szczyt pamięci w handlerze Safari na iPadzie 107,89 MiB wobec limitu 124 MiB (zapas 16,11 MiB), bramki 6 GB iPhone 115 MiB i limitu kernela 180,0 MiB (zapas 72,11 MiB); iPhone w aplikacji 113,64 MiB wobec 124 MiB; Mac na Metalu w trwałym serwisie XPC przy 3 filtrach i n_ubatch 128: 224,9 MiB wobec 730 MiB (zapas 505,1 MiB) i 1 000,0 MiB kernela.",
+    "caption": "Rysunek 1. Szczyt <code>phys_footprint</code> w binarnych <strong>MiB</strong> (<a href=\"https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md\">ADR-0072</a>) wobec naszego limitu (<code>cap_headroom_mib = cap_mib − peak_mib</code>) i limitu kernela (<code>jetsam_headroom_mib = kernel_limit_mib − peak_mib</code>). Przerywana ramka na iPhonie to odrzucona w R1 dopłata za <code>n_ubatch</code> 128 (ADR-0064). Źródła: M-2026-12-09 (iPad 33.4 handler, Mac Metal u128), M-2026-11-27 (iPhone aplikacja).",
     "rows": [
       {
-        "title": "iPad Air M3, handler Safari z pico-t (MB, 33.4, wymagane mobile floor)",
-        "max": 200,
-        "used": 113.13,
+        "title": "iPad Air M3, handler Safari z pico-t (MiB, 33.4, wymagane mobile floor)",
+        "max": 190,
+        "used": 107.89,
         "limit": {
-          "value": 130,
-          "label": "limit 130",
+          "value": 124,
+          "label": "limit 124",
           "anchor": "start"
         },
         "marks": [
           {
-            "value": 188.74,
-            "label": "kernel 188,7"
+            "value": 115,
+            "label": "gate 115"
+          },
+          {
+            "value": 180.0,
+            "label": "kernel 180,0"
           }
         ],
         "below": [
           {
-            "value": 113.13,
-            "label": "113,1 w handlerze (n_ubatch 64)",
+            "value": 107.89,
+            "label": "107,89 MiB (n_ubatch 64)",
             "anchor": "end"
           }
         ]
       },
       {
-        "title": "iPhone Air, proces aplikacji z pico-t (MB, opcjonalne od ADR-0065)",
-        "max": 200,
-        "used": 119.16,
-        "extra": 127.68,
+        "title": "iPhone Air, proces aplikacji z pico-t (MiB, opcjonalne od ADR-0065)",
+        "max": 190,
+        "used": 113.64,
+        "extra": 121.77,
         "limit": {
-          "value": 130,
-          "label": "limit 130",
+          "value": 124,
+          "label": "limit 124",
           "anchor": "start"
         },
         "marks": [
           {
-            "value": 188.74,
-            "label": "kernel 188,7"
+            "value": 180.0,
+            "label": "kernel 180,0"
           }
         ],
         "below": [
           {
-            "value": 119.16,
-            "label": "119,2 przy n_ubatch 64",
+            "value": 113.64,
+            "label": "113,64 przy n_ubatch 64",
             "anchor": "end"
           },
           {
-            "value": 127.68,
-            "label": "127,7 przy 128 (odrzucone)",
+            "value": 121.77,
+            "label": "121,77 przy 128 (odrzucone)",
             "anchor": "start"
           }
         ]
       },
       {
-        "title": "Mac M4, stock pico na Metalu, 3 filtry, n_ubatch 128 (MB)",
-        "max": 1100,
-        "used": 235.8,
+        "title": "Mac M4, stock pico na Metalu (serwis XPC), 3 filtry, n_ubatch 128 (MiB)",
+        "max": 1050,
+        "used": 224.9,
         "limit": {
           "value": 730,
           "label": "limit 730"
         },
         "marks": [
           {
-            "value": 1048.6,
-            "label": "kernel 1 048,6",
+            "value": 1000.0,
+            "label": "kernel 1 000,0",
             "anchor": "end"
           }
         ],
         "below": [
           {
-            "value": 235.8,
-            "label": "szczyt 235,8 (Metal u128)",
+            "value": 224.9,
+            "label": "szczyt 224,9 MiB (Metal u128)",
             "anchor": "start"
           }
         ]
@@ -83,42 +87,42 @@
   },
   "ctx-cost": {
     "type": "stack",
-    "alt": "Szczyt pamięci na iPadzie dla czterech kształtów: 112,1 MB przy n_ctx 512, 118,3 MB przy 1 024 i n_ubatch 64, 125,5 MB przy 1 024 i 128, 138,9 MB przy 2 048 i 128; limit 130 MB.",
-    "caption": "Rysunek 2. Większy kontekst i większy mikro-batch podnoszą szczyt; tylko <code>n_ctx</code> 2&#8239;048 przekracza limit. iPad Air M3, <code>pico-t</code>, M-2026-11-24.",
-    "max": 150,
+    "alt": "Szczyt pamięci na iPadzie w MiB dla czterech kształtów: 106,89 MiB przy n_ctx 512, 112,80 MiB przy 1 024 i n_ubatch 64, 119,66 MiB przy 1 024 i 128, 132,50 MiB przy 2 048 i 128; limit 124 MiB.",
+    "caption": "Rysunek 2. Większy kontekst i większy mikro-batch podnoszą szczyt (MiB, ADR-0072); tylko <code>n_ctx</code> 2&#8239;048 przekracza limit 124&#8239;MiB. iPad Air M3, <code>pico-t</code>, M-2026-11-24.",
+    "max": 145,
     "rows": [
       {
-        "label": "n_ctx 512, n_ubatch 64: 112,1 MB",
+        "label": "n_ctx 512, n_ubatch 64: 106,9 MiB",
         "parts": [
           {
-            "value": 112.08,
+            "value": 106.89,
             "fill": 0
           }
         ]
       },
       {
-        "label": "n_ctx 1 024, n_ubatch 64: 118,3 MB",
+        "label": "n_ctx 1 024, n_ubatch 64: 112,8 MiB",
         "parts": [
           {
-            "value": 118.28,
+            "value": 112.8,
             "fill": 0
           }
         ]
       },
       {
-        "label": "n_ctx 1 024, n_ubatch 128: 125,5 MB",
+        "label": "n_ctx 1 024, n_ubatch 128: 119,7 MiB",
         "parts": [
           {
-            "value": 125.47,
+            "value": 119.66,
             "fill": 0
           }
         ]
       },
       {
-        "label": "n_ctx 2 048, n_ubatch 128: 138,9 MB",
+        "label": "n_ctx 2 048, n_ubatch 128: 132,5 MiB",
         "parts": [
           {
-            "value": 138.94,
+            "value": 132.5,
             "fill": 0
           }
         ]
@@ -126,19 +130,19 @@
     ],
     "marks": [
       {
-        "value": 130,
-        "label": "limit 130",
+        "value": 124,
+        "label": "limit 124 MiB",
         "limit": true
       }
     ],
     "key": [
       {
         "fill_name": "kreskowanie",
-        "text": "zmierzony szczyt"
+        "text": "zmierzony szczyt (MiB)"
       },
       {
         "fill_name": "gruba linia",
-        "text": "limit iOS"
+        "text": "limit iOS (124 MiB)"
       }
     ]
   },
@@ -146,28 +150,28 @@
     "type": "bars",
     "max": 110,
     "label_width": 200,
-    "alt": "Zużycie limitów w procentach: pamięć iPad handler 33.4 87 procent, pamięć iPhone aplikacja 92 procent, Mac Metal u128 32 procent, plik modelu 96, kontekst polski 5 odpowiedzi i okno 1 200 znaków 88 procent, tolerancja odczytów 97, czas na post iPad 1 filtr 22 procent i Mac Metal 3 filtry 7 procent.",
-    "caption": "Rysunek 1. Ile każdego limitu zużywa zmierzona wartość; iPhone długiej sesji to szacunek (2,1 z 5&#8239;s, ADR-0057). Źródła: M-2026-12-09 (iPad 33.4 handler, Mac Metal u128, 33.7 z polskimi diakrytykami) i wcześniejsze rekordy na stronach limitów.",
+    "alt": "Zużycie limitów w procentach (MiB, ADR-0072): pamięć iPad handler 33.4 87 procent (107,89 z 124 MiB), pamięć iPhone aplikacja 92 procent (113,64 z 124 MiB), Mac Metal XPC u128 31 procent (224,9 z 730 MiB), plik modelu iOS 96 procent (548,95 z 572 MiB), kontekst polski 5 odpowiedzi i okno 1 200 znaków 88 procent, tolerancja odczytów 97, czas na post Mac Metal 13 procent i iPad 3 filtry 31 procent.",
+    "caption": "Rysunek 1. Ile każdego limitu zużywa zmierzona wartość (pamięć i rozmiary plików ujednolicone w binarnych MiB przez ADR-0072). Źródła: M-2026-12-09 (iPad 33.4 handler, Mac Metal u128, 33.7 z polskimi diakrytykami) i wcześniejsze rekordy na stronach limitów.",
     "rows": [
       {
         "label": "Pamięć iPad, handler 33.4",
         "value": 87.0,
-        "text": "113,1 z 130 MB (87%)"
+        "text": "107,9 z 124 MiB (87%)"
       },
       {
         "label": "Pamięć iPhone, aplikacja u64",
-        "value": 91.7,
-        "text": "119,2 z 130 MB (92%)"
+        "value": 91.6,
+        "text": "113,6 z 124 MiB (92%)"
       },
       {
-        "label": "Pamięć Mac, Metal u128",
-        "value": 32.3,
-        "text": "235,8 z 730 MB (32%)"
+        "label": "Pamięć Mac, Metal XPC u128",
+        "value": 30.8,
+        "text": "224,9 z 730 MiB (31%)"
       },
       {
         "label": "Plik modelu iOS",
-        "value": 95.9,
-        "text": "575,6 z 600 MB (96%)"
+        "value": 96.0,
+        "text": "549,0 z 572 MiB (96%)"
       },
       {
         "label": "Kontekst PL, 5 odp., 1 200 zn.",
@@ -208,87 +212,87 @@
   },
   "ios-ledger": {
     "type": "bars",
-    "max": 45,
+    "max": 42,
     "label_width": 260,
-    "alt": "Ledger pamięci iOS: stan rekurencyjny 40,4 MB, BLAS 26,9 stały do zwolnienia kontekstu, słownik 14,7, narzut alokatora 13,4, KV cache 12,6, bufor obliczeń 9,9, cache wyników 2,0 (handler 4,0 wliczony w silnik), wagi 1,0, logity 0,3; suma 121,2 z 130 MB (silnik 119,2 MB; zmierzony szczyt w handlerze iPada 33.4 to 113,13 MB).",
-    "caption": "Rysunek 3. Ledger profilu <code>ios-decision</code>: <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma 121,2 z 130&#8239;MB (silnik 119,2&#8239;MB + cache wyników 2,0&#8239;MB; <code>handler-baseline</code> ma <code>max_bytes: 0</code>, bo jest wliczony w szczyt silnika — ADR-0064; zmierzony handler iPada 33.4 miał 113,13&#8239;MB). Źródło: memory-ledger i decision-profiles (ADR-0064), M-2026-11-27, M-2026-12-09.",
+    "alt": "Ledger pamięci iOS w MiB (ADR-0072): stan rekurencyjny 38,54 MiB, BLAS 25,65 stały do zwolnienia kontekstu, słownik 14,02, narzut alokatora 12,78, KV cache 12,00, bufor obliczeń 9,40, cache wyników 2,00 (handler wliczony w silnik), wagi 0,95, logity 0,31; suma 115,66 z 124 MiB (silnik 113,66 MiB; zmierzony szczyt w handlerze iPada 33.4 to 107,89 MiB).",
+    "caption": "Rysunek 3. Ledger profilu <code>ios-decision</code> w <strong>MiB</strong> (ADR-0072): <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma konserwatywna 115,66 z 124&#8239;MiB (silnik 113,66&#8239;MiB + cache wyników 2,0&#8239;MiB; <code>handler-baseline</code> ma <code>max_bytes: 0</code>, bo jest wliczony w szczyt silnika — ADR-0064; zmierzony handler iPada 33.4 miał 107,89&#8239;MiB, zapas do 124&#8239;MiB to 16,11&#8239;MiB raw / 14,11&#8239;MiB z cache). Źródło: memory-ledger i decision-profiles (ADR-0064, ADR-0072), M-2026-11-27, M-2026-12-09.",
     "rows": [
       {
         "label": "Stan rekurencyjny, 2 sekwencje",
-        "value": 40.4,
-        "text": "40,4 MB"
+        "value": 38.54,
+        "text": "38,54 MiB"
       },
       {
         "label": "Bufor BLAS (stały do free)",
-        "value": 26.9,
-        "text": "26,9 MB, stały"
+        "value": 25.65,
+        "text": "25,65 MiB, stały"
       },
       {
         "label": "Słownik, 40 000 tokenów",
-        "value": 14.7,
-        "text": "14,7 MB"
+        "value": 14.02,
+        "text": "14,02 MiB"
       },
       {
         "label": "Narzut alokatora (iPhone s512)",
-        "value": 13.4,
-        "text": "13,4 MB"
+        "value": 12.78,
+        "text": "12,78 MiB"
       },
       {
         "label": "KV cache, n_ctx 1 024",
-        "value": 12.6,
-        "text": "12,6 MB"
+        "value": 12.0,
+        "text": "12,00 MiB"
       },
       {
         "label": "Bufor obliczeń, n_ubatch 64",
-        "value": 9.9,
-        "text": "9,9 MB"
+        "value": 9.4,
+        "text": "9,40 MiB"
       },
       {
         "label": "Produkt: cache (handler w silniku)",
         "value": 2.0,
-        "text": "2,0 MB (handler 4,0 w silniku)",
+        "text": "2,00 MiB (handler w silniku)",
         "fill": 2
       },
       {
-        "label": "Wagi zmapowane (plik 575,6 MB)",
-        "value": 1.0,
-        "text": "1,0 MB"
+        "label": "Wagi zmapowane (plik 548,95 MiB)",
+        "value": 0.95,
+        "text": "0,95 MiB"
       },
       {
         "label": "Logity, 2 wiersze",
-        "value": 0.3,
-        "text": "0,3 MB"
+        "value": 0.31,
+        "text": "0,31 MiB"
       }
     ],
     "key": "kreskowanie: silnik, stałe do zniszczenia kontekstu · szare: produkt"
   },
   "vocab-memory": {
     "type": "bars",
-    "max": 140,
+    "max": 135,
     "label_width": 250,
-    "alt": "Pamięć słownika: pełne pico 72 MB, 100 tysięcy tokenów 30,1 MB, pico-t 14,7 MB, wobec limitu 130 MB.",
-    "caption": "Rysunek 1. Słownik kosztuje około 0,28&#8239;KB pamięci procesu na token. Pełny słownik pico zająłby ponad połowę limitu iOS. Źródło: M-2026-11-24.",
+    "alt": "Pamięć słownika w MiB: pełne pico 68,7 MiB, 100 tysięcy tokenów 28,7 MiB, pico-t 14,02 MiB, wobec limitu 124 MiB.",
+    "caption": "Rysunek 1. Słownik kosztuje około 0,28&#8239;KB pamięci procesu na token (MiB, ADR-0072). Pełny słownik pico zająłby ponad połowę limitu iOS 124&#8239;MiB. Źródło: M-2026-11-24.",
     "rows": [
       {
         "label": "pico, 248 320 tokenów",
-        "value": 72,
-        "text": "około 72 MB"
+        "value": 68.7,
+        "text": "około 68,7 MiB"
       },
       {
         "label": "pico-t100k, 100 000 tokenów",
-        "value": 30.1,
-        "text": "30,1 MB"
+        "value": 28.7,
+        "text": "28,7 MiB"
       },
       {
         "label": "pico-t, 40 000 tokenów",
-        "value": 14.7,
-        "text": "14,7 MB"
+        "value": 14.02,
+        "text": "14,02 MiB"
       }
     ],
     "marks": [
       {
-        "value": 130,
-        "label": "limit iOS 130 MB",
+        "value": 124,
+        "label": "limit iOS 124 MiB",
         "limit": true,
         "anchor": "end"
       }
@@ -337,46 +341,46 @@
   },
   "model-file": {
     "type": "budget",
-    "alt": "Plik modelu: pico-t 575,6 MB wobec limitu iOS 600 MB, wersja 100 tysięcy tokenów 643 MB; stock pico 811,8 MB wobec limitu Maca 900 MB.",
-    "caption": "Rysunek 3. Limity plików modeli; każdy pasek ma własną skalę. Źródło: M-2026-11-24, sekcja 29.3.",
+    "alt": "Plik modelu w MiB (ADR-0072): pico-t 548,95 MiB wobec limitu iOS 572 MiB, wersja 100 tysięcy tokenów 613,26 MiB; stock pico 774,23 MiB wobec limitu Maca 858 MiB.",
+    "caption": "Rysunek 3. Limity plików modeli w binarnych MiB (ADR-0072); każdy pasek ma własną skalę. Źródło: M-2026-11-24, sekcja 29.3.",
     "rows": [
       {
-        "title": "iOS: plik pico-t (MB), zapas 24,4",
-        "max": 800,
-        "used": 575.6,
+        "title": "iOS: plik pico-t (MiB), zapas 23,05",
+        "max": 750,
+        "used": 548.95,
         "limit": {
-          "value": 600,
-          "label": "limit 600",
+          "value": 572,
+          "label": "limit 572",
           "anchor": "end"
         },
         "marks": [
           {
-            "value": 643.05,
-            "label": "100 tys. tokenów: 643",
+            "value": 613.26,
+            "label": "100 tys. tokenów: 613,3",
             "anchor": "start"
           }
         ],
         "below": [
           {
-            "value": 575.6,
-            "label": "pico-t 575,6",
+            "value": 548.95,
+            "label": "pico-t 548,95",
             "anchor": "end"
           }
         ]
       },
       {
-        "title": "Mac: plik stock pico (MB), zapas około 88",
-        "max": 1000,
-        "used": 811.8,
+        "title": "Mac: plik stock pico (MiB), zapas 83,77",
+        "max": 950,
+        "used": 774.23,
         "limit": {
-          "value": 900,
-          "label": "limit 900",
+          "value": 858,
+          "label": "limit 858",
           "anchor": "start"
         },
         "below": [
           {
-            "value": 811.8,
-            "label": "pico 811,8",
+            "value": 774.23,
+            "label": "pico 774,23",
             "anchor": "end"
           }
         ]

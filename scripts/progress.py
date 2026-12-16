@@ -10,7 +10,12 @@ import html
 
 from plan import anchor
 
-PEAK_CAP_MB = 130  # the iOS peak handler footprint cap, architecture section 29.3
+PEAK_CAP_MIB = 124  # the iOS peak handler footprint cap (ADR-0072), architecture section 29.3
+PEAK_CAP_MB = PEAK_CAP_MIB  # backward-compatible alias
+
+
+def peak_value(step: dict) -> float:
+    return step["peak_mib"] if "peak_mib" in step else step["peak_mb"]
 
 
 def number(value: float, digits: int = 0) -> str:
@@ -38,9 +43,10 @@ def row(step: dict, reference: dict, cards: dict[str, str]) -> str:
         numbers = '<td class="num" colspan="4">czeka na pomiar</td>'
     else:
         drift = "—" if step["max_dp"] is None else number(step["max_dp"], 4)
+        peak = peak_value(step)
         numbers = (f'<td class="num">{number(step["item_ms"])}<br><small>{delta(step["item_ms"], reference["item_ms"])}</small></td>'
-                   f'<td class="num">{number(step["peak_mb"], 2)}</td>'
-                   f'<td class="num">{number(PEAK_CAP_MB - step["peak_mb"], 2)}</td><td class="num">{drift}</td>')
+                   f'<td class="num">{number(peak, 2)}</td>'
+                   f'<td class="num">{number(PEAK_CAP_MIB - peak, 2)}</td><td class="num">{drift}</td>')
     return (f"<tr><td>{html.escape(step['id'])}{card}{when}</td><td>{step['label']}{record}</td>"
             f"{numbers}<td>{step['decision']}</td></tr>")
 
@@ -57,7 +63,7 @@ def table(data: dict, cards: dict[str, str]) -> str:
     steps = data["steps"]
     reference = reference_step(data)
     head = ("<tr><th>Krok</th><th>Zmiana i rekord</th><th class=\"num\">M1 ms</th>"
-            "<th class=\"num\">M2 MB</th><th class=\"num\">Zapas MB</th><th class=\"num\">M3</th>"
+            "<th class=\"num\">M2 MiB</th><th class=\"num\">Zapas MiB</th><th class=\"num\">M3</th>"
             "<th>Decyzja</th></tr>")
     rows = "".join(row(step=s, reference=reference, cards=cards) for s in steps)
     return f'<div class="scroll"><table>{head}{rows}</table></div>'
@@ -71,7 +77,7 @@ def charts(data: dict) -> dict[str, dict]:
     shape = data["shape"]
     time_rows = [{"label": f"{s['id']}: {s['short']}", "value": s["item_ms"], "text": f"{number(s['item_ms'])} ms"}
                  for s in found]
-    peak_rows = [{"label": f"{s['id']}: {s['short']}", "value": s["peak_mb"], "text": f"{number(s['peak_mb'], 2)} MB"}
+    peak_rows = [{"label": f"{s['id']}: {s['short']}", "value": peak_value(s), "text": f"{number(peak_value(s), 2)} MiB"}
                  for s in found]
     return {
         "progress-time": {
@@ -80,8 +86,8 @@ def charts(data: dict) -> dict[str, dict]:
             "caption": f"Rysunek 1. M1, czas na element w każdym zmierzonym kroku ({shape}). Źródła w tabeli.",
             "rows": time_rows},
         "progress-peak": {
-            "type": "bars", "max": 140, "label_width": 260, "value_width": 90,
-            "alt": "Szczyt pamięci w kolejnych krokach wobec limitu 130 MB: " + ", ".join(r["text"] for r in peak_rows) + ".",
-            "caption": f"Rysunek 2. M2, szczyt footprintu wobec limitu {PEAK_CAP_MB}&#8239;MB ({shape}). Źródła w tabeli.",
-            "rows": peak_rows, "marks": [{"value": PEAK_CAP_MB, "label": f"limit {PEAK_CAP_MB} MB", "limit": True}]},
+            "type": "bars", "max": 132, "label_width": 260, "value_width": 90,
+            "alt": f"Szczyt pamięci w kolejnych krokach wobec limitu {PEAK_CAP_MIB} MiB: " + ", ".join(r["text"] for r in peak_rows) + ".",
+            "caption": f"Rysunek 2. M2, szczyt footprintu wobec limitu {PEAK_CAP_MIB}&#8239;MiB ({shape}). Źródła w tabeli.",
+            "rows": peak_rows, "marks": [{"value": PEAK_CAP_MIB, "label": f"limit {PEAK_CAP_MIB} MiB", "limit": True}]},
     }

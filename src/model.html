@@ -1,25 +1,22 @@
 <!-- title: Model i słownik -->
 <h1>Model i słownik: dlaczego iPhone dostaje <code>pico-t</code></h1>
-<div class="meta">Co to jest słownik, dlaczego własna inferencja zamiast Apple SystemLanguageModel, które tokeny zostają i dlaczego 40&#8239;000, cena przycięcia, tylko angielski i polski, plik do 600&#8239;MB</div>
+<div class="meta">Co to jest słownik, dlaczego własna inferencja zamiast Apple SystemLanguageModel, które tokeny zostają i dlaczego 40&#8239;000, benchmark kwantyzacji Q8_0/Q5_K_M/Q4_K_M (071b), tylko angielski i polski, plik do 572&#8239;MiB</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Mac uruchamia <code>basal-omni-pico</code> bez zmian (plik 812&#8239;MB). iPhone i iPad
-dostają <code>pico-t</code>: te same wagi, ale ze słownikiem przyciętym z 248&#8239;320
+<p>Mac uruchamia <code>basal-omni-pico</code> bez zmian (plik 774,23&#8239;MiB wobec limitu 858&#8239;MiB). iPhone i iPad
+dostają <code>pico-t</code>: te same wagi (548,95&#8239;MiB wobec limitu 572&#8239;MiB), ale ze słownikiem przyciętym z 248&#8239;320
 do 40&#8239;000 tokenów. Powód jest jeden: llama.cpp trzyma słownik w pamięci
-procesu, około 0,28&#8239;KB na token, a pełny słownik zająłby około 72&#8239;MB z naszych
-130&#8239;MB. Cena: tekst dzieli się na inne kawałki, więc te same pytania dają
-na iPhonie wyraźnie inne prawdopodobieństwa niż na Macu: do 0,32 po polsku i 0,38 po angielsku.
-Czy to gorzej, czy tylko inaczej, R1 nie mierzy. Dlatego od 2026-12-06 filtry nie
-synchronizują się między urządzeniami. R1 obsługuje tylko angielski i polski.</p>
+procesu, około 0,28&#8239;KB na token, a pełny słownik zająłby ~68,7&#8239;MiB z naszych
+124&#8239;MiB. Cena: tekst dzieli się na inne kawałki, więc <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a> dodaje powtarzalny benchmark kwantyzacji i polskiego słownika (<code>071b</code>: <code>Q8_0</code> vs <code>Q5_K_M</code> vs <code>Q4_K_M</code>, Flip Rate &le; 2,0% przy 0,7, &Delta;ECE &le; 0,02, inflacja PL &le; 1,15×, byte-fallback &le; 5%). R1 obsługuje tylko angielski i polski i nie trenuje modeli.</p>
 </div>
 
 <h2 id="rodzina">1. Dlaczego pico, a nie inny model</h2>
 <p>W R1 oraz dla domyślnych modeli dostarczanych przez projekt wymaganie REQ-BASAL-MODELS dopuszcza tylko modele basal albo z nich wyprowadzone (R1 używa <code>basal</code> grzecznościowo jako wbudowanych domyślnych modeli). Od 2026-12-11 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>) w <strong>R2</strong> użytkownicy będą mogli podpinać <strong>dowolne własne modele (nie tylko basal, BYOM)</strong> niezależnie na iOS/iPadOS i macOS — wyłącznie takie, które spełniają twarde wymagania współwyznaczane przez limity z tej strony, silnik <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">unpolar-inference</a> oraz aplikację (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">sekcja 36</a>, bloker <code>BYOM-01</code> przed startem R2).
 Reguła licencyjna (REQ-COMMERCIAL-USE) zostawia dla domyślnych modeli R1 jedynie pico: modele
 basal-2.0 pochodzą od Bielika, którego warunki zabraniają przetwarzania danych
-osobowych, a <code>basal-omni-1.0-mini</code> ma 6&#8239;172&#8239;MB, siedem razy więcej niż
-limit pliku na Macu (900&#8239;MB) <span class="tag">decyzja</span>
+osobowych, a <code>basal-omni-1.0-mini</code> ma 5&#8239;886&#8239;MiB, prawie siedem razy więcej niż
+limit pliku na Macu (858&#8239;MiB) <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.4</a>).
 pico to Qwen3.5-0.8B-Base dostrojony przez basal: 24 warstwy, z czego 18 to
 Gated DeltaNet (warstwy rekurencyjne ze stałym stanem) i 6 to attention, Q8_0,
@@ -44,19 +41,21 @@ obsługę języka polskiego, możliwość determinizmu oraz szeroki zasięg sprz
 <div class="scroll"><table>
 <tr><th>Obszar</th><th>Własna inferencja (<code>basal-omni-pico</code> + <code>llama.cpp</code>)</th><th>Apple <code>SystemLanguageModel</code></th></tr>
 <tr><td><strong>Wynik i polityka</strong></td><td>Skalibrowane prawdopodobieństwa dla dowolnych pytań użytkownika; progi i ukrywanie w czystym Swift (<code>FilterGate</code>)</td><td><code>@Generable</code> daje tylko poprawność składniową (struct/enum), bez skalibrowanych rozkładów prawdopodobieństw</td></tr>
-<tr><td><strong>Limit RAM na iOS</strong></td><td>Trudniejszy inżyniersko — wymaga <code>pico-t</code> (przycięty słownik), <code>mmap</code> read-only i CPU + Accelerate (limit 130&#8239;MB / ~124&#8239;MiB, <a href="pamiec.html#cap-130">Pamięć, punkt 2</a>)</td><td>Omija Jetsam w rozszerzeniu (model żyje w daemonie systemowym), ale na baterii podlega rate-limitingowi w rozszerzeniach Safari (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.1</a>)</td></tr>
+<tr><td><strong>Limit RAM na iOS</strong></td><td>Trudniejszy inżyniersko — wymaga <code>pico-t</code> (przycięty słownik), <code>mmap</code> read-only i CPU + Accelerate (limit 124&#8239;MiB + bramka real-load &lt; 115&#8239;MiB, <a href="pamiec.html#cap-130">Pamięć, punkt 2</a>)</td><td>Omija Jetsam w rozszerzeniu (model żyje w daemonie systemowym), ale na baterii podlega rate-limitingowi w rozszerzeniach Safari (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.1</a>)</td></tr>
 <tr><td><strong>Wydajność przy wielu filtrach</strong></td><td>Jednorazowy prefill + <code>llama_memory_seq_cp</code> + early stopping (<a href="czas.html">Czas na element</a>)</td><td>Brak niskopoziomowego kopiowania stanu sekwencji; ciasne okno 4&#8239;096 tokenów</td></tr>
 <tr><td><strong>Fine-tuning / specjalizacja i język</strong></td><td>Pełna kontrola nad wagami i kwantyzacją (Apache-2.0) oraz natywna obsługa angielskiego i polskiego (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>)</td><td>Brak języka polskiego w Apple Intelligence (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.1</a>); własne adaptery <code>.fmadapter</code> zostały wygaszone od OS 27+ (Toolkit <code>26.0.0</code> był ostatni)</td></tr>
 <tr><td><strong>Determinizm (R2)</strong></td><td>Realny — kontrolujemy wagi, tokenizer, precyzję i runtime (<a href="determinizm.html">Determinizm (R2)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0061-deterministic-inference-in-r2.md">ADR-0061</a>)</td><td>Niemożliwy — black-box, Apple może po cichu zmienić model bazowy w aktualizacji OS</td></tr>
 <tr><td><strong>Zasięg sprzętowy</strong></td><td>Wszystkie wspierane iOS/macOS (w tym starsze urządzenia)</td><td>Tylko sprzęt z Apple Intelligence + wymagany opt-in użytkownika</td></tr>
-<tr><td><strong>Ewolucja backendu</strong></td><td><code>InferencePort</code> pozwala w R2 podpiąć np. Core ML / ANE (<code>MLState</code>) albo przenośny silnik w Rust (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0073-r2-portable-rust-decision-engine.md">ADR-0073</a>) bez zmian w logice produktu</td><td>Lock-in w API i cykl wydawniczy Apple</td></tr>
+<tr><td><strong>Ewolucja backendu</strong></td><td><code>InferencePort</code> pozwala w R2 podpiąć np. Core ML / ANE (<code>MLState</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>) bez zmian w logice produktu</td><td>Lock-in w API i cykl wydawniczy Apple</td></tr>
 </table></div>
 
-<p><strong>Co zostaje do dopilnowania (ryzyka wybranej ścieżki):</strong></p>
+<p><strong>Uchwalone zmiany i bramki R1 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>) zamykające te ryzyka:</strong></p>
 <ul>
-<li><strong>iOS (6&#8239;GB RAM pod obciążeniem):</strong> weryfikacja <code>mmap</code> i major page faults przy 12–15 otwartych kartach w Safari, nie tylko na czystym iPadzie Air M3 <span class="tag">założenie</span> (<a href="pamiec.html#mapowanie">Pamięć, punkt 5</a>).</li>
-<li><strong>Kwantyzacja na iOS:</strong> sprawdzenie <code>Q4_K_M</code> / <code>Q5_K_M</code> vs <code>Q8_0</code> dla <code>pico-t</code> (mniejszy narzut przepustowości CPU i mniejsze ryzyko wyrzucania stron <code>mmap</code>), z kontrolą kalibracji (ECE / Brier) i tokenizacji języka polskiego <span class="tag">pomysł</span> (niezmierzone jeszcze w architekturze R1; porównanie do referencyjnego <code>Q8_0</code>).</li>
-<li><strong>macOS:</strong> wyniesienie <code>macos-decision</code> z <code>SafariWebExtensionHandler</code> do trwałego serwisu XPC, aby uniknąć cold-startów Metala przy restartach handlera <span class="tag">założenie</span> (na dziś 4,67&#8239;s kompilacji shaderów i 155–168&#8239;ms ciepłego ładowania w M-2026-12-09, <a href="inne.html#ladowanie">Inne limity</a>; kierunek XPC opisany w <a href="pamiec.html#mac">Pamięć, punkt 3</a>).</li>
+<li><strong>Spójność jednostek MiB (karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/066m-mib-memory-accounting-standardization.md">066m</a>):</strong> wszystkie limity, raporty i asercje w <code>DecisionKit</code> oraz architekturze używają wyłącznie binarnych <strong>MiB</strong> (<code>124&#8239;MiB</code> iOS, <code>730&#8239;MiB</code> macOS XPC, <code>572&#8239;MiB</code> / <code>858&#8239;MiB</code> pliki) z jawnymi wzorami <code>cap_headroom_mib = cap_mib − peak_mib</code> i <code>jetsam_headroom_mib = kernel_limit_mib − peak_mib</code> <span class="tag">decyzja</span>.</li>
+<li><strong>Benchmark kwantyzacji i polskiego słownika <code>pico-t</code> (karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a>):</strong> powtarzalny harness CLI <code>decisions benchmark-quant</code> porównujący <code>pico-t</code> (<code>Q8_0</code>, <code>Q5_K_M</code>, <code>Q4_K_M</code>) z macOS <code>basal-omni-pico</code> (<code>Q8_0</code>) na dwujęzycznym zbiorze PL/EN (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/picot-benchmark-golden.schema.json">schemat JSON</a>; w CI syntetyczny scaffold, realny zestaw 200–300 postów w <code>bench/fixtures/picot-golden-pl-en.jsonl</code>). Eksportuje JSON + tabelę Markdown: kalibrację (10-bin <strong>ECE</strong>, <strong>Brier</strong>), wpływ na politykę (<strong><code>FilterGate.covers</code> Decision Flip Rate</strong> przy progach <code>0,5</code>, <code>0,7</code>, <code>0,85</code> + p95 dryfu prawdopodobieństwa) oraz wpływ przycięcia PL (<strong>Token Inflation Ratio</strong> i <strong>UTF-8 byte-fallback</strong>). Twarde bramki w kodzie: <strong>Flip Rate &le; 2,0% przy 0,7</strong>, <strong>&Delta;ECE &le; 0,02</strong>, <strong>inflacja PL &le; 1,15×</strong>, <strong>byte-fallback &le; 5%</strong> <span class="tag">decyzja</span>.</li>
+<li><strong>iOS real-load Jetsam i <code>mmap</code> thrashing (karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/078p-ios-real-load-jetsam-mmap-qualification.md">078p</a>):</strong> obowiązkowa bramka R1 na iPhonie 6&#8239;GB RAM pod presją 12–15 aktywnych kart Safari, 20 kolejnych postów × 3–5 filtrów, 0 zabójstw Jetsam, szczyt <strong>&lt; 115&#8239;MiB</strong> oraz logowanie <code>ru_majflt</code> / <code>pageins</code>, prefill p50/p95 i czasu na pytanie po <code>llama_memory_seq_cp</code> <span class="tag">decyzja</span> (<a href="pamiec.html#cap-130">Pamięć, punkt 2</a>).</li>
+<li><strong>Trwały serwis XPC na macOS (karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/072m-macos-persistent-xpc-inference-service.md">072m</a>):</strong> <code>SafariWebExtensionHandler</code> deleguje inferencję po XPC do trwałego serwisu <code>app.unpolar.macos.inference-xpc</code> (<code>BasalRuntime</code> + Metal, limit <code>730&#8239;MiB</code>), eliminując cold-starty Metala i stanu KV przy recyklingu <code>.appex</code> przy niezmienionym <code>InferencePort</code> / <code>DecisionEngine</code> <span class="tag">decyzja</span> (<a href="pamiec.html#mac">Pamięć, punkt 3</a>).</li>
+<li><strong>Granica R2:</strong> determinizm (<a href="determinizm.html">track DTI</a>) oraz backend fallback Core ML / ANE (<code>MLState</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>) zostają w R2 po czerwcu 2027 jako kolejne implementacje <code>InferencePort</code> / <code>DecisionEngine</code> <span class="tag">decyzja</span>.</li>
 </ul>
 
 <h2 id="slownik">2. Słownik: co to jest i ile kosztuje</h2>
@@ -77,7 +76,7 @@ służy też na wyjściu, gdzie runtime odczytuje kody odpowiedzi
 jest zmapowany i prawie nie liczy się do limitu
 (<a href="pamiec.html#mapowanie">Pamięć, punkt 5</a>). llama.cpp trzyma jednak
 osobno w pamięci procesu dane samego słownika: około 0,28&#8239;KB na zachowany token,
-czyli 72&#8239;MB dla 248&#8239;320 tokenów pico, 30,1&#8239;MB dla 100&#8239;000 i 14,7&#8239;MB
+czyli 68,7&#8239;MiB dla 248&#8239;320 tokenów pico, 28,7&#8239;MiB dla 100&#8239;000 i 14,0&#8239;MiB
 dla 40&#8239;000 tokenów <code>pico-t</code> <span class="tag">zmierzone</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.2</a>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
@@ -139,14 +138,14 @@ zapisać tylko w znakach angielskich i polskich, z limitami liczonymi w znakach
 
 <h2 id="rozmiar">5. Jak dobrano rozmiar: 40&#8239;000 tokenów</h2>
 <p><strong>Dwa limity iOS naraz.</strong> Rozmiar słownika ograniczają szczyt pamięci
-handlera 130&#8239;MB (<a href="pamiec.html#cap-130">Pamięć, punkt 2</a>) i plik
-modelu 600&#8239;MB (<a href="#plik">punkt 8</a>) <span class="tag">decyzja</span>.
+handlera 124&#8239;MiB (<a href="pamiec.html#cap-130">Pamięć, punkt 2</a>) i plik
+modelu 572&#8239;MiB (<a href="#plik">punkt 8</a>) <span class="tag">decyzja</span>.
 Więcej tokenów to mniej rozdmuchany polski tekst, ale też większy plik (więcej
 wierszy embeddingu) i więcej pamięci procesu (0,28&#8239;KB na token).</p>
-<p><strong>Co zmierzono.</strong> Dwa punkty. 40&#8239;000 tokenów: plik 575,6&#8239;MB
-i szczyt 118,3&#8239;MB na iPadzie (118,9&#8239;MB na iPhonie), czyli mieści się.
+<p><strong>Co zmierzono.</strong> Dwa punkty. 40&#8239;000 tokenów: plik 548,95&#8239;MiB
+i szczyt 112,8&#8239;MiB na iPadzie (113,4&#8239;MiB na iPhonie; 107,89&#8239;MiB w handlerze 33.4), czyli mieści się.
 100&#8239;000 tokenów (<code>pico-t100k</code>): polski tylko 1,16 raza więcej tokenów,
-ale plik 643&#8239;051&#8239;712 bajtów (643,1&#8239;MB) i szczyt 138,3&#8239;MB na Macu (build
+ale plik 643&#8239;051&#8239;712 bajtów (613,26&#8239;MiB) i szczyt 131,9&#8239;MiB na Macu (build
 bez Metalu, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64; iPada nie mierzono),
 oba ponad limitami <span class="tag">zmierzone</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>,
@@ -198,21 +197,21 @@ pytań, na iPhonie i iPadzie jedno. Użytkownik z Makiem i iPhone'em pisze filtr
 dla domeny na każdym z nich <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>).</p>
 
-<h2 id="plik">8. Plik modelu na iOS: najwyżej 600&#8239;MB</h2>
+<h2 id="plik">8. Plik modelu na iOS: najwyżej 572&#8239;MiB (macOS: 858&#8239;MiB)</h2>
 <p><strong>Skąd ten limit.</strong> To nie jest limit pamięci: zmapowane wagi prawie
 nie liczą się do footprintu (<a href="pamiec.html#mapowanie">Pamięć, punkt 5</a>).
 Limit pliku ogranicza rozmiar pobierania i miejsca na dysku, presję na page
-cache i rozmiar własnych modeli w R2/R3. 600&#8239;MB to rozmiar, który mieści
-<code>pico-t</code> przy Q8_0 <span class="tag">decyzja</span> z 2026-11-20
+cache i rozmiar własnych modeli w R2/R3. <strong>572&#8239;MiB</strong> (599&#8239;785&#8239;472&#8239;B, binarny odpowiednik dawnych 600&#8239;MB, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>) mieści
+<code>pico-t</code> przy Q8_0 (548,95&#8239;MiB; zapas 23,05&#8239;MiB) <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.3</a>).
-Na Macu limit to 900&#8239;MB i mieści stock pico (811,8&#8239;MB). Razem z limitem
+Na Macu limit to <strong>858&#8239;MiB</strong> (binarny odpowiednik 900&#8239;MB) i mieści stock pico (774,23&#8239;MiB; zapas 83,77&#8239;MiB). Razem z limitem
 pamięci wyznacza rozmiar słownika (<a href="#rozmiar">punkt 5</a>).</p>
 <!-- chart:model-file -->
 <p><strong>Po przekroczeniu.</strong> MODEL-01 (deklarowany rozmiar, pre-commit),
 MODEL-02 (bajty w zbudowanym produkcie) i MODEL-03 (<code>ArtifactValidation</code>
 odrzuca model przed aktywacją) zatrzymują build albo import.</p>
-<p><strong>Ile zostało.</strong> Plik <code>pico-t</code> ma 575,6&#8239;MB. Różnica do
-600&#8239;MB wynosi około 24,4&#8239;MB <span class="tag">wyliczone</span>. Limit ustala
+<p><strong>Ile zostało.</strong> Plik <code>pico-t</code> ma 548,95&#8239;MiB. Różnica do
+572&#8239;MiB wynosi 23,05&#8239;MiB <span class="tag">wyliczone</span>. Limit ustala
 projekt dla profilu iOS. System liczy footprint handlera osobno
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.3</a>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).</p>
@@ -220,22 +219,22 @@ projekt dla profilu iOS. System liczy footprint handlera osobno
 <p><strong>Nie.</strong> Mapowanie zwalnia z płacenia pamięcią za same wagi, ale trzy
 rzeczy i tak rosną razem z modelem:</p>
 <ol class="points">
-<li><strong>Plik.</strong> Limit 600&#8239;MB to osobny limit i program optymalizacji
+<li><strong>Plik.</strong> Limit 572&#8239;MiB to osobny limit i program optymalizacji
 wprost wyklucza nim większy słownik albo model <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.1</a>).</li>
-<li><strong>Brudna pamięć procesu.</strong> Z 115,8&#8239;MB silnika w ledgerze iOS tylko
-1,0&#8239;MB to zmapowane wagi. Reszta to pamięć, którą proces sam zapisuje i która
-liczy się do limitu: stan rekurencyjny 40,4, słownik 14,7, KV cache 12,6, narzut
-alokatora 10,0, bufor obliczeń 9,9&#8239;MB oraz bufor BLAS 26,9&#8239;MB w czasie
+<li><strong>Brudna pamięć procesu.</strong> Z 110,4&#8239;MiB silnika w rozbiciu iOS tylko
+1,0&#8239;MiB to zmapowane wagi. Reszta to pamięć, którą proces sam zapisuje i która
+liczy się do limitu: stan rekurencyjny 38,5, słownik 14,0, KV cache 12,0, narzut
+alokatora 9,5, bufor obliczeń 9,4&#8239;MiB oraz bufor BLAS 25,6&#8239;MiB w czasie
 dekodowania <span class="tag">zmierzone</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.4</a>).
 Stan wynika z architektury modelu (29.3), słownik rośnie o 0,28&#8239;KB na token, KV
 cache z liczbą warstw attention, a bufor BLAS z rozmiarem macierzy wag, którą
 zamienia na F32 (34.5 trop 1); model z większą liczbą albo szerszymi warstwami
-podniesie te pozycje <span class="tag">założenie</span>. Na iPhonie zostaje dziś
-11,1&#8239;MB zapasu (<a href="pamiec.html#cap-130">Pamięć, punkt 2</a>). Dowód
+podniesie te pozycje <span class="tag">założenie</span>. Na iPhonie (feasibility) zostaje
+10,6&#8239;MiB zapasu (16,11&#8239;MiB w handlerze iPada 33.4; <a href="pamiec.html#cap-130">Pamięć, punkt 2</a>). Dowód
 z pomiaru: stock pico to te same 24 warstwy, tylko z pełnym słownikiem, i w żadnej
-zmierzonej konfiguracji nie zmieścił się w 130&#8239;MB, najlepiej 178,0&#8239;MB na
+zmierzonej konfiguracji nie zmieścił się w 124&#8239;MiB, najlepiej 169,8&#8239;MiB na
 iPadzie <span class="tag">zmierzone</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).
 Szczegóły pozycji: <a href="pamiec.html#stan-kv">Pamięć, punkt 7</a>.</li>
@@ -270,7 +269,7 @@ podstawie wyniku badania.</p>
 
 <h2 id="optymalizacje">10. Co można zrobić z modelem</h2>
 <ol class="points">
-<li><strong>Przyjęte:</strong> deterministyczne, bezkorpusowe przycięcie słownika do 40&#8239;000 tokenów domknięte względem scaleń BPE z równym budżetem na polskie znaki diakrytyczne ograniczone wyłącznie do alfabetu EN/PL (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>, z jawnym limitem przeciw obcym tokenom typu <code>ó</code>) i angielskie subwordy (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">sekcja 8.10</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>; limit pliku <code>&le; 600&#8239;MB</code>, ponowny pomiar 33.7 w karcie <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071-ios-default-derivation.md">071</a>, zmierzone globalne <code>pico-t</code> 575,6&#8239;MB jako fallback), osobna kalibracja oraz jednokrotne zapakowanie w podpisany, read-only <code>UnpolarBundledModel.framework</code> z binarnym stubem Mach-O <code>BundledModelMarker</code> (<code>Embed &amp; Sign</code> tylko w <code>.app</code>, <code>Do Not Embed</code> + <code>@rpath</code> w <code>.appex</code> przeciw <code>ITMS-90206</code>; karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">071a</a>; powyżej progu 200&#8239;MB iOS wyświetla monit o pobranie przez sieć komórkową — <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/18-risks-and-unknowns.md">sekcja 18</a>). Pochodne R1 <code>pico-t</code> publikowane jest jako asset GitHub Release w <code>github.com/bajor/unpolar-inference</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>), a stockowe <code>pico</code> pobierane jest tylko do odczytu z Hugging Face — bez żadnego uploadu na Hugging Face w R1 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>). Osobny słownik do liczenia okna zapisu (0,29–0,31&#8239;MB mapowany) został wycofany dla R1 i R2+ (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> decyzja 7) na rzecz niezależnego od modelu okna <code>storage_char_limit: 1200</code> / <code>item_text_byte_cap: 2400</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>).</li>
+<li><strong>Przyjęte:</strong> deterministyczne, bezkorpusowe przycięcie słownika do 40&#8239;000 tokenów domknięte względem scaleń BPE z równym budżetem na polskie znaki diakrytyczne ograniczone wyłącznie do alfabetu EN/PL (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>, z jawnym limitem przeciw obcym tokenom typu <code>ó</code>) i angielskie subwordy (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">sekcja 8.10</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>; limit pliku <code>&le; 572&#8239;MiB</code>, ponowny pomiar 33.7 w karcie <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071-ios-default-derivation.md">071</a> i bramka kwantyzacji/słownika <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a>, zmierzone globalne <code>pico-t</code> 548,95&#8239;MiB jako fallback), osobna kalibracja oraz jednokrotne zapakowanie w podpisany, read-only <code>UnpolarBundledModel.framework</code> z binarnym stubem Mach-O <code>BundledModelMarker</code> (<code>Embed &amp; Sign</code> tylko w <code>.app</code>, <code>Do Not Embed</code> + <code>@rpath</code> w <code>.appex</code> przeciw <code>ITMS-90206</code>; karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">071a</a>; powyżej progu 200&#8239;MB iOS wyświetla monit o pobranie przez sieć komórkową — <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/18-risks-and-unknowns.md">sekcja 18</a>). Pochodne R1 <code>pico-t</code> publikowane jest jako asset GitHub Release w <code>github.com/bajor/unpolar-inference</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>), a stockowe <code>pico</code> pobierane jest tylko do odczytu z Hugging Face — bez żadnego uploadu na Hugging Face w R1 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>). Osobny słownik do liczenia okna zapisu (0,29–0,31&#8239;MB mapowany) został wycofany dla R1 i R2+ (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> decyzja 7) na rzecz niezależnego od modelu okna <code>storage_char_limit: 1200</code> / <code>item_text_byte_cap: 2400</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>).</li>
 <li><strong>Odrzucone:</strong> Apple Foundation Models (<code>SystemLanguageModel</code> — brak skalibrowanych prawdopodobieństw, brak polskiego, brak determinizmu i rate-limiting na baterii; <a href="#apple-foundation-models">punkt 1</a>), 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock pico na iOS (każdy przebieg na iPhonie zabity).</li>
 <li><strong>Otwarte:</strong> Julia-1 na Core ML, alternatywa dla iPhone'a i iPada, która nie jest modelem basal (33.16 czeka na Twoją decyzję); destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
 opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings

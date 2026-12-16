@@ -27,15 +27,15 @@ wylicza, tylko sprawdza na trzech urządzeniach <span class="tag">decyzja</span>
 kontekście?</strong> Plik modelu nie jest kopiowany do pamięci procesu. System
 pokazuje go procesowi jako widok na plik na dysku i doczytuje strony, gdy model
 ich potrzebuje. Takie czyste strony należą do systemu, nie do procesu, więc
-kernel nie wlicza ich do limitu 188,7&#8239;MB. Stąd 812&#8239;MB pliku kosztuje
-0,39–0,48&#8239;MB limitu, a kopia kosztowałaby całe 812&#8239;MB.
+kernel nie wlicza ich do limitu 180,0&#8239;MiB. Stąd 774,23&#8239;MiB pliku kosztuje
+0,37–0,46&#8239;MiB limitu, a kopia kosztowałaby całe 774,23&#8239;MiB.
 <a href="pamiec.html#mapowanie">Więcej: Pamięć, punkt 5.</a></li>
 
 <li id="q-slownik"><strong>Str. 3, „co to znaczy, że mamy przycięty słownik?”</strong> Model
 czyta tekst jako tokeny z listy (słownika). Pełna lista pico ma 248&#8239;320 pozycji
-i w pamięci zajęłaby około 72&#8239;MB, czyli większość z naszych 130&#8239;MB. Na iPhonie
+i w pamięci zajęłaby około 68,7&#8239;MiB, czyli większość z naszych 124&#8239;MiB. Na iPhonie
 i iPadzie zostawiamy 40&#8239;000 tokenów pisma łacińskiego (z polskimi znakami),
-cyfr, interpunkcji i emoji: 14,7&#8239;MB. Wagi modelu są te same, tylko bez wierszy
+cyfr, interpunkcji i emoji: 14,0&#8239;MiB. Wagi modelu są te same, tylko bez wierszy
 usuniętych tokenów.
 <a href="model.html#slownik">Więcej: Model, punkt 2.</a></li>
 
@@ -144,12 +144,12 @@ wszystkie strony wag <span class="tag">założenie</span>, a i tak kosztują
 <a href="pamiec.html#strony">Więcej: Pamięć, punkt 5.</a></li>
 
 <li id="q-wiekszy"><strong>Skoro model nie zajmuje pamięci procesu, czy iOS uruchomi większy
-model?</strong> Nie. Limit pliku 600&#8239;MB wyklucza większy model wprost. Do tego
+model?</strong> Nie. Limit pliku 572&#8239;MiB wyklucza większy model wprost. Do tego
 z modelem rosną pozycje, które procesowi liczą się do limitu: stan rekurencyjny,
-KV cache, bufory obliczeń i słownik; z 115,8&#8239;MB silnika tylko 1,0&#8239;MB to
+KV cache, bufory obliczeń i słownik; z 110,4&#8239;MiB silnika tylko 1,0&#8239;MiB to
 zmapowane wagi <span class="tag">zmierzone</span>. Rośnie też czas każdego posta,
 a budżet to 5&#8239;s. Stock pico, te same warstwy z pełnym słownikiem, nie zmieścił
-się w 130&#8239;MB w żadnej konfiguracji.
+się w 124&#8239;MiB w żadnej konfiguracji.
 <a href="model.html#wiekszy-model">Więcej: Model, punkt 8.</a></li>
 
 <li id="q-repacking"><strong>Co to jest repacking i co tracimy, odmawiając go?</strong>
@@ -173,8 +173,8 @@ kontekst albo mniejszy model.
 <a href="pamiec.html#stan-kv">Więcej: Pamięć, punkt 7.</a></li>
 
 <li id="q-rozmiar"><strong>Jak dobiera się rozmiar słownika?</strong> Dwoma limitami iOS
-naraz: 130&#8239;MB szczytu i 600&#8239;MB pliku. 40&#8239;000 tokenów mieści się w obu;
-100&#8239;000 dawało plik 643,1&#8239;MB i szczyt 138,3&#8239;MB, ponad obydwoma
+naraz: 124&#8239;MiB szczytu (bramka real-load &lt; 115&#8239;MiB w 078p) i 572&#8239;MiB pliku. 40&#8239;000 tokenów mieści się w obu;
+100&#8239;000 dawało plik 613,26&#8239;MiB i szczyt 131,9&#8239;MiB, ponad obydwoma
 <span class="tag">zmierzone</span>. Między nimi nic nie zmierzono.
 <a href="model.html#rozmiar">Więcej: Model, punkt 5.</a></li>
 
