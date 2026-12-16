@@ -76,6 +76,7 @@ przyjęte łatki są wejściem i punktem odniesienia tracku PE
 <h2 id="model">Model i słownik</h2>
 <div class="scroll"><table>
 <tr><th>Dźwignia</th><th>Zysk</th><th>Koszt albo ryzyko</th><th>Stan</th></tr>
+<tr><td>Apple Foundation Models (<code>SystemLanguageModel</code>)</td><td>omija limit RAM handlera na iOS (daemon systemowy)</td><td>brak skalibrowanych prawdopodobieństw, brak polskiego, brak kontroli KV cache i determinizmu, rate-limiting w Safari na baterii, tylko Apple Intelligence</td><td>odrzucone (<a href="model.html#apple-foundation-models">Model, punkt 1</a>; ADR-0022, 30.1, 30.4)</td></tr>
 <tr><td>Słownik 100&#8239;000 tokenów</td><td>polski tylko 1,16× więcej tokenów</td><td>plik 643&#8239;MB i szczyt 138,3&#8239;MB, oba ponad limitem</td><td>odrzucone</td></tr>
 <tr><td>Wybór tokenów według częstości w polskim i angielskim</td><td>mniej rozdmuchany polski przy 40&#8239;000 tokenów</td><td>potrzebny legalny korpus do liczenia</td><td>pomysł</td></tr>
 <tr><td>Model basal nano</td><td>mniej wszystkiego</td><td>jeszcze nie opublikowany</td><td>otwarte</td></tr>

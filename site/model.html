@@ -27,7 +27,7 @@
 <a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Model i słownik: dlaczego iPhone dostaje <code>pico-t</code></h1>
-<div class="meta">Co to jest słownik, które tokeny zostają i dlaczego 40&#8239;000, cena przycięcia, tylko angielski i polski, plik do 600&#8239;MB</div>
+<div class="meta">Co to jest słownik, dlaczego własna inferencja zamiast Apple SystemLanguageModel, które tokeny zostają i dlaczego 40&#8239;000, cena przycięcia, tylko angielski i polski, plik do 600&#8239;MB</div>
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
@@ -51,6 +51,40 @@ limit pliku na Macu (900&#8239;MB) <span class="tag">decyzja</span>
 pico to Qwen3.5-0.8B-Base dostrojony przez basal: 24 warstwy, z czego 18 to
 Gated DeltaNet (warstwy rekurencyjne ze stałym stanem) i 6 to attention, Q8_0,
 licencja Apache-2.0.</p>
+
+<h3 id="apple-foundation-models">Decyzja (2026-12-14): własna inferencja (<code>basal-omni-pico</code> + <code>llama.cpp</code>) vs Apple <code>SystemLanguageModel</code></h3>
+<p><strong>Kontekst:</strong> Unpolar R1 — lokalna klasyfikacja w rozszerzeniu Safari (macOS + iOS).
+Zostajemy przy własnej inferencji lokalnej (<strong><code>basal-omni-pico</code> + <code>llama.cpp</code> za abstrakcją <code>DecisionKit</code></strong>)
+zamiast przechodzić na Apple Foundation Models (<code>SystemLanguageModel</code>)
+<span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0022-inference-placement.md">ADR-0022</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0032-basal-runtime-prompts.md">ADR-0032</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0037-inference-repository.md">ADR-0037</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.1 i 30.4</a>).</p>
+<p><code>SystemLanguageModel</code> rozwiązuje problem limitu RAM w rozszerzeniu Safari na iOS
+(działa w daemonie systemowym poza procesem rozszerzenia), ale zabiera kluczowe
+właściwości produktu: skalibrowane prawdopodobieństwa, kontrolę nad stanem KV cache,
+obsługę języka polskiego, możliwość determinizmu oraz szeroki zasięg sprzętowy
+(a w rozszerzeniach Safari na baterii podlega dodatkowo systemowemu rate-limitingowi,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.1</a>).</p>
+
+<div class="scroll"><table>
+<tr><th>Obszar</th><th>Własna inferencja (<code>basal-omni-pico</code> + <code>llama.cpp</code>)</th><th>Apple <code>SystemLanguageModel</code></th></tr>
+<tr><td><strong>Wynik i polityka</strong></td><td>Skalibrowane prawdopodobieństwa dla dowolnych pytań użytkownika; progi i ukrywanie w czystym Swift (<code>FilterGate</code>)</td><td><code>@Generable</code> daje tylko poprawność składniową (struct/enum), bez skalibrowanych rozkładów prawdopodobieństw</td></tr>
+<tr><td><strong>Limit RAM na iOS</strong></td><td>Trudniejszy inżyniersko — wymaga <code>pico-t</code> (przycięty słownik), <code>mmap</code> read-only i CPU + Accelerate (limit 130&#8239;MB / ~124&#8239;MiB, <a href="pamiec.html#cap-130">Pamięć, punkt 2</a>)</td><td>Omija Jetsam w rozszerzeniu (model żyje w daemonie systemowym), ale na baterii podlega rate-limitingowi w rozszerzeniach Safari (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.1</a>)</td></tr>
+<tr><td><strong>Wydajność przy wielu filtrach</strong></td><td>Jednorazowy prefill + <code>llama_memory_seq_cp</code> + early stopping (<a href="czas.html">Czas na element</a>)</td><td>Brak niskopoziomowego kopiowania stanu sekwencji; ciasne okno 4&#8239;096 tokenów</td></tr>
+<tr><td><strong>Fine-tuning / specjalizacja i język</strong></td><td>Pełna kontrola nad wagami i kwantyzacją (Apache-2.0) oraz natywna obsługa angielskiego i polskiego (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>)</td><td>Brak języka polskiego w Apple Intelligence (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.1</a>); własne adaptery <code>.fmadapter</code> zostały wygaszone od OS 27+ (Toolkit <code>26.0.0</code> był ostatni)</td></tr>
+<tr><td><strong>Determinizm (R2)</strong></td><td>Realny — kontrolujemy wagi, tokenizer, precyzję i runtime (<a href="determinizm.html">Determinizm (R2)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0061-deterministic-inference-in-r2.md">ADR-0061</a>)</td><td>Niemożliwy — black-box, Apple może po cichu zmienić model bazowy w aktualizacji OS</td></tr>
+<tr><td><strong>Zasięg sprzętowy</strong></td><td>Wszystkie wspierane iOS/macOS (w tym starsze urządzenia)</td><td>Tylko sprzęt z Apple Intelligence + wymagany opt-in użytkownika</td></tr>
+<tr><td><strong>Ewolucja backendu</strong></td><td><code>InferencePort</code> pozwala w R2 podpiąć np. Core ML / ANE (<code>MLState</code>) albo przenośny silnik w Rust (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0073-r2-portable-rust-decision-engine.md">ADR-0073</a>) bez zmian w logice produktu</td><td>Lock-in w API i cykl wydawniczy Apple</td></tr>
+</table></div>
+
+<p><strong>Co zostaje do dopilnowania (ryzyka wybranej ścieżki):</strong></p>
+<ul>
+<li><strong>iOS (6&#8239;GB RAM pod obciążeniem):</strong> weryfikacja <code>mmap</code> i major page faults przy 12–15 otwartych kartach w Safari, nie tylko na czystym iPadzie Air M3 <span class="tag">założenie</span> (<a href="pamiec.html#mapowanie">Pamięć, punkt 5</a>).</li>
+<li><strong>Kwantyzacja na iOS:</strong> sprawdzenie <code>Q4_K_M</code> / <code>Q5_K_M</code> vs <code>Q8_0</code> dla <code>pico-t</code> (mniejszy narzut przepustowości CPU i mniejsze ryzyko wyrzucania stron <code>mmap</code>), z kontrolą kalibracji (ECE / Brier) i tokenizacji języka polskiego <span class="tag">pomysł</span> (niezmierzone jeszcze w architekturze R1; porównanie do referencyjnego <code>Q8_0</code>).</li>
+<li><strong>macOS:</strong> wyniesienie <code>macos-decision</code> z <code>SafariWebExtensionHandler</code> do trwałego serwisu XPC, aby uniknąć cold-startów Metala przy restartach handlera <span class="tag">założenie</span> (na dziś 4,67&#8239;s kompilacji shaderów i 155–168&#8239;ms ciepłego ładowania w M-2026-12-09, <a href="inne.html#ladowanie">Inne limity</a>; kierunek XPC opisany w <a href="pamiec.html#mac">Pamięć, punkt 3</a>).</li>
+</ul>
 
 <h2 id="slownik">2. Słownik: co to jest i ile kosztuje</h2>
 <p><strong>Tokenizer</strong> dzieli tekst na tokeny, czyli kawałki ze stałej listy,
@@ -264,7 +298,7 @@ podstawie wyniku badania.</p>
 <h2 id="optymalizacje">10. Co można zrobić z modelem</h2>
 <ol class="points">
 <li><strong>Przyjęte:</strong> deterministyczne, bezkorpusowe przycięcie słownika do 40&#8239;000 tokenów domknięte względem scaleń BPE z równym budżetem na polskie znaki diakrytyczne ograniczone wyłącznie do alfabetu EN/PL (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>, z jawnym limitem przeciw obcym tokenom typu <code>ó</code>) i angielskie subwordy (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">sekcja 8.10</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>; limit pliku <code>&le; 600&#8239;MB</code>, ponowny pomiar 33.7 w karcie <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071-ios-default-derivation.md">071</a>, zmierzone globalne <code>pico-t</code> 575,6&#8239;MB jako fallback), osobna kalibracja oraz jednokrotne zapakowanie w podpisany, read-only <code>UnpolarBundledModel.framework</code> z binarnym stubem Mach-O <code>BundledModelMarker</code> (<code>Embed &amp; Sign</code> tylko w <code>.app</code>, <code>Do Not Embed</code> + <code>@rpath</code> w <code>.appex</code> przeciw <code>ITMS-90206</code>; karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">071a</a>; powyżej progu 200&#8239;MB iOS wyświetla monit o pobranie przez sieć komórkową — <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/18-risks-and-unknowns.md">sekcja 18</a>). Pochodne R1 <code>pico-t</code> publikowane jest jako asset GitHub Release w <code>github.com/bajor/unpolar-inference</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>), a stockowe <code>pico</code> pobierane jest tylko do odczytu z Hugging Face — bez żadnego uploadu na Hugging Face w R1 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>). Osobny słownik do liczenia okna zapisu (0,29–0,31&#8239;MB mapowany) został wycofany dla R1 i R2+ (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> decyzja 7) na rzecz niezależnego od modelu okna <code>storage_char_limit: 1200</code> / <code>item_text_byte_cap: 2400</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>).</li>
-<li><strong>Odrzucone:</strong> 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock pico na iOS (każdy przebieg na iPhonie zabity).</li>
+<li><strong>Odrzucone:</strong> Apple Foundation Models (<code>SystemLanguageModel</code> — brak skalibrowanych prawdopodobieństw, brak polskiego, brak determinizmu i rate-limiting na baterii; <a href="#apple-foundation-models">punkt 1</a>), 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock pico na iOS (każdy przebieg na iPhonie zabity).</li>
 <li><strong>Otwarte:</strong> Julia-1 na Core ML, alternatywa dla iPhone'a i iPada, która nie jest modelem basal (33.16 czeka na Twoją decyzję); destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
 opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings
 <span class="tag">założenie</span>.</li>
