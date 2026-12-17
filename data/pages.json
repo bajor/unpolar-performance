@@ -44,6 +44,10 @@
     "nav": "Optymalizacje"
   },
   {
+    "file": "silnik.html",
+    "nav": "Własny silnik (R2)"
+  },
+  {
     "file": "eksperymenty.html",
     "nav": "Eksperymenty"
   },

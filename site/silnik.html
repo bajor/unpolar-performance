@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Własny silnik · unpolar: plan do DSS, limity R1 i postęp</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
+  <span>stan na 2026-12-16 · architektura @ <code>6bc65fa</code></span>
+</header>
+<nav class="pages"><a href="index.html">Start</a>
+<a href="plan.html">Plan do DSS</a>
+<a href="postep.html">Postęp</a>
+<a href="mapa.html">Mapa limitów</a>
+<a href="pamiec.html">Pamięć</a>
+<a href="model.html">Model i słownik</a>
+<a href="determinizm.html">Determinizm (R2)</a>
+<a href="kontekst.html">Kontekst i filtry</a>
+<a href="czas.html">Czas na element</a>
+<a href="inne.html">Inne limity</a>
+<a href="optymalizacje.html">Optymalizacje</a>
+<a href="silnik.html" class="here">Własny silnik (R2)</a>
+<a href="eksperymenty.html">Eksperymenty</a>
+<a href="raporty.html">Raporty</a>
+<a href="pytania.html">Pytania z review</a></nav>
+<main>
+<h1>Własny silnik w Rust: po co, od czego zaczynamy i ile to kosztuje</h1>
+<div class="meta">R2 przed prezentacją na DSS: silnik w Rust zastępuje llama.cpp w jednym kroku i jest tematem prezentacji</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<p>2026-12-17 zdecydowałeś, że R1, a po nim całe R2, wychodzą przed prezentacją
+w czerwcu 2027. Tematem prezentacji jest własny silnik projektu w Rust. Gate G1
+jest rozstrzygnięty: gałąź B, czyli własny silnik, a łatki na llama.cpp odpadają.
+Silnik w jednym kroku (karta PE-11) zastępuje llama.cpp i zostaje jedynym
+silnikiem. Liczy wyłącznie odczyty modeli decyzyjnych i nie generuje tekstu
+<span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0073-r2-portable-rust-decision-engine.md">ADR-0073</a>).
+Projekt silnika jest w <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/engine/README.md">unpolar-inference docs/engine</a>;
+ta strona go streszcza, a gdy się różnią, rozstrzyga architektura.</p>
+</div>
+
+<h2 id="po-co">1. Po co własny silnik</h2>
+<p>Przenośność nie jest powodem. llama.cpp działa już na wielu systemach,
+a jego biblioteka ggml ma backendy CPU, CUDA, Vulkan, Metal i inne
+<span class="tag">założenie</span> (odczyt kodu, nie pomiar)
+(<a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/foldl--chatllm.cpp.md">analiza chatllm.cpp</a>).
+Własny silnik daje trzy rzeczy, których llama.cpp nie daje
+<span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-inference/blob/main/docs/engine/design.md#2-why-rust">projekt silnika §2</a>):</p>
+<ol>
+<li><strong>Kontrola pamięci co do bajta.</strong> Handler Safari na iPhonie
+i iPadzie ma cap 124&#8239;MiB przy limicie jądra 180,00&#8239;MiB
+(<a href="pamiec.html#cap-130">Pamięć, punkt 2</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>).
+Własny silnik zna każdy bufor z góry: plan obliczeń mówi, ile pamięci zajmie,
+zanim zostanie przeczytana pierwsza waga.</li>
+<li><strong>Bezpieczeństwo przy modelach użytkowników (BYOM, R2).</strong>
+Plik modelu od użytkownika to niezaufane dane wejściowe. Parser GGUF w Rust
+bez <code>unsafe</code> nie nadpisze pamięci przy złym pliku, a fuzzing i
+dowody Kani sprawdzają jego arytmetykę
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">sekcja 36</a>).</li>
+<li><strong>Reguły sprawdzane przez kompilator.</strong> Typy, <code>enum</code>,
+<code>match</code> i traity zamiast przeglądu kodu: niepoprawny stan się nie
+kompiluje.</li>
+</ol>
+
+<table>
+<tr><th>Potrzeba</th><th>Co daje Rust</th><th>Odrzucone i dlaczego</th></tr>
+<tr><td>Przewidywalny szczyt pamięci (124&#8239;MiB)</td><td>Brak garbage collectora, jawne alokacje</td><td>OCaml, Haskell: collector i runtime w budżecie</td></tr>
+<tr><td>Niepoprawne stany się nie kompilują</td><td><code>enum</code>, <code>match</code>, traity</td><td>C, Zig: brak sprawdzanych typów sum</td></tr>
+<tr><td>Bezpieczeństwo przy obcych plikach</td><td>Bezpieczny domyślnie, <code>unsafe</code> tylko oznaczony</td><td>C, C++: każda linia może zepsuć pamięć</td></tr>
+<tr><td>iOS, macOS, Android, Windows, Linux, WASM</td><td>Target kompilatora dla każdego</td><td>Swift: Android i Windows to nie jego główne platformy</td></tr>
+</table>
+
+<p>Na prezentacji powód pokazuje pomiar. Warunek 1 dawnego Gate G1 to udział
+czasu elementu spoza mnożeń macierzy i rekurencji: budowa grafu, harmonogram,
+start wątków i bariery, kopie i dekwantyzacja. Ten udział, zmierzony na B0
+(llama.cpp), jest pierwszym celem własnego silnika
+<span class="tag">założenie</span>: liczby jeszcze nie ma, mierzy ją karta O02
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34.6</a>).</p>
+
+<h2 id="kernele-metal">2. Kernele Metal: od czego zaczynamy</h2>
+<p>Zapytałeś, czy backend Metal może zacząć od kerneli z llama.cpp, czy jest
+lepszy otwarty kernel MSL i co by dał ponad llama.cpp. Może: backend zaczyna od
+istniejących kerneli na licencji MIT, a każdy plik zachowuje ścieżkę, wersję i
+licencję źródła <span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-inference/blob/main/docs/engine/backends.md#10-where-the-metal-kernels-start">backends §10</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PE-10-metal-backend-for-macos.md">karta PE-10</a>).
+Źródła przeczytano 2026-12-17; niczego nie skompilowano ani nie zmierzono.</p>
+<table>
+<tr><th>Źródło</th><th>Licencja</th><th>Co ma dla <code>pico-t</code></th><th>Bierzemy</th></tr>
+<tr><td><a href="https://github.com/ggml-org/llama.cpp/tree/b12110/ggml/src/ggml-metal/kernels">llama.cpp <code>b12110</code></a></td><td>MIT</td><td>Mnożenia Q8_0 (wektor, macierz, ścieżka matrix units) czytające <code>block_q8_0</code> z GGUF bez przepakowania; kernel Gated DeltaNet token po tokenie</td><td>Mnożenia Q8_0, ze strukturami argumentów ggml zastąpionymi naszymi</td></tr>
+<tr><td><a href="https://github.com/ml-explore/mlx/tree/v0.32.5/mlx/backend/metal/kernels">MLX v0.32.5</a> (Apple)</td><td>MIT</td><td>Gated DeltaNet liczony porcjami (chunked) w jednym kernelu, wariant na matrix units, GEMM i attention</td><td>Prefill Gated DeltaNet, przeliczony na rozmiary głów <code>pico-t</code></td></tr>
+<tr><td><a href="https://github.com/lucasjinreal/Crane/tree/main/crane-core/kernels/metal">Crane</a></td><td>MIT</td><td>Złączona ścieżka Gated DeltaNet: kroki przed rekurencją i po niej</td><td>Wzór łączenia (fusion) kroków wokół rekurencji</td></tr>
+<tr><td><a href="https://crates.io/crates/candle-metal-kernels">candle-metal-kernels 0.11.1</a></td><td>MIT lub Apache-2.0</td><td>Host w Rust dla kerneli Metal, starsze porty kerneli ggml i GEMM z MLX</td><td>Kształt kodu w Rust, który ładuje i uruchamia kernele</td></tr>
+</table>
+<p>Plusy ponad samo llama.cpp <span class="tag">założenie</span>: zysk nie jest zmierzony; karta PE-10 porównuje oba kernele na <code>floor-mac</code>:</p>
+<ol>
+<li><strong>Gated DeltaNet porcjami.</strong> 18 z 24 warstw <code>pico-t</code> to
+Gated DeltaNet. Kernel llama.cpp idzie po tokenach jeden po drugim, a jego
+prefill składa postać porcjową z ogólnych operacji. MLX i Crane liczą porcję
+w jednym kernelu.</li>
+<li><strong>Matrix units dla Gated DeltaNet.</strong> MLX ma taki wariant,
+llama.cpp nie ma.</li>
+<li><strong>Host w Rust już istnieje.</strong> W <code>candle-metal-kernels</code>
+kod, który ładuje i uruchamia kernele, jest w Rust. Shadery llama.cpp są związane
+ze strukturami C biblioteki ggml.</li>
+<li><strong>Licencje się łączą.</strong> MIT oraz MIT lub Apache-2.0 można użyć
+razem w repozytorium na Apache-2.0, z zachowaniem informacji o licencji.</li>
+</ol>
+<p><strong>Czego to nie zmienia.</strong> Metal działa tylko na macOS. Liczby
+<code>floor-mobile</code> do prezentacji (iPad) liczy backend CPU, dopóki pomiar
+z pytania Q6 i Twoja decyzja nie zmienią PERF-08
+(<a href="pamiec.html#metal">Pamięć, punkt 6</a>).</p>
+
+<h2 id="caly-plan">3. Kontrakt „cały plan”: zysk i koszt</h2>
+<p>Silnik nie wywołuje backendu raz na operację. Raz na model nagrywa plan,
+czyli listę operacji z typem, kształtem i rozmiarem każdego bufora. Backend
+kompiluje cały plan raz, a potem uruchamia go dla każdego postu. GPU jest
+szybkie tylko wtedy, gdy wiele kerneli idzie w jednej paczce pracy, a pipeline'y
+buduje się raz. Dlatego optymalizujemy dokładnie pod to <span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-inference/blob/main/docs/engine/backends.md#11-optimizing-for-whole-plans">backends §11</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0073-r2-portable-rust-decision-engine.md">ADR-0073</a>).</p>
+<table>
+<tr><th>Technika</th><th>Co backend robi przy kompilacji</th><th>Co znika z każdego postu</th></tr>
+<tr><td>Jedna paczka na wejście</td><td>Cały prefill i każde pytanie jako jeden command buffer (Metal) albo jeden region równoległy (CPU)</td><td>Wysłanie i czekanie na każdą operację</td></tr>
+<tr><td>Pipeline'y raz</td><td>Tworzy wszystkie pipeline'y planu</td><td>Kompilację shaderów w trakcie postu</td></tr>
+<tr><td>Łączenie operacji (fusion)</td><td>Dekwantyzacja wewnątrz mnożenia; bramkowanie, normalizacja i splot z SiLU wokół rekurencji Gated DeltaNet</td><td>Przejścia pośrednich tensorów przez pamięć</td></tr>
+<tr><td>Jeden plan pamięci</td><td>Rozmieszcza bufory pośrednie raz i używa ponownie tych, których czas życia minął</td><td>Alokacje w trakcie postu i część szczytu</td></tr>
+</table>
+<p>Przy każdym merge'u silnik publikuje na tej stronie liczby, które to
+pokazują: paczki pracy na post, dispatche na post, pipeline'y utworzone po
+rozgrzaniu (musi być 0) i alokacje po rozgrzaniu (musi być 0)
+<span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PE-12-before-and-after-performance-per-commit.md">karta PE-12</a>).</p>
+<p>Koszty <span class="tag">decyzja</span>:</p>
+<ul>
+<li><strong>Bardziej złożony kontrakt.</strong> Backend to mały kompilator, a
+nie zestaw funkcji; bezpieczeństwo trzyma zestaw testów zgodności (PE-16).</li>
+<li><strong>Czas kompilacji.</strong> Pipeline'y i plan pamięci powstają raz na
+model i profil, więc ich czas wchodzi w pierwszy post po starcie handlera.
+Mierzy to karta O13.</li>
+<li><strong>Grubsze testy zgodności.</strong> Złączonego kernela nie da się
+porównać operacja po operacji. Testy porównują go z niezłączoną sekwencją
+<code>CpuRef</code> w granicach tabeli tolerancji.</li>
+<li><strong>Trudniejsze debugowanie.</strong> Błąd wewnątrz paczki wskazuje
+paczkę, nie operację, więc testy pojedynczych operacji idą najpierw bez
+łączenia.</li>
+</ul>
+<p>Odrzucona alternatywa to jedna metoda na operację, czyli kształt crabml. Jego
+backend WebGPU tworzy pipeline, bufor parametrów i osobne wysłanie dla każdej
+operacji, a trait z metodą na operację blokuje łączenie i planowanie pamięci
+<span class="tag">założenie</span> (odczyt kodu, nie pomiar)
+(<a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/crabml--crabml.md#t14-backend-webgpu-i-jeden-kod-modelu-dla-wszystkich-backendów">analiza crabml, T14</a>).</p>
+
+<h2 id="otwarte">4. Co czeka na Twoją decyzję</h2>
+<p>Pytania bez odpowiedzi są zaparkowane na kartach, które blokują. Pełna lista
+jest na karcie
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PE-01-portable-engine-architecture-and-guardrails.md">PE-01</a>
+<span class="tag">decyzja</span>:</p>
+<ul>
+<li><strong>Q-D:</strong> nowa kolejność i tygodnie R1, R2 i kart O05–O15 przed
+prezentacją, przy 5–6 godzinach tygodniowo, i co wypada, jeśli się nie zmieści.
+Plan na tej stronie pochodzi sprzed tej decyzji.</li>
+<li><strong>Q6:</strong> czy zmierzyć małą ścieżkę Metal na iOS.</li>
+<li><strong>Q17:</strong> co z kartą ANE-01, bo Core ML byłby drugim silnikiem.</li>
+<li><strong>Q18:</strong> rozdzielić MODEL-05 na dwa zmierzone budżety.</li>
+</ul>
+
+</main>
+<footer class="site">
+  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
+  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
+  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
+  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>
