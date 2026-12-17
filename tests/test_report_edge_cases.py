@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
 TESTS_DIR = Path(__file__).resolve().parent
@@ -28,7 +30,7 @@ from test_reports import (
 
 
 class ReportEdgeCasesTest(unittest.TestCase):
-    """@task-P01a @agent regression tests for review findings 1-6."""
+    """@task-P01a @agent regression tests for report parser, schema, and git-env edge cases."""
 
     def test_f1_extract_budget_cited_records_handles_inline_maps_lists_and_block_lists(self) -> None:
         """@task-P01a @agent F1: Budget citation extractor parses inline maps, inline lists, and block lists cleanly."""
@@ -269,14 +271,19 @@ class ReportEdgeCasesTest(unittest.TestCase):
 
         self.assertEqual(errs, [])
 
-    def test_f7_p09_launch_idle_and_mib_metrics_have_lower_direction(self) -> None:
-        """@task-P01a @agent F7: P09 launch_idle and ADR-0072 MiB metrics resolve to lower direction and classify deltas."""
+    def test_f7_p09_launch_idle_and_mib_metrics_have_expected_directions(self) -> None:
+        """@task-P01a @agent F7: P09 launch_idle and ADR-0072 MiB/headroom metrics resolve to exact directions and verdicts."""
         for metric in (
             "app_launch_cold_ms",
             "app_launch_warm_ms",
             "app_idle_memory_mib",
             "extension_peak_memory_mib",
             "xpc_service_peak_memory_mib",
+            "phys_footprint_peak_mib",
+            "engine_peak_mib",
+            "peak_mib",
+            "peak_handler_footprint_mib",
+            "peak_service_footprint_mib",
             "model_load_ms",
             "cpu_seconds_per_100_items",
             "session_energy_delta_pct",
@@ -285,16 +292,51 @@ class ReportEdgeCasesTest(unittest.TestCase):
         ):
             self.assertEqual(report_schema.direction_for(metric), "lower", metric)
 
-        delta, verdict = report_schema.compute_verdict(
+        for metric in ("cap_headroom_mib", "jetsam_headroom_mib"):
+            self.assertEqual(report_schema.direction_for(metric), "higher", metric)
+
+        # Value 3000 vs baseline 2500 (+20%, threshold 15%) yields opposite verdicts for lower vs higher.
+        delta_low, verdict_low = report_schema.compute_verdict(
             direction=report_schema.direction_for("app_launch_cold_ms"),
-            value="2530.0",
-            baseline_value="2532.9",
+            value="3000.0",
+            baseline_value="2500.0",
             baseline_record="performance/measurements/base.json",
             threshold_pct="15.0",
             record_path="performance/measurements/cand.json",
         )
-        self.assertEqual(verdict, "within threshold")
-        self.assertEqual(delta, "-0.1")
+        self.assertEqual((delta_low, verdict_low), ("+20.0", "regression"))
+
+        delta_high, verdict_high = report_schema.compute_verdict(
+            direction=report_schema.direction_for("cap_headroom_mib"),
+            value="3000.0",
+            baseline_value="2500.0",
+            baseline_record="performance/measurements/base.json",
+            threshold_pct="15.0",
+            record_path="performance/measurements/cand.json",
+        )
+        self.assertEqual((delta_high, verdict_high), ("+20.0", "improvement"))
+
+    def test_f8_try_git_isolates_inherited_hook_git_env(self) -> None:
+        """@task-P01a @agent F8: try_git ignores inherited GIT_DIR/GIT_INDEX_FILE from hooks and leaves parent repo intact."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            parent_repo = tmp_path / "parent"
+            target_repo = tmp_path / "target"
+            _init_git_repo(parent_repo)
+            _init_git_repo(target_repo)
+            parent_sha = _commit_files(parent_repo, {"parent.txt": "p\n"}, "parent commit", "2026-12-17T08:00:00Z")
+            target_sha = _commit_files(target_repo, {"target.txt": "t\n"}, "target commit", "2026-12-17T08:01:00Z")
+
+            hook_env = {
+                "GIT_DIR": str(parent_repo / ".git"),
+                "GIT_INDEX_FILE": str(parent_repo / ".git/index"),
+                "GIT_WORK_TREE": str(parent_repo),
+            }
+            with mock.patch.dict(os.environ, hook_env):
+                resolved = report_schema.run_git(checkout=target_repo, args=["rev-parse", "HEAD"]).strip()
+            self.assertEqual(resolved, target_sha)
+            self.assertEqual(report_schema.run_git(checkout=parent_repo, args=["rev-parse", "HEAD"]).strip(), parent_sha)
+            self.assertEqual(report_schema.run_git(checkout=parent_repo, args=["config", "core.bare"]).strip(), "false")
 
 
 if __name__ == "__main__":

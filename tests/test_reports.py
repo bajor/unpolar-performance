@@ -22,7 +22,9 @@ import report_metrics
 import report_schema
 
 GIT_ENV = {
-    **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+    **report_schema.clean_git_env(),
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+    "GIT_CONFIG_NOSYSTEM": "1",
     "GIT_AUTHOR_NAME": "Fixture Bot",
     "GIT_AUTHOR_EMAIL": "bot@example.test",
     "GIT_COMMITTER_NAME": "Fixture Bot",
