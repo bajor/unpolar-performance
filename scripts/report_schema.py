@@ -77,6 +77,7 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "prefill_ms": "lower",
     "decode_ms": "lower",
     "frame_gap_ms": "lower",
+    "frame_gaps_over_threshold_per_minute": "lower",
     "raf_gap_ms": "lower",
     "scroll_latency_ms": "lower",
     "redaction_ms": "lower",
@@ -87,8 +88,11 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "app_idle_memory_mib": "lower",
     "extension_peak_memory_mib": "lower",
     "xpc_service_peak_memory_mib": "lower",
-    "peak_footprint_mib": "lower",
-    "ledger_phys_footprint_peak_mib": "lower",
+    "phys_footprint_peak_mib": "lower",
+    "engine_peak_mib": "lower",
+    "peak_mib": "lower",
+    "peak_handler_footprint_mib": "lower",
+    "peak_service_footprint_mib": "lower",
     "peak_footprint_mb": "lower",
     "ledger_phys_footprint_peak_mb": "lower",
     "ledger_phys_footprint_peak_bytes": "lower",
@@ -124,7 +128,6 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "prompt_count": "lower",
     "reclassifications": "lower",
     "work_count": "lower",
-    "frame_gaps_over_threshold_per_minute": "lower",
     # Terminations and relaunches (lower is better)
     "terminations": "lower",
     "memorystatus_terminations": "lower",
@@ -138,7 +141,7 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "max_dp": "lower",
     "reference_delta": "lower",
     "divergence": "lower",
-    # Throughput (higher is better)
+    # Throughput and headroom (higher is better)
     "throughput": "higher",
     "throughput_tok_s": "higher",
     "tokens_per_sec": "higher",
@@ -146,6 +149,8 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "decode_tok_s": "higher",
     "items_per_sec": "higher",
     "items_per_min": "higher",
+    "cap_headroom_mib": "higher",
+    "jetsam_headroom_mib": "higher",
 }
 
 VALID_DIRECTIONS = frozenset({"lower", "higher", "none"})
@@ -266,18 +271,40 @@ def run_git(checkout: Path, args: list[str]) -> str:
     return proc.stdout
 
 
+GIT_LOCAL_ENV_VARS: frozenset[str] = frozenset(
+    {
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_COMMON_DIR",
+        "GIT_CONFIG",
+        "GIT_CONFIG_COUNT",
+        "GIT_CONFIG_PARAMETERS",
+        "GIT_DIR",
+        "GIT_GRAFT_FILE",
+        "GIT_IMPLICIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_NO_REPLACE_OBJECTS",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_PREFIX",
+        "GIT_REPLACE_REF_BASE",
+        "GIT_SHALLOW_FILE",
+        "GIT_WORK_TREE",
+    }
+)
+
+
+def clean_git_env(base_env: dict[str, str] | None = None) -> dict[str, str]:
+    """Return an environment stripped of repository-scoped git hook variables."""
+    source = os.environ if base_env is None else base_env
+    return {k: v for k, v in source.items() if k not in GIT_LOCAL_ENV_VARS}
+
+
 def try_git(checkout: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
     """Run a git command in checkout without raising on non-zero exit."""
-    clean_env = {
-        k: v
-        for k, v in os.environ.items()
-        if k not in {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX"}
-    }
     return subprocess.run(
         ["git", "-C", str(checkout), *args],
         capture_output=True,
         text=True,
-        env=clean_env,
+        env=clean_git_env(),
         check=False,
     )
 

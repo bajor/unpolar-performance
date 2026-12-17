@@ -86,15 +86,15 @@ Every metric listed below has a fixed direction; any metric not listed (such as
 
 | Direction | Metrics |
 |---|---|
-| `lower` (time & latency) | `app_launch_cold_ms`, `app_launch_warm_ms`, `item_latency_ms`, `item_latency_p50_ms`, `item_latency_p95_ms`, `batch_latency_ms`, `batch_latency_p50_ms`, `batch_latency_p95_ms`, `model_load_ms`, `first_load_ms`, `cold_load_ms`, `warm_load_ms`, `prefill_ms`, `decode_ms`, `frame_gap_ms`, `raf_gap_ms`, `scroll_latency_ms`, `redaction_ms`, `launch_ms`, `time_ms`, `latency_ms` |
-| `lower` (memory) | `app_idle_memory_mib`, `extension_peak_memory_mib`, `xpc_service_peak_memory_mib`, `peak_footprint_mib`, `ledger_phys_footprint_peak_mib`, `peak_footprint_mb`, `ledger_phys_footprint_peak_mb`, `ledger_phys_footprint_peak_bytes`, `peak_memory_mb`, `footprint_after_load_mb`, `wired_pages_mb`, `memory_mb`, `rss_mb` |
+| `lower` (time & latency) | `app_launch_cold_ms`, `app_launch_warm_ms`, `item_latency_ms`, `item_latency_p50_ms`, `item_latency_p95_ms`, `batch_latency_ms`, `batch_latency_p50_ms`, `batch_latency_p95_ms`, `model_load_ms`, `first_load_ms`, `cold_load_ms`, `warm_load_ms`, `prefill_ms`, `decode_ms`, `frame_gap_ms`, `frame_gaps_over_threshold_per_minute`, `raf_gap_ms`, `scroll_latency_ms`, `redaction_ms`, `launch_ms`, `time_ms`, `latency_ms` |
+| `lower` (memory) | `app_idle_memory_mib`, `extension_peak_memory_mib`, `xpc_service_peak_memory_mib`, `phys_footprint_peak_mib`, `engine_peak_mib`, `peak_mib`, `peak_handler_footprint_mib`, `peak_service_footprint_mib`, `peak_footprint_mb`, `ledger_phys_footprint_peak_mb`, `ledger_phys_footprint_peak_bytes`, `peak_memory_mb`, `footprint_after_load_mb`, `wired_pages_mb`, `memory_mb`, `rss_mb` |
 | `lower` (CPU time) | `cpu_time_ms`, `cpu_time_per_100_items_ms`, `cpu_seconds_per_100_items`, `cpu_ms` |
 | `lower` (energy) | `energy_mj`, `energy_mwh`, `power_mw`, `battery_drain_pct`, `session_energy_delta_pct` |
 | `lower` (bytes & file growth) | `artifact_bytes`, `bundle_bytes`, `extension_bytes`, `file_growth_bytes`, `cache_bytes`, `storage_bytes`, `size_bytes`, `size_mb` |
-| `lower` (counts of work) | `native_messages`, `dom_queries`, `decode_calls`, `prompt_count`, `reclassifications`, `work_count`, `frame_gaps_over_threshold_per_minute` |
+| `lower` (counts of work) | `native_messages`, `dom_queries`, `decode_calls`, `prompt_count`, `reclassifications`, `work_count` |
 | `lower` (terminations & relaunches) | `terminations`, `memorystatus_terminations`, `relaunches_per_min`, `handler_relaunches_per_min`, `handler_cold_loads_per_minute` |
 | `lower` (numerical divergence) | `trim_divergence`, `state_reuse_delta`, `max_prob_delta`, `max_dp`, `reference_delta`, `divergence` |
-| `higher` (throughput) | `throughput`, `throughput_tok_s`, `tokens_per_sec`, `prefill_tok_s`, `decode_tok_s`, `items_per_sec`, `items_per_min` |
+| `higher` (throughput & headroom) | `throughput`, `throughput_tok_s`, `tokens_per_sec`, `prefill_tok_s`, `decode_tok_s`, `items_per_sec`, `items_per_min`, `cap_headroom_mib`, `jetsam_headroom_mib` |
 | `none` | Any metric not listed above (for example `thermal_state`) |
 
 ## Verdict decision order
