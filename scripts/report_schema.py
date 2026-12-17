@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
 import re
 import subprocess
 from dataclasses import dataclass
@@ -61,12 +62,15 @@ REQUIRED_SECTIONS: tuple[str, ...] = (
 
 METRIC_DIRECTIONS: dict[str, str] = {
     # Time and latency (lower is better)
+    "app_launch_cold_ms": "lower",
+    "app_launch_warm_ms": "lower",
     "item_latency_ms": "lower",
     "item_latency_p50_ms": "lower",
     "item_latency_p95_ms": "lower",
     "batch_latency_ms": "lower",
     "batch_latency_p50_ms": "lower",
     "batch_latency_p95_ms": "lower",
+    "model_load_ms": "lower",
     "first_load_ms": "lower",
     "cold_load_ms": "lower",
     "warm_load_ms": "lower",
@@ -80,6 +84,11 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "time_ms": "lower",
     "latency_ms": "lower",
     # Memory (lower is better)
+    "app_idle_memory_mib": "lower",
+    "extension_peak_memory_mib": "lower",
+    "xpc_service_peak_memory_mib": "lower",
+    "peak_footprint_mib": "lower",
+    "ledger_phys_footprint_peak_mib": "lower",
     "peak_footprint_mb": "lower",
     "ledger_phys_footprint_peak_mb": "lower",
     "ledger_phys_footprint_peak_bytes": "lower",
@@ -91,12 +100,14 @@ METRIC_DIRECTIONS: dict[str, str] = {
     # CPU time (lower is better)
     "cpu_time_ms": "lower",
     "cpu_time_per_100_items_ms": "lower",
+    "cpu_seconds_per_100_items": "lower",
     "cpu_ms": "lower",
     # Energy (lower is better)
     "energy_mj": "lower",
     "energy_mwh": "lower",
     "power_mw": "lower",
     "battery_drain_pct": "lower",
+    "session_energy_delta_pct": "lower",
     # Bytes and file growth (lower is better)
     "artifact_bytes": "lower",
     "bundle_bytes": "lower",
@@ -113,11 +124,13 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "prompt_count": "lower",
     "reclassifications": "lower",
     "work_count": "lower",
+    "frame_gaps_over_threshold_per_minute": "lower",
     # Terminations and relaunches (lower is better)
     "terminations": "lower",
     "memorystatus_terminations": "lower",
     "relaunches_per_min": "lower",
     "handler_relaunches_per_min": "lower",
+    "handler_cold_loads_per_minute": "lower",
     # Numerical divergence (lower is better)
     "trim_divergence": "lower",
     "state_reuse_delta": "lower",
@@ -255,10 +268,16 @@ def run_git(checkout: Path, args: list[str]) -> str:
 
 def try_git(checkout: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
     """Run a git command in checkout without raising on non-zero exit."""
+    clean_env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX"}
+    }
     return subprocess.run(
         ["git", "-C", str(checkout), *args],
         capture_output=True,
         text=True,
+        env=clean_env,
         check=False,
     )
 

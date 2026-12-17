@@ -269,6 +269,33 @@ class ReportEdgeCasesTest(unittest.TestCase):
 
         self.assertEqual(errs, [])
 
+    def test_f7_p09_launch_idle_and_mib_metrics_have_lower_direction(self) -> None:
+        """@task-P01a @agent F7: P09 launch_idle and ADR-0072 MiB metrics resolve to lower direction and classify deltas."""
+        for metric in (
+            "app_launch_cold_ms",
+            "app_launch_warm_ms",
+            "app_idle_memory_mib",
+            "extension_peak_memory_mib",
+            "xpc_service_peak_memory_mib",
+            "model_load_ms",
+            "cpu_seconds_per_100_items",
+            "session_energy_delta_pct",
+            "handler_cold_loads_per_minute",
+            "frame_gaps_over_threshold_per_minute",
+        ):
+            self.assertEqual(report_schema.direction_for(metric), "lower", metric)
+
+        delta, verdict = report_schema.compute_verdict(
+            direction=report_schema.direction_for("app_launch_cold_ms"),
+            value="2530.0",
+            baseline_value="2532.9",
+            baseline_record="performance/measurements/base.json",
+            threshold_pct="15.0",
+            record_path="performance/measurements/cand.json",
+        )
+        self.assertEqual(verdict, "within threshold")
+        self.assertEqual(delta, "-0.1")
+
 
 if __name__ == "__main__":
     unittest.main()
