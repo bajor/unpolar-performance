@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-18 · architektura @ <code>1e834c8</code></span>
+  <span>stan na 2026-12-18 · architektura @ <code>a8fa267</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -49,15 +49,20 @@ obok tolerancji <code>MODEL-05</code> względem referencji (dla O07: PyTorch/CPU
 <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.1</a>).</p>
 
-<p>Od R2 <code>InferencePort</code> / <code>DecisionEngine</code> pozostaje otwarty na
-alternatywne backendy po czerwcu 2027: wspólny rdzeń w Ruście z wpinanymi adapterami backendów
+<p>Od R2 <code>InferencePort</code> / <code>DecisionEngine</code> przechodzi na własny
+modularny rdzeń w Ruście na istniejących kernelach (z usunięciem warstwy modelowej
+<code>llama.cpp</code> w <code>ENG-05</code> i bramką <code>REL-01</code> w <code>ENG-06</code>; bramka G1 rozstrzygnięta
+przez <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>):
+wpinane adaptery backendów
 (<code>backend-ggml-cpu</code>, <code>backend-ggml-metal</code>, <code>backend-ggml-cuda</code>,
 opcjonalny fallback Core ML / ANE <code>MLState</code> z karty
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>)
-oraz deklaratywny konfigurator buildów (<code>BUILD-01</code>), bez pisania własnych kerneli od zera dla BYOM
-i przy zachowaniu wszystkich limitów z tej strony oraz bramki G1
+oraz deklaratywny konfigurator buildów (<code>BUILD-01</code>), bez pisania własnych kerneli,
+ze śledzeniem optymalizacji i potencjalnych degradacji dla każdej konfiguracji modularnej od R2
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-01-blocking-regression-gate.md"><code>PERF-R2-01</code></a>)
+przy zachowaniu wszystkich limitów z tej strony
 <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.6</a>).</p>
 
@@ -71,7 +76,7 @@ i przy zachowaniu wszystkich limitów z tej strony oraz bramki G1
 <tr><td><code>n_ctx</code> 2&#8239;048</td><td>większe okno posta</td><td>138,9&#8239;MB, ponad limitem</td><td>odrzucone</td></tr>
 <tr><td><code>n_ctx</code> 1&#8239;536</td><td>większe okno posta albo dłuższe filtry</td><td>przy <code>n_ubatch</code> 128 szczyt gdzieś między 125,5 a 138,9&#8239;MB, przy 64 niżej</td><td>pomysł; mierzy go karta O10</td></tr>
 <tr><td>Kwantyzacja KV cache (llama.cpp ma parametry typu cache)</td><td>część z 12&#8239;MiB KV cache</td><td>mały zysk, bo 6 z 24 warstw to attention; wpływ na odpowiedzi nieznany</td><td>pomysł; mierzy go karta O11</td></tr>
-<tr><td>Destylowany, mniejszy uczeń</td><td>mniejszy plik, stan i czas</td><td>trening, korpus, licencja nauczyciela, inne odpowiedzi niż Mac</td><td>odłożone: trening standalone od R2 / zarządzane Premium od R3 po wykładzie (<a href="model.html#destylacja">ADR-0054</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>)</td></tr>
+<tr><td>Destylowany, mniejszy uczeń</td><td>mniejszy plik, stan i czas</td><td>trening, korpus, licencja nauczyciela, inne odpowiedzi niż Mac</td><td>odłożone: trening standalone od R2 (przed wykładem per ADR-0075) / zarządzane Premium od R3 po wykładzie (<a href="model.html#destylacja">ADR-0054</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>)</td></tr>
 <tr><td>Niezależny tokenizer w Ruście + Single Vocab Ownership (<code>mmap</code>, pominięcie <code>llama_vocab</code>)</td><td>potencjalny odzysk części z 14,0&#8239;MiB słownika <code>llama.cpp</code> + wspólny tokenizer dla <code>ANE-01</code> i UI</td><td>ryzyko podwojenia słownika lub szczytu JSON DOM bez dyscypliny iOS embedded (<code>System</code> allocator, brak <code>rayon</code>/<code>tokio</code>)</td><td>zaplanowane na R2 po fizycznym spike'u (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md">ENG-01</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>)</td></tr>
 </table></div>
 
@@ -83,7 +88,7 @@ i przy zachowaniu wszystkich limitów z tej strony oraz bramki G1
 <tr><td>Wybór tokenów według częstości w polskim i angielskim</td><td>mniej rozdmuchany polski przy 40&#8239;000 tokenów</td><td>potrzebny legalny korpus do liczenia</td><td>pomysł</td></tr>
 <tr><td>Model basal nano</td><td>mniej wszystkiego</td><td>jeszcze nie opublikowany</td><td>otwarte</td></tr>
 <tr><td>Core ML / ANE (<code>MLState</code>) fallback backend (historycznie Julia-1)</td><td>odciążenie CPU / ANE w przyszłości</td><td>nowy backend za <code>DecisionEngine</code></td><td>odłożone do R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>, ADR-0072, ADR-0074)</td></tr>
-<tr><td>Własne kernele GPU/CPU od zera pod ogólne BYOM w R2 (np. Burn/CubeCL lub ręczne MSL/PTX dla wielu rodzin modeli)</td><td>pełna kontrola bez C++</td><td>konflikt z dowolnymi modelami BYOM (ADR-0071), koszt JIT/RAM i App Review 2.5.2, wyprzedzenie bramki G1 (O09)</td><td>odrzucone dla R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>; zastąpione przez wpinane adaptery backendów)</td></tr>
+<tr><td>Własne kernele GPU/CPU od zera pod ogólne BYOM w R2 (np. Burn/CubeCL lub ręczne MSL/PTX dla wielu rodzin modeli)</td><td>pełna kontrola bez C++</td><td>konflikt z dowolnymi modelami BYOM (ADR-0071), koszt JIT/RAM i App Review 2.5.2, wykluczone przez zasadę istniejących kerneli (ADR-0075)</td><td>odrzucone (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>; wpinane adaptery na istniejących kernelach)</td></tr>
 </table></div>
 
 <h2 id="kontekst">Kontekst i filtry</h2>

@@ -1,12 +1,15 @@
 # AGENTS.md: unpolar-performance
 
-An open page for the owner of unpolar. It holds the owner's weekly plan to
-the Data Science Summit AI Edition talk in June 2027 and the measured
-trajectory of the inference optimization program (architecture ADR-0055 and
-section 34), and it explains the limits of unpolar R1: where each limit sits,
-what causes it, which measurement and experiment show it, how much headroom is
-left, and which optimizations are adopted, rejected or open. It is published by
-GitHub Pages at <https://bajor.github.io/unpolar-performance/>.
+An open performance and potential-degradation support repository for the owner
+of `unpolar`. It holds the owner's weekly plan to the Data Science Summit AI
+Edition talk in June 2027 on the **modular on-device inference engine**
+(architecture `ADR-0055`, `ADR-0074`, `ADR-0075`, section 34), tracks the
+measured trajectory and potential regressions of R1 engine optimizations (and,
+from R2, modular `(profile × backend × tokenizer)` configurations per
+`PERF-R2-01` and `ADR-0074`), and explains the limits of `unpolar`: where each
+limit sits, what causes it, which measurement and experiment show it, how much
+headroom is left, and which optimizations are adopted, rejected or open. It is
+published by GitHub Pages at <https://bajor.github.io/unpolar-performance/>.
 
 The source of every fact is the architecture repository
 `github.com/bajor/unpolar-architecture` on GitHub. This page restates its numbers to

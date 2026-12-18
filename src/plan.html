@@ -1,15 +1,14 @@
 <!-- title: Plan do DSS -->
-<h1>Plan do DSS AI 2027: jak działa silnik inferencji i jak go przyspieszyć w 130&#8239;MB</h1>
+<h1>Plan do DSS AI 2027: modularny silnik inferencji w 124&#8239;MiB</h1>
 <div class="meta">Plan właściciela tydzień po tygodniu, od 7 grudnia 2026 do czerwca 2027 · do Apple Notes: <a href="plan-notatki.html">wersja do wklejenia</a> · na ścianę: <a href="plan-a4.pdf">A4 w PDF</a> i <a href="plan-a4.html">w HTML</a></div>
 
 <div class="box">
 <p><span class="label">Skąd ten plan</span></p>
-<p>Od 2026-12-06 projekt ma jeden cel do wykładu na DSS: inferencję na urządzeniu.
-R1 to sama inferencja, a zbieranie, import stron, import modeli, synchronizacja
-iCloud i trening czekają na wydanie po wykładzie
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).
+<p>Od 2026-12-06 projekt skupia się na inferencji na urządzeniu, a od 2026-12-18 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>)
+przed wykładem na DSS AI 2027 powstają najpierw R1 (sama inferencja na <code>llama.cpp</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), a następnie R2 z własnym <strong>modularnym silnikiem inferencji w Ruście</strong> na istniejących kernelach (z usunięciem warstwy modelowej <code>llama.cpp</code> w <code>ENG-05</code> i bramką <code>REL-01</code> w <code>ENG-06</code>), podczas gdy płatne Premium czeka na R3 lub później <span class="tag">decyzja</span>.
 Każdy tydzień wskazuje karty architektury: karty R1 z
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/README.md">backlogu R1</a>
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/README.md">backlogu R1</a>,
+karty R2 z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/README.md">backlogu R2</a>
 i karty O01–O15 z
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/README.md">backlogu optymalizacji</a>,
 którego zasady są w

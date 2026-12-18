@@ -8,10 +8,11 @@
 identyczne prawdopodobieństwa i decyzję o przyciemnieniu. Także po usunięciu
 wpisu z cache i restarcie handlera. <strong>Między urządzeniami mogą być
 różnice</strong>: Mac używa pico, iPhone i iPad <code>pico-t</code>.
-Wdrożenie jest zaplanowane na <strong>bezpłatne R2, po wykładzie w czerwcu
-2027</strong>, niezależnie od Premium — wspólnie z opcjonalnym backendem fallback
+Wdrożenie jest zaplanowane na <strong>bezpłatne R2 (przed wykładem w czerwcu
+2027 per <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>)</strong>, niezależnie od Premium — wspólnie z opcjonalnym backendem fallback
 <strong>Core ML / ANE (<code>MLState</code>)</strong> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>)
-jako przyszłe kamienie milowe <code>InferencePort</code> / <code>DecisionEngine</code>. Nie dodaje bramki wydania R1
+i modularnym rdzeniem w Ruście (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>)
+jako kamienie milowe <code>InferencePort</code> / <code>DecisionEngine</code>. Nie dodaje bramki wydania R1
 <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0061-deterministic-inference-in-r2.md">ADR-0061</a>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>,
