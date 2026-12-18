@@ -1,0 +1,2 @@
+row_id,range_from,range_to,author_date_utc,record_path,measured_commit,device_or_host,workload_or_command,metric,statistic,unit,direction,value,baseline_value,baseline_record,delta_pct,threshold_pct,outcome,verdict
+unpolar-inference:a6a2901:1,root,a6a29010ba4700de8fac8e06366aedca643e4915,2026-12-18T07:32:16Z,no record: no metrics history yet,,,,,,,none,,,,,none,none,none
