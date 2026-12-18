@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-18 · architektura @ <code>a8fa267</code></span>
+  <span>stan na 2026-12-18 · architektura @ <code>0927bb5</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -118,7 +118,7 @@ W R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/research/2026-12-18-r2-modular-rust-engine-and-configurator.md">research 2026-12-18</a>)
 silnik tokenizacji (<code>tok-bpe-bytelevel</code>, <code>tok-unigram-spm</code>, <code>tok-wordpiece</code>)
 wybiera się w konfiguratorze buildów osobno od danych słownika dostarczanych w paczce modelu.
-Na iOS obowiązuje <strong>Single Vocab Ownership</strong>: proces nie może trzymać dwóch kopii słownika jednocześnie — po usunięciu warstwy <code>llama.cpp</code> w <code>ENG-05</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>) w R2 nie istnieje już <code>llama_vocab</code>, a zastąpienie 14,0&#8239;MiB przez read-only <code>mmap</code> indeks w Ruście ma utrzymać lub zmniejszyć szczyt <code>phys_footprint</code> (weryfikowane fizycznie w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md"><code>ENG-01</code></a>), przy 3-poziomowym deterministycznym checku zgodności tokenizera z modelem (struktura i kształt embeddingów + kanoniczny SHA-256 + golden vector i sonda semantyczna, <code>TOK-02</code>) <span class="tag">decyzja</span>.</p>
+Na iOS obowiązuje <strong>Single Vocab Ownership</strong>: proces nie może trzymać dwóch kopii słownika jednocześnie — po usunięciu warstwy <code>llama.cpp</code> w <code>ENG-05</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>) w R2 nie istnieje już <code>llama_vocab</code>, a zastąpienie 14,0&#8239;MiB przez binarny indeks <code>.uvocab</code> v1 mapowany <code>mmap</code> tylko do odczytu (kompilowany strumieniowo w limicie &le;&#8239;16&#8239;MiB RAM w <code>ModelPreparation</code> lub <code>decisions qualify</code>, nigdy z pełnym DOM JSON w <code>.appex</code>) ma utrzymać lub zmniejszyć szczyt <code>phys_footprint</code> (weryfikowane fizycznie w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md"><code>ENG-01</code></a>), przy 3-poziomowym deterministycznym checku zgodności tokenizera z modelem (struktura i kształt embeddingów + kanoniczny SHA-256 + golden vector i sonda semantyczna, <code>TOK-02</code>) oraz współdzielonym <code>crates/ggml-sys</code> i czystym rdzeniu Rust <code>#![no_std]</code>+<code>alloc</code> (<code>PURE-01</code>) <span class="tag">decyzja</span>.</p>
 
 <h2 id="wybor">3. Które tokeny zostają w <code>pico-t</code> i jak je wybrano</h2>
 <p>Reguła przycięcia <span class="tag">decyzja</span>
