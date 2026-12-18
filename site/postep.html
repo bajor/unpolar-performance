@@ -42,9 +42,9 @@ niezmienionego <code>llama.cpp b12110</code> (lub zamrożonych fixture'ów po <c
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>.</p>
 <p>Dziś odniesieniem jest F0, pomiar wykonalności w procesie aplikacji
 <span class="tag">zmierzone</span>, który niczego nie kwalifikuje. Gdy karta 078 zmierzy
-B0 w prawdziwym handlerze Safari, B0 zostaje odniesieniem. Od R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-01-blocking-regression-gate.md"><code>PERF-R2-01</code></a>)
-trajektoria i wykrywanie potencjalnych degradacji obejmują również każdą konfigurację modularną
-<code>(profile &times; backend &times; tokenizer)</code> z deklaratywnego konfiguratora buildów (<code>BUILD-01</code>) <span class="tag">decyzja</span>.
+B0 w prawdziwym handlerze Safari, B0 zostaje odniesieniem. Od R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md"><code>PERF-R2-02</code></a>, bramka <code>PERF-13</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md">ADR-0076</a>)
+trajektoria i wykrywanie potencjalnych degradacji obejmują również każdą konfigurację silnika
+<code>(profil &times; backend &times; tokenizer &times; model &times; urządzenie)</code> z puli urządzeń (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/engine-perf-matrix.example.yaml"><code>engine-perf-matrix</code></a>), każdą względem jej własnej bazy <span class="tag">decyzja</span>.
 Wiersze „czeka na pomiar” to kroki z <a href="plan.html">planu</a> <span class="tag">decyzja</span>, jeszcze bez rekordu.</p>
 </div>
 
