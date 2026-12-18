@@ -67,3 +67,10 @@ rewrite a report by hand.
 
 When the architecture changes a limit, a measurement or an experiment, run the
 [`refresh-limits`](.agents/skills/refresh-limits/SKILL.md) skill.
+
+## Independent review
+
+When a change requires an independent review (for example in `refresh-limits`),
+run it before the push, in a fresh subagent with no prior implementation
+context. No review runs after a push, and never use `claude -p`, `agy -p` or
+`codex`. If CI fails, fix locally, review the fix, then push.
