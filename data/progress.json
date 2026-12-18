@@ -101,8 +101,8 @@
   {
    "id": "O12",
    "date": null,
-   "label": "Gałąź wybrana w G1",
-   "short": "G1",
+   "label": "Optymalizacja rdzenia Rust (po ENG-05)",
+   "short": "Rust O12",
    "card": "O12",
    "item_ms": null,
    "peak_mb": null,

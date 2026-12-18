@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Silnik inferencji na iPhonie: plan do DSS AI 2027</title>
+<title>Modularny silnik inferencji na iOS i macOS: plan do DSS AI 2027</title>
 <style>body{font:17px/1.53 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;color:#111;max-width:780px;margin:2.5rem auto;padding:0 1.2rem 4rem}h1{font-size:2.2em;line-height:1.1}h2{font-size:1.5em;border-top:2px solid #111;padding-top:.7em;margin-top:1.9em}h3{font-size:1.12em;margin:1.35em 0 .35em}a{color:#111}pre{white-space:pre-wrap;background:#f2f2f2;padding:1em;font-size:.87em}code,pre{font-family:ui-monospace,Menlo,monospace}.refs,.eyebrow{font-size:.92em}.eyebrow{font-weight:bold}</style>
 </head>
 <body>
 <p class="eyebrow">Plan nauki i pracy · 7 grudnia 2026 – czerwiec 2027</p>
-<h1>Jak działa silnik inferencji i jak go przyspieszyć w 124&#8239;MiB?</h1>
+<h1>Jak zaprojektować i zoptymalizować modularny silnik inferencji w 124&#8239;MiB?</h1>
 <p>Żeby przenieść plan do Apple Notes, otwórz tę stronę w Safari na Macu, zaznacz wszystko (⌘A), skopiuj (⌘C) i wklej do nowej notatki (⌘V).</p>
-<p><strong>Cel.</strong> Na DSS AI Edition w czerwcu 2027 pokażesz na przykładzie unpolar, jak silnik inferencji (llama.cpp z DecisionKit) zamienia post w decyzję filtra na iPhonie i jak pomiar, krok po kroku, prowadził jego optymalizację: od R1 na niezmienionym llama.cpp <code>b12110</code> (B0) do wersji szybszej i lżejszej, z rekordem pomiaru dla każdego kroku. Do prezentacji nie interesuje nas fine-tuning: R1 to sama inferencja.</p>
+<p><strong>Cel.</strong> Na DSS AI Edition w czerwcu 2027 pokażesz na przykładzie unpolar, jak projekt przeszedł od R1 na niezmienionym <code>llama.cpp b12110</code> (B0) do własnego <strong>modularnego silnika inferencji w Ruście</strong> na istniejących kernelach (<code>ggml</code>/Core ML, z niezależnym tokenizerem i deklaratywnym konfiguratorem buildów — ADR-0074, ADR-0075), oraz jak pomiar i repo <code>unpolar-performance</code> (śledzące optymalizacje i potencjalne degradacje per konfiguracja od R2) prowadziły każdą decyzję.</p>
 <ol class="points"><li><strong>Ograniczenia decydują.</strong> Każda zmiana mieści się w limitach: szczyt 124&#8239;MiB w handlerze Safari na iOS (bramka real-load &lt; 115&#8239;MiB w 078p), odczyty najwyżej 0,01 od niezmienionego silnika, wagi Q8_0 mapowane i nieprzepakowane, tylko CPU na iPhonie i iPadzie, instrukcje procesora, które ma każde dopuszczone urządzenie.</li><li><strong>Pomiar rozstrzyga.</strong> Najpierw zapisujesz przewidywanie i wynik, który by je obalił, potem mierzysz na iPhonie Air, potem wyjaśniasz różnicę. Jedna zmiana naraz, zawsze wobec B0.</li><li><strong>Bez rekordu nie ma liczby.</strong> Liczba trafia na slajd tylko z rekordem pomiaru, a odrzucona zmiana też zostaje w dzienniku: „dlaczego nie” to wynik.</li></ol>
 <p><strong>Rytm.</strong> 5–6&#8239;h tygodniowo: około 90&#8239;min nauki, 2–3&#8239;h prowadzenia agentów, review i pomiaru, 60–90&#8239;min dziennika (przewidywanie, wynik, wniosek). Kod piszą agenci według kart; Ty rozumiesz, decydujesz i mierzysz. Wyjątek: od 21.12 do 04.01 urlop i sprint generowania R1.</p>
 <p><strong>Punkt wyjścia.</strong> Z M-2026-11-27 (iPhone Air, proces aplikacji, feasibility): 1&#8239;339&#8239;ms na element przy stanie 256 tokenów i jednym pytaniu, szczyt 113,19&#8239;MiB, czyli 10,81&#8239;MiB zapasu do 124&#8239;MiB; <code>n_ubatch</code> 128 skraca element o 5,4% za 8,22&#8239;MiB; pytanie kosztuje 225–270&#8239;ms, prefill stanu około 1,1&#8239;s (230–240 tokenów/s); świeży proces jest o około 14% wolniejszy od rozgrzanego.</p>
@@ -114,10 +114,10 @@
 <p><strong>Sprawdzian.</strong> Wiesz, czym forma rekurencyjna różni się od chunked i co każda robi z pamięcią i z kolejnością sumowania, czyli z M3.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O08-gated-deltanet-path.md">O08</a></p>
 <p class="refs"><a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/foldl--chatllm.cpp.md#t2-chunked-prefill-gated-deltanet-w-qwen35">Analiza ChatLLM.cpp, T2: chunked prefill GDN</a> · <a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/lucasjinreal--crane.md#t2-chunked-prefill-gated-deltanet-w-formie-ut-i-port-kernela-fla">Analiza Crane, T2: chunked prefill GDN</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/b12110/src/models/qwen35.cpp">llama.cpp: src/models/qwen35.cpp</a></p>
-<h2 id="marzec">Marzec: decyzja G1 i duża zmiana</h2>
-<h3 id="t13">T13 · 01.03–07.03 · Bramka G1: łatki do llama.cpp czy własny silnik</h3>
-<p><strong>Ucz się.</strong> Sekcja 34.6 i Twoje rekordy O01–O08; <code>llama2.c</code> jako wzór całego forwardu w jednym pliku.</p>
-<p><strong>Zrób.</strong> Karta O09: udział pracy poza mnożeniami i rekurencją, prototyp jednej warstwy, przewidywany zysk obu gałęzi. Napisz abstrakt na DSS (B0, profil, decyzja) i wyślij, gdy ruszy CFP 2027.</p>
+<h2 id="marzec">Marzec: zapis G1 (ADR-0075) i przygotowanie rdzenia Rust</h2>
+<h3 id="t13">T13 · 01.03–07.03 · Bramka G1 (rozstrzygnięta przez ADR-0075): profil i zapis liczb</h3>
+<p><strong>Ucz się.</strong> Sekcja 34.6, ADR-0074, ADR-0075 i Twoje rekordy O01–O08: jak udział narzutu poza mnożeniami i rekurencją (warunek 1) wyznacza priorytety rdzenia w Ruście.</p>
+<p><strong>Zrób.</strong> Karta O09: zapis rozstrzygnięcia G1 (ADR-0075: własny modularny rdzeń w Ruście na istniejących kernelach ggml/Core ML, zastępujący llama.cpp w ENG-05) wraz z liczbami O01–O08. Napisz abstrakt na DSS (modularny silnik inferencji, B0, profil, ADR-0074/0075) i wyślij, gdy ruszy CFP 2027.</p>
 <p><strong>Zmierz.</strong> Przewidź zysk każdej gałęzi jako Σ udział × (1 − 1/przyspieszenie), ze źródłem każdego przyspieszenia: zmierzona łatka, prototyp albo założenie.</p>
 <p><strong>Sprawdzian.</strong> Decyzja zapisana z trzema warunkami i liczbami; bronisz jej w dwóch zdaniach.</p>
 <p><strong>Na DSS.</strong> Slajd decyzji G1.</p>
@@ -138,24 +138,24 @@
 <p><strong>Na DSS.</strong> Odrzucona optymalizacja, jeśli wypadnie poza 0,01: dlaczego jej nie ma.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O11-state-precision.md">O11</a></p>
 <p class="refs"><a href="https://arxiv.org/abs/1706.04599">Guo i in.: On Calibration of Modern Neural Networks</a> · <a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/foldl--chatllm.cpp.md#t7-stan-rekurencyjny-gated-deltanet-w-f16">Analiza ChatLLM.cpp, T7: stan GDN w F16</a></p>
-<h3 id="t16">T16 · 22.03–28.03 · Gałąź G1, tydzień 1</h3>
-<p><strong>Ucz się.</strong> Gałąź A: analiza CTranslate2, T29 (aktualizacja i odczyt stanu GDN w jednej pętli). Gałąź B: <code>llama2.c</code> i kod Qwen3.5, forward od embeddingu do logitów.</p>
-<p><strong>Zrób.</strong> Karta O12: łatka o najwyższym przewidywanym zysku (A) albo forward <code>pico-t</code> w <code>bench/</code>, warstwa po warstwie, z parytetem do 0,01 (B).</p>
+<h3 id="t16">T16 · 22.03–28.03 · Optymalizacja rdzenia Rust (O12), tydzień 1</h3>
+<p><strong>Ucz się.</strong> ADR-0075 i warunek 1 sekcji 34.6: narzut nad kernelami ggml (budowa grafu, harmonogramowanie, start wątków, bariery, kopie) oraz przenoszenie wniosków O05–O08.</p>
+<p><strong>Zrób.</strong> Karta O12 (po ENG-05): pierwsze zmiany w modularnym rdzeniu Rust nad istniejącymi kernelami, z parytetem do 0,01 wobec zamrożonych fixture'ów llama.cpp b12110.</p>
 <p><strong>Zmierz.</strong> Każda łatka i każdy kamień milowy prototypu ma własne M1, M2 i M3 wobec B0.</p>
 <p><strong>Sprawdzian.</strong> Pokazujesz diff łatki albo warstwy i jego wpływ na M1 jednym zdaniem.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O12-branch-work.md">O12</a></p>
 <p class="refs"><a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/opennmt--ctranslate2.md#t29-rekurencja-gateddeltanet-na-cpu-z-aktualizacją-stanu-i-odczytem-w-jednej-pętli">Analiza CTranslate2, T29: rekurencja GDN w jednej pętli</a> · <a href="https://github.com/karpathy/llama2.c/blob/master/run.c">Karpathy: llama2.c, run.c</a> · <a href="https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modeling_qwen3_5.py">Transformers: kod modelu Qwen3.5</a> · <a href="https://bajor.github.io/open-source-inference-engines/unpolar/">Katalog: techniki pasujące do unpolar</a></p>
 <h2 id="kwiecien">Kwiecień: domknięcie i dowody</h2>
-<h3 id="t17">T17 · 29.03–04.04 · Gałąź G1, tydzień 2</h3>
-<p><strong>Ucz się.</strong> Analizy ExLlamaV3: T18 (fuzje wokół scanu GDN) i T16 (stan GDN w FP16), jako źródło następnej łatki albo kernela.</p>
-<p><strong>Zrób.</strong> Karta O12: następna łatka (A) albo pełny forward z odczytem kodów (B).</p>
+<h3 id="t17">T17 · 29.03–04.04 · Optymalizacja rdzenia Rust (O12), tydzień 2</h3>
+<p><strong>Ucz się.</strong> Pomiar kosztów nad kernelami w konfiguracjach modularnych (<code>ios-decision</code> CPU, <code>macos-decision</code> Metal) i wykrywanie potencjalnej degradacji (PERF-R2-01).</p>
+<p><strong>Zrób.</strong> Karta O12: kolejna zmiana w rdzeniu Rust (harmonogram, kopie sekwencji, pamięć) z kontrolą M3 wobec zamrożonych fixture'ów B0.</p>
 <p><strong>Zmierz.</strong> Porównanie z B0 i z najlepszą dotychczasową łatką; M3 zawsze wobec stocku.</p>
 <p><strong>Sprawdzian.</strong> Wiesz, która zmiana dała najwięcej i ile kosztowała w pamięci i w dryfie.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O12-branch-work.md">O12</a></p>
 <p class="refs"><a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/turboderp-org--exllamav3.md#t18-fuzje-wokół-scanu-gdn-bramki-beta-i-g-w-jednym-kernelu-i-gated-rmsnorm-w-jednym-przejściu">Analiza ExLlamaV3, T18: fuzje wokół scanu GDN</a> · <a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/turboderp-org--exllamav3.md#t16-stan-rekurencyjny-gdn-w-fp16-z-jednym-zaokrągleniem-na-przebieg">Analiza ExLlamaV3, T16: stan GDN w FP16</a></p>
-<h3 id="t18">T18 · 05.04–11.04 · Gałąź G1, tydzień 3: wydanie albo porównanie</h3>
-<p><strong>Ucz się.</strong> ADR-0052 i karta 078a: jak zmiana silnika trafia do aplikacji jako wydanie DecisionKit po zielonym pomiarze na urządzeniach.</p>
-<p><strong>Zrób.</strong> Karta O12: wydanie DecisionKit z zaadoptowanymi zmianami (REL-02, PERF-11) albo prototyp B z pełnym porównaniem.</p>
+<h3 id="t18">T18 · 05.04–11.04 · Optymalizacja rdzenia Rust (O12), tydzień 3: wydanie</h3>
+<p><strong>Ucz się.</strong> ADR-0052, ADR-0075 i karta 078a: jak zmiana modularnego silnika Rust trafia do aplikacji jako wydanie DecisionKit po zielonym pomiarze na urządzeniach.</p>
+<p><strong>Zrób.</strong> Karta O12: wydanie DecisionKit na rdzeniu Rust z zaadoptowanymi zmianami (REL-02, PERF-11) i pełnym porównaniem do B0.</p>
 <p><strong>Zmierz.</strong> M1, M2 i M3 wobec B0 na trzech urządzeniach.</p>
 <p><strong>Sprawdzian.</strong> Na stronie Postęp widać każdy krok od B0 z rekordem.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O12-branch-work.md">O12</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/078a-measure-every-push.md">078a</a></p>
@@ -185,7 +185,7 @@
 <h2 id="maj">Maj: próba, film i wersja konferencyjna</h2>
 <h3 id="t22">T22 · 03.05–09.05 · Próba w pracy</h3>
 <p><strong>Ucz się.</strong> Twoje rekordy i strona Postęp; nic nowego.</p>
-<p><strong>Zrób.</strong> 20 minut i pytania: (1) jedna decyzja na iPhonie, (2) mapa ograniczeń, (3) gdzie idzie czas i pamięć, (4) eksperymenty: sukces, porażka i niespodzianka, (5) G1, (6) wnioski. Poproś słuchaczy, by własnymi słowami wskazali koniec prefillu i powiedzieli, co mierzył wykres.</p>
+<p><strong>Zrób.</strong> 20 minut i pytania: (1) jedna decyzja na floor-mobile, (2) mapa ograniczeń wymuszających modularność w czasie kompilacji, (3) gdzie idzie czas i pamięć, (4) eksperymenty i wykrywanie degradacji (sukces, porażka, niespodzianka), (5) dlaczego własny modularny rdzeń w Ruście na istniejących kernelach zamiast llama.cpp (ADR-0074/0075) i (6) wyniki per konfiguracja. Poproś słuchaczy, by własnymi słowami wskazali koniec prefillu i powiedzieli, co mierzył wykres.</p>
 <p><strong>Zmierz.</strong> Zanotuj, które slajdy wymagały powtórzenia i ile czasu zajęła każda część.</p>
 <p><strong>Sprawdzian.</strong> Masz trzy niejasności i jedno pytanie bez dobrej odpowiedzi.</p>
 <p class="refs"><a href="postep.html">Postęp: trajektoria od B0</a></p>
@@ -218,10 +218,10 @@
 <p><strong>Ucz się.</strong> Termin podaje organizator. Edycja 2026: 18 czerwca online z VoD i 19 czerwca stacjonarnie w Warszawie.</p>
 <p><strong>Zrób.</strong> Wystąpienie.</p>
 <p><strong>Zmierz.</strong> Po wystąpieniu: zapisz pytania z sali jako karty na wydanie po prezentacji.</p>
-<p><strong>Sprawdzian.</strong> Opowiedziałeś, jak pomiar prowadził optymalizację silnika na iPhonie.</p>
+<p><strong>Sprawdzian.</strong> Opowiedziałeś, jak twarde limity i pomiar prowadziły optymalizację oraz budowę modularnego silnika inferencji.</p>
 <p class="refs"><a href="https://ml.dssconf.pl/cfp/pl/">DSS AI Edition: informacje dla prelegentów</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055: do DSS tylko inferencja</a></p>
 <h2 id="wyklad">Co ma pokazać wykład</h2>
-<p><strong>Teza robocza.</strong> Jedna decyzja bez generowania tekstu to wciąż prefill kilkuset tokenów na CPU telefonu w 124&#8239;MiB. Na przykładzie unpolar pokażę, które tokeny silnik liczy, gdzie czyta logity, i jak pomiar, nie intuicja, wskazał, co optymalizować, a co odrzucić. Jeśli pomiary wskażą inny dominujący koszt, zmień tezę.</p>
+<p><strong>Teza robocza.</strong> Twarde limity iOS (124&#8239;MiB w handlerze Safari, 70,6–72,5&#8239;MiB kosztu Metala, 14,02&#8239;MiB słownika) wymuszają modularność silnika w czasie kompilacji. Na przykładzie unpolar pokażę przejście od R1 na llama.cpp (B0) do własnego modularnego silnika w Ruście na istniejących kernelach (ggml/Core ML, ADR-0074/0075) oraz jak pomiary i śledzenie degradacji per konfiguracja kierowały każdą decyzją.</p>
 <p><strong>Sprawdzian.</strong> Przed nagraniem: odtwarzasz prawdopodobieństwo z logitów kodów, wyprowadzasz pamięć warstwy attention i stanu GDN, wskazujesz w kodzie kopię sekwencji, objaśniasz zmianę p95 i podajesz obserwację, która obaliłaby Twoją interpretację.</p>
 <p class="refs"><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055: do DSS tylko inferencja</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">Sekcja 34: program optymalizacji</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/README.md">Backlog optymalizacji (karty O01–O15)</a> · <a href="https://bajor.github.io/open-source-inference-engines/unpolar/">Katalog: techniki pasujące do unpolar</a> · <a href="postep.html">Postęp: trajektoria od B0</a></p>
 </body>
