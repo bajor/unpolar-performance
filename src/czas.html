@@ -14,8 +14,14 @@ stanu, N to liczba pytań (do 3 na iPhonie i iPadzie, do 9 na Macu od <a href="h
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>).</p>
 <!-- chart:prefill-question -->
 <p>Wniosek: przy jednym filtrze większość czasu to prefill stanu, więc okno stanu
-decyduje o szybkości tak samo jak o pamięci. Post 142 tokenów to 279&#8239;ms
-prefillu, post 762 tokenów to 1&#8239;318&#8239;ms.</p>
+i <strong>wybrany tokenizer dla danego języka</strong> decydują o szybkości tak samo jak o pamięci
+i pojemności kontekstu (<a href="model.html#wplyw-tokenizera">Model, punkt 3b</a>).
+Post 142 tokenów to 279&#8239;ms prefillu, post 762 tokenów to 1&#8239;318&#8239;ms
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24</a>)
+<span class="tag">zmierzone</span>; ten sam polski post z 1&#8239;200 znaków zajmuje 551 tokenów w globalnym
+<code>pico-t</code> wobec 374 w <code>pico</code> (1,47×, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>)
+<span class="tag">zmierzone</span>, więc wyższa inflacja tokenizera w danym języku bezpośrednio wydłuża prefill
+<span class="tag">założenie</span>.</p>
 
 <h2 id="pomiary">2. Co zmierzono</h2>
 <!-- chart:item-time -->

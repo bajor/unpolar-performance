@@ -53,13 +53,48 @@ więc model widzi tylko pierwsze 1&#8239;200 znaków <span class="tag">decyzja</
 <p><strong>Uwaga: każda zmiana tokenizera albo narzutu formatu 2 może przepełnić kontekst.</strong>
 Te liczby dotyczą jednego tokenizera, <code>pico-t</code>. Inny tokenizer, przebalansowane
 przycięcie słownika (karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071-ios-default-derivation.md">071</a>),
-dłuższy szablon czatu albo inny komunikat systemowy formatu 2 przesuwa całą tabelę (w R1 przycięcie z karty 071 sprawdza ponowny pomiar 33.7 w tej karcie). Dlatego
+dłuższy szablon czatu albo inny komunikat systemowy formatu 2 przesuwa całą tabelę — a także czas prefillu i zgodność odpowiedzi (<a href="model.html#wplyw-tokenizera">Model, punkt 3b</a>). Dlatego
 od R2 każdy tokenizer w każdej konfiguracji <code>ios-decision</code> i każdy importowany model
 przechodzi walidator zmieszczenia promptu (bramka <code>TOK-02</code> klauzula 5, karta
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-03-independent-tokenizer-and-deterministic-checks.md">ENG-03</a>
 punkt 4, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">sekcja 20.3</a>): ten sam przykład, policzony tokenizerem
 konfiguracji, nie może przekroczyć <code>n_ctx</code> ani zostawić postowi mniej niż
-<code>min_post_token_allowance</code> tokenów <span class="tag">decyzja</span>.</p>
+<code>min_post_token_allowance</code> tokenów; dodatkowo każda wspierana konfiguracja silnika w macierzy R2 przechodzi osobne perf-testy per język, tokenizer i limity danego configu (bramka <code>PERF-13</code>,
+karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md">PERF-R2-02</a>) <span class="tag">decyzja</span>.</p>
+
+<h2 id="krotszy-post">2b. Bramka 071b vs aplikacja w działaniu: kiedy krótszy post ma sens</h2>
+<p><strong>W aplikacji na urządzeniu fallbackiem nigdy nie jest wyjście z programu (<code>exit</code>).</strong>
+<code>non-zero exit</code> w karcie <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a>
+(<code>decisions benchmark-quant</code>) to offline'owa bramka przed wydaniem nowego artefaktu modelu w CI,
+nie zachowanie rozszerzenia Safari na telefonie <span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>).
+W kodzie produkcyjnym (<code>DecisionKit</code>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30.5</a>)
+zwykły post EN/PL jest przycinany przy ekstrakcji do <code>1&#8239;200</code> znaków / <code>2&#8239;400&#8239;B</code>;
+jeśli jednak gęsty tekst (np. emoji, CJK albo skrajne diakrytyki) mimo to przekroczy wolne miejsce
+<code>maxStateTokens</code> w <code>n_ctx</code>, silnik <strong>deterministycznie docina stan posta na granicy tokenu raz na element</strong>
+przed prefillem <code>seq 0</code>, a przy braku pamięci lub przekroczeniu czasu governor przechodzi w tryb
+<em>fail-open</em> (posty zostają widoczne) <span class="tag">decyzja</span>.</p>
+<p><strong>Kiedy krótszy post ma sens, a kiedy nie rozwiązuje problemu:</strong></p>
+<ul class="points">
+<li><strong>Ma sens przy przepełnieniu kontekstu <code>n_ctx</code> (i już tak działa w runtime):</strong>
+docięcie posta do <code>maxStateTokens</code> pozwala modelowi ocenić początek posta zamiast zgłaszać błąd <span class="tag">decyzja</span>.
+Świadome zmniejszenie stałego okna <code>storage_char_limit</code> (np. z 1&#8239;200 na 1&#8239;000 znaków)
+daje więcej zapasu w <code>n_ctx</code> (214 zamiast 123 tokenów <span class="tag">zmierzone</span>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09, tabela 2.2</a>)
+i krótszy prefill (<a href="czas.html#model-kosztu">Czas, punkt 1</a> <span class="tag">założenie</span>), kosztem utraty końcówki posta.</li>
+<li><strong>Nie rozwiązuje problemu bramki inflacji 1,15× (<code>071b</code>) ani rozbieżności odpowiedzi:</strong>
+polski post 1&#8239;200 znaków mieści się już w globalnym <code>pico-t</code> (<code>901/1&#8239;024</code> tokenów, inflacja 1,47× <span class="tag">zmierzone</span>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09, tabela 2.2</a>).
+Bramka 1,15× (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a> <span class="tag">decyzja</span>) chroni przed tym, że przy wysokiej inflacji tokenizer rozbija polskie słowa na drobne kawałki
+<em>na całej długości tekstu</em> — nawet krótki polski post (dużo krótszy niż 1&#8239;200 znaków) przesuwa
+prawdopodobieństwa nawet o 0,320 wobec Maca <span class="tag">zmierzone</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).
+Docięcie posta obcina tylko końcówkę, nie poprawia podziału zachowanych słów, a reguła
+<code>REQ-RUNTIME-PROMPTS</code> zabrania cichego skracania postów EN/PL poniżej okna 1&#8239;200 znaków dla samej
+szybkości <span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.5</a>).</li>
+</ul>
 
 <h2 id="pisma">3. Dlaczego filtr po ukraińsku nie mieści się wcale</h2>
 <p><code>pico-t</code> zachował tylko tokeny łacińskie. Cyrylica i znaki chińskie

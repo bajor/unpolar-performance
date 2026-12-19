@@ -94,10 +94,14 @@ wybiera się w konfiguratorze buildów osobno od danych słownika dostarczanych 
 Na iOS obowiązuje <strong>Single Vocab Ownership</strong>: proces nie może trzymać dwóch kopii słownika jednocześnie — po usunięciu warstwy <code>llama.cpp</code> w <code>ENG-05</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>) w R2 nie istnieje już <code>llama_vocab</code>, a zastąpienie 14,0&#8239;MiB przez binarny indeks <code>.uvocab</code> v1 mapowany <code>mmap</code> tylko do odczytu (kompilowany strumieniowo w limicie &le;&#8239;16&#8239;MiB RAM w <code>ModelPreparation</code> lub <code>decisions qualify</code>, nigdy z pełnym DOM JSON w <code>.appex</code>) ma utrzymać lub zmniejszyć szczyt <code>phys_footprint</code> (weryfikowane fizycznie w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md"><code>ENG-01</code></a>), przy 3-poziomowym deterministycznym checku zgodności tokenizera z modelem (struktura i kształt embeddingów + kanoniczny SHA-256 + golden vector i sonda semantyczna, <code>TOK-02</code>) oraz współdzielonym <code>crates/ggml-sys</code> i czystym rdzeniu Rust <code>#![no_std]</code>+<code>alloc</code> (<code>PURE-01</code>) <span class="tag">decyzja</span>.</p>
 
 <h2 id="wybor">3. Które tokeny zostają w <code>pico-t</code> i jak je wybrano</h2>
-<p>Zmierzone dziś <code>pico-t</code> powstało z reguły globalnej rangi poniżej
+<p>Zmierzone dotąd <code>pico-t</code> powstało z reguły globalnej rangi poniżej
 <span class="tag">zmierzone</span>. R1 zastępuje ją regułą quota dla polskich tokenów
-z <a href="#quota">punktu 3a</a>, a globalne <code>pico-t</code> zostaje opisanym fallbackiem
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">8.10</a>). Reguła globalnej rangi:</p>
+z <a href="#quota">punktu 3a</a>; od 2026-12-19 (Opcja A) globalne <code>pico-t</code>
+nie jest już automatycznym fallbackiem <span class="tag">decyzja</span>, bo ma inflację 1,47×
+<span class="tag">zmierzone</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>)
+i nie przechodzi bramki 071b
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">8.10</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071-ios-default-derivation.md">karta 071</a>). Reguła globalnej rangi:</p>
 <ol class="points">
 <li><strong>Zawsze zostają</strong> tokeny, bez których model nie działa: wszystkie 256
 tokenów bajtowych, 33 tokeny sterujące i zdefiniowane przez użytkownika (szablon
@@ -160,13 +164,62 @@ bo każdy dodatkowy polski token to jeden angielski kawałek słowa mniej: za wy
 podnosi inflację tokenów po angielsku. Wariant bez limitu (wszystkie tokeny EN/PL
 z diakrytykami) odpadł, bo karta wymaga jawnej granicy, a jego koszt dla angielskiego
 nie jest znany <span class="tag">założenie</span>.</p>
-<p><strong>Kto wybiera liczbę.</strong> Konkretny limit wybiera karta
+<p><strong>Kto wybiera liczbę i co przy porażce sweepu (Opcja A, 2026-12-19).</strong> Konkretny limit wybiera karta
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071-ios-default-derivation.md">071</a> deterministycznym
-sweepem (np. 4k / 6k / 8k / 10k), sprawdzając naraz zmieszczenie 33.7 dla EN i PL oraz
-rozbieżność korpusu <code>MODEL-05</code>; tam też ustalasz próg rozbieżności
-<span class="tag">decyzja</span>. Otwarte dla 071: co, jeśli żaden punkt sweepu nie przejdzie
-naraz rozbieżności i bramki 1,15 raza, skoro fallback (globalne <code>pico-t</code>) ma 1,47 raza
-<span class="tag">założenie</span>.</p>
+sweepem (np. 4k / 6k / 8k / 10k), sprawdzając naraz zmieszczenie 33.7 dla EN i PL,
+rozbieżność korpusu <code>MODEL-05</code> oraz bramki z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a>
+(inflacja PL &le; 1,15× i byte-fallback &le; 5%); tam też ustalasz próg rozbieżności
+<span class="tag">decyzja</span>. 2026-12-19 wybrałeś <strong>Opcję A</strong>:
+usunięto automatyczny fallback do globalnego <code>pico-t</code> (1,47×); jeśli żaden
+punkt sweepu nie przejdzie wszystkich sprawdzeń naraz, karta 071 zapisuje pełną tabelę
+sweepu (inflacja, byte-fallback, 33.7 EN/PL, rozbieżność <code>MODEL-05</code>) i stawia
+<code>STOP</code> do Twojej decyzji przed publikacją <code>pico-t</code> i przed kartą 078
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071-ios-default-derivation.md">karta 071</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/026c-collection-decisions.md">karta 026c</a>)
+<span class="tag">decyzja</span>.</p>
+
+<h2 id="wplyw-tokenizera">3b. Jak wybrany tokenizer dla danego języka wpływa na model</h2>
+<p><strong>Prosto:</strong> model czyta <strong>tokeny</strong>, a nie znaki, podczas gdy
+aplikacja wycina posty w stałym oknie znaków (<code>1&#8239;200</code> znaków / <code>2&#8239;400&#8239;B</code>).
+To, na ile kawałków wybrany tokenizer tnie dany język, wpływa bezpośrednio na trzy rzeczy:</p>
+<ol class="points">
+<li><strong>Ile znaków posta możemy wprowadzić do modelu (pojemność <code>n_ctx</code>).</strong>
+Na iOS całe wejście (szablon + filtr + post) musi zmieścić się w <code>n_ctx = 1&#8239;024</code> tokenach.
+Im więcej tokenów tokenizer zużywa na ten sam tekst w danym języku (wyższa inflacja tokenów),
+tym mniej znaków posta wchodzi do okna. Przykład: ten sam polski post z 1&#8239;200 znaków
+to <strong>374 tokeny</strong> w pełnym <code>pico</code>, ale już <strong>551 tokenów</strong>
+w globalnym <code>pico-t</code> (1,47×; razem z 350-tokenowym polskim filtrem daje to
+<code>901/1&#8239;024</code>, czyli 123 tokeny zapasu), podczas gdy angielski post z 1&#8239;200 znaków
+i angielski filtr mieszczą się w <strong>452/1&#8239;024</strong> tokenach <span class="tag">zmierzone</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09, tabela 2.2</a>).
+Dla nieobsługiwanych pism inflacja sięga 4,7–4,8× (ukraiński) i 5,1–5,2× (chiński), więc
+pojemność w znakach drastycznie spada <span class="tag">zmierzone</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-26-33-7-prompt-fit/index.md">M-2026-11-26, 33.7</a>;
+<a href="kontekst.html#okno-1200">Kontekst, punkt 2a</a>).</li>
+<li><strong>Czas prefillu (wczytania posta przez model).</strong> W fazie prefillu każdy token stanu
+przechodzi przez wszystkie 24 warstwy modelu (<code>czas posta = prefill(stan) + N × c</code>).
+Ten sam post w znakach, ale pocięty na więcej tokenów, wymaga więc dłuższego prefillu:
+na iPadzie Air M3 (<code>n_ubatch = 128</code>) prefill 142 tokenów trwał <strong>279&#8239;ms</strong>,
+231 tokenów — <strong>434&#8239;ms</strong>, 407 tokenów — <strong>895&#8239;ms</strong>, a 762 tokenów —
+<strong>1&#8239;318&#8239;ms</strong> <span class="tag">zmierzone</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/REPORT.md">M-2026-11-24, sekcja 7</a>;
+<a href="czas.html#model-kosztu">Czas, punkt 1</a>). Dla 551 tokenów koszt rośnie mniej więcej
+proporcjonalnie <span class="tag">założenie</span> (nie zmierzono osobno dla 551 tokenów).</li>
+<li><strong>Zgodność odpowiedzi między urządzeniami.</strong> Nawet gdy arytmetyka na wspólnych
+kawałkach jest idealna (różnica <code>0,000e+00</code>), inny podział słów w <code>pico-t</code>
+zmienia odpowiedzi modelu: w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>
+żaden z 10 polskich ani 10 angielskich promptów nie podzielił się identycznie, a skalibrowane
+prawdopodobieństwa przesunęły się maksymalnie o <strong>0,320</strong> po polsku i
+<strong>0,384</strong> po angielsku <span class="tag">zmierzone</span> (<a href="#kalibracja">punkt 6</a>).</li>
+</ol>
+<p><strong>Konsekwencja dla R2:</strong> od 2026-12-19 architektura wymaga w R2 osobnych
+perf-testów dla każdej kombinacji <strong>języka (<code>en</code>, <code>pl</code>, …),
+tokenizera i limitów danego configu</strong> (np. <code>ios-decision</code>: <code>n_ctx</code>,
+<code>storage_char_limit</code>, <code>min_post_token_allowance</code>, pamięć, latencja i prefill)
+w bramce <code>PERF-13</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md">ADR-0076</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md">PERF-R2-02</a>)
+oraz sprawdzenia zmieszczenia promptu w <code>TOK-02</code> klauzula 5 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-03-independent-tokenizer-and-deterministic-checks.md">ENG-03</a>),
+żeby poprawa w angielskim nie zasłoniła regresji w polskim <span class="tag">decyzja</span>.</p>
 
 <h2 id="jezyki">4. R1 obsługuje tylko angielski i polski</h2>
 <p>Od 2026-12-06 architektura mówi to wprost: R1 obsługuje tylko angielski
@@ -223,9 +276,11 @@ W treningu (<a href="https://github.com/bajor/unpolar-architecture/blob/main/doc
 przycięcie tam kosztuje; w R1 ta liczba niczego nie blokuje
 <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">8.10</a>).</p>
-<p><strong>Co z tym robi architektura.</strong> <code>pico-t</code> ma własny plik
-kalibracji, dopasowany do własnego GGUF, a nie do pico. MODEL-05 raportuje
-rozbieżność na korpusie fixture'ów, każdy model z własnym podziałem tekstu; jaka
+<p><strong>Co z tym robi architektura.</strong> W R1 (bez korpusu treningowego, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>)
+stockowe <code>pico-t</code> używa temperatur kalibracji swojego modelu bazowego <code>pico</code>
+(<code>CALIBRATION.gguf.json</code>); ponowne dopasowanie kalibracji do własnego GGUF wchodzi od R2
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">8.10</a>).
+MODEL-05 raportuje rozbieżność na korpusie fixture'ów, każdy model z własnym podziałem tekstu; jaka
 rozbieżność jest do przyjęcia, decydujesz Ty <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">MODEL-05</a>).
 Większy słownik zmniejszyłby różnicę (100&#8239;000 tokenów: polski 1,16 raza), ale
@@ -238,9 +293,10 @@ które na Macu jest jednym tokenem, na iPhonie bywa złożone z kilku mniejszych
 więc ten sam filtr daje inne prawdopodobieństwa (<a href="#kalibracja">punkt 6</a>).</p>
 <p>Dlatego od 2026-12-06 filtry nie synchronizują się przez iCloud. Każde
 urządzenie trzyma własne: filtr piszesz i próbujesz na urządzeniu, które go
-uruchamia, wobec jego modelu. Na Macu filtr domeny ma od jednego do trzech
-pytań, na iPhonie i iPadzie jedno. Użytkownik z Makiem i iPhone'em pisze filtr
-dla domeny na każdym z nich <span class="tag">decyzja</span>
+uruchamia, wobec jego modelu. Na Macu filtr domeny ma do 9 pytań, na iPhonie
+i iPadzie do 3 pytań (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>).
+Użytkownik z Makiem i iPhone'em pisze filtr dla domeny na każdym z nich
+<span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>).</p>
 
 <h2 id="plik">8. Plik modelu na iOS: najwyżej 572&#8239;MiB (macOS: 858&#8239;MiB)</h2>
@@ -315,7 +371,7 @@ podstawie wyniku badania.</p>
 
 <h2 id="optymalizacje">10. Co można zrobić z modelem</h2>
 <ol class="points">
-<li><strong>Przyjęte:</strong> deterministyczne, bezkorpusowe przycięcie słownika do 40&#8239;000 tokenów domknięte względem scaleń BPE z jawnym limitem (quota) polskich tokenów z diakrytykami ograniczonych wyłącznie do alfabetu EN/PL (liczba z karty 071; <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>, przeciw obcym tokenom typu <code>ó</code>) i angielskie subwordy (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">sekcja 8.10</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>; limit pliku <code>&le; 572&#8239;MiB</code>, ponowny pomiar 33.7 w karcie <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071-ios-default-derivation.md">071</a> i bramka kwantyzacji/słownika <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a>, zmierzone globalne <code>pico-t</code> 548,95&#8239;MiB jako fallback), osobna kalibracja oraz jednokrotne zapakowanie w podpisany, read-only <code>UnpolarBundledModel.framework</code> z binarnym stubem Mach-O <code>BundledModelMarker</code> (<code>Embed &amp; Sign</code> tylko w <code>.app</code>, <code>Do Not Embed</code> + <code>@rpath</code> w <code>.appex</code> przeciw <code>ITMS-90206</code>; karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">071a</a>; powyżej progu 200&#8239;MB iOS wyświetla monit o pobranie przez sieć komórkową — <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/18-risks-and-unknowns.md">sekcja 18</a>). Pochodne R1 <code>pico-t</code> publikowane jest jako asset GitHub Release w <code>github.com/bajor/unpolar-inference</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>), a stockowe <code>pico</code> pobierane jest tylko do odczytu z Hugging Face — bez żadnego uploadu na Hugging Face w R1 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>). Osobny słownik do liczenia okna zapisu (0,29–0,31&#8239;MB mapowany) został wycofany dla R1 i R2+ (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> decyzja 7) na rzecz niezależnego od modelu okna <code>storage_char_limit: 1200</code> / <code>item_text_byte_cap: 2400</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>).</li>
+<li><strong>Przyjęte:</strong> deterministyczne, bezkorpusowe przycięcie słownika do 40&#8239;000 tokenów domknięte względem scaleń BPE z jawnym limitem (quota) polskich tokenów z diakrytykami ograniczonych wyłącznie do alfabetu EN/PL (liczba z karty 071; <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>, przeciw obcym tokenom typu <code>ó</code>) i angielskie subwordy (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">sekcja 8.10</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>; limit pliku <code>&le; 572&#8239;MiB</code>, ponowny pomiar 33.7 w karcie <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071-ios-default-derivation.md">071</a> i bramka kwantyzacji/słownika <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a>; bez automatycznego fallbacku do globalnego <code>pico-t</code> — przy braku przechodzącego punktu sweepu <code>STOP</code> do decyzji właściciela, Opcja A z 2026-12-19), stockowa kalibracja <code>pico</code> w R1 (refit od R2) oraz jednokrotne zapakowanie w podpisany, read-only <code>UnpolarBundledModel.framework</code> z binarnym stubem Mach-O <code>BundledModelMarker</code> (<code>Embed &amp; Sign</code> tylko w <code>.app</code>, <code>Do Not Embed</code> + <code>@rpath</code> w <code>.appex</code> przeciw <code>ITMS-90206</code>; karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">071a</a>; powyżej progu 200&#8239;MB iOS wyświetla monit o pobranie przez sieć komórkową — <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/18-risks-and-unknowns.md">sekcja 18</a>). Pochodne R1 <code>pico-t</code> publikowane jest jako asset GitHub Release w <code>github.com/bajor/unpolar-inference</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>), a stockowe <code>pico</code> pobierane jest tylko do odczytu z Hugging Face — bez żadnego uploadu na Hugging Face w R1 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>). Osobny słownik do liczenia okna zapisu (0,29–0,31&#8239;MB mapowany) został wycofany dla R1 i R2+ (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a> decyzja 7) na rzecz niezależnego od modelu okna <code>storage_char_limit: 1200</code> / <code>item_text_byte_cap: 2400</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>).</li>
 <li><strong>Odrzucone:</strong> Apple Foundation Models (<code>SystemLanguageModel</code> — brak skalibrowanych prawdopodobieństw, brak polskiego, brak determinizmu i rate-limiting na baterii; <a href="#apple-foundation-models">punkt 1</a>), 100&#8239;000 tokenów (ponad limitem pliku i pamięci), stock pico na iOS (każdy przebieg na iPhonie zabity).</li>
 <li><strong>Otwarte:</strong> Julia-1 na Core ML, alternatywa dla iPhone'a i iPada, która nie jest modelem basal (33.16 czeka na Twoją decyzję); destylowany uczeń (ADR-0054), model basal nano, gdy zostanie
 opublikowany, odczyt odpowiedzi z ostatniego stanu ukrytego w trybie embeddings
