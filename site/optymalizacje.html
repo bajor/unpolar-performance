@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-18 · architektura @ <code>0927bb5</code></span>
+  <span>stan na 2026-12-19 · architektura @ <code>10c555f</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -65,6 +65,15 @@ ze śledzeniem optymalizacji i potencjalnych degradacji dla każdej konfiguracji
 przy zachowaniu wszystkich limitów z tej strony
 <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.6</a>).</p>
+<p>Od 2026-12-18 jednostką pomiaru w R2 jest konfiguracja silnika: profil, backend,
+tokenizer, model i urządzenie (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0076-r2-engine-platforms-and-per-configuration-performance-matrix.md">ADR-0076</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.5.1</a>). Bramka <code>PERF-13</code>
+(karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md">PERF-R2-02</a>)
+porównuje każdą konfigurację tylko z jej własnym baseline'em: <code>required</code> (własne
+urządzenie: jedno mobilne floor, iPad albo iPhone, oraz floor Mac) blokuje zmianę przy regresji, braku przebiegu
+albo braku baseline'u; <code>optional</code> (drugie urządzenie mobilne, <code>linux-cuda</code> na wynajętym podzie RunPod)
+tylko raportuje; <code>build-only</code> (np. <code>windows-cuda</code>, brak urządzenia)
+jest raportowany jako niezmierzony <span class="tag">decyzja</span>.</p>
 
 <h2 id="pamiec">Pamięć (limit 124&#8239;MiB na iOS, bramka real-load &lt; 115&#8239;MiB)</h2>
 <div class="scroll"><table>
