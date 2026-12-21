@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-20 · architektura @ <code>99d7f49</code></span>
+  <span>stan na 2026-12-21 · architektura @ <code>5977172</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -103,6 +103,8 @@ nie są już potrzebne: R1 tnie stan tokenizerem samego modelu.</p>
 <p>Kolejność kroków na iPhonie: start procesu 2,0&#8239;MiB, po załadowaniu modelu
 16,6&#8239;MiB (głównie słownik), po utworzeniu kontekstu 72,0&#8239;MiB (KV cache, stan,
 bufory), po pierwszym dekodowaniu 113,4&#8239;MiB (BLAS i narzut alokatora).</p>
+<p><strong>Od R2 — Statyczna Arena vs narzut TCB (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>):</strong>
+własny silnik Rust R2 rozdziela pamięć na dwie jawne części: (1) deterministyczną <strong>Statyczną Arenę</strong> (bufory KV, GDN, compute i output sprawdzane przed alokacją przez czystą funkcję <code>verify_plan</code>, przy <code>0&#8239;B</code> alokacji sterty Rust podczas <code>eval_item</code> wymuszanym przez <code>TrackingSystemAlloc</code>) oraz (2) skalibrowane zewnętrzne <strong>aksjomaty TCB</strong> (narzut procesu OS, bufor roboczy <code>ggml</code>/BLAS lub Metal, czyste tablice stron <code>mmap</code> i zapas alokatora) w chronionym pliku <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/hardware-tcb.example.yaml"><code>contract/hardware-tcb.yaml</code></a> (początkowo <code>44,00&#8239;MiB</code> dla <code>ios-decision</code> i <code>153,50&#8239;MiB</code> dla <code>macos-decision</code>). Blokująca bramka <code>TCB-01</code> (w <code>PERF-11</code> i <code>PERF-13</code>, karty <code>FV-01</code>–<code>FV-03</code>) sprawdza na każdym przebiegu na <code>floor-mobile</code> i <code>floor-mac</code>, czy zmierzona reszta (<code>engine_peak_mib − certified_arena_mib</code>) mieści się w <code>total_tcb_mib</code>, a <code>FORM-02</code> (<code>Kani</code> + <code>Miri</code> + <code>cargo-fuzz</code>) pilnuje bezpieczeństwa wskaźników Areny, FFI i parsera <code>.uvocab</code> v1 <span class="tag">decyzja</span>.</p>
 
 <h2 id="mapowanie">5. Wagi mapowane tylko do odczytu</h2>
 <p><strong>Co to znaczy.</strong> Plik modelu nie jest wczytywany do pamięci

@@ -11,7 +11,7 @@ różnice</strong>: Mac używa pico, iPhone i iPad <code>pico-t</code>.
 Wdrożenie jest zaplanowane na <strong>bezpłatne R2 (przed wykładem w czerwcu
 2027 per <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>)</strong>, niezależnie od Premium — wspólnie z opcjonalnym backendem fallback
 <strong>Core ML / ANE (<code>MLState</code>)</strong> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>)
-i modularnym rdzeniem w Ruście (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>)
+i modularnym rdzeniem w Ruście (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, uzupełnionym w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a> o Statyczną Arenę z <code>0&#8239;B</code> alokacji w <code>eval_item</code> oraz model <code>EngineSessionIsolation.tla</code> pod <code>FORM-01</code> w karcie <code>FV-03</code>)
 jako kamienie milowe <code>InferencePort</code> / <code>DecisionEngine</code>. Nie dodaje bramki wydania R1
 <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0061-deterministic-inference-in-r2.md">ADR-0061</a>,
