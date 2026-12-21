@@ -19,8 +19,10 @@ wins and this page is fixed.
 ## Rules
 
 1. Pages are in Polish with English technical terms (`n_ctx`, `KV cache`,
-   `footprint`), as the owner reads them. Code, commit messages and this file
-   stay in English.
+   `footprint`), written for the owner from a **Data Engineer and beginner ML
+   Engineer** perspective — plain language, minimal jargon (see
+   [Editorial style](#editorial-style-de-and-beginner-ml-engineer)). Code, commit
+   messages and this file stay in English.
 2. Every number links its source: the architecture file on
    `https://github.com/bajor/unpolar-architecture/blob/main/<path>` and, for
    a measurement, its record folder (`M-2026-11-27`) and experiment (`33.3`).
@@ -41,6 +43,48 @@ wins and this page is fixed.
    staged tree, and CI runs it before publishing.
 7. Keep `data/meta.json` at the architecture commit the page was last checked
    against.
+
+## Editorial style (DE and beginner ML engineer)
+
+This site is a decision and learning aid for the owner (a Data Engineer who is
+learning ML Engineering and systems performance), not a second copy of terse
+ADR specifications. Every page and every `refresh-limits` edit must follow this
+plain-language contract (modeled on the owner's preferred explanation style):
+
+1. **Lead with "what problem does this solve" before naming mechanisms.**
+   Keep Rule 4's 5-part order for limit sections. For every new decision,
+   tool, or mechanism explanation, start with the concrete user/engineering risk
+   ("czego się boimy / przed czym to chroni"), then how it works in practice,
+   then the trade-off, and finally what it does *not* solve ("granica wpływu").
+2. **Translate unfamiliar systems, ML, and formal-verification terms into Data
+   Engineering analogies on first use.** Define every non-obvious term or
+   acronym (`mmap`, `KV cache`, `stan rekurencyjny`, `TCB`, `Statyczna Arena`,
+   `Kani`, `Miri`, `TLA+`, `ECE`, `Brier`, `ru_majflt`, `XPC`, `Jetsam`) in
+   plain Polish the first time a page introduces it (or link to its
+   plain-language definition on another page). Prefer concrete DE parallels
+   (e.g. Static Arena + `verify_plan` ≈ Spark query-plan validation + fixed
+   upfront memory reservation; `Kani`/`Miri` ≈ schema contract tests over every
+   byte combination; `TLA+` ≈ checking idempotency/retry ordering in an
+   ETL/Kafka pipeline; `hardware-tcb.yaml` ≈ separating your pipeline's RAM from
+   external platform overhead).
+3. **Keep prose light and separate metadata from narrative.** Never stuff 4–6
+   ADR, gate, or card IDs (`ADR-0072`, `PERF-13`, `TCB-01`, `FV-01–FV-03`) into
+   the middle of one long sentence. Target short sentences (~20–25 words; split
+   sentences over ~25 words), and put ADR/card/gate links cleanly at the end of
+   the paragraph, in a dedicated table column, or in a compact `Źródła:` line.
+4. **Keep `.box` ("W skrócie" / "Co to jest") truly short.** At most 3–5 short
+   sentences or bullets summarizing what matters *now*. Never append every new
+   ADR as another clause onto a single giant paragraph in a summary box; move
+   history and detailed mechanics into numbered sections below.
+5. **Prefer comparison tables and SVG charts over dense paragraphs.** Use a
+   compact table for qualitative choices ("bierzemy vs odrzucamy") and
+   risk-to-shield mappings, and a black-and-white inline SVG chart
+   (`data/charts.json`: `budget`, `bars`, `stack`, `lines`, per Rule 5) for
+   numeric comparisons or memory splits (e.g. Static Arena vs OS/ggml overhead
+   vs headroom).
+6. **Never drop raw ADR summaries into HTML.** Rewriting an architecture update
+   into plain Polish for a DE / beginner ML Engineer is mandatory work during
+   `refresh-limits`, not optional polish.
 
 ## Plan and progress
 
