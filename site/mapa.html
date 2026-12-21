@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-21 · architektura @ <code>5977172</code></span>
+  <span>stan na 2026-12-21 · architektura @ <code>c22acee</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -35,8 +35,7 @@
 Użytkownik pisze własny filtr, czyli pytanie do modelu językowego, a model
 lokalnie, na urządzeniu, ocenia każdy post i przyciemnia te, które filtr
 wskazuje. Model działa lokalnie: na iOS/iPadOS w procesie rozszerzenia Safari (twardy limit kernela 180&#8239;MiB, nasz limit <strong>124&#8239;MiB</strong> i bramka obciążeniowa <strong>&lt; 115&#8239;MiB</strong>), a na macOS w trwałym serwisie XPC (limit <strong>730&#8239;MiB</strong>, bez cold-startów Metala przy recyklingu handlera; <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>). Z tego wynikają limity na tej stronie.</p>
-<p>Od 2026-12-06 R1 to sama inferencja (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>): limity zbierania i redakcji
-zniknęły z tej mapy. Od 2026-12-11 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>) opt-in zbieranie, prywatna synchronizacja iCloud samych zebranych danych, lokalny self-export oraz import dowolnego zgodnego modelu (<code>BYOM</code>, twardy bloker projektowy <code>BYOM-01</code> w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">sekcji 36</a> i <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">unpolar-inference</a>) są <strong>darmowe w R2</strong>, a wszystkie płatne funkcje Premium (zarządzany trening w chmurze) przesunięto do <strong>R3 lub później</strong> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>)
+<p>Od 2026-12-06 R1 to sama inferencja (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), a od 2026-12-21 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>) <strong>żadne wydanie nie ma Premium, zbierania danych użytkownika, redakcji na urządzeniu, eksportu ani synchronizacji iCloud</strong>. W R2 dochodzą własny silnik w Ruście, determinizm, importowane dokumenty witryn oraz import dowolnego zgodnego modelu (<code>BYOM</code>, twardy bloker projektowy <code>BYOM-01</code> w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">sekcji 36</a> i <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">unpolar-inference</a>), a R3 dostarcza otwarty trening modeli projektu na publicznych zbiorach danych
 <span class="tag">decyzja</span>. Pozostałe limity na tej mapie wyznaczają ramy dla R1, programu optymalizacji (<a href="plan.html">Plan</a>, <a href="postep.html">Postęp</a>) oraz twarde kryteria kwalifikacji dla własnych modeli w R2.</p>
 </div>
 

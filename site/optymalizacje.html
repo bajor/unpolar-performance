@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-21 · architektura @ <code>5977172</code></span>
+  <span>stan na 2026-12-21 · architektura @ <code>c22acee</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -38,8 +38,8 @@ albo badanie. <strong>pomysł</strong>: nie ma go w architekturze, to propozycja
 tej strony i nikt jej nie mierzył.</p>
 <p>Od 2026-12-06 otwarte dźwignie inferencji sprawdza program optymalizacji
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34</a>, karty O01–O15), a każdy zmierzony krok trafia na stronę
-<a href="postep.html">Postęp</a>. Dźwignie redakcji zniknęły stąd razem ze
-zbieraniem (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>).</p>
+<a href="postep.html">Postęp</a>. Dźwignie redakcji na urządzeniu zniknęły na stałe razem ze
+zbieraniem danych (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>).</p>
 </div>
 
 <p>Od R2 optymalizacja musi zachować też dokładną powtarzalność na jednym
@@ -90,7 +90,7 @@ jest raportowany jako niezmierzony <span class="tag">decyzja</span>.</p>
 <tr><td><code>n_ctx</code> 2&#8239;048</td><td>większe okno posta</td><td>138,9&#8239;MB, ponad limitem</td><td>odrzucone</td></tr>
 <tr><td><code>n_ctx</code> 1&#8239;536</td><td>większe okno posta albo dłuższe filtry</td><td>przy <code>n_ubatch</code> 128 szczyt gdzieś między 125,5 a 138,9&#8239;MB, przy 64 niżej</td><td>pomysł; mierzy go karta O10</td></tr>
 <tr><td>Kwantyzacja KV cache (llama.cpp ma parametry typu cache)</td><td>część z 12&#8239;MiB KV cache</td><td>mały zysk, bo 6 z 24 warstw to attention; wpływ na odpowiedzi nieznany</td><td>pomysł; mierzy go karta O11</td></tr>
-<tr><td>Destylowany, mniejszy uczeń</td><td>mniejszy plik, stan i czas</td><td>trening, korpus, licencja nauczyciela, inne odpowiedzi niż Mac</td><td>odłożone: trening standalone od R2 (przed wykładem per ADR-0075) / zarządzane Premium od R3 po wykładzie (<a href="model.html#destylacja">ADR-0054</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>)</td></tr>
+<tr><td>Destylowany, mniejszy uczeń</td><td>mniejszy plik, stan i czas</td><td>trening, korpus, licencja nauczyciela, inne odpowiedzi niż Mac</td><td>odłożone do R3 (otwarty trening projektu na publicznych zbiorach, bez Premium; <a href="model.html#destylacja">ADR-0054</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>)</td></tr>
 <tr><td>Niezależny tokenizer w Ruście + Single Vocab Ownership (<code>mmap</code>, pominięcie <code>llama_vocab</code>)</td><td>potencjalny odzysk części z 14,0&#8239;MiB słownika <code>llama.cpp</code> + wspólny tokenizer dla <code>ANE-01</code> i UI</td><td>ryzyko podwojenia słownika lub szczytu JSON DOM bez dyscypliny iOS embedded (<code>System</code> allocator, brak <code>rayon</code>/<code>tokio</code>)</td><td>zaplanowane na R2 po fizycznym spike'u (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md">ENG-01</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>)</td></tr>
 </table></div>
 

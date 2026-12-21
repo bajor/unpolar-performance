@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-21 · architektura @ <code>5977172</code></span>
+  <span>stan na 2026-12-21 · architektura @ <code>c22acee</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html" class="here">Plan do DSS</a>
@@ -32,7 +32,7 @@
 <div class="box">
 <p><span class="label">Skąd ten plan</span></p>
 <p>Od 2026-12-06 projekt skupia się na inferencji na urządzeniu, a od 2026-12-18 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>)
-przed wykładem na DSS AI 2027 powstają najpierw R1 (sama inferencja na <code>llama.cpp</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), a następnie R2 z własnym <strong>modularnym silnikiem inferencji w Ruście</strong> na istniejących kernelach (z usunięciem warstwy modelowej <code>llama.cpp</code> w <code>ENG-05</code> i bramką <code>REL-01</code> w <code>ENG-06</code>), podczas gdy płatne Premium czeka na R3 lub później <span class="tag">decyzja</span>.
+przed wykładem na DSS AI 2027 powstają najpierw R1 (sama inferencja na <code>llama.cpp</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), a następnie R2 z własnym <strong>modularnym silnikiem inferencji w Ruście</strong> na istniejących kernelach (z usunięciem warstwy modelowej <code>llama.cpp</code> w <code>ENG-05</code> i bramką <code>REL-01</code> w <code>ENG-06</code>), podczas gdy R3 dostarcza otwarty trening modeli projektu na publicznych zbiorach danych — bez Premium, zbierania danych ani synchronizacji iCloud w żadnym wydaniu (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>) <span class="tag">decyzja</span>.
 Każdy tydzień wskazuje karty architektury: karty R1 z
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/README.md">backlogu R1</a>,
 karty R2 z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/README.md">backlogu R2</a>
