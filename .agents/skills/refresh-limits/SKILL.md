@@ -7,9 +7,11 @@ description: "Bring the unpolar-performance page up to date with the unpolar arc
 
 Goal: every number on the page equals its source in
 `github.com/bajor/unpolar-architecture` at one named commit (linked via
-`https://github.com/bajor/unpolar-architecture/blob/main/...`), and every page still
-explains where the limit sits, why, what was measured and what could be
-optimized ([AGENTS.md](../../../AGENTS.md) rules 2 to 4).
+`https://github.com/bajor/unpolar-architecture/blob/main/...`), and every page
+explains where the limit sits, why, what was measured, and what could be
+optimized — written in **plain Polish with minimal jargon for a Data Engineer
+and beginner ML Engineer** ([AGENTS.md](../../../AGENTS.md) rules 1 to 4 and
+[Editorial style](../../../AGENTS.md#editorial-style-de-and-beginner-ml-engineer)).
 
 ## Steps
 
@@ -24,16 +26,37 @@ optimized ([AGENTS.md](../../../AGENTS.md) rules 2 to 4).
    (8.10), `docs/34-inference-optimization.md`, `docs/optimization-delivery/`
    and the ADRs. Expected result: the list of changed facts. Nothing
    changed: stop.
-2. **Update the facts.** Actor: agent. Change the numbers in
-   `data/charts.json` and the text in `src/*.html`. Each number keeps its
-   source link and tag; a new limit gets a section in the order of rule 4. A
-   new measurement updates the experiment table on `src/eksperymenty.html`.
+2. **Update the facts in plain DE / beginner ML Engineer language.** Actor:
+   agent. Change the numbers in `data/charts.json` and the text in
+   `src/*.html`. Each number keeps its source link and tag; a new limit gets a
+   section in the order of rule 4. A new measurement updates the experiment
+   table on `src/eksperymenty.html`.
+   **Mandatory editorial rules ([AGENTS.md](../../../AGENTS.md#editorial-style-de-and-beginner-ml-engineer)):**
+   - Never copy terse ADR prose or acronym chains (`ADR-xxxx`, `PERF-xx`,
+     `TCB-01`, `FORM-02`, `FV-01–FV-03`) verbatim into narrative sentences.
+     Translate every new mechanism into plain Polish first (what problem/fear
+     it solves, how it works in practice, Data Engineering analogy if helpful,
+     trade-off, and what it does *not* solve), and place ADR/gate/card links
+     cleanly at the end of the paragraph, in a table column, or in `Źródła:`.
+   - Define every non-obvious ML, systems, or verification term/acronym on
+     first use on that page (or link to its plain-language definition on
+     another page).
+   - Keep `.box` summaries (`W skrócie` / `Co to jest`) short and scannable
+     (3–5 short sentences or bullets) — never bolt another ADR clause onto an
+     already long paragraph.
+   - Use a compact comparison table for qualitative choices or risk-to-shield
+     mappings, and a black-and-white inline SVG chart (`data/charts.json`) for
+     numeric comparisons or memory splits instead of a wall of text.
    Failure: two architecture files disagree; show both on the page with their
    sources and tell the owner, never pick one silently. When an optimization
    card changed its week or got a measurement record, update
    `data/plan.json` or `data/progress.json` too, and run `make pdf` after a
    plan change.
-3. **Rebuild and check.** Actor: agent. `make build`, then `make check`.
+3. **Readability pass, rebuild, and check.** Actor: agent. Re-read every edited
+   paragraph as a Data Engineer / beginner ML Engineer: target ~20–25 words per
+   sentence (split sentences over ~25 words), replace unexplained jargon, and
+   move dense ID lists into links/tables. Then run `make build`, then
+   `make check`.
    Expected result: `ok` from the tests, the freshness check and the site
    check. Open the changed pages in a browser and look at every changed chart:
    no label cut at the edge, no label over another.
@@ -57,3 +80,7 @@ optimized ([AGENTS.md](../../../AGENTS.md) rules 2 to 4).
 - `make check` passes on the pushed commit, and the deploy run is green.
 - Every number changed in this run links its source at `source_commit`.
 - No page states something the architecture at `source_commit` contradicts.
+- Every added or edited explanation follows `AGENTS.md` Editorial style:
+  plain Polish for a Data Engineer / beginner ML Engineer, non-obvious terms
+  defined on first use, short `.box` summaries, and no walls of raw ADR/gate
+  jargon.
