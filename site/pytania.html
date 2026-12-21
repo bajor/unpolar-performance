@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-21 · architektura @ <code>5977172</code></span>
+  <span>stan na 2026-12-21 · architektura @ <code>c22acee</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -91,18 +91,7 @@ po której redakcja się poddaje i zapisuje oznaczenie bez tekstu, żeby nigdy n
 zapisać czyjegoś telefonu (dziś tylko 20&#8239;ms w harnessie, a najgorsze wywołanie
 trwało 22,75&#8239;ms). <code>redactor</code> to 1&#8239;MB zarezerwowany na redakcję w budżecie
 130&#8239;MB; z name taggerem prawdopodobnie za mało.
-Od 2026-12-06 redakcja czeka ze zbieraniem na R2 (od 2026-12-11 jako darmowy opt-in w R2 Free, a zarządzany trening Premium w R3+, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>; <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>; <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), więc strona Redakcja zniknęła z R1.
-Tego samego dnia wybrałeś dla R2 redakcję w tle: stuknięcie minusa od razu zapisuje
-oznaczenie bez tekstu, wstawia post do kolejki i wraca; kolejka w handlerze redaguje
-go trzema detektorami (finders) i dopisuje do oznaczenia wyłącznie zredagowany tekst.
-Budżet 1&#8239;ms przy stuknięciu przestaje obowiązywać. Gdy redakcja przekroczy timeout,
-zawiedzie, zostawi trafienie po ponownym skanie albo proces skończy się przed nią,
-oznaczenie zostaje bez tekstu, jak dotąd (fail closed); niezredagowany tekst istnieje
-tylko w pamięci, póki czeka w kolejce. Granicę kolejki, timeout i pozycję <code>redactor</code> ustali powtórka
-33.18 z trzema detektorami, gdy R2 zaplanuje zbieranie
-<span class="tag">decyzja</span>
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0046-redact-handles-and-names.md">ADR-0046</a>, poprawka z 2026-12-06;
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/31-privacy-consent-and-legal-notices.md">31.2</a>, krok 3).</li>
+<strong>Aktualizacja 2026-12-21 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>):</strong> zrezygnowano całkowicie ze zbierania danych użytkownika, redakcji na urządzeniu, synchronizacji iCloud i wersji Premium w każdym wydaniu. Eksperyment 33.18 i sekcja 31.2 zostały wycofane; redakcja korpusu dotyczy wyłącznie publicznych zbiorów treningowych projektu w R3 (<code>local-training scrub</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/31-privacy-consent-and-legal-notices.md">31.3</a>) <span class="tag">decyzja</span>.</li>
 </ol>
 
 <h2 id="pytania-2026-12-05">Pytania z 2026-12-05</h2>
@@ -209,8 +198,7 @@ naraz: 124&#8239;MiB szczytu (bramka real-load &lt; 115&#8239;MiB w 078p) i 572&
 <code>pico-t</code> liczy bit w bit to samo co pico. Prawdziwy tekst dzieli się jednak
 inaczej, więc prawdopodobieństwa przesuwają się o maksymalnie 0,320 po polsku
 i 0,384 po angielsku <span class="tag">zmierzone</span>. To znaczy „inaczej”, nie
-udowodnione „gorzej”: jakości wobec etykiet R1 nie mierzy, bo trening i pomiar
-czekają na R2 (standalone) / R3 lub później (zarządzane Premium, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0071-r2-custom-model-import-and-free-local-collection-export.md">ADR-0071</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0058-premium-collection-and-training.md">ADR-0058</a>).
+udowodnione „gorzej”: jakości wobec etykiet R1 nie mierzy, bo otwarty trening projektu i pomiar wobec oryginału czekają na R3 (bez Premium, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>).
 <a href="model.html#kalibracja">Więcej: Model, punkt 6.</a></li>
 </ol>
 
