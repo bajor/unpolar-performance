@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Techniki LLM · unpolar: plan do DSS, limity R1 i postęp</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
+  <span>stan na 2026-12-21 · architektura @ <code>c22acee</code></span>
+</header>
+<nav class="pages"><a href="index.html">Start</a>
+<a href="plan.html">Plan do DSS</a>
+<a href="postep.html">Postęp</a>
+<a href="mapa.html">Mapa limitów</a>
+<a href="pamiec.html">Pamięć</a>
+<a href="model.html">Model i słownik</a>
+<a href="determinizm.html">Determinizm (R2)</a>
+<a href="kontekst.html">Kontekst i filtry</a>
+<a href="czas.html">Czas na element</a>
+<a href="inne.html">Inne limity</a>
+<a href="optymalizacje.html">Optymalizacje</a>
+<a href="techniki.html" class="here">Techniki LLM</a>
+<a href="eksperymenty.html">Eksperymenty</a>
+<a href="raporty.html">Raporty</a>
+<a href="pytania.html">Pytania z review</a></nav>
+<main>
+<h1>Techniki przyspieszania inferencji LLM: które pasują do unpolar i dlaczego</h1>
+<div class="meta">Popularna lista 14 technik („KV cache, speculative decoding, batching…”) przyłożona do jednego zadania unpolar</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<ul>
+<li>Popularne listy technik są pisane pod serwer LLM, który obsługuje wielu użytkowników i generuje długie odpowiedzi.</li>
+<li>unpolar robi jedno: czyta post raz na CPU telefonu i odczytuje prawdopodobieństwa kodów odpowiedzi. Nie generuje ani jednego tokenu.</li>
+<li>Dlatego naprawdę pracują tu cztery techniki: KV cache, ponowne użycie stanu (odpowiednik prompt caching), kwantyzacja i dokładny cache wyników.</li>
+<li>Dwie są otwarte (niższa precyzja KV cache, destylacja), a osiem z czternastu nie pasuje do tego zadania.</li>
+</ul>
+</div>
+
+<h2 id="dlaczego">1. Dlaczego połowa listy nie pasuje</h2>
+<p><strong>Czego się boimy.</strong> Że skopiujemy technikę z serwera, która tam daje 2×,
+a na iPadzie dołoży pamięci ponad limit albo zmieni odczyty. Każda technika działa
+tylko na konkretny kształt pracy, więc najpierw porównujemy kształty.</p>
+<p>Analogia z Data Engineeringu: serwer LLM to klaster obsługujący tysiące zapytań
+naraz, gdzie liczy się przepustowość. unpolar to jedna funkcja UDF wołana dla
+każdego wiersza (posta), z twardym limitem RAM na executor. Optymalizacje klastra
+(kolejki, batchowanie wielu klientów) nic nie dają pojedynczemu wywołaniu UDF.</p>
+<div class="scroll"><table>
+<tr><th>Cecha</th><th>Typowy serwer LLM</th><th>unpolar</th></tr>
+<tr><td>Ilu użytkowników naraz</td><td>setki, tysiące</td><td>jeden, jedno urządzenie</td></tr>
+<tr><td>Co jest drogie</td><td>generowanie setek tokenów (decode)</td><td>jeden prefill posta, kilkaset tokenów, batch 1</td></tr>
+<tr><td>Generowane tokeny</td><td>dużo</td><td>zero: odczyt logitów kodów odpowiedzi</td></tr>
+<tr><td>Pamięć</td><td>dziesiątki GB na GPU</td><td>124&#8239;MiB na cały handler iOS</td></tr>
+<tr><td>Sprzęt na iOS</td><td>GPU</td><td>tylko CPU, Metal niepodlinkowany</td></tr>
+</table></div>
+<p>Wszystkie wiersze kolumny unpolar <span class="tag">decyzja</span>.
+Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34.1</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30.5</a>,
+<a href="pamiec.html#cap-130">Pamięć, punkt 2</a>.</p>
+
+<h2 id="uzywamy">2. Co unpolar już stosuje</h2>
+<div class="scroll"><table>
+<tr><th>Technika</th><th>Co to jest, po ludzku</th><th>Jak i dlaczego w unpolar</th><th>Znacznik</th></tr>
+<tr><td>[1] KV cache</td><td>Model zapamiętuje klucze i wartości każdego przeczytanego tokenu, żeby nie liczyć ich od nowa.</td><td>Działa w 6 warstwach attention z 24. Dla dwóch sekwencji przy <code>n_ctx</code> 1&#8239;024 zajmuje 12,6&#8239;MB. Pozostałe 18 warstw (Gated DeltaNet) trzyma stan stałego rozmiaru, 40,4&#8239;MB (<a href="pamiec.html#ksztalt">Pamięć, punkt 7</a>).</td><td><span class="tag">zmierzone</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.4</a>)</td></tr>
+<tr><td>[2] Prompt caching</td><td>Wspólny początek promptu liczy się raz i jest używany ponownie.</td><td>Post (stan) liczy się raz, a każde z do 3 pytań startuje z jego kopii (<code>llama_memory_seq_cp</code>). Na iPadzie: 2&#8239;846 zamiast 8&#8239;594&#8239;ms dla dziesięciu pytań. To najważniejsza technika z listy dla unpolar.</td><td><span class="tag">zmierzone</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>)</td></tr>
+<tr><td>[7] Quantization</td><td>Wagi zapisane w mniejszej liczbie bitów: mniejszy plik i szybszy odczyt kosztem dokładności.</td><td>Bazowo <code>Q8_0</code>. <code>Q4_K_M</code> (zapas <code>Q5_K_M</code>) wejdzie po zaliczeniu benchmarku 071b. Wagi są mapowane tylko do odczytu, więc kwantyzacja zmniejsza głównie plik i czas, nie szczyt RAM (<a href="model.html#kwantyzacja">Model, punkt 6a</a>).</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md">ADR-0077</a>)</td></tr>
+<tr><td>[12] Semantic cache</td><td>Odpowiedź z cache'u dla pytania <em>podobnego</em> do wcześniejszego (porównanie embeddingów).</td><td>unpolar ma cache <strong>dokładny</strong>, nie semantyczny. Kluczem jest skrót posta, pytania, modelu i wersji normalizacji. „Podobny” post mógłby dostać cudzą decyzję i złamać determinizm, więc wersja przybliżona nie wchodzi w grę. Cache ma do 2&#8239;000 wpisów i nigdy ponad 2,0&#8239;MB (<a href="czas.html#czekanie">Czas, punkt 4</a>).</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.6</a>)</td></tr>
+</table></div>
+
+<h2 id="otwarte">3. Co jest otwarte i czeka na pomiar</h2>
+<div class="scroll"><table>
+<tr><th>Technika</th><th>Co to jest, po ludzku</th><th>Jak i dlaczego w unpolar</th><th>Znacznik</th></tr>
+<tr><td>[7] Quantization KV cache i stanu</td><td>To samo co wyżej, ale dla pamięci roboczej modelu, nie dla wag.</td><td>KV cache w 8 bitach i stan w F16 zwolniłyby część z 53&#8239;MB. Ryzyko: stan Gated DeltaNet w F16 może dryfować na długich postach. Dlatego najpierw idzie O07 (usunięcie bufora BLAS), potem O11.</td><td><span class="tag">założenie</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O11-state-precision.md">O11</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.5 trop 5</a>)</td></tr>
+<tr><td>[10] Distillation</td><td>Mały model „uczeń” uczy się odpowiedzi dużego „nauczyciela”.</td><td>Nie jest odrzucona. To trening, więc przechodzi do otwartego treningu w R3. Uczeń zostaje modelem basal (<a href="model.html#destylacja">Model, punkt 9</a>).</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>)</td></tr>
+<tr><td>[2] Prompt caching między postami</td><td>Wspólny początek promptu trzymany nie tylko między pytaniami, ale między postami.</td><td>Szablon, wiadomość systemowa i nagłówek <code>State:</code> to 37 tokenów w każdym poście. Trzymanie ich stanu między postami oszczędziłoby ich prefill. Architektura zapisuje to jako trop, bez karty pomiaru.</td><td><span class="tag">założenie</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.5 trop 7</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>)</td></tr>
+</table></div>
+
+<h2 id="nie-pasuje">4. Co nie pasuje do unpolar</h2>
+<div class="scroll"><table>
+<tr><th>Technika</th><th>Co to jest, po ludzku</th><th>Dlaczego nie w unpolar</th><th>Znacznik</th></tr>
+<tr><td>[3] Speculative Decoding</td><td>Mały model zgaduje kilka kolejnych tokenów, duży sprawdza je naraz.</td><td>Przyspiesza generowanie. unpolar nie generuje tokenów, tylko czyta logity na ostatniej pozycji.</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.1</a>)</td></tr>
+<tr><td>[4] Continuous Batching</td><td>Serwer dokleja nowe zapytania do trwającego batcha, żeby GPU nie stało.</td><td>Jest jeden użytkownik, a kontrakt pozwala na jedną sekwencję na <code>llama_decode</code> (<code>n_seq_max</code> 2). Batchowanie postów naraz podniosłoby szczyt pamięci ponad limit (<a href="inne.html#sekwencje">Inne limity, punkt 2</a>).</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">PERF-08</a>)</td></tr>
+<tr><td>[5] Paged Attention</td><td>KV cache dzielony na strony jak pamięć wirtualna, żeby wiele rozmów nie marnowało miejsca.</td><td>Rozwiązuje fragmentację przy setkach sekwencji. unpolar ma dwie sekwencje i KV cache 12,6&#8239;MB z góry zarezerwowany na <code>n_ctx</code>.</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.3</a>)</td></tr>
+<tr><td>[6] Flash Attention</td><td>Attention liczone kawałkami w szybkiej pamięci, bez pełnej macierzy.</td><td>Celowo wyłączone (<code>flash_attn_type = disabled</code>). Tryb domyślny <code>AUTO</code> zmienia bufory i kolejność sumowania liczb, czyli odczyty. Zysk byłby mały: 6 warstw attention z 24 i kontekst 1&#8239;024. Pomiar włączenia byłby osobnym pomysłem tej strony.</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.2</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">PERF-08</a>)</td></tr>
+<tr><td>[8] Mixture of Experts</td><td>Model z wieloma „ekspertami”, z których na token liczy się tylko kilku.</td><td>Model pico jest gęsty (dense) i należy do rodziny basal. Architektura nie rozważa MoE. Wszyscy eksperci i tak muszą zmieścić się w pliku do 572&#8239;MiB.</td><td><span class="tag">pomysł</span>, architektura go nie nazywa (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">REQ-BASAL-MODELS</a>)</td></tr>
+<tr><td>[9] Sliding window</td><td>Attention patrzy tylko na ostatnie N tokenów, więc pamięć nie rośnie z długością.</td><td>To cecha treningu modelu, nie przełącznik. pico osiąga ten sam efekt inaczej: 18 z 24 warstw to Gated DeltaNet ze stanem stałego rozmiaru. Długość posta ogranicza okno 1&#8239;200 znaków (<a href="kontekst.html#okno-1200">Kontekst, punkt 2a</a>).</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.1</a>)</td></tr>
+<tr><td>[11] Model Routing</td><td>Router wysyła łatwe pytania do małego modelu, trudne do dużego.</td><td>Każde urządzenie ma jeden przygotowany model (<code>pico-t</code> na iOS, <code>basal-omni-pico</code> na Macu), a filtry zostają na swoim urządzeniu. Wybór modelu to konfiguracja, nie decyzja na każde zapytanie.</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0056-filters-stay-on-their-device.md">ADR-0056</a>)</td></tr>
+<tr><td>[13] Parallel Tool Calls</td><td>Agent woła kilka narzędzi naraz zamiast po kolei.</td><td>unpolar nie ma agenta ani narzędzi. Pytania idą po kolei celowo: ocena kończy się przy pierwszym trafieniu (early exit), a pamięć nie rośnie z liczbą pytań.</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>)</td></tr>
+<tr><td>[14] Context Trimming</td><td>Przycinanie promptu, żeby był krótszy i tańszy.</td><td>Zakazane dla szybkości: post ogranicza tylko okno przechwytywania, a filtr nigdy nie jest skracany. Wolne urządzenie opóźnia ocenę zamiast ją psuć.</td><td><span class="tag">decyzja</span> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">REQ-RUNTIME-PROMPTS</a>)</td></tr>
+</table></div>
+
+<h2 id="spoza-listy">5. Techniki spoza listy, które w unpolar dają najwięcej</h2>
+<p>Lista z tweeta pomija techniki, które liczą się przy małym modelu na CPU telefonu.
+Pełne tabele z zyskiem i kosztem są na stronie <a href="optymalizacje.html">Optymalizacje</a>.</p>
+<div class="scroll"><table>
+<tr><th>Technika</th><th>Po co</th><th>Stan</th></tr>
+<tr><td>Wagi mapowane z pliku (<code>mmap</code>), bez przepakowania</td><td>System czyta wagi z pliku na żądanie, więc nie liczą się do limitu RAM jak kopia (<a href="pamiec.html#mapowanie">Pamięć, punkt 5</a>).</td><td><span class="tag">zmierzone</span>, przyjęte</td></tr>
+<tr><td>Przycięty słownik 40&#8239;000 tokenów</td><td>Mniejsza tabela embeddingów i logitów (<a href="model.html#rozmiar">Model, punkt 5</a>).</td><td><span class="tag">zmierzone</span>, przyjęte</td></tr>
+<tr><td>Iloczyn macierzy w int8 zamiast BLAS</td><td>BLAS rozpakowuje wagi <code>Q8_0</code> do F32 przy każdym mikro-batchu i trzyma na to bufor 25,6&#8239;MiB.</td><td><span class="tag">założenie</span>, karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O07-int8-matmul.md">O07</a></td></tr>
+<tr><td>Instrukcje ARM (<code>dotprod</code>, <code>i8mm</code>) wybierane w czasie działania</td><td>Build iOS nie włącza dziś żadnego celu ARM. M1 nie ma <code>i8mm</code>, więc ścieżkę trzeba wybierać na urządzeniu.</td><td><span class="tag">założenie</span>, karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O06-arm-target.md">O06</a></td></tr>
+<tr><td>Trwała pula wątków</td><td>Dziś wątki startują przy każdym kawałku grafu, co kosztuje czas.</td><td><span class="tag">założenie</span>, karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O05-threads-and-pool.md">O05</a></td></tr>
+<tr><td>Rozgrzanie procesu</td><td>Świeży proces jest o około 14% wolniejszy od rozgrzanego.</td><td><span class="tag">zmierzone</span>, karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O13-fresh-and-warm.md">O13</a></td></tr>
+</table></div>
+<p>Źródło tropów i liczb: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34.3 i 34.5</a>.
+Oceny technik z analiz otwartych silników inferencji:
+<a href="https://bajor.github.io/open-source-inference-engines/unpolar/">open-source-inference-engines</a>.</p>
+
+<h2 id="granica">6. Granica wpływu tej strony</h2>
+<p>Ta strona niczego nie decyduje. Przykłada ogólną listę do decyzji, które już
+zapadły w architekturze. Każda technika, która wejdzie do silnika, musi przejść
+te same reguły co reszta programu: jedna zmiana naraz, prognoza przed pomiarem,
+odczyty w 0,01 od referencji i brak regresji pamięci
+<span class="tag">decyzja</span>
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.4</a>).
+Od R2 dochodzi bitowa powtarzalność na jednym urządzeniu
+(<a href="determinizm.html">Determinizm</a>,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0061-deterministic-inference-in-r2.md">ADR-0061</a>).</p>
+
+</main>
+<footer class="site">
+  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
+  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
+  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
+  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>
