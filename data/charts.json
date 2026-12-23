@@ -266,6 +266,84 @@
     ],
     "key": "kreskowanie: silnik, stałe do zniszczenia kontekstu · szare: produkt"
   },
+  "arena-tcb-split": {
+    "type": "stack",
+    "alt": "Podział budżetu pamięci iOS w silniku Rust R2 (ADR-0080): Statyczna Arena 60,25 MiB (KV cache, stan rekurencyjny GDN, bufor obliczeń, logity), limit TCB 44,00 MiB (zmierzone składowe OS, BLAS, mmap i alokatora: 41,61 MiB) oraz 2,00 MiB cache produktu; łącznie 106,25 MiB wobec bramki real-load 115 MiB, limitu profilu 124 MiB i limitu Jetsam 180 MiB.",
+    "caption": "Rysunek 1. Podział pamięci <code>ios-decision</code> w R2 (<a href=\"https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md\">ADR-0080</a>): sztywna Statyczna Arena (<code>60,25&#8239;MiB</code>, 0&#8239;B alokacji w czasie oceny posta) oddzielona od zewnętrznego narzutu OS i <code>ggml</code> pilnowanego bramką <code>TCB-01</code> (limit <code>44,00&#8239;MiB</code>, zmierzone składowe <code>41,61&#8239;MiB</code>). Źródła: <a href=\"https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/hardware-tcb.example.yaml\">hardware-tcb.example.yaml</a> (M-2026-11-11, M-2026-11-27, M-2026-12-09).",
+    "max": 190,
+    "rows": [
+      {
+        "label": "Budżet R2 (verify_plan + limit TCB-01): 106,25 MiB",
+        "parts": [
+          {
+            "value": 60.25,
+            "fill": 0,
+            "text": "Arena 60,25"
+          },
+          {
+            "value": 44.0,
+            "fill": 1,
+            "text": "TCB limit 44,0"
+          },
+          {
+            "value": 2.0,
+            "fill": 2
+          }
+        ]
+      },
+      {
+        "label": "Zmierzone składowe TCB (hardware-tcb.yaml): 103,86 MiB",
+        "parts": [
+          {
+            "value": 60.25,
+            "fill": 0,
+            "text": "Arena 60,25"
+          },
+          {
+            "value": 41.61,
+            "fill": 3,
+            "text": "TCB 41,61"
+          },
+          {
+            "value": 2.0,
+            "fill": 2
+          }
+        ]
+      }
+    ],
+    "marks": [
+      {
+        "value": 115,
+        "label": "gate 115",
+        "anchor": "end"
+      },
+      {
+        "value": 124,
+        "label": "limit 124",
+        "limit": true,
+        "anchor": "start"
+      },
+      {
+        "value": 180,
+        "label": "Jetsam 180",
+        "anchor": "end"
+      }
+    ],
+    "key": [
+      {
+        "fill_name": "kreskowanie",
+        "text": "Statyczna Arena"
+      },
+      {
+        "fill_name": "białe / kropki",
+        "text": "limit / zmierzony TCB"
+      },
+      {
+        "fill_name": "szare",
+        "text": "cache (2 MiB)"
+      }
+    ]
+  },
   "vocab-memory": {
     "type": "bars",
     "max": 135,

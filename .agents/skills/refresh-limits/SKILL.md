@@ -9,9 +9,9 @@ Goal: every number on the page equals its source in
 `github.com/bajor/unpolar-architecture` at one named commit (linked via
 `https://github.com/bajor/unpolar-architecture/blob/main/...`), and every page
 explains where the limit sits, why, what was measured, and what could be
-optimized — written in **plain Polish with minimal jargon for a Data Engineer
-and beginner ML Engineer** ([AGENTS.md](../../../AGENTS.md) rules 1 to 4 and
-[Editorial style](../../../AGENTS.md#editorial-style-de-and-beginner-ml-engineer)).
+optimized — in **clear, readable Polish that uses accurate ML and systems
+terminology where it makes sense** ([AGENTS.md](../../../AGENTS.md) rules 1 to 4
+and [Editorial style](../../../AGENTS.md#editorial-style-clarity-and-architecture-consistency)).
 
 ## Steps
 
@@ -26,24 +26,24 @@ and beginner ML Engineer** ([AGENTS.md](../../../AGENTS.md) rules 1 to 4 and
    (8.10), `docs/34-inference-optimization.md`, `docs/optimization-delivery/`
    and the ADRs. Expected result: the list of changed facts. Nothing
    changed: stop.
-2. **Update the facts in plain DE / beginner ML Engineer language.** Actor:
+2. **Update the facts clearly and consistently with the architecture.** Actor:
    agent. Change the numbers in `data/charts.json` and the text in
    `src/*.html`. Each number keeps its source link and tag; a new limit gets a
    section in the order of rule 4. A new measurement updates the experiment
    table on `src/eksperymenty.html`.
-   **Mandatory editorial rules ([AGENTS.md](../../../AGENTS.md#editorial-style-de-and-beginner-ml-engineer)):**
+   **Mandatory editorial rules ([AGENTS.md](../../../AGENTS.md#editorial-style-clarity-and-architecture-consistency)):**
    - Never copy terse ADR prose or acronym chains (`ADR-xxxx`, `PERF-xx`,
      `TCB-01`, `FORM-02`, `FV-01–FV-03`) verbatim into narrative sentences.
-     Translate every new mechanism into plain Polish first (what problem/fear
-     it solves, how it works in practice, Data Engineering analogy if helpful,
-     trade-off, and what it does *not* solve), and place ADR/gate/card links
-     cleanly at the end of the paragraph, in a table column, or in `Źródła:`.
-   - Define every non-obvious ML, systems, or verification term/acronym on
-     first use on that page (or link to its plain-language definition on
-     another page).
+     Explain what problem the change solves, how it works in practice, its
+     trade-off, and what it does *not* solve in clear Polish, placing
+     ADR/gate/card links cleanly at the end of the paragraph, in a table
+     column, or in `<p class="sources">`.
+   - Keep real ML and systems terms where they earn their place (no forced
+     cross-domain analogies), and explain any non-obvious term briefly on first
+     use or link it to `slownik.html` / its dedicated section.
    - Keep `.box` summaries (`W skrócie` / `Co to jest`) short and scannable
-     (3–5 short sentences or bullets) — never bolt another ADR clause onto an
-     already long paragraph.
+     (3–5 short sentences or bullets, max 95 words per `<p>`) — never bolt
+     another ADR clause onto an already long paragraph.
    - Use a compact comparison table for qualitative choices or risk-to-shield
      mappings, and a black-and-white inline SVG chart (`data/charts.json`) for
      numeric comparisons or memory splits instead of a wall of text.
@@ -53,10 +53,10 @@ and beginner ML Engineer** ([AGENTS.md](../../../AGENTS.md) rules 1 to 4 and
    `data/plan.json` or `data/progress.json` too, and run `make pdf` after a
    plan change.
 3. **Readability pass, rebuild, and check.** Actor: agent. Re-read every edited
-   paragraph as a Data Engineer / beginner ML Engineer: target ~20–25 words per
-   sentence (split sentences over ~25 words), replace unexplained jargon, and
-   move dense ID lists into links/tables. Then run `make build`, then
-   `make check`.
+   paragraph for clarity and consistency with `unpolar-architecture`: target
+   ~20–25 words per sentence (split sentences over ~25 words), explain
+   unfamiliar terms briefly in context, and move dense ID lists into links or
+   tables. Then run `make build`, then `make check`.
    Expected result: `ok` from the tests, the freshness check and the site
    check. Open the changed pages in a browser and look at every changed chart:
    no label cut at the edge, no label over another.
@@ -81,6 +81,6 @@ and beginner ML Engineer** ([AGENTS.md](../../../AGENTS.md) rules 1 to 4 and
 - Every number changed in this run links its source at `source_commit`.
 - No page states something the architecture at `source_commit` contradicts.
 - Every added or edited explanation follows `AGENTS.md` Editorial style:
-  plain Polish for a Data Engineer / beginner ML Engineer, non-obvious terms
-  defined on first use, short `.box` summaries, and no walls of raw ADR/gate
-  jargon.
+  clear, readable Polish using accurate ML/systems terms where helpful (defined
+  briefly on first use or linked to `slownik.html`), short `.box` summaries,
+  and no walls of raw ADR/gate jargon.

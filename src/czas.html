@@ -4,8 +4,20 @@
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Czas jednego posta to wczytanie jego tekstu (prefill stanu) plus koszt każdego pytania: ~47&#8239;ms na Macu M4 z Metalem, ~193&#8239;ms w handlerze Safari na iPadzie Air M3 (M-2026-12-09), ~260&#8239;ms na iPhonie Air. Ponieważ 10 filtrów zajęło na iPadzie 2&#8239;924&#8239;ms, a na Macu M4 na Metalu 659–667&#8239;ms, <strong>2026-12-10 podniosłeś limit do 3 pytań na domenę na iOS/iPadOS (~1&#8239;545&#8239;ms na iPadzie) i do 9 pytań na macOS (~620–720&#8239;ms na Macu)</strong> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>), z wczesnym przerwaniem przy pierwszym trafieniu. Budżet pozostaje 5&#8239;s na post (p95) na każdym wymaganym urządzeniu (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>).</p>
+<p>Czas oceny posta to wczytanie jego tekstu (<code>prefill</code>) plus koszt każdego pytania: ~47&#8239;ms na Macu M4 (Metal), ~193&#8239;ms na iPadzie Air M3 i ~260&#8239;ms na iPhonie Air. Limit pytań na domenę to <strong>do 3 na iOS/iPadOS</strong> (~1&#8239;545&#8239;ms na iPadzie) i <strong>do 9 na macOS</strong> (~620–720&#8239;ms na Macu), z wczesnym przerwaniem przy pierwszym trafieniu. Budżet to <strong>5&#8239;s na post (p95)</strong>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>, M-2026-12-09.</p>
 </div>
+
+<nav class="toc">
+<strong>Na tej stronie:</strong>
+<a href="#model-kosztu">1. Model kosztu</a>
+<a href="#pomiary">2. Pomiary</a>
+<a href="#cel-079">3. Budżet 5 s</a>
+<a href="#czekanie">4. Timeout, okno i cache</a>
+<a href="#governor">5. Governor</a>
+<a href="#energia">6. Energia</a>
+<a href="#optymalizacje">7. Optymalizacje</a>
+</nav>
 
 <h2 id="model-kosztu">1. Z czego składa się czas</h2>
 <p><code>czas posta = prefill(stan) + N × c</code>, gdzie stan to tekst posta w oknie
@@ -154,16 +166,8 @@ w aplikacji działa od następnego pokazania strony w Safari.</li>
 </ol>
 <div class="box">
 <p><span class="label">Przykład</span> <span class="tag">założenie</span></p>
-<p>Przy szacunku 2,1&#8239;s na obliczenie na iPhonie floor (29.9.1) otwierasz
-stronę z v1–v3 na ekranie i p1–p12 pod nim. Najpierw liczone są widoczne:
-v1 i v2 mają decyzję po około 4,2&#8239;s, a v3 zostaje wtedy 0,8&#8239;s z jego
-5&#8239;s, mniej niż jedno obliczenie, więc jego praca wygasa i zostaje
-nieprzyciemniony, dopóki go nie zobaczysz ponownie; Mac, około 0,95&#8239;s
-przy trzech pytaniach, zdąży ze wszystkimi trzema po około 2,9&#8239;s. Zaraz
-potem liczone są p1–p3, po jednym; każdy dostaje decyzję jeszcze pod ekranem,
-na iPhonie ostatni po około 10,5&#8239;s. Potem silnik liczy p4–p10, po jednym.
-Gdy przewiniesz o jeden post, p1 wjeżdża na ekran już oceniony, a lookahead
-przesuwa się na p2–p4.</p>
+<p>Przy szacunku 2,1&#8239;s na obliczenie na iPhonie floor (29.9.1) otwierasz stronę z <code>v1–v3</code> na ekranie i <code>p1–p12</code> pod nim. Najpierw liczone są widoczne: <code>v1</code> i <code>v2</code> mają decyzję po około 4,2&#8239;s, a <code>v3</code> zostaje 0,8&#8239;s z 5&#8239;s, więc jego praca wygasa i zostaje widoczny do kolejnego pojawienia się; Mac (~0,95&#8239;s przy trzech pytaniach) zdąży ze wszystkimi trzema w ~2,9&#8239;s.</p>
+<p>Zaraz potem liczone są <code>p1–p3</code> (po jednym; na iPhonie ostatni po ~10,5&#8239;s), a w wolnym czasie <code>p4–p10</code>. Gdy przewiniesz o jeden post, <code>p1</code> wjeżdża na ekran już oceniony, a lookahead przesuwa się na <code>p2–p4</code>.</p>
 </div>
 <p><strong>Koszt kolejności „najpierw widoczne”</strong> <span class="tag">założenie</span>:
 posty pod ekranem czekają na widoczne. Na iPhonie p1 ma decyzję około

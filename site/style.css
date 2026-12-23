@@ -78,11 +78,22 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.refs {
+.refs, .sources {
   font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
   font-size: 0.82rem;
   color: var(--muted);
 }
+nav.toc {
+  font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
+  font-size: 0.82rem;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.45rem 0;
+  margin: 0 0 1.4rem;
+}
+nav.toc strong { color: var(--ink); margin-right: 0.4rem; }
+nav.toc a { color: var(--muted); margin-right: 0.7rem; white-space: nowrap; }
 ol.points > li { margin-bottom: 0.8rem; }
 .box {
   border: 1px solid var(--ink);

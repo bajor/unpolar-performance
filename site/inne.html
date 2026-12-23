@@ -18,6 +18,7 @@
 <a href="pamiec.html">Pamięć</a>
 <a href="model.html">Model i słownik</a>
 <a href="determinizm.html">Determinizm (R2)</a>
+<a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a>
 <a href="kontekst.html">Kontekst i filtry</a>
 <a href="czas.html">Czas na element</a>
 <a href="inne.html" class="here">Inne limity</a>
@@ -25,6 +26,7 @@
 <a href="techniki.html">Techniki LLM</a>
 <a href="eksperymenty.html">Eksperymenty</a>
 <a href="raporty.html">Raporty</a>
+<a href="slownik.html">Słownik</a>
 <a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Inne limity: silnik, kolejka, urządzenia i to, czego nie ustalono</h1>
@@ -39,6 +41,21 @@ Każdy budżet z <code>null</code> blokuje wydanie, dopóki ktoś nie wpisze lic
 z rekordem pomiaru (BUDGET-03)
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/budgets.example.yaml">budgets.example.yaml</a>).</p>
 </div>
+
+<nav class="toc">
+<strong>Na tej stronie:</strong>
+<a href="#silnik">1. Szczyt silnika</a>
+<a href="#sekwencje">2. Sekwencje</a>
+<a href="#tekst">3. Tekst posta</a>
+<a href="#ladowanie">4. Ładowanie</a>
+<a href="#kolejka">5. Kolejka</a>
+<a href="#null">6. Budżety null</a>
+<a href="#skrypty">7. Skrypty stron</a>
+<a href="#urzadzenia">8. Urządzenia</a>
+<a href="#handler">9. Handler</a>
+<a href="#pomiary">10. Pomiary</a>
+<a href="#rozbieznosci">11. Rozbieżności</a>
+</nav>
 
 <h2 id="silnik">1. Szczyt silnika w kontrakcie</h2>
 <p><strong>Gdzie.</strong> Kontrakt importu modelu w repozytorium inferencji ma pole
