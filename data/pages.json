@@ -28,6 +28,10 @@
     "nav": "Determinizm (R2)"
   },
   {
+    "file": "bezpieczenstwo-r2.html",
+    "nav": "Weryfikacja (R2)"
+  },
+  {
     "file": "kontekst.html",
     "nav": "Kontekst i filtry"
   },
@@ -54,6 +58,10 @@
   {
     "file": "raporty.html",
     "nav": "Raporty"
+  },
+  {
+    "file": "slownik.html",
+    "nav": "Słownik"
   },
   {
     "file": "pytania.html",

@@ -4,17 +4,9 @@
 
 <div class="box">
 <p><span class="label">Skąd ten plan</span></p>
-<p>Od 2026-12-06 projekt skupia się na inferencji na urządzeniu, a od 2026-12-18 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>)
-przed wykładem na DSS AI 2027 powstają najpierw R1 (sama inferencja na <code>llama.cpp</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), a następnie R2 z własnym <strong>modularnym silnikiem inferencji w Ruście</strong> na istniejących kernelach (z usunięciem warstwy modelowej <code>llama.cpp</code> w <code>ENG-05</code> i bramką <code>REL-01</code> w <code>ENG-06</code>), podczas gdy R3 dostarcza otwarty trening modeli projektu na publicznych zbiorach danych — bez Premium, zbierania danych ani synchronizacji iCloud w żadnym wydaniu (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>) <span class="tag">decyzja</span>.
-Każdy tydzień wskazuje karty architektury: karty R1 z
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/README.md">backlogu R1</a>,
-karty R2 z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/README.md">backlogu R2</a>
-i karty O01–O15 z
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/README.md">backlogu optymalizacji</a>,
-którego zasady są w
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcji 34</a>.
-Wyniki trafiają na stronę <a href="postep.html">Postęp</a>. Gdy plan i architektura
-się różnią, rację ma architektura; plan zmienia się razem z nią.</p>
+<p>Przed wykładem na DSS AI 2027 powstają najpierw R1 (sama inferencja na <code>llama.cpp</code>), a potem R2 z własnym, <strong>modularnym silnikiem inferencji w Ruście</strong> na istniejących kernelach (z usunięciem warstwy modelowej <code>llama.cpp</code> w <code>ENG-05</code>). R3 to otwarty trening modeli na publicznych zbiorach — bez Premium, zbierania danych ani iCloud w żadnym wydaniu <span class="tag">decyzja</span>.</p>
+<p>Każdy tydzień wskazuje karty z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/README.md">backlogu R1</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/README.md">backlogu R2</a> i <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/README.md">backlogu optymalizacji</a> (O01–O15). Zmierzone wyniki trafiają na stronę <a href="postep.html">Postęp</a>; przy rozbieżności wygrywa architektura.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>.</p>
 </div>
 
 <!-- plan -->

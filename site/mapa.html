@@ -18,6 +18,7 @@
 <a href="pamiec.html">Pamięć</a>
 <a href="model.html">Model i słownik</a>
 <a href="determinizm.html">Determinizm (R2)</a>
+<a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a>
 <a href="kontekst.html">Kontekst i filtry</a>
 <a href="czas.html">Czas na element</a>
 <a href="inne.html">Inne limity</a>
@@ -25,6 +26,7 @@
 <a href="techniki.html">Techniki LLM</a>
 <a href="eksperymenty.html">Eksperymenty</a>
 <a href="raporty.html">Raporty</a>
+<a href="slownik.html">Słownik</a>
 <a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Limity unpolar R1: gdzie są, skąd się biorą i co z nimi zrobić</h1>
@@ -32,12 +34,9 @@
 
 <div class="box">
 <p><span class="label">O co chodzi</span></p>
-<p>unpolar R1 to aplikacja i rozszerzenie Safari na iPhone'a, iPada i Maca.
-Użytkownik pisze własny filtr, czyli pytanie do modelu językowego, a model
-lokalnie, na urządzeniu, ocenia każdy post i przyciemnia te, które filtr
-wskazuje. Model działa lokalnie: na iOS/iPadOS w procesie rozszerzenia Safari (twardy limit kernela 180&#8239;MiB, nasz limit <strong>124&#8239;MiB</strong> i bramka obciążeniowa <strong>&lt; 115&#8239;MiB</strong>), a na macOS w trwałym serwisie XPC (limit <strong>730&#8239;MiB</strong>, bez cold-startów Metala przy recyklingu handlera; <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>). Z tego wynikają limity na tej stronie.</p>
-<p>Od 2026-12-06 R1 to sama inferencja (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>), a od 2026-12-21 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>) <strong>żadne wydanie nie ma Premium, zbierania danych użytkownika, redakcji na urządzeniu, eksportu ani synchronizacji iCloud</strong>. W R2 dochodzą własny silnik w Ruście, determinizm, importowane dokumenty witryn oraz import dowolnego zgodnego modelu (<code>BYOM</code>, twardy bloker projektowy <code>BYOM-01</code> w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">sekcji 36</a> i <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">unpolar-inference</a>), a R3 dostarcza otwarty trening modeli projektu na publicznych zbiorach danych
-<span class="tag">decyzja</span>. Pozostałe limity na tej mapie wyznaczają ramy dla R1, programu optymalizacji (<a href="plan.html">Plan</a>, <a href="postep.html">Postęp</a>) oraz twarde kryteria kwalifikacji dla własnych modeli w R2.</p>
+<p>unpolar ocenia posty lokalnie na urządzeniu użytkownika na podstawie jego własnych filtrów. Na iPhone'ach i iPadach model działa w procesie rozszerzenia Safari (twardy limit kernela <code>180&#8239;MiB</code>, nasz limit <strong>124&#8239;MiB</strong> i bramka pod obciążeniem <strong>&lt; 115&#8239;MiB</strong>), a na Macu w trwałym serwisie XPC (limit <strong>730&#8239;MiB</strong>).</p>
+<p>R1 to sama inferencja. W R2 dochodzą własny silnik w Ruście, determinizm, weryfikacja bezpieczeństwa i import własnych modeli (<code>BYOM</code>), a w R3 otwarty trening na publicznych zbiorach — bez Premium, zbierania danych ani iCloud w żadnym wydaniu <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">sekcja 36 (BYOM)</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">wymagania modeli R2</a>.</p>
 </div>
 
 <h2 id="zapas">Ile zostało pod każdym limitem</h2>

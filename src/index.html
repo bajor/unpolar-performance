@@ -4,59 +4,43 @@
 
 <div class="box">
 <p><span class="label">Co to jest</span></p>
-<p>Strona i repozytorium wsparcia wydajności oraz wykrywania potencjalnych degradacji dla właściciela projektu unpolar, po polsku, z angielskimi terminami.
-Ma trzy części. Pierwsza to Twój plan do wykładu na <strong>DSS AI Edition w czerwcu 2027 o modularnym silniku inferencji</strong>
-i postęp programu optymalizacji silnika, zmierzony krok po kroku (od <code>B0</code> na R1 do własnego modularnego rdzenia w Ruście na istniejących kernelach w R2). Druga
-wyjaśnia każdy limit: gdzie jest, kto go narzuca, co zmierzono, ile zostało
-zapasu i co można zoptymalizować. Trzecia zbiera raporty wydajności i regresji, które
-repozytoria produktu i inferencji zapisują tu (w trybie advisory/weekly, bramka PERF-12, a od R2 z twardym wykrywaniem degradacji per konfiguracja <code>(profile &times; backend &times; tokenizer)</code> w <code>PERF-R2-01</code>). Od 2026-12-06 R1 to sama inferencja (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>). Od 2026-12-21 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md"><strong>ADR-0081</strong></a>) <strong>żadne wydanie nie ma wersji Premium, zbierania danych użytkownika, eksportu ani synchronizacji iCloud</strong>: cała aplikacja pozostaje bezpłatna i open source (Apache-2.0). W <strong>R2</strong> (przed wykładem DSS 2027) dochodzą własny silnik w Ruście, determinizm (<code>DTI</code>), importowane dokumenty witryn oraz import <strong>dowolnego zgodnego modelu (nie tylko basal, BYOM)</strong> spełniającego limity współwyznaczane przez tę stronę, silnik <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md">unpolar-inference</a> i aplikację (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">sekcja 36</a> — twardy bloker projektowy <code>BYOM-01</code> przed implementacją R2). <strong>R3</strong> to otwarty trening modeli projektu na publicznych zbiorach danych (<code>REQ-OPEN-TRAINING</code>, <code>OPEN-01</code>), publikowanych jako podpisane paczki, które użytkownik ręcznie importuje i wybiera na każdym urządzeniu <span class="tag">decyzja</span>.
-Lokalne filtrowanie pozostaje bezpłatne; limity zbierania i redakcji na urządzeniu zostały wycofane ze wszystkich wydań.
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md"><strong>ADR-0072</strong></a> wprowadza cztery utwardzenia architektury R1 (bez dodawania treningu):
-(1) ujednolicenie wszystkich limitów i pomiarów pamięci w binarnych <strong>MiB</strong> z jawnymi wzorami zapasu (<code>124&#8239;MiB</code> iOS, <code>&lt; 115&#8239;MiB</code> pod obciążeniem, <code>730&#8239;MiB</code> na Macu; karta <code>066m</code>),
-(2) powtarzalny harness benchmarku przycięcia słownika i kwantyzacji <code>pico-t</code> (rozdzielony dryf słownika vs 248k <code>pico</code> i dryf kwantyzacji <code>Q5_K_M</code>/<code>Q4_K_M</code> vs <code>pico-t Q8_0</code> na autorskim zbiorze Apache-2.0, karta <code>071b</code>),
-(3) obowiązkową bramkę realnego obciążenia iOS (6&#8239;GB RAM iPhone, 12–15 kart Safari, <code>ru_majflt</code>, 0 zabójstw Jetsam, <code>&lt; 115&#8239;MiB</code>, karta <code>078p</code>),
-(4) przeniesienie <code>macos-decision</code> do trwałego serwisu XPC (<code>072m</code>) za niezmienionym <code>InferencePort</code>/<code>DecisionEngine</code> — pozostawiając determinizm (<code>DTI</code>) oraz backend Core ML / ANE (<code>MLState</code>, <code>ANE-01</code>) w R2 <span class="tag">decyzja</span>.
-Od 2026-12-18 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md"><strong>ADR-0074</strong></a> i <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md"><strong>ADR-0075</strong></a>, bez zmian dla R1) głównym tematem wykładu DSS AI 2027 jest <strong>własny modularny silnik inferencji w Ruście na istniejących kernelach</strong> (<code>ggml-cpu</code>, <code>ggml-metal</code>, <code>ggml-cuda</code>, slot <code>coreml-ane</code> — bez pisania własnych kerneli, z usunięciem warstwy modelowej <code>llama.cpp</code> w <code>ENG-05</code> i bramką <code>REL-01</code> w <code>ENG-06</code>), z <strong>niezależnym wybieralnym tokenizerem (Single Vocab Ownership, <code>TOK-02</code>)</strong> i deklaratywnym konfiguratorem buildów (<code>BUILD-01</code>, weryfikacja <code>forbidden_links</code>), z obowiązkowym spikiem pamięciowym na fizycznym <code>floor-ipad</code> (karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md"><code>ENG-01</code></a>, limit delty &le; +2,0&#8239;MiB przed deduplikacją słownika, cel &le; 0&#8239;MiB po usunięciu <code>llama_vocab</code>); R1 oraz R2 z tym silnikiem dostarczane są przed wykładem, a to repozytorium wspiera pomiar optymalizacji oraz wykrywanie potencjalnych degradacji dla każdej konfiguracji modularnej od R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-01-blocking-regression-gate.md"><code>PERF-R2-01</code></a>) <span class="tag">decyzja</span>.
-Liczby pochodzą z
-<a href="https://github.com/bajor/unpolar-architecture">architektury unpolar</a>,
-która wygrywa, gdy coś się różni.</p>
+<ul>
+<li><strong>Plan i postęp do wykładu:</strong> tydzień po tygodniu do <strong>DSS AI Edition w czerwcu 2027</strong> o własnym, modularnym silniku inferencji w Ruście, razem ze zmierzonymi wynikami optymalizacji.</li>
+<li><strong>Limity i liczby R1:</strong> każde ograniczenie projektu opisane w jednym schemacie — gdzie leży, skąd wynika, co zmierzono, ile zostało zapasu i co można zoptymalizować. R1 to sama lokalna inferencja (<code>124&#8239;MiB</code> iOS, bramka real-load <code>&lt; 115&#8239;MiB</code>, <code>730&#8239;MiB</code> w serwisie XPC na Macu).</li>
+<li><strong>Silnik R2 (przed wykładem):</strong> własny rdzeń w Ruście na istniejących kernelach (<code>ggml</code>, Core ML), niezależny tokenizer, determinizm, weryfikacja (Statyczna Arena, <code>TCB-01</code>, <code>Kani/Miri</code>, <code>TLA+</code>) oraz import własnych modeli (<code>BYOM</code>).</li>
+<li><strong>R3 i model open source:</strong> otwarty trening modeli na publicznych zbiorach danych; żadne wydanie nie ma wersji Premium, zbierania danych użytkownika ani synchronizacji iCloud.</li>
+</ul>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture">architektura unpolar</a> (wygrywa przy rozbieżnościach), <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a> <span class="tag">decyzja</span>.</p>
 </div>
 
 <h2 id="spis">Spis treści</h2>
+
+<h3>Plan i postęp</h3>
 <ol class="points">
-<li><a href="plan.html"><strong>Plan do DSS</strong></a>: tydzień po tygodniu, od 7 grudnia
-2026 do czerwca 2027, co poznać, którą kartę wykonać i co zmierzyć; także
-<a href="plan-notatki.html">do wklejenia w Apple Notes</a> i <a href="plan-a4.pdf">na ścianę, A4</a>.</li>
-<li><a href="postep.html"><strong>Postęp</strong></a>: każdy krok od B0 z czasem na element,
-szczytem pamięci i dryfem odczytów.</li>
-<li><a href="mapa.html"><strong>Mapa limitów</strong></a>: wszystkie limity w jednej tabeli,
-wykres zapasu pod każdym, czego jeszcze nie wiemy i rozbieżności w architekturze.</li>
-<li><a href="pamiec.html"><strong>Pamięć</strong></a>: 180&#8239;MiB kernela i nasze 124&#8239;MiB na
-iOS (bramka real-load <code>&lt; 115&#8239;MiB</code>, <code>ru_majflt</code>), 730&#8239;MiB w trwałym serwisie XPC na Macu, ledger w MiB, mapowanie wag, Metal, kontekst i mikro-batch.</li>
-<li><a href="model.html"><strong>Model i słownik</strong></a>: dlaczego pico, dlaczego własna inferencja zamiast Apple <code>SystemLanguageModel</code>, czym jest słownik,
-które tokeny zostają i dlaczego 40&#8239;000, benchmark kwantyzacji <code>Q8_0</code>/<code>Q5_K_M</code>/<code>Q4_K_M</code> (<code>071b</code>), tylko angielski
-i polski, plik do 572&#8239;MiB, większy model i destylacja.</li>
-<li><a href="determinizm.html"><strong>Deterministyczna inferencja (R2)</strong></a>:
-dlaczego brak losowania nie wystarcza, co może zmieniać wynik i trzy tickety,
-żeby ten sam post na tym samym urządzeniu liczył się identycznie.</li>
-<li><a href="kontekst.html"><strong>Kontekst i filtry</strong></a>: 1&#8239;024 tokeny na post
-i pytanie, okno stanu, filtry po angielsku i polsku w limitach znaków.</li>
-<li><a href="czas.html"><strong>Czas na element</strong></a>: prefill i koszt pytania,
-budżet 5&#8239;s na post, timeout, najpierw widoczne posty, zaraz po nich trzy pod ekranem i cache każdej decyzji, governor, energia.</li>
-<li><a href="inne.html"><strong>Inne limity</strong></a>: szczyt silnika, sekwencje, kolejka,
-ładowanie, urządzenia, handler, ograniczenia pomiarów, pełna lista rozbieżności.</li>
-<li><a href="optymalizacje.html"><strong>Optymalizacje</strong></a>: każda dźwignia z zyskiem,
-kosztem i stanem.</li>
-<li><a href="techniki.html"><strong>Techniki LLM</strong></a>: popularna lista 14 technik
-(KV cache, prompt caching, speculative decoding, batching…) z krótkim werdyktem,
-które unpolar stosuje, które czekają na pomiar i które nie pasują, i dlaczego.</li>
-<li><a href="eksperymenty.html"><strong>Eksperymenty</strong></a>: 17 eksperymentów
-sekcji 33 i ich rekordy.</li>
-<li><a href="raporty.html"><strong>Raporty wydajności</strong></a>: raporty z pushy
-repozytoriów R1, po jednej liście na repozytorium.</li>
-<li><a href="pytania.html"><strong>Pytania z review</strong></a>: odpowiedzi na notatki
-z review z 2026-12-03 i co z nimi zrobiono, pytania z 2026-12-05 (do trzech pytań na Macu, licznik znaków)
-oraz decyzje i pytania z 2026-12-06 (5&#8239;s na post, filtry bez synchronizacji, mmap, repacking, stan i KV cache, słownik).</li>
+<li><a href="plan.html"><strong>Plan do DSS</strong></a>: tydzień po tygodniu od 7 grudnia 2026 do czerwca 2027; także <a href="plan-notatki.html">do Apple Notes</a> i <a href="plan-a4.pdf">na ścianę (A4)</a>.</li>
+<li><a href="postep.html"><strong>Postęp</strong></a>: każdy krok optymalizacji od B0 z czasem na element, szczytem pamięci i dryfem odczytów.</li>
+<li><a href="optymalizacje.html"><strong>Optymalizacje</strong></a>: wszystkie dźwignie w jednym miejscu — zysk, koszt i status.</li>
+<li><a href="techniki.html"><strong>Techniki LLM</strong></a>: popularna lista 14 technik (KV cache, prompt caching, speculative decoding, batching…) z krótkim werdyktem, które unpolar stosuje, które czekają na pomiar i które nie pasują.</li>
+<li><a href="eksperymenty.html"><strong>Eksperymenty</strong></a>: 17 eksperymentów sekcji 33 i ich rekordy pomiarowe.</li>
+</ol>
+
+<h3>Limity R1 w liczbach</h3>
+<ol class="points" start="6">
+<li><a href="mapa.html"><strong>Mapa limitów</strong></a>: wszystkie limity w jednej tabeli, wykres zapasu i otwarte niewiadome.</li>
+<li><a href="pamiec.html"><strong>Pamięć</strong></a>: 180&#8239;MiB kernela i nasze 124&#8239;MiB na iOS (bramka <code>&lt; 115&#8239;MiB</code>), 730&#8239;MiB w serwisie XPC na Macu, ledger, <code>mmap</code>, Metal, KV cache i stan rekurencyjny.</li>
+<li><a href="model.html"><strong>Model i słownik</strong></a>: dlaczego <code>pico</code> i <code>pico-t</code> (40&#8239;000 tokenów), własna inferencja vs Apple <code>SystemLanguageModel</code>, benchmark kwantyzacji (<code>071b</code>) i rozmiar pliku (572&#8239;MiB).</li>
+<li><a href="kontekst.html"><strong>Kontekst i filtry</strong></a>: 1&#8239;024 tokeny na post i pytanie, okno 1&#8239;200 znaków i limity filtrów PL/EN.</li>
+<li><a href="czas.html"><strong>Czas na element</strong></a>: prefill i koszt pytania, budżet 5&#8239;s na post, kolejka, cache decyzji, governor i energia.</li>
+<li><a href="inne.html"><strong>Inne limity</strong></a>: szczyt silnika, sekwencje, ładowanie, skrypty stron, urządzenia i rozbieżności w architekturze.</li>
+</ol>
+
+<h3>Silnik R2, raporty i słownik</h3>
+<ol class="points" start="12">
+<li><a href="determinizm.html"><strong>Deterministyczna inferencja (R2)</strong></a>: dlaczego brak losowania nie wystarcza i trzy tickety <code>DTI</code> na powtarzalność bit w bit.</li>
+<li><a href="bezpieczenstwo-r2.html"><strong>Weryfikacja i bezpieczeństwo (R2)</strong></a>: Statyczna Arena, podział narzutu <code>TCB-01</code>, <code>Kani/Miri</code>, <code>TLA+</code> oraz to, co świadomie odrzuciliśmy.</li>
+<li><a href="raporty.html"><strong>Raporty wydajności</strong></a>: cykliczne raporty z repozytoriów R1 i śledzenie regresji per konfiguracja w R2.</li>
+<li><a href="slownik.html"><strong>Słownik pojęć</strong></a>: krótkie definicje terminów ML i systemowych używanych na stronie.</li>
+<li><a href="pytania.html"><strong>Pytania z review</strong></a>: archiwum pytań i decyzji z sesji review z grudnia 2026.</li>
 </ol>
 
 <h2 id="raporty">Raporty wydajności</h2>

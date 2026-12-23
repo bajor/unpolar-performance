@@ -18,6 +18,7 @@
 <a href="pamiec.html">Pamięć</a>
 <a href="model.html">Model i słownik</a>
 <a href="determinizm.html">Determinizm (R2)</a>
+<a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a>
 <a href="kontekst.html">Kontekst i filtry</a>
 <a href="czas.html">Czas na element</a>
 <a href="inne.html">Inne limity</a>
@@ -25,6 +26,7 @@
 <a href="techniki.html">Techniki LLM</a>
 <a href="eksperymenty.html" class="here">Eksperymenty</a>
 <a href="raporty.html">Raporty</a>
+<a href="slownik.html">Słownik</a>
 <a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Eksperymenty sekcji 33: co zmierzono, a co stoi</h1>
@@ -32,12 +34,12 @@
 
 <div class="box">
 <p><span class="label">W skrócie</span></p>
-<p>Od 2026-12-06 część z 17 eksperymentów odłożono albo wycofano razem z zakresem,
-któremu służą (33.5 wycofane przez okno znakowe w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>, 33.18 i 33.20 wycofane ze wszystkich wydań wraz ze zbieraniem i synchronizacją w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, a 33.14 i 33.17 odłożone do R2 z importem stron per <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>); po R1 silnik mierzy
-program optymalizacji (karty O01–O15, strona <a href="postep.html">Postęp</a>).
-<strong>2026-12-09/10 zamknięto eksperyment 33.4 (warstwa feasibility, 1 poprawny PID; pełne 3 świeże procesy <code>BasalRuntime</code> w karcie 078)</strong> w prawdziwym
-<code>SafariWebExtensionHandler</code> na iPadzie Air M3 (<code>107,89&#8239;MiB</code> / <code>113,13&#8239;MB</code> szczytu wobec limitu kernela <code>180,00&#8239;MiB</code> / <code>188,74&#8239;MB</code>, czyli <code>72,11&#8239;MiB</code> zapasu) oraz powtórzono 33.7 z realnymi polskimi znakami i pięcioma odpowiedziami (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>). Od <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a> (2026-12-10) wymagane jest <strong>jedno</strong> fizyczne urządzenie mobilne (iPad albo iPhone, nie oba naraz) obok Maca, więc 33.4 jest zaliczone w warstwie feasibility
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/33-r1-experiments.md">sekcja 33</a>).</p>
+<ul>
+<li><strong>Zakres 17 eksperymentów:</strong> część wycofano (33.5 zastąpione oknem znakowym; 33.18 i 33.20 wycofane wraz ze zbieraniem i iCloud) lub odłożono do R2 (33.14 i 33.17 z importem stron). Po R1 silnik mierzy program optymalizacji (<a href="postep.html">Postęp</a>, karty O01–O15).</li>
+<li><strong>Zaliczone na iPadzie (33.4, feasibility):</strong> prawdziwy <code>SafariWebExtensionHandler</code> na iPadzie Air M3 zmierzył <code>107,89&#8239;MiB</code> wobec limitu <code>124&#8239;MiB</code> (<code>72,11&#8239;MiB</code> do kernela <code>180&#8239;MiB</code>). Pełne 3 świeże procesy sprawdza karta <code>078</code>, a jedno wymagane urządzenie mobilne wystarcza dla R1.</li>
+<li><strong>Powtórzone 33.7:</strong> realne polskie diakrytyki i 5 odpowiedzi potwierdziły okno <code>1&#8239;200</code> znaków oraz potrzebę testu tokenów przy zapisie filtra.</li>
+</ul>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/33-r1-experiments.md">sekcja 33</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0065-single-mobile-floor-device.md">ADR-0065</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>.</p>
 </div>
 
 <div class="scroll"><table>

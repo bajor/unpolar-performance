@@ -4,23 +4,10 @@
 
 <div class="box">
 <p><span class="label">Decyzja właściciela, 2026-12-08</span></p>
-<p>Ten sam post, model, filtr i konfiguracja na danym urządzeniu mają zwracać
-identyczne prawdopodobieństwa i decyzję o przyciemnieniu. Także po usunięciu
-wpisu z cache i restarcie handlera. <strong>Między urządzeniami mogą być
-różnice</strong>: Mac używa pico, iPhone i iPad <code>pico-t</code>.
-Wdrożenie jest zaplanowane na <strong>R2 (przed wykładem w czerwcu
-2027 per <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>; bez Premium w żadnym wydaniu per <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>)</strong> — wspólnie z opcjonalnym backendem fallback
-<strong>Core ML / ANE (<code>MLState</code>)</strong> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>)
-i modularnym rdzeniem w Ruście (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, uzupełnionym w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a> o Statyczną Arenę z <code>0&#8239;B</code> alokacji w <code>eval_item</code> oraz model <code>EngineSessionIsolation.tla</code> pod <code>FORM-01</code> w karcie <code>FV-03</code>)
-jako kamienie milowe <code>InferencePort</code> / <code>DecisionEngine</code>. Nie dodaje bramki wydania R1
-<span class="tag">decyzja</span>
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0061-deterministic-inference-in-r2.md">ADR-0061</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/35-deterministic-inference.md">sekcja 35</a>).</p>
-<p><strong>Stan:</strong> wymaganie, research i tickety są zapisane.
-Test powtarzalności całego pipeline’u nie został jeszcze wykonany.
-Dzisiejsze pomiary nie są dowodem losowych odpowiedzi ani dowodem pełnej
-deterministyczności <span class="tag">założenie</span>.</p>
+<p>Ten sam post, model, filtr i konfiguracja na jednym urządzeniu mają zawsze zwracać identyczne prawdopodobieństwa i decyzję — także po wyczyszczeniu cache i restarcie handlera. <strong>Między urządzeniami różnice zostają</strong>, bo Mac używa <code>pico</code>, a iPhone i iPad <code>pico-t</code>.</p>
+<p>Wdrożenie wchodzi w <strong>R2</strong> (przed wykładem DSS 2027) razem z własnym silnikiem Rust, opcjonalnym backendem Core ML / ANE oraz <a href="bezpieczenstwo-r2.html">pakietem weryfikacji R2</a> (w tym modelem izolacji sesji <code>EngineSessionIsolation.tla</code>). Nie dokłada bramki dla R1 <span class="tag">decyzja</span>.</p>
+<p><strong>Stan:</strong> wymaganie, research i tickety są zapisane; pełny test powtarzalności pipeline'u czeka na wykonanie <span class="tag">założenie</span>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0061-deterministic-inference-in-r2.md">ADR-0061</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/35-deterministic-inference.md">sekcja 35</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>.</p>
 </div>
 
 <h2 id="gdzie">Gdzie obowiązuje gwarancja</h2>

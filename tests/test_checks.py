@@ -84,6 +84,29 @@ class CheckSiteTest(unittest.TestCase):
         readme = Path(__file__).resolve().parent.parent / "reports" / "README.md"
         self.assertEqual(check_site.legacy_problems(name="reports/README.md", text=readme.read_text(encoding="utf-8")), [])
 
+    def test_given_overlong_box_paragraph_when_checked_then_it_is_reported(self):
+        long_text = " ".join(["słowo"] * (check_site.MAX_BOX_P_WORDS + 1))
+        body = f'{SOURCE}<div class="box"><p>{long_text}</p></div>'
+        problems = self.problems({"a.html": page(body)})
+        self.assertEqual(
+            problems,
+            [f"a.html: summary box paragraph has {check_site.MAX_BOX_P_WORDS + 1} words (max {check_site.MAX_BOX_P_WORDS}); split or use bullets"],
+        )
+
+    def test_given_sentence_with_too_many_architecture_ids_when_checked_then_narrative_fails_but_sources_pass(self):
+        ids = "ADR-0072 ADR-0074 PERF-13 TCB-01 FORM-02"
+        bad = self.problems({"a.html": page(f"{SOURCE}<p>Zmiana obejmuje {ids}.</p>")})
+        self.assertEqual(
+            bad,
+            [f"a.html: narrative sentence packs 5 architecture IDs (max {check_site.MAX_IDS_PER_SENTENCE}); move citations to a sources line or table"],
+        )
+        ok = self.problems({"a.html": page(f'{SOURCE}<p class="sources">Źródła: {ids}.</p>')})
+        self.assertEqual(ok, [])
+
+    def test_given_duplicate_element_ids_when_checked_then_it_is_reported(self):
+        body = f'{SOURCE}<h2 id="dup">A</h2><figure id="dup"><figcaption>B</figcaption></figure>'
+        self.assertEqual(self.problems({"a.html": page(body)}), ["a.html: duplicate id dup"])
+
 
 class ReportsListTest(unittest.TestCase):
     def test_given_two_reports_of_one_repository_when_listed_then_the_newest_comes_first_with_its_title(self):

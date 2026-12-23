@@ -18,6 +18,7 @@
 <a href="pamiec.html">Pamięć</a>
 <a href="model.html">Model i słownik</a>
 <a href="determinizm.html">Determinizm (R2)</a>
+<a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a>
 <a href="kontekst.html">Kontekst i filtry</a>
 <a href="czas.html">Czas na element</a>
 <a href="inne.html">Inne limity</a>
@@ -25,6 +26,7 @@
 <a href="techniki.html">Techniki LLM</a>
 <a href="eksperymenty.html">Eksperymenty</a>
 <a href="raporty.html">Raporty</a>
+<a href="slownik.html">Słownik</a>
 <a href="pytania.html">Pytania z review</a></nav>
 <main>
 <h1>Optymalizacje: co już zrobiono, co odrzucono i co zostaje</h1>
@@ -50,22 +52,8 @@ obok tolerancji <code>MODEL-05</code> względem referencji (dla O07: PyTorch/CPU
 <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.1</a>).</p>
 
-<p>Od R2 <code>InferencePort</code> / <code>DecisionEngine</code> przechodzi na własny
-modularny rdzeń w Ruście na istniejących kernelach (z usunięciem warstwy modelowej
-<code>llama.cpp</code> w <code>ENG-05</code> i bramką <code>REL-01</code> w <code>ENG-06</code>; bramka G1 rozstrzygnięta
-przez <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>):
-wpinane adaptery backendów
-(<code>backend-ggml-cpu</code>, <code>backend-ggml-metal</code>, <code>backend-ggml-cuda</code>,
-opcjonalny fallback Core ML / ANE <code>MLState</code> z karty
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>)
-oraz deklaratywny konfigurator buildów (<code>BUILD-01</code>), bez pisania własnych kerneli,
-ze śledzeniem optymalizacji i potencjalnych degradacji dla każdej konfiguracji modularnej od R2
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-01-blocking-regression-gate.md"><code>PERF-R2-01</code></a>)
-przy zachowaniu wszystkich limitów z tej strony
-<span class="tag">decyzja</span>
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.6</a>).</p>
+<p>Od R2 silnik przechodzi na własny modularny rdzeń w Ruście na istniejących kernelach, usuwając warstwę modelową <code>llama.cpp</code> (karta <code>ENG-05</code>). Zamiast pisać własne kernele, spinamy adaptery backendów (<code>backend-ggml-cpu</code>, <code>backend-ggml-metal</code>, <code>backend-ggml-cuda</code> i opcjonalny Core ML / ANE <code>MLState</code>) przez deklaratywny konfigurator buildów (<code>BUILD-01</code>). Regresje są śledzone osobno dla każdej konfiguracji przy zachowaniu wszystkich limitów z tej strony oraz <a href="bezpieczenstwo-r2.html">pakietu weryfikacji R2</a> <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34.6</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ANE-01-coreml-ane-mlstate-backend.md">ANE-01</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-01-blocking-regression-gate.md">PERF-R2-01</a>.</p>
 <p>Od 2026-12-18 (rozszerzone 2026-12-19) jednostką pomiaru w R2 jest <strong>konfiguracja silnika per język</strong>: profil, backend,
 tokenizer, model, urządzenie i język (<code>en</code>, <code>pl</code>, …), sprawdzana wobec
 limitów danego configu (<code>n_ctx</code>, <code>storage_char_limit</code>,
