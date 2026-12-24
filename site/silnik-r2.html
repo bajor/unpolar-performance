@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architektura silnika R2 · unpolar: plan do DSS, limity R1 i postęp</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
+  <span>stan na 2026-12-24 · architektura @ <code>5a70afb</code></span>
+</header>
+<nav class="pages"><a href="index.html">Start</a>
+<a href="plan.html">Plan do DSS</a>
+<a href="postep.html">Postęp</a>
+<a href="mapa.html">Mapa limitów</a>
+<a href="pamiec.html">Pamięć</a>
+<a href="model.html">Model i słownik</a>
+<a href="silnik-r2.html" class="here">Silnik R2</a>
+<a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a>
+<a href="kontekst.html">Kontekst i filtry</a>
+<a href="czas.html">Czas na element</a>
+<a href="inne.html">Inne limity</a>
+<a href="optymalizacje.html">Optymalizacje</a>
+<a href="techniki.html">Techniki LLM</a>
+<a href="eksperymenty.html">Eksperymenty</a>
+<a href="raporty.html">Raporty</a>
+<a href="slownik.html">Słownik</a>
+<a href="pytania.html">Pytania z review</a></nav>
+<main>
+<h1>Architektura silnika R2: własny rdzeń w Ruście na istniejących kernelach</h1>
+<div class="meta">Jak R2 zastępuje warstwę modelową <code>llama.cpp</code> modularnym rdzeniem w Ruście, jak dzielimy prace na R2a, R2b i R3 oraz jak typy kompilatora pilnują pamięci i izolacji sesji</div>
+
+<div class="box">
+<p><span class="label">W skrócie</span></p>
+<ul>
+<li><strong>Po co własny silnik:</strong> przed wystąpieniem na <strong>DSS AI Edition w czerwcu 2027</strong> usuwamy warstwę modelową <code>llama.cpp</code> i uruchamiamy własny, modularny rdzeń w Ruście na istniejących kernelach <code>ggml</code> (z Apple Accelerate BLAS na CPU i Metal na Macu).</li>
+<li><strong>Podział na etapy:</strong> <strong>R2a</strong> (sam silnik Rust, weryfikacja i optymalizacje przed wykładem) startuje od razu po wydaniu R1, bez czekania na <code>BYOM-01</code>. <strong>R2b</strong> (import dowolnych gęstych modeli BYOM, Core ML ANE i importowane strony) rusza po wykładzie albo od razu, jeśli R2a skończy się przed czasem.</li>
+<li><strong>Bezpieczeństwo z kompilatora:</strong> w <code>unpolar-core</code> stosujemy pragmatyczny <em>type-level design</em> (<code>VerifiedPlan</code>, <code>EngineSession&lt;Idle | Prefilled&gt;</code>, newtypes), Statyczną Arenę z dwuprogowym <code>verify_plan</code> (<code>124</code> / <code>115&#8239;MiB</code>) oraz strażników alokacji dla Rusta i C/C++.</li>
+<li><strong>Źródło prawdy:</strong> autorytatywnym źródłem tej architektury i diagramów jest repozytorium <code>unpolar-inference</code>; na starcie R2a skill <code>verify-engine-arch-sync</code> pilnuje synchronizacji tej strony przed każdym pushem.</li>
+</ul>
+</div>
+
+<nav class="toc">
+<strong>Na tej stronie:</strong>
+<a href="#topologia">1. Topologia warstw</a>
+<a href="#porownanie">2. R1 vs R2</a>
+<a href="#etapy">3. R2a, R2b i R3</a>
+<a href="#typy">4. Type-level design w Ruście</a>
+<a href="#pamiec-patche">5. Pamięć, <code>libmalloc</code> i patche <code>ggml</code></a>
+<a href="#synchronizacja">6. Źródło prawdy i sync</a>
+</nav>
+
+<h2 id="topologia">1. Topologia warstw i jeden <code>crates/ggml-sys</code></h2>
+<p><strong>Jaki problem rozwiązuje.</strong> W R1 cała logika modelu siedzi w <code>llama.cpp</code> i Swiftowym <code>BasalRuntime</code>. Gdy chcemy optymalizować graf dla <code>pico-t</code>, pilnować budżetu <code>124&#8239;MiB</code> na iOS i utrzymać przenośność rdzenia na inne platformy, mieszanie kodu modelu z kernelami C/C++ utrudnia kontrolę pamięci i testowanie.</p>
+<p><strong>Jak działa w praktyce.</strong> W R2a własny rdzeń w Ruście (<code>#![no_std]</code>) przejmuje wszystko powyżej kerneli obliczeniowych: graf forward (dla <code>qwen35</code>: embeddingi, 18 warstw Gated DeltaNet, 6 warstw attention, final norm i odczyt logitów opcji), niezależny tokenizer <code>.uvocab</code> v1 mapowany przez <code>mmap</code> (<em>Single Vocab Ownership</em>) oraz planowanie pamięci. Publiczne API <code>DecisionEngine</code> i <code>InferencePort</code> w aplikacji Apple nie zmienia się ani o linię <span class="tag">decyzja</span>.</p>
+<p><strong>Izolacja buildów bez kolizji symboli.</strong> Profile łączące dwa backendy (np. <code>macos-decision</code> z Metal + CPU Accelerate) nie mogą kompilować <code>ggml</code> w dwóch osobnych crate'ach, bo linker zgłosi kolizję symboli <code>ggml_*</code>. Istnieje więc dokładnie jeden crate <code>crates/ggml-sys</code> sterowany wyłącznie feature'ami Cargo, a cienkie adaptery pilnują reguł platformowych (np. błąd kompilacji przy próbie włączenia Metala na iOS) <span class="tag">decyzja</span>.</p>
+
+<figure class="chart" id="r2-engine-topology">
+<svg viewBox="0 0 700 350" role="img" aria-label="Topologia warstw silnika R2: Swift DecisionKit, cienka warstwa unpolar-ffi, trzy czyste crate'y rdzenia oraz jeden crates/ggml-sys i opcjonalny backend Core ML ANE w R2b.">
+  <defs>
+    <marker id="arrow-sr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <rect class="wash" x="60" y="10" width="580" height="46" rx="4"/>
+  <text class="boxlabel title" x="350" y="29" text-anchor="middle">Aplikacja Apple (Swift 6): InferencePort → DecisionKit (cienka fasada, bez zmian API)</text>
+  <text class="edgelabel muted" x="350" y="46" text-anchor="middle">UnpolarEngine.xcframework (libtool -static + libc++) · zero llama.cpp po ENG-05</text>
+
+  <line class="edge" x1="350" y1="56" x2="350" y2="86" marker-end="url(#arrow-sr1)"/>
+  <text class="edgelabel muted" x="362" y="75" text-anchor="start">płaskie extern "C" (panic=abort)</text>
+
+  <rect class="box" x="60" y="88" width="580" height="48" rx="4"/>
+  <text class="boxlabel title" x="350" y="108" text-anchor="middle">crates/unpolar-ffi (cienka warstwa unsafe)</text>
+  <text class="edgelabel muted" x="350" y="125" text-anchor="middle">try_reserve · TrackingSystemAlloc + libmalloc · BoundedArenaBackend · C++ try/catch</text>
+
+  <line class="edge" x1="165" y1="136" x2="165" y2="168" marker-end="url(#arrow-sr1)"/>
+  <line class="edge" x1="350" y1="136" x2="350" y2="168" marker-end="url(#arrow-sr1)"/>
+  <line class="edge" x1="535" y1="136" x2="535" y2="168" marker-end="url(#arrow-sr1)"/>
+
+  <rect class="box" x="60" y="170" width="190" height="58" rx="4"/>
+  <text class="boxlabel title" x="155" y="190" text-anchor="middle">unpolar-core (#![no_std])</text>
+  <text class="edgelabel muted" x="155" y="207" text-anchor="middle">graf qwen35 · verify_plan</text>
+  <text class="edgelabel muted" x="155" y="221" text-anchor="middle">typy Granina (ENG-02a)</text>
+
+  <rect class="box" x="260" y="170" width="180" height="58" rx="4"/>
+  <text class="boxlabel title" x="350" y="190" text-anchor="middle">unpolar-admission</text>
+  <text class="edgelabel muted" x="350" y="207" text-anchor="middle">(#![no_std]) · GGUF / MoE</text>
+  <text class="edgelabel muted" x="350" y="221" text-anchor="middle">TOK-02 · limity TCB</text>
+
+  <rect class="box" x="450" y="170" width="190" height="58" rx="4"/>
+  <text class="boxlabel title" x="545" y="190" text-anchor="middle">unpolar-tokenizer</text>
+  <text class="edgelabel muted" x="545" y="207" text-anchor="middle">.uvocab v1 mmap · 1 słownik</text>
+  <text class="edgelabel muted" x="545" y="221" text-anchor="middle">R2a: tok-bpe-bytelevel</text>
+
+  <line class="edge" x1="155" y1="228" x2="155" y2="262" marker-end="url(#arrow-sr1)"/>
+  <path class="edge dashed" d="M 185 228 L 185 246 L 545 246 L 545 262" marker-end="url(#arrow-sr1)"/>
+
+  <rect class="box" x="60" y="264" width="380" height="54" rx="4"/>
+  <text class="boxlabel title" x="250" y="284" text-anchor="middle">jeden crates/ggml-sys (feature'y Cargo + ggml.patches[])</text>
+  <text class="edgelabel muted" x="250" y="302" text-anchor="middle">iOS: cpu+accel (zakaz Metal) · macOS: metal+cpu+accel · R3: cuda</text>
+
+  <rect class="wash" x="455" y="264" width="185" height="54" rx="4"/>
+  <text class="boxlabel title" x="547" y="284" text-anchor="middle">backend-coreml-ane</text>
+  <text class="edgelabel muted" x="547" y="302" text-anchor="middle">opcjonalny (R2b ANE-01)</text>
+
+  <line class="edge" x1="60" y1="336" x2="96" y2="336"/>
+  <text class="edgelabel muted" x="104" y="340" text-anchor="start">obowiązkowa ścieżka rdzenia R2a</text>
+  <line class="edge dashed" x1="340" y1="336" x2="376" y2="336"/>
+  <text class="edgelabel muted" x="384" y="340" text-anchor="start">opcjonalny adapter R2b bez zależności od ggml-sys</text>
+</svg>
+<figcaption>Rysunek 1. Topologia warstw silnika R2: czysty rdzeń <code>#![no_std]</code>, jeden <code>crates/ggml-sys</code> (zero kolizji symboli) oraz niezależny tokenizer <code>.uvocab</code> v1 z Single Vocab Ownership.</figcaption>
+</figure>
+
+<p><strong>Trade-off i odrzucona alternatywa.</strong> Rezygnujemy z automatycznego dziedziczenia każdej nowej architektury z <code>llama.cpp</code> — każdą nową rodzinę modeli w R2 trzeba zapisać jako graf forward w <code>unpolar-core</code>. Najsilniejsza odrzucona alternatywa — pisanie własnych kerneli NEON/Metal/CUDA (wycofany <code>backend-custom-pico</code> i odrzucony Burn/CubeCL) — przegrała, bo zablokowałaby R2a przed czerwcem 2027, a JIT z CubeCL łamie budżet <code>124&#8239;MiB</code> i App Review 2.5.2 <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference: docs/r2-engine-architecture.md</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2a-engine-first-type-design-and-hardening.md">ADR-0084</a>.</p>
+
+<h2 id="porownanie">2. Porównanie R1 (<code>llama.cpp</code>) i R2 (własny rdzeń Rust)</h2>
+<p>Tabela zestawia najważniejsze różnice między stanem dzisiejszym (R1) a docelowym silnikiem R2 po przełączeniu <code>ENG-05</code> <span class="tag">decyzja</span>:</p>
+<div class="scroll"><table>
+<tr><th>Obszar</th><th>R1 (dzisiaj: <code>llama.cpp b12110</code>)</th><th>R2 (docelowo po <code>ENG-05</code>)</th></tr>
+<tr><td>Warstwa modelu i graf forward</td><td><code>llama_model</code> + <code>llama_context</code> + Swift <code>BasalRuntime</code></td><td>Własny rdzeń Rust (<code>unpolar-core</code>), zero symboli <code>llama_*</code> w binarkach (<code>BUILD-01</code>, <code>REL-01</code>)</td></tr>
+<tr><td>Kernele obliczeniowe</td><td><code>ggml</code> spakowane w XCFrameworks <code>llama.cpp</code></td><td>Istniejące kernele <code>ggml</code> przez jeden <code>crates/ggml-sys</code> (z kontrolowaną listą <code>ggml.patches[]</code>) + opcjonalny Core ML / ANE w R2b</td></tr>
+<tr><td>Tokenizer i pamięć słownika</td><td><code>llama_tokenize</code> w RAM (<code>14,02&#8239;MiB</code> dla <code>pico-t</code>) + osobny licznik dla <code>PromptFitPort</code></td><td>Jeden <code>unpolar-tokenizer</code> (w R2a wyłącznie <code>tok-bpe-bytelevel</code>) + read-only <code>mmap</code> <code>.uvocab</code> v1 dla UI, CLI i inferencji (Single Vocab Ownership)</td></tr>
+<tr><td>Alokacja podczas <code>eval_item</code></td><td>Dynamiczne bufory w C++ (ryzyko fragmentacji i skoków RAM)</td><td>Statyczna Arena wyznaczona przy starcie (dwuprogowe <code>verify_plan</code>) + <code>0&#8239;B</code> alokacji Rust (<code>TrackingSystemAlloc</code>) + strażnik C/C++ <code>libmalloc</code> i delta &le; 16&#8239;KiB (iteracje 10–100)</td></tr>
+<tr><td>Izolacja stanu i poprawność liczbowa</td><td><code>MODEL-05 &le; 0,01</code></td><td><code>MODEL-05 &le; 0,01</code> wobec zamrożonych fixture'ów <code>llama.cpp</code> + typestate <code>EngineSession&lt;Idle | Prefilled&gt;</code> + <code>EngineSessionIsolation.tla</code> (bitowy determinizm <code>DEC-03</code> wycofany w ADR-0083)</td></tr>
+</table></div>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference: docs/r2-engine-architecture.md</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0083-withdraw-deterministic-inference.md">ADR-0083</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2a-engine-first-type-design-and-hardening.md">ADR-0084</a>.</p>
+
+<h2 id="etapy">3. Podział zakresu: R2a (silnik), R2b (BYOM/ANE/strony) i R3 (CUDA + trening)</h2>
+<p><strong>Jaki problem rozwiązuje.</strong> Wcześniejszy plan blokował fizyczny test pamięci Rusta na iPadzie (<code>ENG-01</code>) zamknięciem wszystkich ośmiu decyzji importu BYOM (<code>BYOM-01</code>) oraz wrzucał do R2 algorytmy tokenizera bez ani jednego modelu i ciężkie runnery CUDA bez własnego GPU NVIDIA.</p>
+<p><strong>Decyzja (2026-12-24).</strong> Rozdzieliliśmy kolejność prac tak, aby najpierw zweryfikować i dowieźć własny silnik na DSS 2027, a jeśli R2a zamknie się przed czasem — od razu przejść do R2b <span class="tag">decyzja</span>:</p>
+<div class="scroll"><table>
+<tr><th>Etap</th><th>Kiedy startuje</th><th>Zakres prac</th></tr>
+<tr><td><strong>R2a (Engine-first)</strong></td><td>Natychmiast po wydaniu R1 (bez czekania na <code>BYOM-01</code>)</td><td>Bramki startowe (<code>PERF-R2-01</code>, <code>POL-R2-01</code>, <code>CI-R2-01</code>, <code>DEAD-R2-01</code>, <code>ARCH-SYNC-R2-01</code>), własny rdzeń Rust (<code>ENG-01</code>–<code>ENG-06</code>, <code>ENG-02a</code>), wyłącznie <code>tok-bpe-bytelevel</code>, buildy Apple + przenośność <code>cargo check</code> dla Linuxa, pełne <code>FV-01</code>–<code>FV-03</code>, <code>PERF-R2-02</code> oraz optymalizacje <code>O12</code>, <code>O14</code>, <code>O15</code></td></tr>
+<tr><td><strong>R2b (BYOM i dodatki)</strong></td><td>Po zamknięciu <code>BYOM-01</code> i <code>ENG-05</code> (po DSS 2027 albo wcześniej, jeśli R2a skończy się przed czasem)</td><td>Import dowolnych gęstych modeli (<code>BYOM-01</code>–<code>BYOM-06</code>, <code>077</code>, <code>FV-04</code>), opcjonalny adapter Core ML / ANE (<code>ANE-01</code>), opcjonalne <code>tok-unigram-spm</code> / <code>tok-wordpiece</code> pod konkretny model BYOM oraz importowane strony (<code>080</code>–<code>082a</code>)</td></tr>
+<tr><td><strong>R3 (CUDA i otwarty trening)</strong></td><td>Po wydaniu R2</td><td>Pełne buildy i runnery CI <code>windows-cuda</code> oraz <code>linux-cuda</code> (<code>ENG-R3-01</code>), otwarty trening modeli na publicznych zbiorach danych (<code>L0</code>–<code>L5</code>) oraz publikacja na Hugging Face (<code>D-01</code>, <code>D-02</code>)</td></tr>
+</table></div>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2a-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/README.md">backlog R2 i R3</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/25-roadmap.md">sekcja 25.4 (roadmap)</a>.</p>
+
+<h2 id="typy">4. Pragmatyczny type-level design w Ruście (<code>ENG-02a</code>)</h2>
+<p><strong>Jaki problem rozwiązuje.</strong> Silnik R2 nie może zaalokować niezweryfikowanej areny, pomylić offsetu w bajtach z liczbą tokenów, pomieszać stanu GDN między dwoma postami ani przepuścić <code>NaN</code> do bramki filtra. W Ruście te reguły przenosimy do kompilatora bez narzutu w RAM ani w milisekundach (w duchu pragmatycznego podejścia Alexandra Granina).</p>
+<p><strong>Cztery filary modelu typów w <code>unpolar-core</code> i <code>unpolar-admission</code></strong> <span class="tag">decyzja</span>:</p>
+<ol class="points">
+<li><strong>Newtypes i walidowane jednostki:</strong> <code>Bytes(u64)</code>, <code>AlignedOffset&lt;const ALIGN: usize&gt;(u64)</code>, <code>TokenId(u32)</code>, <code>SeqId(u8)</code>, <code>FiniteProb(f32)</code> (odrzuca <code>NaN</code>, <code>Inf</code> i wartości spoza <code>[0, 1]</code>) oraz <code>VerifiedSha256([u8; 32])</code> — zero gołych <code>u64</code>/<code>usize</code> w sygnaturach publicznych.</li>
+<li><strong>Typestate dowodu walidacji Statycznej Areny:</strong> konstruktor <code>VerifiedPlan</code> jest prywatny w module <code>plan_validator</code>. Jedyną drogą do <code>BoundArena&lt;'a&gt;</code> jest przejście przez <code>verify_plan(&amp;tcb, &amp;profile)</code>, więc nie da się wywołać <code>BoundedArenaBackend::bind</code> na niezweryfikowanym planie.</li>
+<li><strong>Typestate izolowanej sesji (<code>EngineSession&lt;'a, S&gt;</code>):</strong> znaczniki <code>Idle</code> i <code>Prefilled</code> (<code>PhantomData&lt;S&gt;</code>, <code>0&#8239;B</code> w runtime) wymuszają, że <code>eval_question</code> działa dopiero po <code>prefill</code>, a <code>reset_or_cancel(self)</code> konsumuje sesję, czyści stan KV/GDN i oddaje czyste <code>Idle</code> w parze z RAII <code>HotPathGuard</code>.</li>
+<li><strong>Typy sumaryczne (ADT) zamiast flag <code>bool</code>:</strong> <code>Provenance::ProjectSigned(Ed25519Proof) | UserImportedUnverified</code>, <code>Calibration::Fitted(TempScale) | Uncalibrated</code> oraz fizyczny brak typu <code>MetalBackend</code> w buildzie <code>ios-decision</code>. Świadomie nie kodujemy wymiarów tensorów <code>[B, H, D]</code> w <code>const generics</code>, bo rozbiłoby to ogólność BYOM i nadmuchało binarkę.</li>
+</ol>
+
+<figure class="chart" id="r2-typestate-model">
+<svg viewBox="0 0 700 245" role="img" aria-label="Dwa tory typów w unpolar-core: Tor A od UnverifiedPlan przez verify_plan do VerifiedPlan i BoundArena oraz Tor B od EngineSession Idle przez prefill do Prefilled i reset_or_cancel.">
+  <defs>
+    <marker id="arrow-sr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <text class="edgelabel muted" x="30" y="18" text-anchor="start">Tor A: Compile-time proof token dla Statycznej Areny (zero niezweryfikowanych alokacji)</text>
+
+  <rect class="box" x="30" y="26" width="170" height="46" rx="4"/>
+  <text class="boxlabel title" x="115" y="45" text-anchor="middle">UnverifiedPlan</text>
+  <text class="edgelabel muted" x="115" y="62" text-anchor="middle">z GGUF + grafu</text>
+
+  <line class="edge" x1="200" y1="49" x2="262" y2="49" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="231" y="41" text-anchor="middle">verify_plan()</text>
+
+  <rect class="wash" x="265" y="26" width="170" height="46" rx="4"/>
+  <text class="boxlabel title" x="350" y="45" text-anchor="middle">VerifiedPlan</text>
+  <text class="edgelabel muted" x="350" y="62" text-anchor="middle">prywatny konstruktor</text>
+
+  <line class="edge" x1="435" y1="49" x2="497" y2="49" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="466" y="41" text-anchor="middle">alloc_once()</text>
+
+  <rect class="box" x="500" y="26" width="170" height="46" rx="4"/>
+  <text class="boxlabel title" x="585" y="45" text-anchor="middle">BoundArena&lt;'a&gt;</text>
+  <text class="edgelabel muted" x="585" y="62" text-anchor="middle">jedyny input dla sesji</text>
+
+  <path class="edge dashed" d="M 585 72 L 585 96 L 115 96 L 115 118" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="350" y="91" text-anchor="middle">utworzenie sesji wymaga pożyczenia &amp;'a mut BoundArena</text>
+
+  <text class="edgelabel muted" x="128" y="114" text-anchor="start">Tor B: Typestate izolacji sesji (PhantomData, 0 B narzutu)</text>
+
+  <rect class="box" x="30" y="122" width="170" height="46" rx="4"/>
+  <text class="boxlabel title" x="115" y="141" text-anchor="middle">Session&lt;Idle&gt;</text>
+  <text class="edgelabel muted" x="115" y="158" text-anchor="middle">czysty stan KV / GDN</text>
+
+  <line class="edge" x1="200" y1="145" x2="262" y2="145" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="231" y="137" text-anchor="middle">prefill(item)</text>
+
+  <rect class="box" x="265" y="122" width="170" height="46" rx="4"/>
+  <text class="boxlabel title" x="350" y="141" text-anchor="middle">Session&lt;Prefilled&gt;</text>
+  <text class="edgelabel muted" x="350" y="158" text-anchor="middle">seq 0 gotowe do seq_cp</text>
+
+  <line class="edge" x1="435" y1="145" x2="497" y2="145" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="466" y="137" text-anchor="middle">eval_question()</text>
+
+  <rect class="wash" x="500" y="122" width="170" height="46" rx="4"/>
+  <text class="boxlabel title" x="585" y="141" text-anchor="middle">OptionProbs</text>
+  <text class="edgelabel muted" x="585" y="158" text-anchor="middle">2..5 FiniteProb, suma=1</text>
+
+  <path class="edge dashed" d="M 350 168 L 350 194 L 115 194 L 115 170" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="232" y="210" text-anchor="middle">reset_or_cancel(self) konsumuje Prefilled → czyści stan → Idle</text>
+
+  <line class="edge" x1="30" y1="232" x2="66" y2="232"/>
+  <text class="edgelabel muted" x="74" y="236" text-anchor="start">przejście liniowe (ownership move)</text>
+  <line class="edge dashed" x1="320" y1="232" x2="356" y2="232"/>
+  <text class="edgelabel muted" x="364" y="236" text-anchor="start">reset lub wiązanie zasobu (wymuszone typem)</text>
+</svg>
+<figcaption>Rysunek 2. Pragmatyczny type-level design dla <code>unpolar-core</code> (<code>ENG-02a</code>): prywatny konstruktor <code>VerifiedPlan</code> oraz typestate <code>EngineSession&lt;'a, S&gt;</code> eliminują całe klasy błędów jeszcze przed uruchomieniem testów.</figcaption>
+</figure>
+
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-02a-rust-type-level-design-and-typestates.md">karta ENG-02a</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/07-module-catalog-contracts.md">sekcja 7 (kontrakty)</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference: docs/r2-engine-architecture.md</a>.</p>
+
+<h2 id="pamiec-patche">5. Pamięć na iOS, domknięcie <code>libmalloc</code> i kontrolowane patche <code>ggml</code></h2>
+<p>Trzy konkretne uszczelnienia z 2026-12-24 zamykają luki wykryte w przeglądzie architektury R2 <span class="tag">decyzja</span>:</p>
+<ul class="points">
+<li><strong>Dwuprogowe <code>verify_plan</code> i ścięcie <code>allocator_slack_mib</code>:</strong> na <code>ios-decision</code> funkcja <code>verify_plan</code> odrzuca twardo każdy plan powyżej <code>124&#8239;MiB</code> oraz zgłasza ostrzeżenie / pilnuje ostrzejszego progu <code>&lt; 115&#8239;MiB</code> (<code>real_load_gate_mib</code>) dla domyślnych modeli projektu. Karty <code>ENG-01</code> i <code>ENG-05</code> muszą ściąć stary zapas <code>allocator_slack_mib</code> z <code>13,00&#8239;MiB</code> (pozostałość po <code>llama.cpp</code>) do realnie zmierzonej wartości + maks. <code>2,00&#8239;MiB</code> marginesu. Szczegółowy rozkład Statycznej Areny i TCB pokazuje <a href="bezpieczenstwo-r2.html#arena-tcb">strona Weryfikacja (R2)</a>.</li>
+<li><strong>Domknięcie ślepej plamki C/C++ (<code>libmalloc</code>):</strong> <code>TrackingSystemAlloc</code> widzi wyłącznie alokacje Rusta, a nie wywołania <code>malloc</code>/<code>std::async</code> wewnątrz <code>ggml</code> i Apple Accelerate. Dlatego testy i <code>bench/</code> dokładają sprawdzenie <code>malloc_zone_statistics</code> dla domyślnej strefy <code>libmalloc</code> oraz warunek, że przyrost <code>ledger_phys_footprint</code> między 10. a 100. iteracją <code>eval_item</code> nie przekracza <code>16&#8239;KiB</code>.</li>
+<li><strong>Kontrolowane patche <code>ggml.patches[]</code> zamiast binarnego zakazu:</strong> nadal nie piszemy własnych kerneli od zera, ale w <code>engine-build-config.yaml</code> dopuszczamy jawną, chronioną (<code>POL-01</code>) listę <code>ggml.patches[]</code> z haszem SHA-256 i linkiem do upstream PR. Dzięki temu wygrana optymalizacja z R1 (np. <code>O07</code> albo <code>O05</code>) może przejść do silnika Rust w R2a.</li>
+</ul>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2a-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/hardware-tcb.example.yaml">hardware-tcb.example.yaml</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/engine-build-config.example.yaml">engine-build-config.example.yaml</a>.</p>
+
+<h2 id="synchronizacja">6. Źródło prawdy i skill synchronizacji na starcie R2a</h2>
+<p>Autorytatywnym źródłem opisu warstw, typów i granic silnika R2 jest repozytorium <code>unpolar-inference</code> (<a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md"><code>docs/r2-engine-architecture.md</code></a> oraz <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md"><code>docs/r2-model-requirements.md</code></a>). Ta strona prezentuje tę architekturę w czytelnej formie z diagramami SVG, a na starcie R2a karta <code>ARCH-SYNC-R2-01</code> wdraża lokalny skill pre-push <code>verify-engine-arch-sync</code> (bramka <code>ARCH-SYNC-01</code>), który blokuje push po zmianie architektury w <code>unpolar-inference</code> bez zsynchronizowania tej strony <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md">karta ARCH-SYNC-R2-01</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">sekcja 20.3 (ARCH-SYNC-01)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/21-skills.md">sekcja 21 (skille)</a>.</p>
+
+</main>
+<footer class="site">
+  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
+  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
+  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
+  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>

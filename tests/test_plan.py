@@ -62,6 +62,15 @@ class ProgressTableTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             progress.table(data=data, cards={})
 
+    def test_given_r1_and_r2_steps_when_charted_then_trend_includes_noise_band_and_eng05_marker(self):
+        data = {"shape": "s", "reference": "F0",
+                "steps": [step("F0", item_ms=1339, peak_mb=113.19), step("O12", item_ms=980, peak_mb=105.0)]}
+        charts = progress.charts(data)
+        self.assertIn("progress-trend", charts)
+        svg_html = build.figure("progress-trend", charts["progress-trend"])
+        self.assertIn("ENG-05", svg_html)
+        self.assertIn('class="band"', svg_html)
+
 
 if __name__ == "__main__":
     unittest.main()

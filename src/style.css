@@ -165,11 +165,18 @@ svg .seg3 { stroke: var(--ink); stroke-width: 1; }
 svg .seg4 { fill: var(--muted); stroke: var(--ink); stroke-width: 1; }
 svg .hatchline { stroke: var(--ink); stroke-width: 1; }
 svg .dotfill { fill: var(--ink); }
+svg .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+svg .wash { fill: var(--wash); stroke: var(--ink); stroke-width: 1.2; }
+svg .edge { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+svg .edge.dashed { stroke-dasharray: 5 4; }
+svg .band { fill: var(--wash); stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 3; }
 svg text {
   font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
   font-size: 12px;
   fill: var(--ink);
 }
+svg text.boxlabel { font-size: 11.5px; }
+svg text.edgelabel { font-size: 10.5px; }
 svg text.muted { fill: var(--muted); }
 svg text.title { font-weight: 600; }
 footer.site {

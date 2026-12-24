@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-24 · architektura @ <code>981abb7</code></span>
+  <span>stan na 2026-12-24 · architektura @ <code>5a70afb</code></span>
 </header>
 <nav class="pages"><a href="index.html" class="here">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -17,6 +17,7 @@
 <a href="mapa.html">Mapa limitów</a>
 <a href="pamiec.html">Pamięć</a>
 <a href="model.html">Model i słownik</a>
+<a href="silnik-r2.html">Silnik R2</a>
 <a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a>
 <a href="kontekst.html">Kontekst i filtry</a>
 <a href="czas.html">Czas na element</a>
@@ -36,10 +37,10 @@
 <ul>
 <li><strong>Plan i postęp do wykładu:</strong> tydzień po tygodniu do <strong>DSS AI Edition w czerwcu 2027</strong> o własnym, modularnym silniku inferencji w Ruście, razem ze zmierzonymi wynikami optymalizacji.</li>
 <li><strong>Limity i liczby R1:</strong> każde ograniczenie projektu opisane w jednym schemacie — gdzie leży, skąd wynika, co zmierzono, ile zostało zapasu i co można zoptymalizować. R1 to sama lokalna inferencja (<code>124&#8239;MiB</code> iOS, bramka real-load <code>&lt; 115&#8239;MiB</code>, <code>730&#8239;MiB</code> w serwisie XPC na Macu).</li>
-<li><strong>Silnik R2 (przed wykładem):</strong> własny rdzeń w Ruście na istniejących kernelach (<code>ggml</code> z Apple Accelerate BLAS na CPU, Metal, CUDA, Core ML), niezależny tokenizer, weryfikacja (Statyczna Arena, <code>TCB-01</code>, <code>Kani/Miri</code>, <code>TLA+</code>) oraz import własnych modeli (<code>BYOM</code>).</li>
+<li><strong>Silnik R2a (przed wykładem) i R2b:</strong> R2a dowozi własny rdzeń w Ruście na istniejących kernelach (<code>ggml</code> + Apple Accelerate BLAS na CPU, Metal na Macu), typowanie Granina (<code>ENG-02a</code>), Statyczną Arenę, <code>TCB-01</code> i pełne <code>Kani/Miri/TLA+</code> bez czekania na <code>BYOM-01</code>; R2b dokłada import własnych gęstych modeli (<code>BYOM</code>), Core ML ANE i importowane strony (po wykładzie albo wcześniej, jeśli R2a skończy się przed czasem).</li>
 <li><strong>R3 i model open source:</strong> otwarty trening modeli na publicznych zbiorach danych; żadne wydanie nie ma wersji Premium, zbierania danych użytkownika ani synchronizacji iCloud.</li>
 </ul>
-<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture">architektura unpolar</a> (wygrywa przy rozbieżnościach), <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0083-withdraw-deterministic-inference.md">ADR-0083</a> <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture">architektura unpolar</a> (wygrywa przy rozbieżnościach), <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0083-withdraw-deterministic-inference.md">ADR-0083</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2a-engine-first-type-design-and-hardening.md">ADR-0084</a> <span class="tag">decyzja</span>.</p>
 </div>
 
 <h2 id="spis">Spis treści</h2>
@@ -65,7 +66,8 @@
 
 <h3>Silnik R2, raporty i słownik</h3>
 <ol class="points" start="12">
-<li><a href="bezpieczenstwo-r2.html"><strong>Weryfikacja i bezpieczeństwo (R2)</strong></a>: Statyczna Arena, podział narzutu <code>TCB-01</code>, <code>Kani/Miri</code>, <code>TLA+</code> oraz to, co świadomie odrzuciliśmy.</li>
+<li><a href="silnik-r2.html"><strong>Architektura silnika R2</strong></a>: topologia warstw rdzenia w Ruście, porównanie R1 vs R2, podział R2a/R2b/R3, typowanie Granina (<code>ENG-02a</code>) i kontrolowane patche <code>ggml</code>.</li>
+<li><a href="bezpieczenstwo-r2.html"><strong>Weryfikacja i bezpieczeństwo (R2)</strong></a>: Statyczna Arena, dwuprogowe <code>verify_plan</code>, podział narzutu <code>TCB-01</code>, strażnik <code>libmalloc</code>, pełne <code>Kani/Miri/TLA+</code> bez limitu czasu CI.</li>
 <li><a href="raporty.html"><strong>Raporty wydajności</strong></a>: cykliczne raporty z repozytoriów R1 i śledzenie regresji per konfiguracja w R2.</li>
 <li><a href="slownik.html"><strong>Słownik pojęć</strong></a>: krótkie definicje terminów ML i systemowych używanych na stronie.</li>
 <li><a href="pytania.html"><strong>Pytania z review</strong></a>: archiwum pytań i decyzji z sesji review z grudnia 2026.</li>
