@@ -464,6 +464,40 @@ Więcej albo szersze warstwy to więcej obliczeń na token
 (<a href="czas.html#cel-079">Czas na element</a>).</li>
 </ol>
 <p>Droga w drugą stronę to mniejszy model: destylowany uczeń (<a href="#destylacja">punkt 9</a>).</p>
+<h3 id="dense-moe">Czemu od R2 tylko modele gęste (dense), a nie MoE?</h3>
+<p><strong>Pytanie.</strong> Model <a href="slownik.html#moe">MoE (mixture of experts)</a>
+liczy każdy token tylko kilkoma „ekspertami” z wielu. Skoro wagi czytamy przez
+<code>mmap</code>, nieużywani eksperci mogliby zostać na dysku, a model mógłby być
+większy. Właściciel zdecydował 2026-12-24, że od R2 aplikacja importuje i uruchamia
+tylko modele gęste, czyli takie, które używają wszystkich wag dla każdego tokenu
+<span class="tag">decyzja</span>. <code>pico</code> i <code>pico-t</code> już są gęste, więc R1
+się nie zmienia.</p>
+<p><strong>Dlaczego MoE tu nie pomaga.</strong> Nasza praca to głównie prefill: setki
+tokenów posta i jeden token odpowiedzi. Każdy token wybiera innych ekspertów, więc
+jeden post dotyka prawie wszystkich. Przykład przy równym routingu (64 ekspertów, 8 na
+token): 600 tokenów omija danego eksperta z szansą około 1,6&#183;10<sup>&minus;35</sup>,
+a krótki post z 50 tokenów z szansą około 0,13% <span class="tag">wyliczone</span>.
+Prawdziwy routing nie jest równy. Żeby <code>mmap</code> coś oszczędził, routing musiałby
+we wszystkich postach omijać całych ekspertów. Tego nie zmierzono <span class="tag">założenie</span>.</p>
+<div class="scroll"><table>
+<tr><th>Problem z MoE</th><th>Co to znaczy u nas</th></tr>
+<tr><td><code>mmap</code> nic nie oszczędza</td><td>Posty z jednej sesji czytają prawie cały plik, więc w RAM ląduje tyle stron, co przy modelu gęstym <span class="tag">założenie</span>.</td></tr>
+<tr><td>Limit liczy wszystkie bajty</td><td>572&#8239;MiB obejmuje wszystkich ekspertów. Na token pracuje tylko ich część, więc w tym samym pliku jest mniej wag aktywnych niż w modelu gęstym <span class="tag">decyzja</span>. Czy to pogarsza decyzje filtra, nie zmierzono <span class="tag">założenie</span>.</td></tr>
+<tr><td>Rozrzucone <a href="slownik.html#majflt">page faulty</a></td><td>Pod presją pamięci model gęsty doczytuje wagi warstwa po warstwie. MoE doczytuje ekspertów w kolejności, którą wybiera router, więc odczyty z dysku są losowe <span class="tag">założenie</span>.</td></tr>
+<tr><td><a href="slownik.html#arena">Statyczna Arena</a> i determinizm</td><td>Liczba tokenów na eksperta zależy od danych, więc plan pamięci potrzebuje najgorszego przypadku. Remisy w routingu wymagają stałej reguły, żeby odpowiedź była powtarzalna <span class="tag">decyzja</span>.</td></tr>
+</table></div>
+<p><strong>Jak to będzie egzekwowane.</strong> W R2 silnik przeczyta tylko nagłówek i
+indeks tensorów pliku GGUF, zanim zmapuje wagi. Odrzuci model, gdy zobaczy znaną nazwę
+rodziny MoE (np. <code>qwen35moe</code>), klucz z liczbą ekspertów większą od zera albo
+tensory ekspertów i routera. Drugą barierą jest operator <code>GGML_OP_MUL_MAT_ID</code>,
+którego nie ma na liście dozwolonych. Użytkownik dostanie czytelny powód odmowy, a aktywny
+model będzie działał dalej <span class="tag">decyzja</span>.</p>
+<p><strong>Czego to nie rozwiązuje.</strong> Reguła nie mówi, które gęste rodziny poza
+<code>qwen35</code> silnik przyjmie w R2; to wciąż decyzja do podjęcia w BYOM-01. Regułę
+może znieść tylko nowy ADR. Musi pokazać pomiarem na najsłabszym wspieranym urządzeniu, że
+model MoE mieści się w limitach pamięci, czasu i determinizmu. Musi też filtrować nie
+gorzej niż <code>pico-t</code> <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0082-dense-models-only-no-moe.md">ADR-0082</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar">sekcja 36.2, klasa 8</a>, karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/BYOM-06-dense-only-admission.md">BYOM-06</a> (R2, odłożona).</p>
 
 <h2 id="destylacja">9. Destylacja: nie jest odrzucona</h2>
 <p><strong>Co to jest.</strong> Destylacja trenuje mniejszy model (ucznia) tak, żeby
