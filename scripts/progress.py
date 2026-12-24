@@ -70,7 +70,7 @@ def table(data: dict, cards: dict[str, str]) -> str:
 
 
 def charts(data: dict) -> dict[str, dict]:
-    """Two bar charts of the measured steps: item time, and peak footprint against the cap."""
+    """Three charts of the trajectory: M1 item time bars, M2 peak bars, and unified R1 -> R2 trend."""
     found = measured(data["steps"])
     if not found:
         return {}
@@ -84,20 +84,42 @@ def charts(data: dict) -> dict[str, dict]:
     noise_pct = float(data.get("noise_band_pct", 3.0))
     timeline_steps = data["steps"]
     labels = [s["id"] for s in timeline_steps]
+    r2_start = next((i for i, s in enumerate(timeline_steps) if s["id"] == "O12"), None)
     r1_vals: list[float | None] = []
     r2_vals: list[float | None] = []
-    switch_idx = max(0, next((i for i, s in enumerate(timeline_steps) if s["id"] == "O12"), len(timeline_steps) - 1) - 1)
     for i, s in enumerate(timeline_steps):
         val = s.get("item_ms")
-        if i <= switch_idx:
-            r1_vals.append(val)
-            r2_vals.append(None)
-        else:
+        if r2_start is not None and i >= r2_start:
             r1_vals.append(None)
             r2_vals.append(val)
+        else:
+            r1_vals.append(val)
+            r2_vals.append(None)
     max_ms = max([r["value"] for r in time_rows] + [ref_ms * (1 + noise_pct / 100)]) * 1.15
-    y_max = max(1600, int((max_ms + 199) // 200 * 200))
+    y_max = max(1600, int((max_ms + 399) // 400 * 400))
     y_ticks = list(range(0, y_max + 1, 400))
+    trend_spec: dict = {
+        "type": "trend",
+        "labels": labels,
+        "y_max": y_max,
+        "y_ticks": y_ticks,
+        "y_label": "M1 [ms]",
+        "noise_band": {
+            "low": ref_ms * (1 - noise_pct / 100),
+            "high": ref_ms * (1 + noise_pct / 100),
+            "label": f"pasmo szumu ±{number(noise_pct, 0)}% wokół {reference['id']} ({number(ref_ms)} ms)",
+        },
+        "series": [
+            {"name": "R1 (llama.cpp)", "values": r1_vals, "style": ""},
+            {"name": "R2 (silnik Rust)", "values": r2_vals, "style": "dashed"},
+        ],
+        "key": "ciągła linia: seria R1 · przerywana: seria R2 po ENG-05 · pasmo: szum powtórzeń niezmienionego builda",
+        "alt": f"Wspólny wykres trendu R1 do R2 z pionowym znacznikiem ENG-05 i pasmem szumu ±{number(noise_pct, 0)}% wokół {reference['id']}.",
+        "caption": f"Rysunek 3. Wspólny trend R1 → R2 na jednej osi z pasmem szumu powtórzeń (±{number(noise_pct, 0)}%, założenie do kalibracji w PERF-R2-02) i znacznikiem przełączenia <code>ENG-05</code>.",
+    }
+    if r2_start is not None and 0 < r2_start < len(timeline_steps):
+        trend_spec["switch_index"] = r2_start - 0.5
+        trend_spec["switch_label"] = "przełączenie ENG-05 (R1 → R2 Rust)"
     return {
         "progress-time": {
             "type": "bars", "max": max(r["value"] for r in time_rows) * 1.15, "label_width": 260, "value_width": 90,
@@ -109,25 +131,5 @@ def charts(data: dict) -> dict[str, dict]:
             "alt": f"Szczyt pamięci w kolejnych krokach wobec limitu {PEAK_CAP_MIB} MiB: " + ", ".join(r["text"] for r in peak_rows) + ".",
             "caption": f"Rysunek 2. M2, szczyt footprintu wobec limitu {PEAK_CAP_MIB}&#8239;MiB ({shape}). Źródła w tabeli.",
             "rows": peak_rows, "marks": [{"value": PEAK_CAP_MIB, "label": f"limit {PEAK_CAP_MIB} MiB", "limit": True}]},
-        "progress-trend": {
-            "type": "trend",
-            "labels": labels,
-            "y_max": y_max,
-            "y_ticks": y_ticks,
-            "y_label": "M1 [ms]",
-            "switch_index": switch_idx + 0.5,
-            "switch_label": "przełączenie ENG-05 (R1 → R2 Rust)",
-            "noise_band": {
-                "low": ref_ms * (1 - noise_pct / 100),
-                "high": ref_ms * (1 + noise_pct / 100),
-                "label": f"pasmo szumu ±{number(noise_pct, 0)}% wokół {reference['id']} ({number(ref_ms)} ms)",
-            },
-            "series": [
-                {"name": "R1 (llama.cpp)", "values": r1_vals, "style": ""},
-                {"name": "R2 (silnik Rust)", "values": r2_vals, "style": "dashed"},
-            ],
-            "key": "ciągła linia: seria R1 · przerywana: seria R2 po ENG-05 · pasmo: szum powtórzeń niezmienionego builda",
-            "alt": f"Wspólny wykres trendu R1 do R2 z pionowym znacznikiem ENG-05 i pasmem szumu ±{number(noise_pct, 0)}% wokół {reference['id']}.",
-            "caption": f"Rysunek 3. Wspólny trend R1 → R2 na jednej osi z pasmem szumu powtórzeń (±{number(noise_pct, 0)}%, założenie do kalibracji w PERF-R2-02) i znacznikiem przełączenia <code>ENG-05</code>.",
-        },
+        "progress-trend": trend_spec,
     }

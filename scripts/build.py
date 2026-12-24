@@ -190,8 +190,10 @@ def trend(spec: dict) -> tuple[str, int]:
     labels = spec["labels"]
     n = len(labels)
     y_max = spec["y_max"]
+    if y_max <= 0:
+        raise ValueError(f"trend chart y_max must be positive, got {y_max}")
     px = lambda i: plot_left + (i / max(n - 1, 1)) * (plot_right - plot_left)  # noqa: E731
-    py = lambda v: bottom - min(v, y_max) / y_max * (bottom - top)  # noqa: E731
+    py = lambda v: bottom - min(max(v, 0), y_max) / y_max * (bottom - top)  # noqa: E731
     out = []
     for tick in spec["y_ticks"]:
         out.append(f'<line class="grid" x1="{plot_left}" y1="{py(tick):.1f}" x2="{plot_right}" y2="{py(tick):.1f}"/>')
@@ -204,12 +206,14 @@ def trend(spec: dict) -> tuple[str, int]:
         y_hi, y_lo = py(nb["high"]), py(nb["low"])
         out.append(f'<rect class="band" x="{plot_left}" y="{y_hi:.1f}" width="{plot_right - plot_left:.1f}" height="{max(y_lo - y_hi, 2):.1f}"/>')
         out.append(label(plot_right - 4, y_hi - 5, nb["label"], "end", "muted"))
-    if "switch_index" in spec:
-        sx = px(spec["switch_index"])
+    switch_idx = spec.get("switch_index")
+    if switch_idx is not None and n >= 2 and 0 <= switch_idx <= n - 1:
+        sx = px(switch_idx)
         out.append(f'<line class="limit" x1="{sx:.1f}" y1="{top - 4}" x2="{sx:.1f}" y2="{bottom}"/>')
-        out.append(label(sx, top - 10, spec.get("switch_label", "przełączenie ENG-05 (R1 → R2)"), "middle", "title"))
+        lx = min(max(sx, plot_left + 165), plot_right - 125)
+        out.append(label(lx, top - 10, spec.get("switch_label", "przełączenie ENG-05 (R1 → R2)"), "middle", "title"))
     for series in spec["series"]:
-        pts = [(px(i), py(v)) for i, v in enumerate(series["values"]) if v is not None]
+        pts = [(px(i), py(v)) for i, v in zip(range(n), series["values"]) if v is not None]
         if len(pts) >= 2:
             path = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
             out.append(f'<polyline class="line {series.get("style", "")}" points="{path}"/>')

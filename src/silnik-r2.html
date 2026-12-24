@@ -65,15 +65,15 @@
   <text class="edgelabel muted" x="545" y="221" text-anchor="middle">R2a: tok-bpe-bytelevel</text>
 
   <line class="edge" x1="155" y1="228" x2="155" y2="262" marker-end="url(#arrow-sr1)"/>
-  <path class="edge dashed" d="M 185 228 L 185 246 L 545 246 L 545 262" marker-end="url(#arrow-sr1)"/>
+  <path class="edge dashed" d="M 185 228 L 185 246 L 575 246 L 575 262" marker-end="url(#arrow-sr1)"/>
 
-  <rect class="box" x="60" y="264" width="380" height="54" rx="4"/>
-  <text class="boxlabel title" x="250" y="284" text-anchor="middle">jeden crates/ggml-sys (feature'y Cargo + ggml.patches[])</text>
-  <text class="edgelabel muted" x="250" y="302" text-anchor="middle">iOS: cpu+accel (zakaz Metal) · macOS: metal+cpu+accel · R3: cuda</text>
+  <rect class="box" x="30" y="264" width="435" height="54" rx="4"/>
+  <text class="boxlabel title" x="247" y="284" text-anchor="middle">jeden crates/ggml-sys (feature'y Cargo + ggml.patches[])</text>
+  <text class="edgelabel muted" x="247" y="302" text-anchor="middle">iOS: cpu+accel (zakaz Metal) · macOS: metal+cpu+accel · R3: cuda</text>
 
-  <rect class="wash" x="455" y="264" width="185" height="54" rx="4"/>
-  <text class="boxlabel title" x="547" y="284" text-anchor="middle">backend-coreml-ane</text>
-  <text class="edgelabel muted" x="547" y="302" text-anchor="middle">opcjonalny (R2b ANE-01)</text>
+  <rect class="wash" x="480" y="264" width="190" height="54" rx="4"/>
+  <text class="boxlabel title" x="575" y="284" text-anchor="middle">backend-coreml-ane</text>
+  <text class="edgelabel muted" x="575" y="302" text-anchor="middle">opcjonalny (R2b ANE-01)</text>
 
   <line class="edge" x1="60" y1="336" x2="96" y2="336"/>
   <text class="edgelabel muted" x="104" y="340" text-anchor="start">obowiązkowa ścieżka rdzenia R2a</text>
@@ -128,49 +128,49 @@
   </defs>
   <text class="edgelabel muted" x="30" y="18" text-anchor="start">Tor A: Compile-time proof token dla Statycznej Areny (zero niezweryfikowanych alokacji)</text>
 
-  <rect class="box" x="30" y="26" width="170" height="46" rx="4"/>
-  <text class="boxlabel title" x="115" y="45" text-anchor="middle">UnverifiedPlan</text>
-  <text class="edgelabel muted" x="115" y="62" text-anchor="middle">z GGUF + grafu</text>
+  <rect class="box" x="30" y="26" width="150" height="46" rx="4"/>
+  <text class="boxlabel title" x="105" y="45" text-anchor="middle">UnverifiedPlan</text>
+  <text class="edgelabel muted" x="105" y="62" text-anchor="middle">z GGUF + grafu</text>
 
-  <line class="edge" x1="200" y1="49" x2="262" y2="49" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="231" y="41" text-anchor="middle">verify_plan()</text>
+  <line class="edge" x1="180" y1="49" x2="272" y2="49" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="226" y="41" text-anchor="middle">verify_plan()</text>
 
-  <rect class="wash" x="265" y="26" width="170" height="46" rx="4"/>
+  <rect class="wash" x="275" y="26" width="150" height="46" rx="4"/>
   <text class="boxlabel title" x="350" y="45" text-anchor="middle">VerifiedPlan</text>
   <text class="edgelabel muted" x="350" y="62" text-anchor="middle">prywatny konstruktor</text>
 
-  <line class="edge" x1="435" y1="49" x2="497" y2="49" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="466" y="41" text-anchor="middle">alloc_once()</text>
+  <line class="edge" x1="425" y1="49" x2="517" y2="49" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="471" y="41" text-anchor="middle">alloc_once()</text>
 
-  <rect class="box" x="500" y="26" width="170" height="46" rx="4"/>
-  <text class="boxlabel title" x="585" y="45" text-anchor="middle">BoundArena&lt;'a&gt;</text>
-  <text class="edgelabel muted" x="585" y="62" text-anchor="middle">jedyny input dla sesji</text>
+  <rect class="box" x="520" y="26" width="150" height="46" rx="4"/>
+  <text class="boxlabel title" x="595" y="45" text-anchor="middle">BoundArena&lt;'a&gt;</text>
+  <text class="edgelabel muted" x="595" y="62" text-anchor="middle">jedyny input dla sesji</text>
 
-  <path class="edge dashed" d="M 585 72 L 585 96 L 115 96 L 115 118" marker-end="url(#arrow-sr2)"/>
+  <path class="edge dashed" d="M 595 72 L 595 96 L 105 96 L 105 118" marker-end="url(#arrow-sr2)"/>
   <text class="edgelabel muted" x="350" y="91" text-anchor="middle">utworzenie sesji wymaga pożyczenia &amp;'a mut BoundArena</text>
 
-  <text class="edgelabel muted" x="128" y="114" text-anchor="start">Tor B: Typestate izolacji sesji (PhantomData, 0 B narzutu)</text>
+  <text class="edgelabel muted" x="120" y="114" text-anchor="start">Tor B: Typestate izolacji sesji (PhantomData, 0 B narzutu)</text>
 
-  <rect class="box" x="30" y="122" width="170" height="46" rx="4"/>
-  <text class="boxlabel title" x="115" y="141" text-anchor="middle">Session&lt;Idle&gt;</text>
-  <text class="edgelabel muted" x="115" y="158" text-anchor="middle">czysty stan KV / GDN</text>
+  <rect class="box" x="30" y="122" width="150" height="46" rx="4"/>
+  <text class="boxlabel title" x="105" y="141" text-anchor="middle">Session&lt;Idle&gt;</text>
+  <text class="edgelabel muted" x="105" y="158" text-anchor="middle">czysty stan KV / GDN</text>
 
-  <line class="edge" x1="200" y1="145" x2="262" y2="145" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="231" y="137" text-anchor="middle">prefill(item)</text>
+  <line class="edge" x1="180" y1="145" x2="272" y2="145" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="226" y="137" text-anchor="middle">prefill(item)</text>
 
-  <rect class="box" x="265" y="122" width="170" height="46" rx="4"/>
+  <rect class="box" x="275" y="122" width="150" height="46" rx="4"/>
   <text class="boxlabel title" x="350" y="141" text-anchor="middle">Session&lt;Prefilled&gt;</text>
   <text class="edgelabel muted" x="350" y="158" text-anchor="middle">seq 0 gotowe do seq_cp</text>
 
-  <line class="edge" x1="435" y1="145" x2="497" y2="145" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="466" y="137" text-anchor="middle">eval_question()</text>
+  <line class="edge" x1="425" y1="145" x2="517" y2="145" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="471" y="137" text-anchor="middle">eval_question()</text>
 
-  <rect class="wash" x="500" y="122" width="170" height="46" rx="4"/>
-  <text class="boxlabel title" x="585" y="141" text-anchor="middle">OptionProbs</text>
-  <text class="edgelabel muted" x="585" y="158" text-anchor="middle">2..5 FiniteProb, suma=1</text>
+  <rect class="wash" x="520" y="122" width="150" height="46" rx="4"/>
+  <text class="boxlabel title" x="595" y="141" text-anchor="middle">OptionProbs</text>
+  <text class="edgelabel muted" x="595" y="158" text-anchor="middle">2..5 FiniteProb, suma=1</text>
 
-  <path class="edge dashed" d="M 350 168 L 350 194 L 115 194 L 115 170" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="232" y="210" text-anchor="middle">reset_or_cancel(self) konsumuje Prefilled → czyści stan → Idle</text>
+  <path class="edge dashed" d="M 350 168 L 350 194 L 105 194 L 105 170" marker-end="url(#arrow-sr2)"/>
+  <text class="edgelabel muted" x="227" y="210" text-anchor="middle">reset_or_cancel(self) konsumuje Prefilled → czyści stan → Idle</text>
 
   <line class="edge" x1="30" y1="232" x2="66" y2="232"/>
   <text class="edgelabel muted" x="74" y="236" text-anchor="start">przejście liniowe (ownership move)</text>
@@ -185,8 +185,8 @@
 <h2 id="pamiec-patche">5. Pamięć na iOS, domknięcie <code>libmalloc</code> i kontrolowane patche <code>ggml</code></h2>
 <p>Trzy konkretne uszczelnienia z 2026-12-24 zamykają luki wykryte w przeglądzie architektury R2 <span class="tag">decyzja</span>:</p>
 <ul class="points">
-<li><strong>Dwuprogowe <code>verify_plan</code> i ścięcie <code>allocator_slack_mib</code>:</strong> na <code>ios-decision</code> funkcja <code>verify_plan</code> odrzuca twardo każdy plan powyżej <code>124&#8239;MiB</code> oraz zgłasza ostrzeżenie / pilnuje ostrzejszego progu <code>&lt; 115&#8239;MiB</code> (<code>real_load_gate_mib</code>) dla domyślnych modeli projektu. Karty <code>ENG-01</code> i <code>ENG-05</code> muszą ściąć stary zapas <code>allocator_slack_mib</code> z <code>13,00&#8239;MiB</code> (pozostałość po <code>llama.cpp</code>) do realnie zmierzonej wartości + maks. <code>2,00&#8239;MiB</code> marginesu. Szczegółowy rozkład Statycznej Areny i TCB pokazuje <a href="bezpieczenstwo-r2.html#arena-tcb">strona Weryfikacja (R2)</a>.</li>
-<li><strong>Domknięcie ślepej plamki C/C++ (<code>libmalloc</code>):</strong> <code>TrackingSystemAlloc</code> widzi wyłącznie alokacje Rusta, a nie wywołania <code>malloc</code>/<code>std::async</code> wewnątrz <code>ggml</code> i Apple Accelerate. Dlatego testy i <code>bench/</code> dokładają sprawdzenie <code>malloc_zone_statistics</code> dla domyślnej strefy <code>libmalloc</code> oraz warunek, że przyrost <code>ledger_phys_footprint</code> między 10. a 100. iteracją <code>eval_item</code> nie przekracza <code>16&#8239;KiB</code>.</li>
+<li><strong>Dwuprogowe <code>verify_plan</code> i ścięcie <code>allocator_slack_mib</code>:</strong> na <code>ios-decision</code> funkcja <code>verify_plan</code> porównuje statyczną sumę planu z dwoma progami: odrzuca twardo każdy plan powyżej <code>124&#8239;MiB</code> oraz odrzuca od <code>115&#8239;MiB</code> (<code>real_load_gate_mib</code>) domyślne modele projektu (dla importowanych modeli BYOM zgłasza ostrzeżenie). Karty <code>ENG-01</code> i <code>ENG-05</code> muszą ściąć stary zapas <code>allocator_slack_mib</code> z <code>13,00&#8239;MiB</code> (pozostałość po <code>llama.cpp</code>) do realnie zmierzonej wartości + maks. <code>2,00&#8239;MiB</code> marginesu. Szczegółowy rozkład Statycznej Areny i TCB pokazuje <a href="bezpieczenstwo-r2.html#arena-tcb">strona Weryfikacja (R2)</a>.</li>
+<li><strong>Domknięcie ślepej plamki C/C++ (<code>libmalloc</code>):</strong> <code>TrackingSystemAlloc</code> widzi wyłącznie alokacje Rusta, a nie wywołania <code>malloc</code>/<code>std::async</code> wewnątrz <code>ggml</code> i Apple Accelerate. Dlatego testy i <code>bench/</code> dokładają sprawdzenie <code>malloc_zone_statistics</code> (przyrost <code>size_in_use &le; 16&#8239;KiB</code> na domyślnej strefie <code>libmalloc</code>) oraz warunek, że przyrost <code>ledger_phys_footprint</code> między 10. a 100. iteracją <code>eval_item</code> nie przekracza <code>16&#8239;KiB</code> (próg 1 strony Apple Silicon do kalibracji na fizycznym iPadzie w <code>ENG-01</code>).</li>
 <li><strong>Kontrolowane patche <code>ggml.patches[]</code> zamiast binarnego zakazu:</strong> nadal nie piszemy własnych kerneli od zera, ale w <code>engine-build-config.yaml</code> dopuszczamy jawną, chronioną (<code>POL-01</code>) listę <code>ggml.patches[]</code> z haszem SHA-256 i linkiem do upstream PR. Dzięki temu wygrana optymalizacja z R1 (np. <code>O07</code> albo <code>O05</code>) może przejść do silnika Rust w R2a.</li>
 </ul>
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2a-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/hardware-tcb.example.yaml">hardware-tcb.example.yaml</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/engine-build-config.example.yaml">engine-build-config.example.yaml</a>.</p>

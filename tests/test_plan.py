@@ -71,6 +71,23 @@ class ProgressTableTest(unittest.TestCase):
         self.assertIn("ENG-05", svg_html)
         self.assertIn('class="band"', svg_html)
 
+    def test_given_no_o12_or_single_step_when_charted_then_no_switch_line_and_all_r1(self):
+        for steps in ([step("F0", item_ms=1339, peak_mb=113.19)],
+                      [step("F0", item_ms=1339, peak_mb=113.19), step("O05", item_ms=1200, peak_mb=110.0)]):
+            spec = progress.charts({"shape": "s", "reference": "F0", "steps": steps})["progress-trend"]
+            self.assertNotIn("switch_index", spec)
+            self.assertEqual([v for v in spec["series"][1]["values"] if v is not None], [])
+            svg_html = build.figure("progress-trend", spec)
+            self.assertNotIn('class="limit"', svg_html)
+
+    def test_given_o12_at_index_zero_when_charted_then_classified_as_r2_without_out_of_bounds_switch(self):
+        data = {"shape": "s", "reference": "O12",
+                "steps": [step("O12", item_ms=980, peak_mb=105.0), step("O15", item_ms=900, peak_mb=103.0)]}
+        spec = progress.charts(data)["progress-trend"]
+        self.assertNotIn("switch_index", spec)
+        self.assertEqual(spec["series"][0]["values"], [None, None])
+        self.assertEqual(spec["series"][1]["values"], [980, 900])
+
 
 if __name__ == "__main__":
     unittest.main()
