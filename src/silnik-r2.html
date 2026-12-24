@@ -26,7 +26,7 @@
 <h2 id="topologia">1. Topologia warstw, stabilne ABI C i przenośność</h2>
 <p><strong>Jaki problem rozwiązuje.</strong> W R1 cała logika modelu siedzi w <code>llama.cpp</code> i Swiftowym <code>BasalRuntime</code>. Mieszanie kodu modelu z kernelami C/C++ utrudnia pilnowanie budżetu <code>124&#8239;MiB</code> na iOS, pisanie szybkich testów oraz późniejsze przeniesienie silnika na inne systemy.</p>
 <p><strong>Jak działa w praktyce.</strong> W R2 dzielimy silnik na cztery wyraźne warstwy o czystych granicach. Czysty rdzeń w Ruście (<code>#![no_std]</code>) odpowiada za logikę modelu, dopuszczanie plików GGUF i planowanie pamięci. Pod nim leży warstwa wykonawcza <code>unpolar-ggml-runtime</code> spięta z jednym crate'em <code>crates/ggml-sys</code>, dzięki czemu nie ma kolizji symboli nawet przy dwóch backendach naraz (Metal + CPU Accelerate na Macu) <span class="tag">decyzja</span>.</p>
-<p><strong>Granica C i gotowość na wiele platform.</strong> Między Rustem a aplikacją stoi cienka warstwa <code>unpolar-ffi</code> z wersjonowanym ABI w C (<code>UNPOLAR_ABI_VERSION</code>, jawne rozmiary struktur i wskaźnik na źródło bajtów <code>UnpolarByteSource</code>). Po stronie Apple <code>DecisionKit</code> zachowuje publiczne kontrakty <code>DecisionEngine</code> i <code>InferencePort</code>, a po stronie przeglądarki rozszerzenie oddziela logikę od transportu (<code>NativeTransport</code>), żeby w przyszłości dodać Chrome, Firefoksa lub Edge bez przepisywania rdzenia <span class="tag">decyzja</span>.</p>
+<p><strong>Granica C i gotowość na wiele platform.</strong> Między Rustem a aplikacją stoi cienka warstwa <code>unpolar-ffi</code> z wersjonowanym ABI w C (funkcja <code>unpolar_abi_version()</code>, jawne rozmiary struktur <code>struct_size</code> i wskaźnik na źródło bajtów <code>UnpolarByteSource</code>). Po stronie Apple <code>DecisionKit</code> zachowuje publiczne kontrakty <code>DecisionEngine</code> i <code>InferencePort</code>, a po stronie przeglądarki rozszerzenie oddziela logikę od transportu (<code>NativeTransport</code>), żeby w przyszłości dodać Chrome, Firefoksa lub Edge bez przepisywania rdzenia <span class="tag">decyzja</span>.</p>
 
 <figure class="chart" id="r2-engine-topology">
 <svg viewBox="0 0 700 400" role="img" aria-label="Topologia warstw silnika R2: aplikacja Apple Swift 6 z DecisionKit i NativeTransport, wersjonowane unpolar-ffi, trzy czyste crate'y rdzenia no_std, warstwa unpolar-ggml-runtime, jeden crates/ggml-sys oraz opcjonalny adapter Core ML ANE w R3.">
@@ -66,11 +66,11 @@
   <text class="edgelabel muted" x="552" y="208" text-anchor="middle">encode_ordinary (BPE)</text>
 
   <line class="edge" x1="147" y1="216" x2="147" y2="244" marker-end="url(#arrow-sr1)"/>
-  <path class="edge dashed" d="M 180 216 L 180 232 L 565 232 L 565 314" marker-end="url(#arrow-sr1)"/>
+  <path class="edge dashed" d="M 180 216 L 180 232 L 560 232 L 560 314" marker-end="url(#arrow-sr1)"/>
 
   <rect class="box" x="50" y="246" width="405" height="44" rx="4"/>
   <text class="boxlabel title" x="252" y="264" text-anchor="middle">crates/unpolar-ggml-runtime (warstwa wykonawcza ggml)</text>
-  <text class="edgelabel muted" x="252" y="280" text-anchor="middle">dwudomenowa Arena · PrefillGraph + QuestionGraph (sliced lm_head) · threadpool</text>
+  <text class="edgelabel muted" x="252" y="280" text-anchor="middle">dwudomenowa Arena · Prefill + Question (wycinek lm_head) · threadpool</text>
 
   <line class="edge" x1="252" y1="290" x2="252" y2="314" marker-end="url(#arrow-sr1)"/>
 
@@ -78,9 +78,9 @@
   <text class="boxlabel title" x="252" y="336" text-anchor="middle">jeden crates/ggml-sys (feature'y Cargo + ggml.patches[])</text>
   <text class="edgelabel muted" x="252" y="353" text-anchor="middle">iOS: cpu+accel (zakaz Metal) · macOS: metal (embed) + cpu+accel · R4: cuda</text>
 
-  <rect class="wash" x="470" y="316" width="190" height="50" rx="4"/>
-  <text class="boxlabel title" x="565" y="336" text-anchor="middle">backend-coreml-ane</text>
-  <text class="edgelabel muted" x="565" y="353" text-anchor="middle">opcjonalny (R3 ANE-01)</text>
+  <rect class="wash" x="470" y="316" width="180" height="50" rx="4"/>
+  <text class="boxlabel title" x="560" y="336" text-anchor="middle">backend-coreml-ane</text>
+  <text class="edgelabel muted" x="560" y="353" text-anchor="middle">opcjonalny (R3 ANE-01)</text>
 
   <line class="edge" x1="50" y1="386" x2="86" y2="386"/>
   <text class="edgelabel muted" x="94" y="390" text-anchor="start">obowiązkowa ścieżka rdzenia R2</text>
@@ -107,7 +107,7 @@
 <p>Tabela zestawia stan dzisiejszy (R1) z docelowym silnikiem R2 po przełączeniu produktu w karcie <code>ENG-05b</code> <span class="tag">decyzja</span>:</p>
 <div class="scroll"><table>
 <tr><th>Obszar</th><th>R1 (dzisiaj: <code>llama.cpp b12110</code>)</th><th>R2 (docelowo po <code>ENG-05</code> + <code>ENG-05b</code>)</th></tr>
-<tr><td>Warstwa modelu i graf forward</td><td><code>llama_model</code> + <code>llama_context</code> + Swift <code>BasalRuntime</code></td><td>Rdzeń Rust (<code>unpolar-core</code> + <code>unpolar-ggml-runtime</code>), <code>PrefillGraph</code> + <code>QuestionGraph</code> z wycinkiem <code>lm_head</code>, zero symboli <code>llama_*</code> (<code>BUILD-01</code>, <code>REL-01</code>)</td></tr>
+<tr><td>Warstwa modelu i graf forward</td><td><code>llama_model</code> + <code>llama_context</code> + Swift <code>BasalRuntime</code></td><td>Rdzeń Rust (<code>unpolar-core</code> + <code>unpolar-ggml-runtime</code>), <code>PrefillGraph</code> + <code>QuestionGraph</code> z wycinkiem <code>lm_head</code>, zero symboli <code>_llama_model_</code>/<code>_llama_decode</code> (<code>BUILD-01</code>, <code>REL-01</code>)</td></tr>
 <tr><td>Kernele obliczeniowe i Metal</td><td><code>ggml</code> w XCFrameworks <code>llama.cpp</code></td><td>Jeden <code>crates/ggml-sys</code> (przypięty do upstream <code>llama.cpp/ggml</code> + kontrolowana lista <code>ggml.patches[]</code>); na Macu wbudowana biblioteka shaderów Metal (<code>GGML_METAL_EMBED_LIBRARY=ON</code>)</td></tr>
 <tr><td>Tokenizer i pamięć słownika</td><td><code>llama_tokenize</code> w RAM (<code>14,02&#8239;MiB</code> dla <code>pico-t</code>)</td><td>Jeden <code>unpolar-tokenizer</code> (<code>tok-bpe-bytelevel</code>, <code>encode_ordinary</code>) + <code>.uvocab</code> v1 mapowany <code>mmap</code> (Single Vocab Ownership)</td></tr>
 <tr><td>Alokacja podczas <code>eval_item</code></td><td>Dynamiczne bufory w C++</td><td>Dwudomenowa Statyczna Arena + <code>0&#8239;B</code> alokacji Rust (TLS fail-open <code>TrackingSystemAlloc</code>) + kontrola wszystkich stref <code>libmalloc</code> i nachylenia RAM (iteracje 10–100–200)</td></tr>
@@ -121,7 +121,7 @@
 <div class="scroll"><table>
 <tr><th>Etap</th><th>Kiedy startuje</th><th>Zakres prac</th></tr>
 <tr><td><strong>R2 (Engine-first)</strong></td><td>Od razu po wydaniu R1 (bez czekania na <code>BYOM-01</code>)</td><td>Bramki startowe (<code>PERF-R2-01</code>, <code>POL-R2-01</code>, <code>CI-R2-01</code>, <code>DEAD-R2-01</code>, <code>ARCH-SYNC-R2-01</code>), rdzeń Rust (<code>ENG-01</code>–<code>ENG-04</code>, <code>ENG-04b</code>, <code>ENG-05</code>, <code>ENG-05b</code>, <code>ENG-06</code>, <code>ENG-02a</code>), wyłącznie <code>tok-bpe-bytelevel</code>, buildy Apple + przenośność Linux, pełne <code>FV-01</code>–<code>FV-03</code>, <code>PERF-R2-02</code> oraz optymalizacje <code>O12</code>, <code>O14</code>, <code>O15</code></td></tr>
-<tr><td><strong>R3 (BYOM i dodatki)</strong></td><td>Po zamknięciu <code>BYOM-01</code> i <code>ENG-05b</code> (po DSS 2027 albo wcześniej, jeśli R2 skończy się przed czasem)</td><td>Import własnych gęstych modeli (<code>BYOM-01</code>–<code>BYOM-06</code>, <code>077</code>, <code>FV-04</code>), opcjonalny adapter Core ML / ANE (<code>ANE-01</code>), dodatkowe algorytmy tokenizera pod konkretny model BYOM oraz importowane strony (<code>080</code>–<code>082a</code>)</td></tr>
+<tr><td><strong>R3 (BYOM i dodatki)</strong></td><td>Po zamknięciu <code>BYOM-01</code> i <code>ENG-05</code> (po DSS 2027 albo wcześniej, jeśli R2 skończy się przed czasem)</td><td>Import własnych gęstych modeli (<code>BYOM-01</code>–<code>BYOM-06</code>, <code>077</code>, <code>FV-04</code>), opcjonalny adapter Core ML / ANE (<code>ANE-01</code>), dodatkowe algorytmy tokenizera pod konkretny model BYOM oraz importowane strony (<code>080</code>–<code>082a</code>)</td></tr>
 <tr><td><strong>R4 (CUDA i otwarty trening)</strong></td><td>Po wydaniu R3</td><td>Pełne buildy i CI <code>windows-cuda</code> oraz <code>linux-cuda</code> (<code>ENG-R4-01</code>), otwarty trening na publicznych zbiorach danych w <code>unpolar-post-training</code> (<code>L0</code>–<code>L5</code>) oraz publikacja na Hugging Face (<code>D-01</code>, <code>D-02</code>)</td></tr>
 </table></div>
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/README.md">backlog R2, R3 i R4</a>.</p>
@@ -132,12 +132,12 @@
 <ol class="points">
 <li><strong>Walidowane jednostki i jawne domeny:</strong> cała arytmetyka planowania pamięci działa w liczbach całkowitych <code>Bytes(u64)</code> (zero zaokrągleń <code>f64</code>). Osobne typy pilnują offsetów (<code>Alignment</code> jako prosty <code>enum Cpu64 | Page4K | Page16K</code> zamiast mnożenia kodu przez <code>const generics</code>), kwantyzacji (<code>QuantFormat</code>), tokenów z odciskiem słownika (<code>VocabDigest</code>), surowych logitów (<code>Logit</code>), temperatury (<code>TempScale &gt; 0</code>) i prawdopodobieństw (<code>FiniteProb</code> bez <code>NaN</code> i <code>-0.0</code>).</li>
 <li><strong>Łańcuch dowodu od modelu do areny:</strong> konstruktor <code>VerifiedPlan</code> jest prywatny, więc do <code>BoundArena</code> prowadzi tylko droga <code>AdmittedModel &rarr; verify_plan() &rarr; PlanAdmission &rarr; try_alloc()</code>. Nie da się uruchomić grafu na pamięci, której wcześniej nie zatwierdził planista.</li>
-<li><strong>Odporna na zatrucie sesja (<code>Idle | Prefilled | Dirty</code>) i język EN&harr;PL:</strong> jeśli <code>prefill</code> lub pytanie przerwie błąd albo anulowanie, sesja wpada w stan <code>Dirty</code>, a destruktor <code>Drop</code> zawsze czyści bufory KV/GDN. Stan <code>Prefilled</code> pamięta też aktywny język promptu (<code>active_lang</code>), żeby przełączenie EN&harr;PL nie skleiło obcego szablonu.</li>
+<li><strong>Odporna na zatrucie sesja (<code>Idle | Prefilled | Dirty</code>) i język EN&harr;PL:</strong> jeśli <code>prefill</code> lub pytanie przerwie błąd albo anulowanie, sesja wpada w stan <code>Dirty</code>. Wewnętrzny uchwyt <code>Option&lt;SessionInner&gt;</code> pozwala bezpiecznie przenosić stan przy przejściach (bez <code>unsafe</code> i bez błędu <code>E0509</code>), a <code>Drop</code> przy wczesnym wyjściu zawsze czyści bufory KV/GDN. Stan <code>Prefilled</code> pamięta też aktywny język promptu (<code>active_lang</code>), żeby przełączenie EN&harr;PL nie skleiło obcego szablonu.</li>
 <li><strong>Twarda granica w Swift 6 i czyste linty:</strong> w <code>DecisionKit</code> uchwyt silnika to niekopiowalny typ <code>~Copyable</code> zamknięty w <code>actor RustDecisionExecutor</code> (zero wyścigów i zero <em>use-after-free</em>). Centralny <code>[workspace.lints]</code> zakazuje <code>unsafe</code> w czystych crate'ach oraz panikujących indeksów i przepełnień w kodzie produkcyjnym.</li>
 </ol>
 
 <figure class="chart" id="r2-typestate-model">
-<svg viewBox="0 0 700 265" role="img" aria-label="Dwa tory typów w unpolar-core: Tor A od AdmittedModel przez verify_plan do PlanAdmission i BoundArena oraz Tor B od EngineSession Idle przez prefill do Prefilled i awaryjnego stanu Dirty z automatycznym czyszczeniem w Drop.">
+<svg viewBox="0 0 700 280" role="img" aria-label="Dwa tory typów w unpolar-core: Tor A od AdmittedModel przez verify_plan do PlanAdmission i BoundArena oraz Tor B od EngineSession Idle przez prefill do Prefilled i awaryjnego stanu Dirty z automatycznym czyszczeniem w Drop.">
   <defs>
     <marker id="arrow-sr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
@@ -193,12 +193,12 @@
   <text class="boxlabel title" x="347" y="214" text-anchor="middle">Session&lt;Dirty&gt;</text>
 
   <path class="edge dashed" d="M 260 210 L 102 210 L 102 170" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="181" y="226" text-anchor="middle">reset_or_cancel(self) / Drop czyści bufory</text>
+  <text class="edgelabel muted" x="225" y="244" text-anchor="middle">reset_or_cancel(self) / Drop czyści bufory KV i GDN</text>
 
-  <line class="edge" x1="30" y1="250" x2="66" y2="250"/>
-  <text class="edgelabel muted" x="74" y="254" text-anchor="start">przejście liniowe (ownership move)</text>
-  <line class="edge dashed" x1="320" y1="250" x2="356" y2="250"/>
-  <text class="edgelabel muted" x="364" y="254" text-anchor="start">czyszczenie błędu lub wiązanie zasobu</text>
+  <line class="edge" x1="30" y1="266" x2="66" y2="266"/>
+  <text class="edgelabel muted" x="74" y="270" text-anchor="start">przejście liniowe (ownership move)</text>
+  <line class="edge dashed" x1="320" y1="266" x2="356" y2="266"/>
+  <text class="edgelabel muted" x="364" y="270" text-anchor="start">czyszczenie błędu lub wiązanie zasobu</text>
 </svg>
 <figcaption>Rysunek 2. Pragmatyczny type-level design (<code>ENG-02a</code> + <code>ADR-0085</code>): dowód w <code>Bytes(u64)</code> oraz odporna na zatrucie sesja <code>Idle &rarr; Prefilled &rarr; Dirty</code> z gwarancją czyszczenia w <code>Drop</code>.</figcaption>
 </figure>
