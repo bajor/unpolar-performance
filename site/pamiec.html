@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-24 · architektura @ <code>b36c497</code></span>
+  <span>stan na 2026-12-24 · architektura @ <code>9519370</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -17,7 +17,6 @@
 <a href="mapa.html">Mapa limitów</a>
 <a href="pamiec.html" class="here">Pamięć</a>
 <a href="model.html">Model i słownik</a>
-<a href="determinizm.html">Determinizm (R2)</a>
 <a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a>
 <a href="kontekst.html">Kontekst i filtry</a>
 <a href="czas.html">Czas na element</a>
@@ -117,7 +116,8 @@ nie są już potrzebne: R1 tnie stan tokenizerem samego modelu.</p>
 16,6&#8239;MiB (głównie słownik), po utworzeniu kontekstu 72,0&#8239;MiB (KV cache, stan,
 bufory), po pierwszym dekodowaniu 113,4&#8239;MiB (BLAS i narzut alokatora).</p>
 <p><strong>Od R2 — Statyczna Arena vs narzut TCB:</strong> własny silnik Rust w R2 oddziela nasze stałe bufory modelu (<strong>Statyczna Arena</strong>: <code>60,25&#8239;MiB</code> na iOS, sprawdzona raz przez <code>verify_plan</code>, z zakazem alokacji <code>0&#8239;B</code> w trakcie oceny posta) od zewnętrznego narzutu OS i <code>ggml</code> (limit <code>44,00&#8239;MiB</code> dla iOS i <code>153,50&#8239;MiB</code> dla macOS w <code>contract/hardware-tcb.yaml</code>). Bramka <code>TCB-01</code> sprawdza na urządzeniach, czy zmierzona reszta mieści się w tym limicie, żeby po aktualizacji iOS lub <code>ggml</code> od razu było widać źródło wzrostu RAM <span class="tag">decyzja</span>. Pełne wyjaśnienie, wykres i narzędzia weryfikacji: <a href="bezpieczenstwo-r2.html#arena-tcb">Weryfikacja i bezpieczeństwo (R2)</a>.</p>
-<p class="sources">Źródła R2: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/hardware-tcb.example.yaml">hardware-tcb.example.yaml</a>.</p>
+<p><strong>Dlaczego w R2 zostawiamy <code>ggml-blas</code> (Apple Accelerate).</strong> Bez BLAS mnożenie macierzy na CPU jest około 2× wolniejsze. Z BLAS płacimy ~25,6&#8239;MiB za bufor roboczy, ale ten koszt mieści się już w limicie TCB (<code>26,00&#8239;MiB</code>), a usunięcie słownika <code>llama_vocab</code> w R2 zwalnia ~14&#8239;MiB. W <code>ggml</code> moduł <code>ggml-blas</code> jest osobnym backendem, więc łatwo go po cichu wyłączyć albo zostawić niezwolniony bufor. Dlatego silnik Rust jawnie uruchamia i zwalnia oba backendy (<code>BLAS</code> + <code>CPU</code>) w schedulerze grafu (<code>ggml_backend_sched</code>), a bramka <code>BUILD-01</code> sprawdza obecność <code>ggml-blas</code> i <code>Accelerate</code> w buildzie <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła R2: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/hardware-tcb.example.yaml">hardware-tcb.example.yaml</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-02-rust-core-and-declarative-build-configurator.md">ENG-02</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-04-pluggable-backend-adapters-apple-and-cuda.md">ENG-04</a>.</p>
 
 <h2 id="mapowanie">5. Wagi mapowane tylko do odczytu</h2>
 <p><strong>Co to znaczy.</strong> Plik modelu nie jest wczytywany do pamięci

@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-24 · architektura @ <code>b36c497</code></span>
+  <span>stan na 2026-12-24 · architektura @ <code>9519370</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -17,7 +17,6 @@
 <a href="mapa.html">Mapa limitów</a>
 <a href="pamiec.html">Pamięć</a>
 <a href="model.html">Model i słownik</a>
-<a href="determinizm.html">Determinizm (R2)</a>
 <a href="bezpieczenstwo-r2.html" class="here">Weryfikacja (R2)</a>
 <a href="kontekst.html">Kontekst i filtry</a>
 <a href="czas.html">Czas na element</a>
@@ -55,7 +54,7 @@
 <p>Kiedy w R2 zmieniasz układ buforów, usuwasz bufor BLAS albo stroisz wątki, grozi Ci pięć konkretnych awarii. Każde z tych ryzyk ma w architekturze jedną, czytelną tarczę ochronną <span class="tag">decyzja</span>:</p>
 <div class="scroll"><table>
 <tr><th>Czego się boimy przy zmianie w silniku</th><th>Co realnie przed tym chroni</th></tr>
-<tr><td>1. Cicha degradacja jakości albo zmiana decyzji</td><td><code>MODEL-05</code> (max różnica &le; 0,01) + <code>DEC-03</code> (identyczne bity) + <code>proptest</code></td></tr>
+<tr><td>1. Cicha degradacja jakości albo zmiana decyzji</td><td><code>MODEL-05</code> (max różnica &le; 0,01 wobec referencji, bez losowania) + <code>proptest</code></td></tr>
 <tr><td>2. Wyciek RAM lub zabicie przez iOS (&gt; 124&#8239;MiB)</td><td>Statyczna Arena + <code>verify_plan</code> + zakaz alokacji (<code>0&#8239;B</code>) + bramka <code>TCB-01</code></td></tr>
 <tr><td>3. Crash lub zawieszenie na pliku BYOM albo FFI</td><td><code>Kani</code> + <code>Miri</code> + <code>cargo-fuzz</code> (bramka <code>FORM-02</code>)</td></tr>
 <tr><td>4. Wyścig przy anulowaniu lub pętla crashy po <code>SIGKILL</code></td><td><code>TLA+</code> i diagramy stanów z <code>/statechart</code> (bramka <code>FORM-01</code>)</td></tr>
@@ -81,13 +80,13 @@
 <tr><td><strong>Statyczna Arena + <code>verify_plan</code> + <code>TrackingSystemAlloc</code></strong></td><td>Brak nachodzenia buforów, zmieszczenie w limicie RAM i <code>0&#8239;B</code> alokacji w czasie oceny posta</td><td>Przy ładowaniu modelu + testy + runtime</td><td>Brak dynamicznego <code>Vec::push</code> w gorącej pętli bez wcześniejszej rezerwacji</td></tr>
 <tr><td><strong><code>hardware-tcb.yaml</code> + bramka <code>TCB-01</code></strong></td><td>Czy narzut systemu, <code>ggml</code> i sterowników mieści się w skalibrowanym limicie na iPadzie i Macu</td><td>Każdy pomiar w device-labie (<code>PERF-11</code>, <code>PERF-13</code>)</td><td>Jeden chroniony plik YAML do rekalibracji po dużym upgradzie iOS lub <code>ggml</code></td></tr>
 <tr><td><strong><code>Kani</code> + <code>Miri</code> + <code>cargo-fuzz</code> (<code>FORM-02</code>)</strong></td><td>Brak crashy, przepełnień i błędów wskaźników w <code>verify_plan</code>, granicach C/Swift FFI, parserze <code>.uvocab</code> v1 i GGUF</td><td>Szybki pakiet na PR (&le; 3&#8239;min), pełny i fuzzing w Nightly (&le; 20&#8239;min)</td><td><code>Kani</code> sprawdza wejścia do ustalonej granicy rozmiaru; duże słowniki pokrywa <code>cargo-fuzz</code></td></tr>
-<tr><td><strong><code>TLA+</code> przez <code>/statechart</code> (<code>FORM-01</code>)</strong></td><td>Trzy małe maszyny stanów: izolacja sesji i <code>cancel</code> w silniku (<code>DTI-02</code>), przerwanie przez <code>SIGKILL</code> w sondzie BYOM (<code>BYOM-03</code>) oraz atomowa aktywacja i rollback modelu</td><td>Nightly i przed wydaniem R2</td><td>Model żyje osobno od kodu — wymaga pilnowania <code>sync_commit</code></td></tr>
+<tr><td><strong><code>TLA+</code> przez <code>/statechart</code> (<code>FORM-01</code>)</strong></td><td>Trzy małe maszyny stanów: izolacja sesji i <code>cancel</code> w silniku (<code>ENG-04</code>), przerwanie przez <code>SIGKILL</code> w sondzie BYOM (<code>BYOM-03</code>) oraz atomowa aktywacja i rollback modelu</td><td>Nightly i przed wydaniem R2</td><td>Model żyje osobno od kodu — wymaga pilnowania <code>sync_commit</code></td></tr>
 <tr><td><strong>Skille anty-dryfowe</strong></td><td>Lokalne <code>verify-engine-formal</code> i <code>verify-product-formal</code> wykrywają edycję chronionego kodu bez ponownej weryfikacji i wymagają testu „zepsuj kod, sprawdź czy bramka krzyczy”</td><td>Przy zmianach w objętych plikach Rust/Swift</td><td>Krótki krok aktualizacji po zmianie chronionych plików</td></tr>
 </table></div>
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/23-feature-maps-and-formal-verification.md">sekcja 23.3</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/21-skills.md">sekcja 21</a>.</p>
 
 <h2 id="odrzucone">4. Co świadomie odrzuciliśmy i gdzie leży granica wpływu</h2>
-<p><strong>Granica wpływu:</strong> metodami formalnymi kontrolujemy w 100% własny kod Rust i Swift (planowanie Areny, parser <code>.uvocab</code> v1, granicę FFI, logikę progów i stany sesji). Formalnie nie dowodzimy dwóch rzeczy: <strong>jakości statystycznej modelu ML</strong> (tu pilnują <code>MODEL-05</code>, <code>DEC-03</code> i ewaluacja) ani <strong>wnętrza zewnętrznych kerneli</strong> <code>ggml</code> / Apple Metal / XNU (tu jedynym źródłem prawdy są fizyczne pomiary na iPadzie i Macu).</p>
+<p><strong>Granica wpływu:</strong> metodami formalnymi kontrolujemy w 100% własny kod Rust i Swift (planowanie Areny, parser <code>.uvocab</code> v1, granicę FFI, logikę progów i stany sesji). Formalnie nie dowodzimy dwóch rzeczy: <strong>jakości statystycznej modelu ML</strong> (tu pilnują <code>MODEL-05</code> i ewaluacja; wymóg bitowej powtarzalności wycofano w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0083-withdraw-deterministic-inference.md">ADR-0083</a>) ani <strong>wnętrza zewnętrznych kerneli</strong> <code>ggml</code> / Apple Metal / XNU (tu jedynym źródłem prawdy są fizyczne pomiary na iPadzie i Macu).</p>
 <p><strong>Świadomie odrzucone w R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>)</strong> <span class="tag">decyzja</span>:</p>
 <ul class="points">
 <li><strong>Tłumaczenie kodu produkcyjnego Rust do Lean 4 przez <code>Charon/Aeneas</code>:</strong> przypina niestabilny <code>nightly rustc</code>, rozsypuje dowody przy rutynowym refaktorze pętli i tworzy opór przed optymalizacją silnika.</li>
