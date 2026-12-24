@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-21 · architektura @ <code>c22acee</code></span>
+  <span>stan na 2026-12-24 · architektura @ <code>10ba393</code></span>
 </header>
 <nav class="pages"><a href="index.html">Start</a>
 <a href="plan.html">Plan do DSS</a>
@@ -117,10 +117,10 @@ docięcie posta do <code>maxStateTokens</code> pozwala modelowi ocenić począte
 daje więcej zapasu w <code>n_ctx</code> (214 zamiast 123 tokenów <span class="tag">zmierzone</span>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09, tabela 2.2</a>)
 i krótszy prefill (<a href="czas.html#model-kosztu">Czas, punkt 1</a> <span class="tag">założenie</span>), kosztem utraty końcówki posta.</li>
-<li><strong>Nie rozwiązuje problemu bramki inflacji 1,15× (<code>071b</code>) ani rozbieżności odpowiedzi:</strong>
+<li><strong>Nie rozwiązuje problemu bramki inflacji 1,25× (<code>071b</code>) ani rozbieżności odpowiedzi:</strong>
 polski post 1&#8239;200 znaków mieści się już w globalnym <code>pico-t</code> (<code>901/1&#8239;024</code> tokenów, inflacja 1,47× <span class="tag">zmierzone</span>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09, tabela 2.2</a>).
-Bramka 1,15× (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a> <span class="tag">decyzja</span>) chroni przed tym, że przy wysokiej inflacji tokenizer rozbija polskie słowa na drobne kawałki
+Bramka 1,25× i 1,0% byte-fallbacku (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a> <span class="tag">decyzja</span>; wyjaśnienie w <a href="model.html#wyniki-benchmarku-2026-12-24">Model, pkt 6a</a>) chroni przed tym, że przy wysokiej inflacji tokenizer rozbija polskie słowa na drobne kawałki
 <em>na całej długości tekstu</em> — nawet krótki polski post (dużo krótszy niż 1&#8239;200 znaków) przesuwa
 prawdopodobieństwa nawet o 0,320 wobec Maca <span class="tag">zmierzone</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-24-decision-runtime-spike/index.md">M-2026-11-24</a>).
