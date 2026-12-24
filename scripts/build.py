@@ -31,7 +31,7 @@ PLAN_MARKER = "<!-- plan -->"
 PROGRESS_MARKER = "<!-- progress -->"
 REPORTS = ROOT / "reports"
 # The R1 repositories whose perf-report skills write here (gate PERF-12 of the architecture).
-# The training repository joins in R3 for open model tuning on public datasets (architecture ADR-0081).
+# The training repository joins in R4 for open model tuning on public datasets (architecture ADR-0081).
 REPORT_REPOS = ("unpolar", "unpolar-inference")
 NOTES_PAGE, A4_PAGE, A4_PDF = "plan-notatki.html", "plan-a4.html", "plan-a4.pdf"
 PDF_DIGEST = A4_PDF + ".sha256"  # in src/: the SHA-256 of the plan-a4.html the PDF was printed from

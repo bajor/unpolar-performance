@@ -2,6 +2,7 @@
   "as_of": "2026-12-24",
   "source_commit": "e27090c",
   "source_commits": {
-    "unpolar-inference": "d889422"
+    "unpolar-inference": "3686aa395b9069485654f527e0fe67f8782737e1",
+    "unpolar-architecture": "d8a008a066e0edc439cf505deaac72edf85d9cfe"
   }
 }

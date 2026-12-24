@@ -25,14 +25,14 @@ Wiersze „czeka na pomiar” to kroki z <a href="plan.html">planu</a> <span cla
 <!-- progress -->
 
 <h2 id="tracking-r2">Śledzenie degradacji i 4 fazy w R2 (<code>PERF-13</code>)</h2>
-<p>W R2 każde uruchomienie <code>cargo xtask perf-matrix</code> pilnuje czterech rozszerzeń z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2a-engine-first-type-design-and-hardening.md">ADR-0084</a> <span class="tag">decyzja</span>:</p>
+<p>W R2 każde uruchomienie <code>cargo xtask perf-matrix</code> pilnuje czterech rozszerzeń z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a> <span class="tag">decyzja</span>:</p>
 <ul class="points">
 <li><strong>Podwójna kotwica (<em>dual-baseline</em> przeciw powolnemu pełzaniu):</strong> oprócz porównania z ostatnim zielonym <code>main</code> bramka sprawdza skumulowany dryf wobec ostatniego wydania lub kotwicy <code>ENG-05</code> (twardy alarm powyżej <code>+5%</code>) oraz zawsze wypisuje deltę wobec zamrożonego R1 <code>B0</code>.</li>
 <li><strong>Rozbicie czasu na 4 fazy w każdym wpisie <code>HIST-01</code>:</strong> <code>tokenize_ms</code>, <code>rust_graph_and_bind_ms</code> (nasz rdzeń Rust), <code>ggml_compute_ms</code> (kernele) i <code>state_copy_and_readout_ms</code> — od razu widać, która warstwa odpowiada za zmianę czasu.</li>
 <li><strong>Błędy stron i rozgrzewka:</strong> macierz rejestruje <code>ru_majflt</code> (major page faults dla mapowanych plików GGUF i <code>.uvocab</code> v1) oraz <code>cold_to_warm_ratio</code>.</li>
 <li><strong>Wspólny trend R1 → R2 z pasmem szumu:</strong> Rysunek 3 powyżej łączy serię R1 i serię R2 na jednej osi z pionowym znacznikiem przełączenia <code>ENG-05</code> oraz pasmem szumu powtórzeń.</li>
 </ul>
-<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2a-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/engine-perf-matrix.example.yaml">engine-perf-matrix.example.yaml</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md">PERF-R2-02</a>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/engine-perf-matrix.example.yaml">engine-perf-matrix.example.yaml</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md">PERF-R2-02</a>.</p>
 
 <h2 id="dopisywanie">Jak dopisać krok</h2>
 <ol class="points">
