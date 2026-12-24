@@ -1,7 +1,7 @@
 {
   "mem-budgets": {
     "type": "budget",
-    "alt": "Trzy paski w binarnych MiB (ADR-0072): szczyt pamięci w handlerze Safari na iPadzie 107,89 MiB wobec limitu 124 MiB (zapas 16,11 MiB), bramki 6 GB iPhone 115 MiB i limitu kernela 180,0 MiB (zapas 72,11 MiB); iPhone w aplikacji 113,64 MiB wobec 124 MiB; Mac na Metalu w trwałym serwisie XPC przy 3 filtrach i n_ubatch 128: 224,9 MiB wobec 730 MiB (zapas 505,1 MiB) i 1 000,0 MiB kernela.",
+    "alt": "Trzy paski w binarnych MiB (ADR-0072, ADR-0085): szczyt pamięci w handlerze Safari na iPadzie 107,89 MiB wobec limitu 124 MiB (zapas 16,11 MiB), bramki real-load mobile floor 115 MiB i limitu kernela 180,0 MiB (zapas 72,11 MiB); iPhone w aplikacji 113,64 MiB wobec 124 MiB; Mac na Metalu w trwałym serwisie XPC przy 3 filtrach i n_ubatch 128: 224,9 MiB wobec 730 MiB (zapas 505,1 MiB) i 1 000,0 MiB kernela.",
     "caption": "Rysunek 1. Szczyt <code>phys_footprint</code> w binarnych <strong>MiB</strong> (<a href=\"https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md\">ADR-0072</a>) wobec naszego limitu (<code>cap_headroom_mib = cap_mib − peak_mib</code>) i limitu kernela (<code>jetsam_headroom_mib = kernel_limit_mib − peak_mib</code>). Przerywana ramka na iPhonie to odrzucona w R1 dopłata za <code>n_ubatch</code> 128 (ADR-0064). Źródła: M-2026-12-09 (iPad 33.4 handler, Mac Metal u128), M-2026-11-27 (iPhone aplikacja).",
     "rows": [
       {
