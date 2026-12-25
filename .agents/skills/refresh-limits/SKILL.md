@@ -1,86 +1,78 @@
 ---
 name: refresh-limits
-description: "Bring the unpolar-performance page up to date with the unpolar architecture: re-read the limits, measurements and experiments that changed since the commit in data/meta.json, update the pages and charts, rebuild, check and publish. Use when the architecture changed a cap, budget, measurement, experiment or decision, or when the owner asks to refresh or extend the limits page."
+description: "Bring unpolar-performance numeric limits, budgets, measurements, plan, progress, and data charts up to date with unpolar-architecture, unpolar-inference, unpolar, and unpolar-sites. Use when any upstream repo changed a cap, budget, measurement, contract/profiles.yaml, optimization card, or weekly plan."
 ---
 
-# Refresh the limits page
+# Refresh limits, measurements, plan, and data charts
 
-Goal: every number on the page equals its source in
-`github.com/bajor/unpolar-architecture` at one named commit (linked via
-`https://github.com/bajor/unpolar-architecture/blob/main/...`), and every page
-explains where the limit sits, why, what was measured, and what could be
-optimized — in **clear, readable Polish that uses accurate ML and systems
-terminology where it makes sense** ([AGENTS.md](../../../AGENTS.md) rules 1 to 4
-and [Editorial style](../../../AGENTS.md#editorial-style-clarity-and-architecture-consistency)).
+Goal: keep every numeric budget, measurement, plan week, optimization step, and
+data chart on `unpolar-performance` 100% consistent with merged `main` commits
+of `unpolar-architecture`, `unpolar-inference`, `unpolar`, and `unpolar-sites`,
+written in clear Polish using `bro-model` and monochrome SVG visuals
+([AGENTS.md](../../../AGENTS.md)).
 
 ## Steps
 
-1. **Find what changed.** Actor: agent, Git. In a checkout of the
-   architecture repository, run
-   `git log --stat <source_commit from data/meta.json>..origin/main -- docs`.
-   The sources this page reads are: `docs/29-device-performance.md`,
-   `docs/30-inference-placement.md`, `docs/33-r1-experiments.md`,
-   `docs/measurements/`, `docs/specs/budgets.example.yaml`,
-   `docs/specs/memory-ledger.example.yaml`, `docs/18-risks-and-unknowns.md`,
-   `docs/31-privacy-consent-and-legal-notices.md` (31.2), `docs/08-ml-architecture.md`
-   (8.10), `docs/34-inference-optimization.md`, `docs/optimization-delivery/`
-   and the ADRs. Expected result: the list of changed facts. Nothing
-   changed: stop.
-2. **Update the facts clearly and consistently with the architecture.** Actor:
-   agent. Change the numbers in `data/charts.json` and the text in
-   `src/*.html`. Each number keeps its source link and tag; a new limit gets a
-   section in the order of rule 4. A new measurement updates the experiment
-   table on `src/eksperymenty.html`.
-   **Mandatory editorial rules ([AGENTS.md](../../../AGENTS.md#editorial-style-clarity-and-architecture-consistency)):**
-   - Never copy terse ADR prose or acronym chains (`ADR-xxxx`, `PERF-xx`,
-     `TCB-01`, `FORM-02`, `FV-01–FV-03`) verbatim into narrative sentences.
-     Explain what problem the change solves, how it works in practice, its
-     trade-off, and what it does *not* solve in clear Polish, placing
-     ADR/gate/card links cleanly at the end of the paragraph, in a table
-     column, or in `<p class="sources">`.
-   - Keep real ML and systems terms where they earn their place (no forced
-     cross-domain analogies), and explain any non-obvious term briefly on first
-     use or link it to `slownik.html` / its dedicated section.
-   - Keep `.box` summaries (`W skrócie` / `Co to jest`) short and scannable
-     (3–5 short sentences or bullets, max 95 words per `<p>`) — never bolt
-     another ADR clause onto an already long paragraph.
-   - Use a compact comparison table for qualitative choices or risk-to-shield
-     mappings, and a black-and-white inline SVG chart (`data/charts.json`) for
-     numeric comparisons or memory splits instead of a wall of text.
-   Failure: two architecture files disagree; show both on the page with their
-   sources and tell the owner, never pick one silently. When an optimization
-   card changed its week or got a measurement record, update
-   `data/plan.json` or `data/progress.json` too, and run `make pdf` after a
-   plan change.
-3. **Readability pass, rebuild, and check.** Actor: agent. Re-read every edited
-   paragraph for clarity and consistency with `unpolar-architecture`: target
-   ~20–25 words per sentence (split sentences over ~25 words), explain
-   unfamiliar terms briefly in context, and move dense ID lists into links or
-   tables. Then run `make build`, then `make check`.
-   Expected result: `ok` from the tests, the freshness check and the site
-   check. Open the changed pages in a browser and look at every changed chart:
-   no label cut at the edge, no label over another.
-4. **Record the source and publish via Entire Trail (`ADR-0070`).** From a
-   fresh branch off `origin/main`, set `as_of` (UTC date) and `source_commit`
-   (short SHA of merged `github.com/bajor/unpolar-architecture` `main`) in
-   `data/meta.json`, rebuild (`make build && make check`), commit with a
-   subject that names what changed, publish with `entire trail create`
-   (`--project gh/bajor`), pass CI (independent review runs before the push
-   in a fresh subagent; none after it; never `claude -p` or `agy -p`),
-   verify merge gates (`entire trail merge --dry-run --json`), and merge to
-   `main` (`entire trail merge --json`). GitHub Actions publishes the site on
-   `main`.
-5. **Confirm.** `gh run watch` on the `main` merge's `Check and publish`
-   workflow run ends green, and
-   <https://bajor.github.io/unpolar-performance/> shows the new `stan na`
-   date.
+1. **Detect upstream changes since `data/meta.json`.**
+   - In `../unpolar-architecture`:
+     `git log --stat <source_commits["unpolar-architecture"] or source_commit>..origin/main -- docs`
+     (focus: `docs/29`, `docs/30`, `docs/33`, `docs/34`, `docs/36`, `docs/18`,
+     `docs/31`, `docs/08`, `docs/measurements/`, `docs/specs/`,
+     `docs/optimization-delivery/`, `docs/adr/`).
+   - In `../unpolar-inference`:
+     `git log --stat <source_commits["unpolar-inference"]>..origin/main -- contract bench docs/measurements licenses.yaml`
+     (if `docs/r2-engine-architecture.md`, `docs/r2-model-requirements.md`,
+     `docs/diagrams/**`, `Package.swift`, `Cargo.toml`, or `crates/` changed,
+     also run [`sync-engine-architecture`](../sync-engine-architecture/SKILL.md)).
+   - Check `data/sync-manifest.json` to see which pages and conceptual SVGs
+     depend on the changed files.
+   - If nothing relevant changed: stop.
+
+2. **Update data and numeric facts cleanly.**
+   - Update `data/charts.json` (preserving required upstream keys/row tokens:
+     `mem-budgets` with `iPad Air M3` and `Mac M4`, `model-file` with `iOS:` and
+     `Mac:`, `context-split` with `n_ctx` mark).
+   - Update `data/progress.json` (use `peak_mib`; keep rejected steps with their
+     measured records and decisions).
+   - Update `data/plan.json` if any optimization card changed week or status,
+     then run `make pdf` to refresh `src/plan-a4.pdf` and `.sha256`.
+   - Update affected sections in `src/*.html` (preserving all existing filenames
+     required by cross-repo `verify-performance-sync`) and update
+     `src/eksperymenty.html` for new measurement records.
+   - If two upstream files disagree, show both with their source links and alert
+     the owner — never resolve silently.
+
+3. **Run `bro-visual-review` (`bro-model` + monochrome SVG + independent review).**
+   - Invoke the [`bro-visual-review`](../bro-visual-review/SKILL.md) skill on
+     every modified paragraph, table, and diagram:
+     - run the `bro-model` plain-Polish pass (intuition first, zero ADR/YAML
+       jargon walls, active short sentences, preserved technical accuracy),
+     - update any conceptual SVG in `src/diagrams/*.svg` whose numbers or
+       boundaries changed,
+     - run the independent fresh-subagent review before committing.
+
+4. **Update pins, manifest, rebuild, and check.**
+   - Update `data/meta.json`: `as_of` (UTC date), `source_commit` (7-char prefix
+     of merged `unpolar-architecture` `main`), and `source_commits[<repo>]`
+     (full 40-char merged `main` SHAs; **never** pin unmerged feature-branch
+     SHAs).
+   - Update `verified_commits` and `bro_reviewed_on` on touched entries in
+     `data/sync-manifest.json`.
+   - Run `make build && make check` (all unit tests, report check, freshness
+     check, PDF digest check, site + SVG + readability lint must pass).
+
+5. **Publish and confirm.**
+   - Commit on a branch or merged `main` per the 4-step post-merge handoff
+     (push `unpolar-performance` `main` before running strict
+     `verify_performance_sync.py all` on `main` in the upstream repo).
+   - Confirm GitHub Actions `Check and publish` ends green on `main`.
 
 ## Acceptance criteria
 
-- `make check` passes on the pushed commit, and the deploy run is green.
-- Every number changed in this run links its source at `source_commit`.
-- No page states something the architecture at `source_commit` contradicts.
-- Every added or edited explanation follows `AGENTS.md` Editorial style:
-  clear, readable Polish using accurate ML/systems terms where helpful (defined
-  briefly on first use or linked to `slownik.html`), short `.box` summaries,
-  and no walls of raw ADR/gate jargon.
+- `make build && make check` passes with zero errors.
+- `data/meta.json` `source_commits["unpolar-architecture"]` starts with
+  `source_commit`, and every pinned SHA is a merged `main` commit.
+- `data/sync-manifest.json` records the updated `verified_commits` and
+  `bro_reviewed_on`.
+- Every changed explanation passed `bro-visual-review` (using `bro-model`) and
+  every affected conceptual SVG was updated and linted.
