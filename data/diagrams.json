@@ -49,5 +49,41 @@
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md",
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md"
     ]
+  },
+  "r1-to-r2-evolution": {
+    "caption": "R2 nie przepisuje kerneli GPU/NEON od zera: jeden crates/ggml-sys zostaje pod spodem, a czysty rdzeń Rust zastępuje warstwę modelu llama.cpp i usuwa 14 MiB słownika llama_vocab.",
+    "sources": [
+      "https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md"
+    ]
+  },
+  "two-graphs-sliced-lmhead": {
+    "caption": "PrefillGraph całkowicie pomija lm_head, a QuestionGraph wycina przez ggml_get_rows wyłącznie 2–5 wierszy odpowiedzi zamiast mnożyć przez cały słownik 40k–248k.",
+    "sources": [
+      "https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-04b-qwen35-hybrid-graph-and-sliced-lm-head.md"
+    ]
+  },
+  "arena-vs-heap-tcb": {
+    "caption": "W R2 pamięć dzieli się ostro na certyfikowaną dwudomenową Statyczną Arenę (60,25 MiB, 0 B alokacji Rust) oraz zewnętrzny narzut OS/ggml pilnowany fizycznie bramką TCB-01 (≤ 44 MiB).",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/hardware-tcb.example.yaml"
+    ]
+  },
+  "typestate-and-fv-shield": {
+    "caption": "Kompilator i Kani/Miri/TLA+ dowodzą bezpieczeństwa naszego kodu Rust i stanów sesji, sanitizery pilnują granicy C++, a za jakością ML (MODEL-05) i sprzętem (TCB-01, PERF-13) stoją fizyczne pomiary.",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md",
+      "https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md"
+    ]
+  },
+  "apple-silicon-roofline": {
+    "caption": "Na CPU iOS wąskim gardłem jest pamięć i dekwantyzacja Q8_0 → F32 w buforze 25,6 MiB BLAS; O07 szuka natywnego mnożenia int8, podczas gdy Metal na Macu siedzi znacznie wyżej.",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md"
+    ]
   }
 }

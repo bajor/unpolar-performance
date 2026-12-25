@@ -1,4 +1,169 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {
+      "page": "src/index.html",
+      "diagrams": ["r1-r2-r3-r4-roadmap"],
+      "skill": "refresh-limits",
+      "sources": {
+        "unpolar-architecture": [
+          "docs/02-product-business-architecture.md",
+          "docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md",
+          "docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md",
+          "docs/adr/0084-r2-engine-first-type-design-and-hardening.md"
+        ],
+        "unpolar-inference": [
+          "docs/r2-engine-architecture.md"
+        ]
+      },
+      "verified_commits": {
+        "unpolar-architecture": "152c5bb2600c32cf4e3374c8d3686804c3454913",
+        "unpolar-inference": "bfcf563d6d52670f4315d21918bd7cc70434e8da"
+      },
+      "bro_reviewed_on": "2026-12-25"
+    },
+    {
+      "page": "src/architektura-systemu.html",
+      "diagrams": ["placement-topology"],
+      "skill": "sync-engine-architecture",
+      "sources": {
+        "unpolar-architecture": [
+          "docs/30-inference-placement.md",
+          "docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md"
+        ],
+        "unpolar-inference": [
+          "Package.swift",
+          "docs/diagrams/architecture.svg",
+          "docs/r2-engine-architecture.md"
+        ]
+      },
+      "verified_commits": {
+        "unpolar-architecture": "152c5bb2600c32cf4e3374c8d3686804c3454913",
+        "unpolar-inference": "bfcf563d6d52670f4315d21918bd7cc70434e8da"
+      },
+      "bro_reviewed_on": "2026-12-25"
+    },
+    {
+      "page": "src/pamiec.html",
+      "diagrams": ["mmap-vs-footprint", "hybrid-gdn-vs-kv"],
+      "skill": "refresh-limits",
+      "sources": {
+        "unpolar-architecture": [
+          "docs/29-device-performance.md",
+          "docs/specs/memory-ledger.example.yaml",
+          "docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md"
+        ],
+        "unpolar-inference": [
+          "contract/profiles.yaml"
+        ]
+      },
+      "verified_commits": {
+        "unpolar-architecture": "152c5bb2600c32cf4e3374c8d3686804c3454913",
+        "unpolar-inference": "bfcf563d6d52670f4315d21918bd7cc70434e8da"
+      },
+      "bro_reviewed_on": "2026-12-25"
+    },
+    {
+      "page": "src/model.html",
+      "diagrams": ["vocab-trim-inflation"],
+      "skill": "refresh-limits",
+      "sources": {
+        "unpolar-architecture": [
+          "docs/08-ml-architecture.md",
+          "docs/36-custom-model-verification-and-import.md",
+          "docs/adr/0082-r2-dense-only-models-no-moe.md"
+        ],
+        "unpolar-inference": [
+          "contract/profiles.yaml",
+          "docs/r2-model-requirements.md"
+        ]
+      },
+      "verified_commits": {
+        "unpolar-architecture": "152c5bb2600c32cf4e3374c8d3686804c3454913",
+        "unpolar-inference": "bfcf563d6d52670f4315d21918bd7cc70434e8da"
+      },
+      "bro_reviewed_on": "2026-12-25"
+    },
+    {
+      "page": "src/czas.html",
+      "diagrams": ["prefill-seqcp-timeline", "queue-window-governor"],
+      "skill": "refresh-limits",
+      "sources": {
+        "unpolar-architecture": [
+          "docs/29-device-performance.md",
+          "docs/30-inference-placement.md",
+          "docs/adr/0057-five-seconds-per-post.md",
+          "docs/adr/0064-architecture-review-hardening.md",
+          "docs/adr/0066-three-ios-nine-macos-questions.md"
+        ]
+      },
+      "verified_commits": {
+        "unpolar-architecture": "152c5bb2600c32cf4e3374c8d3686804c3454913"
+      },
+      "bro_reviewed_on": "2026-12-25"
+    },
+    {
+      "page": "src/silnik-r2.html",
+      "diagrams": ["r1-to-r2-evolution", "two-graphs-sliced-lmhead"],
+      "skill": "sync-engine-architecture",
+      "sources": {
+        "unpolar-inference": [
+          "docs/r2-engine-architecture.md",
+          "docs/r2-model-requirements.md",
+          "docs/diagrams/architecture.svg"
+        ],
+        "unpolar-architecture": [
+          "docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md",
+          "docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md",
+          "docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
+          "docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md"
+        ]
+      },
+      "verified_commits": {
+        "unpolar-inference": "bfcf563d6d52670f4315d21918bd7cc70434e8da",
+        "unpolar-architecture": "152c5bb2600c32cf4e3374c8d3686804c3454913"
+      },
+      "bro_reviewed_on": "2026-12-25"
+    },
+    {
+      "page": "src/bezpieczenstwo-r2.html",
+      "diagrams": ["arena-vs-heap-tcb", "typestate-and-fv-shield"],
+      "skill": "sync-engine-architecture",
+      "sources": {
+        "unpolar-inference": [
+          "docs/r2-engine-architecture.md"
+        ],
+        "unpolar-architecture": [
+          "docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md",
+          "docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
+          "docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md",
+          "docs/specs/hardware-tcb.example.yaml"
+        ]
+      },
+      "verified_commits": {
+        "unpolar-inference": "bfcf563d6d52670f4315d21918bd7cc70434e8da",
+        "unpolar-architecture": "152c5bb2600c32cf4e3374c8d3686804c3454913"
+      },
+      "bro_reviewed_on": "2026-12-25"
+    },
+    {
+      "page": "src/fizyka-optymalizacji.html",
+      "diagrams": ["apple-silicon-roofline"],
+      "skill": "sync-engine-architecture",
+      "sources": {
+        "unpolar-architecture": [
+          "docs/34-inference-optimization.md",
+          "docs/measurements/2026-12-09-review-measurements/index.md"
+        ],
+        "unpolar-inference": [
+          "docs/r2-engine-architecture.md"
+        ]
+      },
+      "verified_commits": {
+        "unpolar-architecture": "152c5bb2600c32cf4e3374c8d3686804c3454913",
+        "unpolar-inference": "bfcf563d6d52670f4315d21918bd7cc70434e8da"
+      },
+      "bro_reviewed_on": "2026-12-25"
+    }
+  ]
 }

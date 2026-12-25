@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 295" role="img" aria-labelledby="t d">
+  <title id="t">R1 dynamiczna sterta kontra R2 dwudomenowa Statyczna Arena i limit TCB-01</title>
+  <desc id="d">Diagram porównuje rozkład pamięci procesu iOS w R1 i R2. W R1 wszystkie bufory i llama_vocab tworzą jeden dynamiczny blok 107,89 MiB. W R2 pamięć dzieli się na certyfikowaną dwudomenową Statyczną Arenę 60,25 MiB (0 B alokacji Rust) oraz zewnętrzny narzut TCB do 44,0 MiB pilnowany fizycznie bramką TCB-01.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">Dlaczego R2 rozdziela Statyczną Arenę od zewnętrznego TCB (iOS)</text>
+
+  <!-- R1 bar -->
+  <text class="boxlabel" x="20" y="54">R1 (llama.cpp) — jedna sterta dynamiczna C++ (107,89 MiB w 33.4)</text>
+  <rect class="wash" x="20" y="64" width="660" height="44" rx="4"/>
+  <rect x="20" y="64" width="396" height="44" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1.2"/>
+  <rect class="box" x="34" y="72" width="366" height="28" rx="2"/>
+  <text class="boxlabel" x="217" y="90" text-anchor="middle">GDN + KV + llama_vocab (14 MiB) + BLAS + alokator</text>
+
+  <!-- R2 bar -->
+  <text class="boxlabel" x="20" y="138">R2 (Rust) — dwudomenowa Statyczna Arena + mierzony narzut TCB-01</text>
+  <rect class="wash" x="20" y="148" width="660" height="68" rx="4"/>
+
+  <!-- Domain 1 + 2 -->
+  <rect class="box" x="20" y="148" width="186" height="68"/>
+  <text class="boxlabel" x="113" y="174" text-anchor="middle">Domena 1: Steady State</text>
+  <text class="mono" x="113" y="194" text-anchor="middle">50,85 MiB (GDN+KV)</text>
+
+  <rect class="box" x="206" y="148" width="90" height="68"/>
+  <text class="boxlabel" x="251" y="174" text-anchor="middle">Domena 2</text>
+  <text class="mono" x="251" y="194" text-anchor="middle">9,40 MiB</text>
+
+  <!-- TCB boundary -->
+  <line class="boundary" x1="296" y1="140" x2="296" y2="232"/>
+
+  <!-- TCB region -->
+  <rect x="296" y="148" width="156" height="68" fill="url(#dots)" stroke="#1c1b19" stroke-width="1.2"/>
+  <rect class="box" x="304" y="160" width="140" height="44" rx="2"/>
+  <text class="boxlabel" x="374" y="178" text-anchor="middle">Zewnętrzny TCB</text>
+  <text class="mono" x="374" y="195" text-anchor="middle">≤ 44,0 MiB (TCB-01)</text>
+
+  <!-- Labels below -->
+  <text class="sub" x="158" y="238" text-anchor="middle">Arena = 60,25 MiB (verify_plan, 0 B Rust alloc)</text>
+  <text class="sub" x="374" y="254" text-anchor="middle">BLAS 25,6 + OS + slack</text>
+
+  <!-- Vertical limit walls -->
+  <line class="wall" x1="484" y1="54" x2="484" y2="226"/>
+  <text class="mono" x="484" y="242" text-anchor="middle">115</text>
+
+  <line class="wall" x1="538" y1="54" x2="538" y2="226"/>
+  <text class="mono" x="538" y="242" text-anchor="middle">124 MiB</text>
+
+  <line class="wall" x1="654" y1="54" x2="654" y2="226"/>
+  <text class="mono" x="654" y="242" text-anchor="middle">180 MiB</text>
+
+  <text class="legend" x="20" y="282">Białe: Statyczna Arena (Rust) | Kropki: zewnętrzny TCB (ggml/OS) | Ściany: 115 / 124 / 180 MiB</text>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 390" role="img" aria-labelledby="t d">
+  <title id="t">Ewolucja silnika z R1 (llama.cpp) do R2 (rdzeń Rust na jednym ggml-sys)</title>
+  <desc id="d">Diagram porównuje dwie kolumny: po lewej R1 z llama.cpp, BasalRuntime i llama_vocab 14 MiB w RAM; po prawej R2 z czystym rdzeniem Rust no_std, mapowanym słownikiem .uvocab v1, warstwą unpolar-ggml-runtime i jednym crates/ggml-sys zachowującym gotowe kernele CPU, Accelerate i Metal.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">R1 (llama.cpp) → R2 (rdzeń Rust): kernele zostają</text>
+
+  <!-- Left column: R1 -->
+  <rect class="panel" x="20" y="38" width="230" height="316" rx="4"/>
+  <text class="title" x="135" y="60" text-anchor="middle">R1: llama.cpp</text>
+
+  <rect class="wash" x="34" y="74" width="202" height="46" rx="4"/>
+  <text class="boxlabel" x="135" y="94" text-anchor="middle">Swift DecisionKit</text>
+  <text class="sub" x="135" y="110" text-anchor="middle">BasalRuntime</text>
+
+  <line class="edge" x1="135" y1="120" x2="135" y2="142" marker-end="url(#arrow)"/>
+
+  <rect class="ghost" x="34" y="144" width="202" height="84" rx="4"/>
+  <text class="boxlabel" x="135" y="168" text-anchor="middle">llama.cpp (model)</text>
+  <text class="sub" x="135" y="186" text-anchor="middle">llama_model / context</text>
+  <text class="mono" x="135" y="204" text-anchor="middle">llama_vocab 14 MiB</text>
+  <text class="sub" x="135" y="220" text-anchor="middle">usuwane (ENG-05)</text>
+
+  <line class="edge" x1="135" y1="228" x2="135" y2="274" marker-end="url(#arrow)"/>
+
+  <rect class="wash" x="34" y="276" width="202" height="64" rx="4"/>
+  <text class="boxlabel" x="135" y="298" text-anchor="middle">ggml XCFrameworks</text>
+  <text class="sub" x="135" y="316" text-anchor="middle">CPU+BLAS / Metal</text>
+  <text class="sub" x="135" y="332" text-anchor="middle">pełny lm_head</text>
+
+  <!-- Transition arrow -->
+  <line class="edge" x1="250" y1="196" x2="286" y2="196" marker-end="url(#arrow)"/>
+  <text class="mono" x="268" y="186" text-anchor="middle">ENG-05</text>
+
+  <!-- Right column: R2 -->
+  <rect class="panel" x="288" y="38" width="392" height="316" rx="4"/>
+  <text class="title" x="484" y="60" text-anchor="middle">R2: rdzeń Rust (ADR-0085)</text>
+
+  <rect class="wash" x="302" y="74" width="364" height="40" rx="4"/>
+  <text class="boxlabel" x="484" y="92" text-anchor="middle">Swift 6 DecisionKit (~Copyable + actor)</text>
+  <text class="sub" x="484" y="107" text-anchor="middle">ten sam InferencePort</text>
+
+  <line class="edge" x1="484" y1="114" x2="484" y2="130" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="302" y="132" width="364" height="34" rx="4"/>
+  <text class="boxlabel" x="484" y="153" text-anchor="middle">crates/unpolar-ffi (wersjonowane C ABI)</text>
+
+  <line class="edge" x1="484" y1="166" x2="484" y2="180" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="302" y="182" width="116" height="54" rx="4"/>
+  <text class="boxlabel" x="360" y="202" text-anchor="middle">unpolar-core</text>
+  <text class="sub" x="360" y="218" text-anchor="middle">#![no_std]</text>
+  <text class="sub" x="360" y="230" text-anchor="middle">verify_plan</text>
+
+  <rect class="box" x="426" y="182" width="116" height="54" rx="4"/>
+  <text class="boxlabel" x="484" y="202" text-anchor="middle">admission</text>
+  <text class="sub" x="484" y="218" text-anchor="middle">GGUF + dense</text>
+  <text class="sub" x="484" y="230" text-anchor="middle">TOK-02/TCB</text>
+
+  <rect class="box" x="550" y="182" width="116" height="54" rx="4"/>
+  <text class="boxlabel" x="608" y="202" text-anchor="middle">tokenizer</text>
+  <text class="sub" x="608" y="218" text-anchor="middle">.uvocab mmap</text>
+  <text class="sub" x="608" y="230" text-anchor="middle">−14 MiB</text>
+
+  <line class="edge" x1="360" y1="236" x2="360" y2="252" marker-end="url(#arrow)"/>
+  <path class="edge dashed" d="M 390 236 L 390 245 L 608 245 L 608 296" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="302" y="254" width="238" height="36" rx="4"/>
+  <text class="boxlabel" x="421" y="276" text-anchor="middle">unpolar-ggml-runtime (Arena+grafy)</text>
+
+  <line class="edge" x1="421" y1="290" x2="421" y2="300" marker-end="url(#arrow)"/>
+
+  <rect x="302" y="302" width="238" height="40" rx="4" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1.2"/>
+  <rect class="box" x="312" y="308" width="218" height="28" rx="2"/>
+  <text class="boxlabel" x="421" y="326" text-anchor="middle">jeden crates/ggml-sys (kernele)</text>
+
+  <rect class="wash" x="550" y="298" width="116" height="44" rx="4"/>
+  <text class="boxlabel" x="608" y="317" text-anchor="middle">Core ML ANE</text>
+  <text class="sub" x="608" y="333" text-anchor="middle">R3 opcja</text>
+
+  <text class="legend" x="20" y="376">Szare: usuwane | Białe: czysty Rust | Kreskowane: jeden ggml-sys</text>
+</svg>

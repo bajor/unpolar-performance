@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fizyka optymalizacji · unpolar: architektura, silnik i wydajność</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
+  <span>stan na 2026-12-24 · architektura @ <code>152c5bb</code> · silnik @ <code>bfcf563</code></span>
+</header>
+<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
+<div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
+<div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="fizyka-optymalizacji.html" class="here">Fizyka optymalizacji</a><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
+<div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
+<main>
+<h1>Fizyka optymalizacji na Apple Silicon: Roofline, BLAS i kwantyzacja</h1>
+<div class="meta">Dlaczego na CPU telefonu wąskim gardłem jest pamięć i dekwantyzacja, czemu Q5_K_M był wolniejszy od Q8_0 oraz skąd biorą się karty O05–O13</div>
+
+<div class="box">
+<p><span class="label">O co chodzi po ludzku</span></p>
+<ul>
+<li><strong>Nie zgadujemy — szukamy ściany:</strong> każda optymalizacja albo zmniejsza ilość danych czytanych z RAM (<em>memory-bound</em>), albo skraca samo mnożenie liczb (<em>compute-bound</em>), albo tnie narzut wątków.</li>
+<li><strong>Pułapka <code>ggml-blas</code>:</strong> Apple Accelerate daje ok. <strong>2× przyspieszenia</strong> na CPU, ale przy każdym kroku rozpakowuje wagi <code>Q8_0</code> do 32-bitowych liczb i trzyma na to <strong>25,6&#8239;MiB</strong> bufora.</li>
+<li><strong>Mniej bitów nie zawsze znaczy szybciej:</strong> na CPU <code>Q5_K_M</code> okazał się o <strong>28% wolniejszy</strong> od <code>Q8_0</code>, bo jego rozpakowywanie jest bardziej złożone niż prosty iloczyn 8-bitowy.</li>
+<li><strong>Jedna zmiana naraz:</strong> program <code>O01–O15</code> mierzy każdy pomysł na fizycznym sprzęcie w pasmach szumu — bez zgadywania z tabel serwerowych GPU.</li>
+</ul>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34 (program optymalizacji)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference (architektura R2)</a>.</p>
+</div>
+
+<nav class="toc">
+<strong>Na tej stronie:</strong>
+<a href="#roofline">1. Model Roofline i ścieżka BLAS vs O07</a>
+<a href="#kwant-cpu">2. Dlaczego Q5_K_M był wolniejszy od Q8_0</a>
+<a href="#ubatch">3. n_ubatch, n_outputs_max i pula wątków</a>
+<a href="#cieplo">4. Świeży proces (14%) i opóźnienie termiczne</a>
+</nav>
+
+<h2 id="roofline">1. Model Roofline: pamięć, dekwantyzacja i 25,6&#8239;MiB za BLAS</h2>
+<p><strong>O co chodzi po ludzku.</strong> Wyobraź sobie kucharza, który kroi składniki szybciej, niż dostawca wnosi je ze spiżarni. Dokładnie tak działa inferencja LLM w trybie <em>batch 1</em> na telefonie: procesor większość czasu czeka na dowiezienie wag z pamięci (<em>memory-bound</em>) albo na ich rozpakowanie do formatu, który rozumie funkcja mnożenia macierzy. Model <strong>Roofline</strong> rysuje tę granicę na jednym wykresie: dopóki nie przekroczysz „ściany pamięci”, dodawanie samych obliczeń niewiele daje.</p>
+
+<figure class="diagram" id="diag-apple-silicon-roofline"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 295" role="img" aria-labelledby="d-apple-silicon-roofline-t d-apple-silicon-roofline-d">
+  <title id="d-apple-silicon-roofline-t">Fizyka Apple Silicon: uproszczony Roofline i ścieżka wag Q8_0 (BLAS vs O07)</title>
+  <desc id="d-apple-silicon-roofline-d">Lewa część pokazuje uproszczony wykres Roofline z ukośną ścianą przepustowości pamięci i poziomym sufitem obliczeń: CPU z BLAS i O07 int8 walczą ze ścianą pamięci i dekwantyzacją, a Metal na Macu siedzi znacznie wyżej. Prawa część porównuje ścieżkę wag Q8_0: dzisiejszy BLAS rozpakowuje wagi do F32 w buforze 25,6 MiB, a cel O07 mnoży bezpośrednio w int8.</desc>
+  <defs>
+    <marker id="d-apple-silicon-roofline-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="d-apple-silicon-roofline-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">CPU telefonu: ściana pamięci i dekwantyzacja</text>
+
+  <!-- Left: Roofline -->
+  <rect class="panel" x="20" y="38" width="320" height="224" rx="4"/>
+  <text class="boxlabel" x="34" y="58">Roofline (batch 1 prefill)</text>
+
+  <!-- Axes -->
+  <line class="axis" x1="56" y1="224" x2="322" y2="224"/>
+  <line class="axis" x1="56" y1="224" x2="56" y2="74"/>
+  <text class="sub" x="190" y="244" text-anchor="middle">Intensywność arytmetyczna (op/B)</text>
+  <text class="sub" x="62" y="84">Szybkość</text>
+
+  <!-- Roofline curve -->
+  <polyline class="line" points="56,224 188,96 318,96"/>
+  <text class="edgelabel" x="108" y="142" text-anchor="middle">ściana pamięci</text>
+  <text class="edgelabel" x="256" y="88" text-anchor="middle">sufit obliczeń</text>
+
+  <!-- Points -->
+  <circle class="dot" cx="118" cy="196" r="4"/>
+  <text class="sub" x="128" y="200">CPU bez BLAS</text>
+
+  <circle class="dot" cx="154" cy="160" r="4"/>
+  <text class="sub" x="164" y="164">Q8_0 + BLAS</text>
+
+  <circle class="dot" cx="186" cy="126" r="4"/>
+  <text class="boxlabel" x="196" y="130">O07 int8 (cel)</text>
+
+  <circle class="dot" cx="242" cy="108" r="4"/>
+  <text class="sub" x="252" y="112">Mac Metal</text>
+
+  <!-- Right: Q8_0 data path -->
+  <rect class="panel" x="356" y="38" width="324" height="224" rx="4"/>
+  <text class="boxlabel" x="370" y="58">Ścieżka wag Q8_0 (iOS CPU)</text>
+
+  <!-- Path A: BLAS -->
+  <text class="sub" x="370" y="82">Dziś: ggml-blas (2× szybciej)</text>
+  <rect class="wash" x="370" y="90" width="84" height="44" rx="4"/>
+  <text class="mono" x="412" y="116" text-anchor="middle">mmap Q8</text>
+
+  <line class="edge" x1="454" y1="112" x2="474" y2="112" marker-end="url(#d-apple-silicon-roofline-arrow)"/>
+
+  <rect x="476" y="90" width="102" height="44" rx="4" fill="url(#d-apple-silicon-roofline-hatch)" stroke="#1c1b19" stroke-width="1.2"/>
+  <rect class="box" x="482" y="96" width="90" height="32" rx="2"/>
+  <text class="sub" x="527" y="110" text-anchor="middle">dekwant F32</text>
+  <text class="mono" x="527" y="124" text-anchor="middle">25,6 MiB</text>
+
+  <line class="edge" x1="578" y1="112" x2="596" y2="112" marker-end="url(#d-apple-silicon-roofline-arrow)"/>
+
+  <rect class="box" x="598" y="90" width="68" height="44" rx="4"/>
+  <text class="boxlabel" x="632" y="116" text-anchor="middle">SGEMM</text>
+
+  <!-- Path B: O07 -->
+  <text class="sub" x="370" y="164">O07 + O06: bez bufora F32</text>
+  <rect class="wash" x="370" y="172" width="84" height="44" rx="4"/>
+  <text class="mono" x="412" y="198" text-anchor="middle">mmap Q8</text>
+
+  <line class="edge" x1="454" y1="194" x2="484" y2="194" marker-end="url(#d-apple-silicon-roofline-arrow)"/>
+
+  <rect class="box" x="486" y="172" width="180" height="44" rx="4"/>
+  <text class="boxlabel" x="576" y="191" text-anchor="middle">Kernel int8</text>
+  <text class="sub" x="576" y="207" text-anchor="middle">dotprod / i8mm (0 MiB F32)</text>
+
+  <text class="sub" x="370" y="244">Q5_K_M: +28% wolniej na CPU niż Q8_0</text>
+
+  <text class="legend" x="20" y="282">Kreskowanie: bufor F32 BLAS (25,6 MiB) | O07 szuka drogi bez rozpakowywania</text>
+</svg><figcaption>Na CPU iOS wąskim gardłem jest pamięć i dekwantyzacja Q8_0 → F32 w buforze 25,6 MiB BLAS; O07 szuka natywnego mnożenia int8, podczas gdy Metal na Macu siedzi znacznie wyżej.</figcaption></figure>
+
+<p><strong>Dlaczego zaprojektowaliśmy to tak, a nie inaczej.</strong></p>
+<ul>
+<li><strong>Co daje i co kosztuje <code>ggml-blas</code> (Accelerate):</strong> w bezpośrednim pomiarze na iPadzie wyłączenie BLAS zwolniło dokładnie <strong>25,6&#8239;MiB</strong> (<code>113,4 &rarr; 87,8&#8239;MiB</code>) i zmniejszyło liczbę podziałów grafu z <code>249</code> do <code>1</code>, ale spowolniło ocenę <code>Q8_0</code> aż <strong>1,92–2,39×</strong> (<code>2&#8239;817 &rarr; 5&#8239;593&#8239;ms</code>) oraz wprowadziło dryf <code>0,025–0,031</code> wobec ścieżki F32 <span class="tag">zmierzone</span>. Dlatego w R1 i R2 na starcie zostawiamy BLAS włączony, a <code>25,6&#8239;MiB</code> mieści się w naszym budżecie <code>TCB-01</code> <span class="tag">decyzja</span>.</li>
+<li><strong>Dlaczego <code>O07</code> i <code>O06</code> to największa szansa na iOS:</strong> <code>ggml-blas</code> musi rozpakować całe bloki wag <code>Q8_0</code> do F32 w buforze <code>25,6&#8239;MiB</code> przed wywołaniem <code>cblas_sgemm</code>. Karta <code>O06</code> sprawdza sprzętowe rozkazy ARM (<code>dotprod</code>, <code>i8mm</code>, z wyborem w runtime pod M1), a karta <code>O07</code> testuje bezpośrednie mnożenie <code>int8</code> bez kosztownego bufora F32 — pod twardym warunkiem zgodności <code>MODEL-05 &le; 0,01</code> wobec referencji PyTorch FP32 <span class="tag">decyzja</span>.</li>
+<li><strong>Dlaczego Mac z Metalem siedzi w innej lidze:</strong> na Macu M4 przeniesienie wszystkich 25/25 warstw na GPU (<code>n_gpu_layers = -1</code>) daje <strong>2,49–3,12× przyspieszenia</strong> wobec CPU+BLAS (<strong>337,1&#8239;ms</strong> dla 3 filtrów przy zgodności <code>0,0017 &le; 0,01</code>) <span class="tag">zmierzone</span>.</li>
+</ul>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34.5 (trop 1–3)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O06-arm-target.md">karta O06</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O07-int8-matmul.md">karta O07</a>.</p>
+
+<h2 id="kwant-cpu">2. Dlaczego mniejszy plik (<code>Q5_K_M</code>) był wolniejszy na CPU niż <code>Q8_0</code></h2>
+<p><strong>O co chodzi po ludzku.</strong> Intuicja podpowiada, że im mniej bitów na wagę, tym mniej danych do przeczytania, więc model powinien być szybszy. Na serwerowych GPU często tak jest, ale na CPU telefonu liczy się też koszt rozpakowania każdego bloku wag.</p>
+<p><strong>Co pokazał pomiar.</strong> W benchmarku <code>071b</code> na CPU bez Metala (<code>u64</code>) wariant <code>pico-t balanced Q8_0</code> osiągnął <strong>1&#8239;050&#8239;ms</strong> p50 (<code>1&#8239;460&#8239;ms</code> p95) dla 3 filtrów, podczas gdy mniejszy <code>Q5_K_M</code> (<code>375,2&#8239;MiB</code>) potrzebował <strong>1&#8239;349&#8239;ms</strong> p50 (<strong>+28% wolniej</strong>), a podwójnie kwantyzowany <code>Q4_K_M</code> oblał bramkę jakości (<code>Flip@0,70 = 2,92% &gt; 2,0%</code>) <span class="tag">zmierzone</span>. Format <code>Q8_0</code> ma prostą strukturę (8 bitów + jedna skala na blok), która świetnie współpracuje z wektoryzacją CPU; formaty mieszane <code>K_M</code> wymagają większej liczby instrukcji rozpakowywania. Dlatego w R1 domyślnym wyborem jest <code>Q8_0</code>, a ścieżkę 4-bitową sprawdzamy wyłącznie jako pojedynczą kwantyzację prosto z <code>BF16</code> (<code>071c–071g</code>) — także pod kątem czasu na fizycznym iPadzie <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła: <a href="model.html#wyniki-benchmarku-2026-12-24">Model: wyniki benchmarku 071b</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md">ADR-0077</a>.</p>
+
+<h2 id="ubatch">3. <code>n_ubatch</code>, <code>n_outputs_max</code> i trwała pula wątków</h2>
+<p><strong>O co chodzi po ludzku.</strong> Podczas <em>prefillu</em> silnik nie liczy każdego tokenu osobno — zbiera je w paczki (<em>micro-batch</em>, <code>n_ubatch</code>), żeby raz wczytane wagi przemnożyć przez więcej tokenów naraz (większa intensywność arytmetyczna). Większa paczka wymaga jednak większego bufora roboczego w RAM.</p>
+<div class="scroll"><table>
+<tr><th>Parametr / dźwignia</th><th>Co robi pod spodem</th><th>Zmierzony efekt i decyzja</th></tr>
+<tr><td><strong><code>n_ubatch = 64</code> vs <code>128</code></strong></td><td>Liczba tokenów przetwarzanych w jednym kroku macierzowym</td><td><code>128</code> przyspiesza post z 1 pytaniem tylko o <strong>5,4%</strong> (<code>1&#8239;339 &rarr; 1&#8239;267&#8239;ms</code>), ale dokłada <strong>~8,2&#8239;MiB</strong> szczytu (na iPhonie zostawia jedynie <code>2,23&#8239;MiB</code> zapasu) — wycofane w R1, wraca w <code>O10</code> po zwolnieniu RAM <span class="tag">zmierzone</span>.</td></tr>
+<tr><td><strong><code>n_outputs_max = n_seq_max</code></strong></td><td>Rozmiar rezerwacji wirtualnej na macierz logitów wyjściowych</td><td>Domyślne <code>llama.cpp</code> przy <code>u512</code> rezerwowało <strong>503,0&#8239;MiB</strong> wirtualnie; ustawienie równe <code>n_seq_max = 2</code> tnie ją do <strong>60,0&#8239;MiB</strong> (wartość mniejsza niż <code>n_seq_max</code> wywołuje <code>SIGABRT</code>) <span class="tag">zmierzone</span>.</td></tr>
+<tr><td><strong>Trwała pula wątków (<code>O05</code>)</strong></td><td>Utrzymuje stałe wątki między fragmentami grafu z odpowiednim QoS</td><td>Eliminuje narzut budzenia wątków przy każdym z 249 podziałów grafu; w R2 wbudowane w <code>unpolar-ggml-runtime</code> jako <code>ggml_threadpool_t</code> z <code>QOS_CLASS_USER_INITIATED</code> <span class="tag">decyzja</span>.</td></tr>
+<tr><td><strong>Wycinek <code>lm_head</code> (<code>ENG-04b</code>)</strong></td><td>W R2 mnoży ostatni wektor wyłącznie przez 2–5 wierszy odpowiedzi zamiast 40k–248k</td><td>Zmniejsza mnożenie wyjściowe <strong>8&#8239;000–50&#8239;000×</strong> i zwalnia ok. <code>1,89&#8239;MiB</code> na Macu (<a href="silnik-r2.html#graf-tokenizer">diagram</a>) <span class="tag">decyzja</span>.</td></tr>
+</table></div>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34.3 i 34.5</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O05-threads-and-pool.md">karta O05</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O10-reclaimed-margin.md">karta O10</a>.</p>
+
+<h2 id="cieplo">4. Świeży proces (14% luki) i opóźnienie termiczne (3 min vs 10 min)</h2>
+<p><strong>O co chodzi po ludzku.</strong> Krótki benchmark na zimnym telefonie potrafi oszukać w obie strony. Pierwszy post po uruchomieniu procesu jest wolniejszy (bo system dopiero wciąga strony <code>mmap</code> z dysku i rozgrzewa pamięć podręczną procesora), a po trzech minutach ciągłej pracy bez wentylatora układ zwalnia z powodu ciepła — zanim system operacyjny w ogóle przyzna, że jest gorąco.</p>
+<ul>
+<li><strong>Luka świeżego procesu (~14%):</strong> świeży proces na iPhonie jest o ok. 14% wolniejszy niż rozgrzany; zimne ładowanie <code>pico-t</code> w handlerze iPada trwało <strong>766,55&#8239;ms</strong> wobec <strong>40,7–48,5&#8239;ms</strong> w rozgrzanej aplikacji <span class="tag">zmierzone</span>. Kartą <code>O13</code> sprawdzamy, co domyka tę lukę (liczba <em>page-in</em>, rozgrzewka, czas życia handlera &gt; 300&#8239;s).</li>
+<li><strong>Opóźnienie termiczne (<em>thermal lag</em>):</strong> w 33-minutowym teście na iPhonie Air czas oceny wzrósł o <strong>30–37%</strong> już w ciągu <strong>pierwszych 3 minut</strong>, podczas gdy <code>ProcessInfo.thermalState</code> pozostawał <code>nominal</code> przez <strong>10 minut</strong> (a <code>serious</code> pokazał dopiero w 31. minucie) <span class="tag">zmierzone</span>. Dlatego budżet <code>5&#8239;000&#8239;ms</code> mierzymy po 3 minutach sesji, a bramka <code>PERF-13</code> w R2 sprawdza kanarka przepustowości (<code>&plusmn;5%</code>) zamiast ufać samemu <code>thermalState</code> <span class="tag">decyzja</span>.</li>
+</ul>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-27-33-8-energy/index.md">M-2026-11-27 (33.8)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O13-fresh-and-warm.md">karta O13</a>, <a href="optymalizacje.html">Optymalizacje (O01–O15)</a>.</p>
+
+</main>
+<footer class="site">
+  Strona tłumaczy architekturę, silnik inferencji, limity i optymalizacje unpolar po polsku —
+  nie zastępuje źródeł prawdy. Kontrakty i limity systemu leżą w
+  <a href="https://github.com/bajor/unpolar-architecture">unpolar-architecture</a>, a kod i specyfikacje
+  blisko metalu w <a href="https://github.com/bajor/unpolar-inference">unpolar-inference</a>;
+  gdy strona i repozytoria źródłowe się różnią, rację mają źródła.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1&#8239;000&#8239;000 bajtów, MiB to 1&#8239;048&#8239;576.
+  Kod strony: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>

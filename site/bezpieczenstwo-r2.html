@@ -13,7 +13,7 @@
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html" class="here">Weryfikacja (R2)</a></span></div>
-<div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
+<div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="fizyka-optymalizacji.html">Fizyka optymalizacji</a><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
 <div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
 <main>
 <h1>Weryfikacja silnika R2: Statyczna Arena, TCB i pragmatyczne dowody</h1>
@@ -51,7 +51,66 @@
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">sekcja 20 (katalog bramek)</a>.</p>
 
 <h2 id="arena-tcb">2. Dwudomenowa Statyczna Arena vs narzut TCB (<code>TCB-01</code>)</h2>
-<p><strong>Jaki problem rozwiązuje.</strong> W R1 szczyt pamięci na iPadzie (<code>107,89&#8239;MiB</code> wobec limitu <code>124&#8239;MiB</code>) to jedna liczba łącząca nasze bufory z narzutem Apple i <code>ggml</code>. Co więcej, w <code>ggml</code> nie da się wymusić własnego alokatora dla metalowych buforów GPU bez łamania jego kontraktu. Musimy więc wyraźnie rozdzielić to, co alokuje Rust, od tego, co rezerwuje scheduler <code>ggml</code> i system operacyjny.</p>
+<p><strong>O co chodzi po ludzku.</strong> W R1 szczyt pamięci na iPadzie (<code>107,89&#8239;MiB</code>) to jeden wspólny worek obejmujący nasze bufory, słownik <code>llama.cpp</code> oraz narzut Apple i <code>ggml</code>. W R2 nie możemy kontrolować każdej alokacji wewnątrz sterowników Metal ani biblioteki Accelerate — ale możemy odciąć nasz kod Rust grubą kreską, zamrozić bufory raz przy starcie (<strong>Statyczna Arena</strong>) i osobno pilnować rachunku za to, co siedzi poza naszym kodem (<strong>TCB</strong>).</p>
+<figure class="diagram" id="diag-arena-vs-heap-tcb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 295" role="img" aria-labelledby="d-arena-vs-heap-tcb-t d-arena-vs-heap-tcb-d">
+  <title id="d-arena-vs-heap-tcb-t">R1 dynamiczna sterta kontra R2 dwudomenowa Statyczna Arena i limit TCB-01</title>
+  <desc id="d-arena-vs-heap-tcb-d">Diagram porównuje rozkład pamięci procesu iOS w R1 i R2. W R1 wszystkie bufory i llama_vocab tworzą jeden dynamiczny blok 107,89 MiB. W R2 pamięć dzieli się na certyfikowaną dwudomenową Statyczną Arenę 60,25 MiB (0 B alokacji Rust) oraz zewnętrzny narzut TCB do 44,0 MiB pilnowany fizycznie bramką TCB-01.</desc>
+  <defs>
+    <pattern id="d-arena-vs-heap-tcb-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+    <pattern id="d-arena-vs-heap-tcb-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">Dlaczego R2 rozdziela Statyczną Arenę od zewnętrznego TCB (iOS)</text>
+
+  <!-- R1 bar -->
+  <text class="boxlabel" x="20" y="54">R1 (llama.cpp) — jedna sterta dynamiczna C++ (107,89 MiB w 33.4)</text>
+  <rect class="wash" x="20" y="64" width="660" height="44" rx="4"/>
+  <rect x="20" y="64" width="396" height="44" fill="url(#d-arena-vs-heap-tcb-hatch)" stroke="#1c1b19" stroke-width="1.2"/>
+  <rect class="box" x="34" y="72" width="366" height="28" rx="2"/>
+  <text class="boxlabel" x="217" y="90" text-anchor="middle">GDN + KV + llama_vocab (14 MiB) + BLAS + alokator</text>
+
+  <!-- R2 bar -->
+  <text class="boxlabel" x="20" y="138">R2 (Rust) — dwudomenowa Statyczna Arena + mierzony narzut TCB-01</text>
+  <rect class="wash" x="20" y="148" width="660" height="68" rx="4"/>
+
+  <!-- Domain 1 + 2 -->
+  <rect class="box" x="20" y="148" width="186" height="68"/>
+  <text class="boxlabel" x="113" y="174" text-anchor="middle">Domena 1: Steady State</text>
+  <text class="mono" x="113" y="194" text-anchor="middle">50,85 MiB (GDN+KV)</text>
+
+  <rect class="box" x="206" y="148" width="90" height="68"/>
+  <text class="boxlabel" x="251" y="174" text-anchor="middle">Domena 2</text>
+  <text class="mono" x="251" y="194" text-anchor="middle">9,40 MiB</text>
+
+  <!-- TCB boundary -->
+  <line class="boundary" x1="296" y1="140" x2="296" y2="232"/>
+
+  <!-- TCB region -->
+  <rect x="296" y="148" width="156" height="68" fill="url(#d-arena-vs-heap-tcb-dots)" stroke="#1c1b19" stroke-width="1.2"/>
+  <rect class="box" x="304" y="160" width="140" height="44" rx="2"/>
+  <text class="boxlabel" x="374" y="178" text-anchor="middle">Zewnętrzny TCB</text>
+  <text class="mono" x="374" y="195" text-anchor="middle">≤ 44,0 MiB (TCB-01)</text>
+
+  <!-- Labels below -->
+  <text class="sub" x="158" y="238" text-anchor="middle">Arena = 60,25 MiB (verify_plan, 0 B Rust alloc)</text>
+  <text class="sub" x="374" y="254" text-anchor="middle">BLAS 25,6 + OS + slack</text>
+
+  <!-- Vertical limit walls -->
+  <line class="wall" x1="484" y1="54" x2="484" y2="226"/>
+  <text class="mono" x="484" y="242" text-anchor="middle">115</text>
+
+  <line class="wall" x1="538" y1="54" x2="538" y2="226"/>
+  <text class="mono" x="538" y="242" text-anchor="middle">124 MiB</text>
+
+  <line class="wall" x1="654" y1="54" x2="654" y2="226"/>
+  <text class="mono" x="654" y="242" text-anchor="middle">180 MiB</text>
+
+  <text class="legend" x="20" y="282">Białe: Statyczna Arena (Rust) | Kropki: zewnętrzny TCB (ggml/OS) | Ściany: 115 / 124 / 180 MiB</text>
+</svg><figcaption>W R2 pamięć dzieli się ostro na certyfikowaną dwudomenową Statyczną Arenę (60,25 MiB, 0 B alokacji Rust) oraz zewnętrzny narzut OS/ggml pilnowany fizycznie bramką TCB-01 (≤ 44 MiB).</figcaption></figure>
 <p><strong>Jak działa w praktyce.</strong> Pamięć silnika R2 dzielimy na dwa jasne obszary:</p>
 <ol class="points">
 <li><strong>Dwudomenowa Statyczna Arena (~60,25&#8239;MiB na iOS):</strong> Domena 1 (<em>Steady State</em>) trzyma stałe bufory modelu (<a href="slownik.html#kv-cache">KV cache</a> 12,00&#8239;MiB, <a href="slownik.html#stan-rekurencyjny">stan GDN</a> 38,54&#8239;MiB i logity opcji 0,31&#8239;MiB) spięte z <code>ggml</code> przez <code>ggml_backend_cpu_buffer_from_ptr</code>. Domena 2 to bufor roboczy obliczeń (9,40&#8239;MiB) rezerwowany raz przy starcie przez <code>ggml_backend_sched_reserve</code> i zamrożony na czas pracy. Czysta funkcja <code>verify_plan</code> (w całkowitych <code>Bytes(u64)</code>) pilnuje twardego progu <code>124&#8239;MiB</code> dla każdego modelu i <code>115&#8239;MiB</code> dla domyślnych modeli projektu.</li>
@@ -62,7 +121,79 @@
 <p><strong>Bramka <code>TCB-01</code> i trade-off.</strong> Na czystych przebiegach <code>bench/</code> (z pustym cache'em produktu, czyli <code>result_cache_bytes = 0</code>) bramka liczy <code>szczyt procesu &minus; certyfikowana Arena</code> i zatrzymuje zmianę po przekroczeniu limitu TCB. Jeśli aktualizacja iOS lub <code>ggml</code> dołoży kilka MiB, od razu widać źródło i trzeba jawnie przekalibrować YAML. Trade-off: w gorącej pętli <code>eval_item</code> nie wolno dynamicznie powiększać wektorów bez wcześniejszej rezerwacji <span class="tag">decyzja</span>.</p>
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/hardware-tcb.example.yaml">hardware-tcb.example.yaml</a>, <a href="pamiec.html#ledger">Pamięć: ledger</a>.</p>
 
-<h2 id="narzedzia">3. Narzędzia weryfikacji w praktyce</h2>
+<h2 id="narzedzia">3. Typestate i narzędzia weryfikacji w praktyce</h2>
+<p><strong>O co chodzi po ludzku.</strong> Nie próbujemy udowodnić całego świata jednym narzędziem. Kompilator pilnuje kolejności operacji bez narzutu w runtime, <code>Kani</code> i <code>Miri</code> sprawdzają czysty kod Rust, sanitizery łapią błędy na granicy C++ <code>ggml</code>, a za jakością ML i fizycznym czasem stoją prawdziwe pomiary na urządzeniu.</p>
+<figure class="diagram" id="diag-typestate-and-fv-shield"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 325" role="img" aria-labelledby="d-typestate-and-fv-shield-t d-typestate-and-fv-shield-d">
+  <title id="d-typestate-and-fv-shield-t">Typestate kompilatora i granica weryfikacji formalnej w R2</title>
+  <desc id="d-typestate-and-fv-shield-d">Górna część diagramu pokazuje łańcuch typów kompilatora ENG-02a: AdmittedModel przez verify_plan do BoundArena oraz cykl sesji Idle, Prefilled i Dirty z czyszczeniem w Drop. Dolna część rozdziela obszary: co udowadniają Kani, Miri i TLA+, co pilnują sanitizery C++ oraz czego metody formalne nie dowodzą (MODEL-05 i TCB-01).</desc>
+  <defs>
+    <marker id="d-typestate-and-fv-shield-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+  </defs>
+
+  <!-- Top: Typestate -->
+  <text class="title" x="20" y="22">1. Typestate kompilatora (ENG-02a, 0 B narzutu)</text>
+
+  <rect class="box" x="20" y="34" width="128" height="44" rx="4"/>
+  <text class="boxlabel" x="84" y="53" text-anchor="middle">AdmittedModel</text>
+  <text class="sub" x="84" y="69" text-anchor="middle">dense + TOK-02</text>
+
+  <line class="edge" x1="148" y1="56" x2="188" y2="56" marker-end="url(#d-typestate-and-fv-shield-arrow)"/>
+  <text class="edgelabel" x="168" y="48" text-anchor="middle">verify</text>
+
+  <rect class="wash" x="190" y="34" width="128" height="44" rx="4"/>
+  <text class="boxlabel" x="254" y="53" text-anchor="middle">BoundArena</text>
+  <text class="sub" x="254" y="69" text-anchor="middle">Bytes(u64)</text>
+
+  <line class="edge" x1="318" y1="56" x2="352" y2="56" marker-end="url(#d-typestate-and-fv-shield-arrow)"/>
+
+  <rect class="box" x="354" y="34" width="102" height="44" rx="4"/>
+  <text class="boxlabel" x="405" y="53" text-anchor="middle">Idle</text>
+  <text class="sub" x="405" y="69" text-anchor="middle">czysty stan</text>
+
+  <line class="edge" x1="456" y1="56" x2="492" y2="56" marker-end="url(#d-typestate-and-fv-shield-arrow)"/>
+  <text class="edgelabel" x="474" y="48" text-anchor="middle">prefill</text>
+
+  <rect class="box" x="494" y="34" width="186" height="44" rx="4"/>
+  <text class="boxlabel" x="587" y="53" text-anchor="middle">Prefilled → Probs</text>
+  <text class="sub" x="587" y="69" text-anchor="middle">seq 0 + active_lang</text>
+
+  <!-- Dirty rollback path -->
+  <path class="edge dashed" d="M 587 78 L 587 108 L 520 108" marker-end="url(#d-typestate-and-fv-shield-arrow)"/>
+  <rect class="wash" x="394" y="92" width="124" height="32" rx="4"/>
+  <text class="boxlabel" x="456" y="112" text-anchor="middle">Dirty → Drop</text>
+  <path class="edge dashed" d="M 394 108 L 368 108 L 368 80" marker-end="url(#d-typestate-and-fv-shield-arrow)"/>
+  <text class="sub" x="628" y="102" text-anchor="middle">błąd/cancel</text>
+
+  <!-- Bottom: Defense layers & FV boundary -->
+  <text class="title" x="20" y="156">2. Granica weryfikacji formalnej (FV)</text>
+
+  <rect class="box" x="20" y="170" width="210" height="114" rx="4"/>
+  <text class="title" x="34" y="192">Nasz Rust / stany</text>
+  <text class="boxlabel" x="34" y="214">Kani: verify_plan</text>
+  <text class="boxlabel" x="34" y="234">Miri: brak UB</text>
+  <text class="boxlabel" x="34" y="254">TLA+: sesje/crash</text>
+  <text class="sub" x="34" y="274">dowód formalny</text>
+
+  <rect class="wash" x="246" y="170" width="204" height="114" rx="4"/>
+  <text class="title" x="260" y="192">Granica C++/FFI</text>
+  <text class="boxlabel" x="260" y="214">ASan/UBSan/TSan</text>
+  <text class="boxlabel" x="260" y="234">cargo-fuzz (GGUF)</text>
+  <text class="boxlabel" x="260" y="254">Swift ~Copyable</text>
+  <text class="sub" x="260" y="274">Miri tu nie sięga</text>
+
+  <line class="wall" x1="464" y1="164" x2="464" y2="290"/>
+
+  <rect class="ghost" x="478" y="170" width="202" height="114" rx="4"/>
+  <text class="title" x="492" y="192">Poza FV (pomiar)</text>
+  <text class="boxlabel" x="492" y="214">ML: MODEL-05</text>
+  <text class="boxlabel" x="492" y="234">RAM: TCB-01</text>
+  <text class="boxlabel" x="492" y="254">Czas: PERF-13</text>
+  <text class="sub" x="492" y="274">bez Lean 4 i DEC-03</text>
+
+  <text class="legend" x="20" y="312">Gruba linia: granica FV (po prawej decyduje fizyczny pomiar na urządzeniu)</text>
+</svg><figcaption>Kompilator i Kani/Miri/TLA+ dowodzą bezpieczeństwa naszego kodu Rust i stanów sesji, sanitizery pilnują granicy C++, a za jakością ML (MODEL-05) i sprzętem (TCB-01, PERF-13) stoją fizyczne pomiary.</figcaption></figure>
 <p>Każde narzędzie ma swoją dokładną rolę — od sprawdzania logiki w Ruście po łapanie błędów pamięci w kodzie C/C++ <code>ggml</code> <span class="tag">decyzja</span>:</p>
 <div class="scroll"><table>
 <tr><th>Mechanizm</th><th>Co sprawdza w praktyce</th><th>Kiedy działa</th><th>Koszt (trade-off)</th></tr>

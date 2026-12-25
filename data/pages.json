@@ -50,6 +50,11 @@
     "group": "Silnik i limity"
   },
   {
+    "file": "fizyka-optymalizacji.html",
+    "nav": "Fizyka optymalizacji",
+    "group": "Wydajność i optymalizacje"
+  },
+  {
     "file": "optymalizacje.html",
     "nav": "Optymalizacje",
     "group": "Wydajność i optymalizacje"

@@ -28,67 +28,7 @@
 <p><strong>Jak działa w praktyce.</strong> W R2 dzielimy silnik na cztery wyraźne warstwy o czystych granicach. Czysty rdzeń w Ruście (<code>#![no_std]</code>) odpowiada za logikę modelu, dopuszczanie plików GGUF i planowanie pamięci. Pod nim leży warstwa wykonawcza <code>unpolar-ggml-runtime</code> spięta z jednym crate'em <code>crates/ggml-sys</code>, dzięki czemu nie ma kolizji symboli nawet przy dwóch backendach naraz (Metal + CPU Accelerate na Macu) <span class="tag">decyzja</span>.</p>
 <p><strong>Granica C i gotowość na wiele platform.</strong> Między Rustem a aplikacją stoi cienka warstwa <code>unpolar-ffi</code> z wersjonowanym ABI w C (funkcja <code>unpolar_abi_version()</code>, jawne rozmiary struktur <code>struct_size</code> i wskaźnik na źródło bajtów <code>UnpolarByteSource</code>). Po stronie Apple <code>DecisionKit</code> zachowuje publiczne kontrakty <code>DecisionEngine</code> i <code>InferencePort</code>, a po stronie przeglądarki rozszerzenie oddziela logikę od transportu (<code>NativeTransport</code>), żeby w przyszłości dodać Chrome, Firefoksa lub Edge bez przepisywania rdzenia <span class="tag">decyzja</span>.</p>
 
-<figure class="chart" id="r2-engine-topology">
-<svg viewBox="0 0 700 400" role="img" aria-label="Topologia warstw silnika R2: aplikacja Apple Swift 6 z DecisionKit i NativeTransport, wersjonowane unpolar-ffi, trzy czyste crate'y rdzenia no_std, warstwa unpolar-ggml-runtime, jeden crates/ggml-sys oraz opcjonalny adapter Core ML ANE w R3.">
-  <defs>
-    <marker id="arrow-sr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
-    </marker>
-  </defs>
-  <rect class="wash" x="50" y="10" width="600" height="46" rx="4"/>
-  <text class="boxlabel title" x="350" y="29" text-anchor="middle">Aplikacja Apple (Swift 6): DecisionKit (~Copyable + actor) · szew NativeTransport</text>
-  <text class="edgelabel muted" x="350" y="46" text-anchor="middle">UnpolarEngine.xcframework (per-profile packaging) · zero llama.cpp po ENG-05b</text>
-
-  <line class="edge" x1="350" y1="56" x2="350" y2="82" marker-end="url(#arrow-sr1)"/>
-  <text class="edgelabel muted" x="362" y="73" text-anchor="start">wersjonowane C ABI (UnpolarByteSource + panic=abort)</text>
-
-  <rect class="box" x="50" y="84" width="600" height="46" rx="4"/>
-  <text class="boxlabel title" x="350" y="103" text-anchor="middle">crates/unpolar-ffi (jedyna cienka warstwa C ABI)</text>
-  <text class="edgelabel muted" x="350" y="120" text-anchor="middle">distinct handles · generation_id · TLS fail-open TrackingSystemAlloc · C++ try/catch</text>
-
-  <line class="edge" x1="155" y1="130" x2="155" y2="156" marker-end="url(#arrow-sr1)"/>
-  <line class="edge" x1="350" y1="130" x2="350" y2="156" marker-end="url(#arrow-sr1)"/>
-  <line class="edge" x1="545" y1="130" x2="545" y2="156" marker-end="url(#arrow-sr1)"/>
-
-  <rect class="box" x="50" y="158" width="195" height="58" rx="4"/>
-  <text class="boxlabel title" x="147" y="177" text-anchor="middle">unpolar-core (#![no_std])</text>
-  <text class="edgelabel muted" x="147" y="194" text-anchor="middle">ModelExecutor · verify_plan</text>
-  <text class="edgelabel muted" x="147" y="208" text-anchor="middle">Session&lt;Idle|Prefilled|Dirty&gt;</text>
-
-  <rect class="box" x="255" y="158" width="190" height="58" rx="4"/>
-  <text class="boxlabel title" x="350" y="177" text-anchor="middle">unpolar-admission</text>
-  <text class="edgelabel muted" x="350" y="194" text-anchor="middle">(#![no_std]) · GGUF / MoE</text>
-  <text class="edgelabel muted" x="350" y="208" text-anchor="middle">TOK-02 · limity TCB</text>
-
-  <rect class="box" x="455" y="158" width="195" height="58" rx="4"/>
-  <text class="boxlabel title" x="552" y="177" text-anchor="middle">unpolar-tokenizer</text>
-  <text class="edgelabel muted" x="552" y="194" text-anchor="middle">256 B .uvocab v1 (mmap)</text>
-  <text class="edgelabel muted" x="552" y="208" text-anchor="middle">encode_ordinary (BPE)</text>
-
-  <line class="edge" x1="147" y1="216" x2="147" y2="244" marker-end="url(#arrow-sr1)"/>
-  <path class="edge dashed" d="M 180 216 L 180 232 L 560 232 L 560 314" marker-end="url(#arrow-sr1)"/>
-
-  <rect class="box" x="50" y="246" width="405" height="44" rx="4"/>
-  <text class="boxlabel title" x="252" y="264" text-anchor="middle">crates/unpolar-ggml-runtime (warstwa wykonawcza ggml)</text>
-  <text class="edgelabel muted" x="252" y="280" text-anchor="middle">dwudomenowa Arena · Prefill + Question (wycinek lm_head) · threadpool</text>
-
-  <line class="edge" x1="252" y1="290" x2="252" y2="314" marker-end="url(#arrow-sr1)"/>
-
-  <rect class="box" x="50" y="316" width="405" height="50" rx="4"/>
-  <text class="boxlabel title" x="252" y="336" text-anchor="middle">jeden crates/ggml-sys (feature'y Cargo + ggml.patches[])</text>
-  <text class="edgelabel muted" x="252" y="353" text-anchor="middle">iOS: cpu+accel (zakaz Metal) · macOS: metal (embed) + cpu+accel · R4: cuda</text>
-
-  <rect class="wash" x="470" y="316" width="180" height="50" rx="4"/>
-  <text class="boxlabel title" x="560" y="336" text-anchor="middle">backend-coreml-ane</text>
-  <text class="edgelabel muted" x="560" y="353" text-anchor="middle">opcjonalny (R3 ANE-01)</text>
-
-  <line class="edge" x1="50" y1="386" x2="86" y2="386"/>
-  <text class="edgelabel muted" x="94" y="390" text-anchor="start">obowiązkowa ścieżka rdzenia R2</text>
-  <line class="edge dashed" x1="330" y1="386" x2="366" y2="386"/>
-  <text class="edgelabel muted" x="374" y="390" text-anchor="start">opcjonalny adapter R3 bez ggml-sys</text>
-</svg>
-<figcaption>Rysunek 1. Topologia silnika R2 po ADR-0085: czysty rdzeń <code>#![no_std]</code>, osobna warstwa <code>unpolar-ggml-runtime</code>, jeden <code>crates/ggml-sys</code> i wersjonowane ABI C w <code>unpolar-ffi</code>.</figcaption>
-</figure>
+<!-- diagram:r1-to-r2-evolution -->
 
 <p><strong>Trade-off i odrzucona alternatywa.</strong> Każdą nową rodzinę modeli w silniku Rust trzeba dopisać jako graf forward w <code>unpolar-ggml-runtime</code> zamiast dziedziczyć ją automatycznie z <code>llama.cpp</code>. Odrzuciliśmy pisanie własnych kerneli NEON/Metal/CUDA od zera (oraz Burn/CubeCL), bo zablokowałoby R2 przed czerwcem 2027, a kompilacja JIT łamie budżet <code>124&#8239;MiB</code> i App Review 2.5.2 <span class="tag">decyzja</span>.</p>
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference: docs/r2-engine-architecture.md</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>.</p>
@@ -96,6 +36,7 @@
 <h2 id="graf-tokenizer">2. Dwa osobne grafy i bezpieczny tokenizer <code>.uvocab</code> v1</h2>
 <p><strong>Dlaczego dwa grafy zamiast jednego (<code>ENG-04b</code>).</strong> Podczas wczytywania posta (<em>prefill</em>) nie potrzebujemy jeszcze prawdopodobieństw odpowiedzi, więc liczenie pełnej macierzy wyjściowej <code>lm_head</code> (40&#8239;000 lub 248&#8239;320 wierszy) byłoby czystą stratą czasu i RAM. Z kolei przy pytaniu filtra interesuje nas wyłącznie 2 do 5 konkretnych kodów odpowiedzi.</p>
 <p><strong>Jak to działa w praktyce.</strong> Rozdzieliliśmy wykonanie na dwa osobne grafy z buforami w Statycznej Arenie:</p>
+<!-- diagram:two-graphs-sliced-lmhead -->
 <ul class="points">
 <li><strong><code>PrefillGraph</code> (bez <code>lm_head</code>):</strong> przechodzi przez 18 warstw Gated DeltaNet i 6 warstw attention dla posta oraz zapisuje gotowy stan w slocie sekwencji 0.</li>
 <li><strong><code>QuestionGraph</code> z wycinkiem <code>lm_head</code>:</strong> kopiuje stan ze slotu 0 do slotu 1, liczy tokeny pytania i na ostatniej pozycji mnoży wektor ukryty wyłącznie przez <strong>2–5 wierszy</strong> odpowiadających kodom odpowiedzi filtra (oszczędza pamięć na wielki wektor logitów i czas obliczeń) <span class="tag">decyzja</span>.</li>
@@ -136,72 +77,7 @@
 <li><strong>Twarda granica w Swift 6 i czyste linty:</strong> w <code>DecisionKit</code> uchwyt silnika to niekopiowalny typ <code>~Copyable</code> zamknięty w <code>actor RustDecisionExecutor</code> (zero wyścigów i zero <em>use-after-free</em>). Centralny <code>[workspace.lints]</code> zakazuje <code>unsafe</code> w czystych crate'ach oraz panikujących indeksów i przepełnień w kodzie produkcyjnym.</li>
 </ol>
 
-<figure class="chart" id="r2-typestate-model">
-<svg viewBox="0 0 700 280" role="img" aria-label="Dwa tory typów w unpolar-core: Tor A od AdmittedModel przez verify_plan do PlanAdmission i BoundArena oraz Tor B od EngineSession Idle przez prefill do Prefilled i awaryjnego stanu Dirty z automatycznym czyszczeniem w Drop.">
-  <defs>
-    <marker id="arrow-sr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
-    </marker>
-  </defs>
-  <text class="edgelabel muted" x="30" y="18" text-anchor="start">Tor A: Łańcuch dowodu w Bytes(u64) dla Statycznej Areny (zero niezweryfikowanych alokacji)</text>
-
-  <rect class="box" x="30" y="26" width="150" height="46" rx="4"/>
-  <text class="boxlabel title" x="105" y="45" text-anchor="middle">AdmittedModel</text>
-  <text class="edgelabel muted" x="105" y="62" text-anchor="middle">GGUF + dense + TOK-02</text>
-
-  <line class="edge" x1="180" y1="49" x2="262" y2="49" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="221" y="41" text-anchor="middle">verify_plan()</text>
-
-  <rect class="wash" x="265" y="26" width="170" height="46" rx="4"/>
-  <text class="boxlabel title" x="350" y="45" text-anchor="middle">PlanAdmission</text>
-  <text class="edgelabel muted" x="350" y="62" text-anchor="middle">VerifiedPlan (prywatny)</text>
-
-  <line class="edge" x1="435" y1="49" x2="517" y2="49" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="476" y="41" text-anchor="middle">try_alloc()</text>
-
-  <rect class="box" x="520" y="26" width="150" height="46" rx="4"/>
-  <text class="boxlabel title" x="595" y="45" text-anchor="middle">BoundArena</text>
-  <text class="edgelabel muted" x="595" y="62" text-anchor="middle">właściciel planu</text>
-
-  <path class="edge dashed" d="M 595 72 L 595 96 L 105 96 L 105 118" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="350" y="91" text-anchor="middle">with_session(&amp;mut ModelExecutor, &amp;dyn HotPathHook)</text>
-
-  <text class="edgelabel muted" x="120" y="114" text-anchor="start">Tor B: Odporna na zatrucie sesja (PhantomData, 0 B narzutu)</text>
-
-  <rect class="box" x="30" y="122" width="145" height="46" rx="4"/>
-  <text class="boxlabel title" x="102" y="141" text-anchor="middle">Session&lt;Idle&gt;</text>
-  <text class="edgelabel muted" x="102" y="158" text-anchor="middle">czysty KV / GDN</text>
-
-  <line class="edge" x1="175" y1="145" x2="257" y2="145" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="216" y="137" text-anchor="middle">prefill()</text>
-
-  <rect class="box" x="260" y="122" width="175" height="46" rx="4"/>
-  <text class="boxlabel title" x="347" y="141" text-anchor="middle">Session&lt;Prefilled&gt;</text>
-  <text class="edgelabel muted" x="347" y="158" text-anchor="middle">seq 0 + active_lang</text>
-
-  <line class="edge" x1="435" y1="145" x2="517" y2="145" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="476" y="137" text-anchor="middle">eval_q()</text>
-
-  <rect class="wash" x="520" y="122" width="150" height="46" rx="4"/>
-  <text class="boxlabel title" x="595" y="141" text-anchor="middle">OptionProbs</text>
-  <text class="edgelabel muted" x="595" y="158" text-anchor="middle">2..5 FiniteProb, suma=1</text>
-
-  <line class="edge dashed" x1="347" y1="168" x2="347" y2="190" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="357" y="183" text-anchor="start">błąd / cancel / Drop</text>
-
-  <rect class="box" x="260" y="192" width="175" height="36" rx="4"/>
-  <text class="boxlabel title" x="347" y="214" text-anchor="middle">Session&lt;Dirty&gt;</text>
-
-  <path class="edge dashed" d="M 260 210 L 102 210 L 102 170" marker-end="url(#arrow-sr2)"/>
-  <text class="edgelabel muted" x="225" y="244" text-anchor="middle">reset_or_cancel(self) / Drop czyści bufory KV i GDN</text>
-
-  <line class="edge" x1="30" y1="266" x2="66" y2="266"/>
-  <text class="edgelabel muted" x="74" y="270" text-anchor="start">przejście liniowe (ownership move)</text>
-  <line class="edge dashed" x1="320" y1="266" x2="356" y2="266"/>
-  <text class="edgelabel muted" x="364" y="270" text-anchor="start">czyszczenie błędu lub wiązanie zasobu</text>
-</svg>
-<figcaption>Rysunek 2. Pragmatyczny type-level design (<code>ENG-02a</code> + <code>ADR-0085</code>): dowód w <code>Bytes(u64)</code> oraz odporna na zatrucie sesja <code>Idle &rarr; Prefilled &rarr; Dirty</code> z gwarancją czyszczenia w <code>Drop</code>.</figcaption>
-</figure>
+<p>Pełny diagram przejść typów (<code>AdmittedModel &rarr; BoundArena &rarr; Idle / Prefilled / Dirty</code>) razem z granicą narzędzi <code>Kani / Miri / ASan / TLA+</code> znajduje się na stronie <a href="bezpieczenstwo-r2.html#narzedzia">Weryfikacja i bezpieczeństwo (R2)</a>.</p>
 
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-02a-rust-type-level-design-and-typestates.md">karta ENG-02a</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/07-module-catalog-contracts.md">sekcja 7 (kontrakty)</a>.</p>
 
@@ -215,6 +91,6 @@
 </ul>
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/hardware-tcb.example.yaml">hardware-tcb.example.yaml</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/engine-build-config.example.yaml">engine-build-config.example.yaml</a>.</p>
 
-<h2 id="synchronizacja">7. Źródło prawdy i skill synchronizacji na starcie R2</h2>
-<p>Autorytatywnym źródłem opisu warstw, typów i granic silnika R2 jest repozytorium <code>unpolar-inference</code> (<a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md"><code>docs/r2-engine-architecture.md</code></a> oraz <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md"><code>docs/r2-model-requirements.md</code></a>). Ta strona prezentuje tę architekturę w uproszczonej, przystępnej formie z diagramami SVG. Na starcie R2 karta <code>ARCH-SYNC-R2-01</code> wdraża lokalny skill pre-push <code>verify-engine-arch-sync</code> (bramka <code>ARCH-SYNC-01</code>), który blokuje push po zmianie architektury w <code>unpolar-inference</code> bez aktualizacji tej strony <span class="tag">decyzja</span>.</p>
+<h2 id="synchronizacja">7. Źródło prawdy i ciągła synchronizacja z <code>unpolar-inference</code></h2>
+<p>Autorytatywnym źródłem opisu warstw, typów i granic silnika jest repozytorium <code>unpolar-inference</code> (<a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md"><code>docs/r2-engine-architecture.md</code></a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md"><code>docs/r2-model-requirements.md</code></a> oraz <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/diagrams/architecture.svg"><code>docs/diagrams/architecture.svg</code></a>). Ta strona tłumaczy te decyzje po ludzku (<code>bro-model</code>) z monochromatycznymi diagramami SVG. Po każdej zmianie architektury lub diagramów w <code>unpolar-inference</code> uruchamiamy w <code>unpolar-performance</code> skill <a href="https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/sync-engine-architecture/SKILL.md"><code>sync-engine-architecture</code></a> &rarr; <a href="https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/bro-visual-review/SKILL.md"><code>bro-visual-review</code></a>, a spójność pilnuje manifest <code>data/sync-manifest.json</code> oraz bramki <code>verify-performance-sync</code> i <code>ARCH-SYNC-01</code> <span class="tag">decyzja</span>.</p>
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md">karta ARCH-SYNC-R2-01</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">sekcja 20.3 (ARCH-SYNC-01)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/21-skills.md">sekcja 21 (skille)</a>.</p>

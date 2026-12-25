@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 295" role="img" aria-labelledby="t d">
+  <title id="t">Fizyka Apple Silicon: uproszczony Roofline i ścieżka wag Q8_0 (BLAS vs O07)</title>
+  <desc id="d">Lewa część pokazuje uproszczony wykres Roofline z ukośną ścianą przepustowości pamięci i poziomym sufitem obliczeń: CPU z BLAS i O07 int8 walczą ze ścianą pamięci i dekwantyzacją, a Metal na Macu siedzi znacznie wyżej. Prawa część porównuje ścieżkę wag Q8_0: dzisiejszy BLAS rozpakowuje wagi do F32 w buforze 25,6 MiB, a cel O07 mnoży bezpośrednio w int8.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">CPU telefonu: ściana pamięci i dekwantyzacja</text>
+
+  <!-- Left: Roofline -->
+  <rect class="panel" x="20" y="38" width="320" height="224" rx="4"/>
+  <text class="boxlabel" x="34" y="58">Roofline (batch 1 prefill)</text>
+
+  <!-- Axes -->
+  <line class="axis" x1="56" y1="224" x2="322" y2="224"/>
+  <line class="axis" x1="56" y1="224" x2="56" y2="74"/>
+  <text class="sub" x="190" y="244" text-anchor="middle">Intensywność arytmetyczna (op/B)</text>
+  <text class="sub" x="62" y="84">Szybkość</text>
+
+  <!-- Roofline curve -->
+  <polyline class="line" points="56,224 188,96 318,96"/>
+  <text class="edgelabel" x="108" y="142" text-anchor="middle">ściana pamięci</text>
+  <text class="edgelabel" x="256" y="88" text-anchor="middle">sufit obliczeń</text>
+
+  <!-- Points -->
+  <circle class="dot" cx="118" cy="196" r="4"/>
+  <text class="sub" x="128" y="200">CPU bez BLAS</text>
+
+  <circle class="dot" cx="154" cy="160" r="4"/>
+  <text class="sub" x="164" y="164">Q8_0 + BLAS</text>
+
+  <circle class="dot" cx="186" cy="126" r="4"/>
+  <text class="boxlabel" x="196" y="130">O07 int8 (cel)</text>
+
+  <circle class="dot" cx="242" cy="108" r="4"/>
+  <text class="sub" x="252" y="112">Mac Metal</text>
+
+  <!-- Right: Q8_0 data path -->
+  <rect class="panel" x="356" y="38" width="324" height="224" rx="4"/>
+  <text class="boxlabel" x="370" y="58">Ścieżka wag Q8_0 (iOS CPU)</text>
+
+  <!-- Path A: BLAS -->
+  <text class="sub" x="370" y="82">Dziś: ggml-blas (2× szybciej)</text>
+  <rect class="wash" x="370" y="90" width="84" height="44" rx="4"/>
+  <text class="mono" x="412" y="116" text-anchor="middle">mmap Q8</text>
+
+  <line class="edge" x1="454" y1="112" x2="474" y2="112" marker-end="url(#arrow)"/>
+
+  <rect x="476" y="90" width="102" height="44" rx="4" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1.2"/>
+  <rect class="box" x="482" y="96" width="90" height="32" rx="2"/>
+  <text class="sub" x="527" y="110" text-anchor="middle">dekwant F32</text>
+  <text class="mono" x="527" y="124" text-anchor="middle">25,6 MiB</text>
+
+  <line class="edge" x1="578" y1="112" x2="596" y2="112" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="598" y="90" width="68" height="44" rx="4"/>
+  <text class="boxlabel" x="632" y="116" text-anchor="middle">SGEMM</text>
+
+  <!-- Path B: O07 -->
+  <text class="sub" x="370" y="164">O07 + O06: bez bufora F32</text>
+  <rect class="wash" x="370" y="172" width="84" height="44" rx="4"/>
+  <text class="mono" x="412" y="198" text-anchor="middle">mmap Q8</text>
+
+  <line class="edge" x1="454" y1="194" x2="484" y2="194" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="486" y="172" width="180" height="44" rx="4"/>
+  <text class="boxlabel" x="576" y="191" text-anchor="middle">Kernel int8</text>
+  <text class="sub" x="576" y="207" text-anchor="middle">dotprod / i8mm (0 MiB F32)</text>
+
+  <text class="sub" x="370" y="244">Q5_K_M: +28% wolniej na CPU niż Q8_0</text>
+
+  <text class="legend" x="20" y="282">Kreskowanie: bufor F32 BLAS (25,6 MiB) | O07 szuka drogi bez rozpakowywania</text>
+</svg>

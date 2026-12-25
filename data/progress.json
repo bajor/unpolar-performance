@@ -33,7 +33,7 @@
    "short": "B0",
    "card": "078",
    "item_ms": null,
-   "peak_mb": null,
+   "peak_mib": null,
    "max_dp": null,
    "decision": "—",
    "record": null
@@ -45,7 +45,7 @@
    "short": "wątki",
    "card": "O05",
    "item_ms": null,
-   "peak_mb": null,
+   "peak_mib": null,
    "max_dp": null,
    "decision": "—",
    "record": null
@@ -57,7 +57,7 @@
    "short": "int8",
    "card": "O07",
    "item_ms": null,
-   "peak_mb": null,
+   "peak_mib": null,
    "max_dp": null,
    "decision": "—",
    "record": null
@@ -69,7 +69,7 @@
    "short": "GDN",
    "card": "O08",
    "item_ms": null,
-   "peak_mb": null,
+   "peak_mib": null,
    "max_dp": null,
    "decision": "—",
    "record": null
@@ -81,7 +81,7 @@
    "short": "zapas",
    "card": "O10",
    "item_ms": null,
-   "peak_mb": null,
+   "peak_mib": null,
    "max_dp": null,
    "decision": "—",
    "record": null
@@ -93,7 +93,7 @@
    "short": "precyzja",
    "card": "O11",
    "item_ms": null,
-   "peak_mb": null,
+   "peak_mib": null,
    "max_dp": null,
    "decision": "—",
    "record": null
@@ -105,7 +105,7 @@
    "short": "Rust O12",
    "card": "O12",
    "item_ms": null,
-   "peak_mb": null,
+   "peak_mib": null,
    "max_dp": null,
    "decision": "—",
    "record": null
@@ -117,7 +117,7 @@
    "short": "rozgrzewka",
    "card": "O13",
    "item_ms": null,
-   "peak_mb": null,
+   "peak_mib": null,
    "max_dp": null,
    "decision": "—",
    "record": null
@@ -129,7 +129,7 @@
    "short": "koniec",
    "card": "O15",
    "item_ms": null,
-   "peak_mb": null,
+   "peak_mib": null,
    "max_dp": null,
    "decision": "—",
    "record": null

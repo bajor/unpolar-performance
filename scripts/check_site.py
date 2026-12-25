@@ -33,7 +33,7 @@ FETCHING = {("link", "href"), ("img", "src"), ("script", "src"), ("source", "src
 # Readability checks target narrative <p> blocks and .box summaries,
 # excluding <table> cells and <p class="sources"> / <p class="refs"> citation lines.
 MAX_BOX_P_WORDS = 95
-MAX_BOX_LI_WORDS = 75
+MAX_BOX_LI_WORDS = 45
 MAX_IDS_PER_SENTENCE = 4
 ARCH_ID_RE = re.compile(
     r"\b(?:ADR-\d+|PERF-(?:R2-)?\d+|TCB-\d+|FORM-\d+|FV-\d+|BUDGET-\d+|"
