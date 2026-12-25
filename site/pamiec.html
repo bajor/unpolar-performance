@@ -11,7 +11,7 @@
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
   <span>stan na 2026-12-24 · architektura @ <code>152c5bb</code> · silnik @ <code>bfcf563</code></span>
 </header>
-<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
+<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html" class="here">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
 <div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
 <div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
@@ -86,13 +86,17 @@ W działaniu governor używa <code>DispatchSource.makeMemoryPressureSource</code
 Gdy <code>BasalRuntime</code> (<code>llama.cpp</code> + Metal) działał bezpośrednio w macOS <code>SafariWebExtensionHandler</code>, każde ubicie lub recykling procesu <code>.appex</code> przez Safari zrzucało pipeline Metala i rozgrzany stan KV/rekurencyjny, narażając użytkownika na powtarzane cold-starty (4,67&#8239;s pierwszej kompilacji shaderów, 155–168&#8239;ms ponownego ładowania). Od <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md"><strong>ADR-0072</strong></a> na macOS <code>SafariWebExtensionHandler</code> pozostaje lekkim mostkiem (weryfikuje autorytatywne rewizje w App Group i deleguje wywołania po <code>NSXPCConnection</code>), a <code>BasalRuntime</code> + Metal działa w sandboxowanym, trwałym serwisie XPC <code>app.unpolar.macos.inference-xpc</code> bez zmiany kontraktów <code>InferencePort</code> i <code>DecisionEngine</code> oraz bez przeciekania typów <code>llama.cpp</code> poza <code>model-management</code> <span class="tag">decyzja</span>.</p>
 <p><strong>Limit i co zmierzono.</strong> Budżet <strong>730&#8239;MiB</strong> (765&#8239;460&#8239;480&#8239;B; wobec zgłaszanego 1&#8239;000,0&#8239;MiB) jest egzekwowany bezpośrednio na procesie serwisu XPC (load guard, <code>DispatchSource</code>, crash marker). W <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a> pełny offload na Metal (<code>n_gpu_layers = -1</code>, 25/25 warstw na <code>MTL0</code>, 2 sekwencje) na Macu M4 dał szczyt <strong>224,9&#8239;MiB</strong> przy <code>n_ubatch</code> 128 — <strong>505,1&#8239;MiB</strong> zapasu pod limitem 730&#8239;MiB <span class="tag">zmierzone</span>. Sonda <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/069p-macos-appex-metal-probe.md">069p</a> mierzy wired pages <code>MTLResidencySet</code>, połączenie <code>.appex</code> → XPC w App Sandbox i sygnał GPU <code>PERF-08</code> przed kartą 069, a karty <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/078-decision-runtime-qualification.md">078</a> i <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/072m-macos-persistent-xpc-inference-service.md">072m</a> kwalifikują brak cold-startów po recyklingu <code>.appex</code> oraz zachowanie pod presją pamięci (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/33-r1-experiments.md">33.13</a>).</p>
 
-<h2 id="ledger">4. Na co idzie pamięć: ledger</h2>
-<p>Ledger to spis wszystkiego, co zajmuje pamięć w procesie inferencji (w binarnych <strong>MiB</strong>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>), z wartością
-i źródłem dla każdej pozycji. PERF-03 sumuje pozycje i zatrzymuje build, gdy
-suma przekracza limit profilu. Konserwatywna suma ledgera iOS to <strong>115,66 z 124&#8239;MiB</strong> (zapas 8,34&#8239;MiB): silnik 113,66&#8239;MiB oraz <code>result-cache</code> 2,0&#8239;MiB (<code>handler-baseline</code> ma <code>max_bytes: 0</code>, bo jest wliczony w szczyt silnika w <code>078</code>; wstępne <code>incremental_load_reservation_bytes</code> to <strong>105,12&#8239;MiB</strong> na iPadzie i <strong>308,63&#8239;MiB</strong> w serwisie XPC na Macu, przy bramce fragmentacji po unloadzie <code>current_footprint &lt;= 20&#8239;MiB</code> vs zmierzone 5,70&#8239;MiB w 33.4). W rzeczywistym handlerze Safari na iPadzie (33.4, M-2026-12-09) szczyt wyniósł <strong>107,89&#8239;MiB</strong>, co z 2,0&#8239;MiB cache daje <strong>14,11&#8239;MiB</strong> zapasu pod limitem 124&#8239;MiB (i <strong>72,11&#8239;MiB</strong> do limitu kernela 180,0&#8239;MiB)
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/memory-ledger.example.yaml">memory-ledger</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.4</a>).</p>
+<h2 id="ledger">4. Na co idzie pamięć: budżet pozycji (ledger)</h2>
+<p><strong>O co chodzi po ludzku.</strong> Kiedy rozszerzenie Safari na iOS dobija do limitu <code>124&#8239;MiB</code>, jedna liczba „całkowity RAM” nie mówi, co zjada pamięć ani co właśnie przekroczyło budżet. Dlatego prowadzimy <strong>budżet pozycji pamięci</strong> (<em>memory ledger</em>): listę stałych składników procesu z górnym limitem w binarnych MiB. Jeśli suma pozycji przekroczy limit urządzenia, build zatrzymuje się automatycznie — jeszcze zanim kod trafi na telefon.</p>
 <figure class="chart" id="ios-ledger"><svg viewBox="0 0 700 306" role="img" aria-label="Ledger pamięci iOS w MiB (ADR-0072): stan rekurencyjny 38,54 MiB, BLAS 25,65 stały do zwolnienia kontekstu, słownik 14,02, narzut alokatora 12,78, KV cache 12,00, bufor obliczeń 9,40, cache wyników 2,00 (handler wliczony w silnik), wagi 0,95, logity 0,31; suma 115,66 z 124 MiB (silnik 113,66 MiB; zmierzony szczyt w handlerze iPada 33.4 to 107,89 MiB)."><defs><pattern id="c-ios-ledger-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-ios-ledger-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">Stan rekurencyjny, 2 sekwencje</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="10" width="293.6" height="16"/><text class="muted" x="579.6" y="22.0" text-anchor="start">38,54 MiB</text><text x="20.0" y="50.0" text-anchor="start">Bufor BLAS (stały do free)</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="38" width="195.4" height="16"/><text class="muted" x="481.4" y="50.0" text-anchor="start">25,65 MiB, stały</text><text x="20.0" y="78.0" text-anchor="start">Słownik, 40 000 tokenów</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="66" width="106.8" height="16"/><text class="muted" x="392.8" y="78.0" text-anchor="start">14,02 MiB</text><text x="20.0" y="106.0" text-anchor="start">Narzut alokatora (iPhone s512)</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="94" width="97.4" height="16"/><text class="muted" x="383.4" y="106.0" text-anchor="start">12,78 MiB</text><text x="20.0" y="134.0" text-anchor="start">KV cache, n_ctx 1 024</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="122" width="91.4" height="16"/><text class="muted" x="377.4" y="134.0" text-anchor="start">12,00 MiB</text><text x="20.0" y="162.0" text-anchor="start">Bufor obliczeń, n_ubatch 64</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="150" width="71.6" height="16"/><text class="muted" x="357.6" y="162.0" text-anchor="start">9,40 MiB</text><text x="20.0" y="190.0" text-anchor="start">Produkt: cache (handler w silniku)</text><rect class="seg2" x="280" y="178" width="15.2" height="16"/><text class="muted" x="301.2" y="190.0" text-anchor="start">2,00 MiB (handler w silniku)</text><text x="20.0" y="218.0" text-anchor="start">Wagi zmapowane (plik 548,95 MiB)</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="206" width="7.2" height="16"/><text class="muted" x="293.2" y="218.0" text-anchor="start">0,95 MiB</text><text x="20.0" y="246.0" text-anchor="start">Logity, 2 wiersze</text><rect class="seg0" fill="url(#c-ios-ledger-hatch)" x="280" y="234" width="2.4" height="16"/><text class="muted" x="288.4" y="246.0" text-anchor="start">0,31 MiB</text><text class="muted" x="20.0" y="298.0" text-anchor="start">kreskowanie: silnik, stałe do zniszczenia kontekstu · szare: produkt</text></svg><figcaption>Rysunek 3. Ledger profilu <code>ios-decision</code> w <strong>MiB</strong> (ADR-0072): <code>pico-t</code>, 2 sekwencje, <code>n_ctx</code> 1&#8239;024, <code>n_ubatch</code> 64. Suma konserwatywna 115,66 z 124&#8239;MiB (silnik 113,66&#8239;MiB + cache wyników 2,0&#8239;MiB; <code>handler-baseline</code> ma <code>max_bytes: 0</code>, bo jest wliczony w szczyt silnika — ADR-0064; zmierzony handler iPada 33.4 miał 107,89&#8239;MiB, zapas do 124&#8239;MiB to 16,11&#8239;MiB raw / 14,11&#8239;MiB z cache). Źródło: memory-ledger i decision-profiles (ADR-0064, ADR-0072), M-2026-11-27, M-2026-12-09.</figcaption></figure>
+<p><strong>Dlaczego zaprojektowaliśmy to tak, a nie inaczej.</strong></p>
+<ul>
+<li><strong>Budżet i realny zapas:</strong> zachowawcza suma dla iOS to <strong>115,66 z 124&#8239;MiB</strong> (silnik <code>113,66&#8239;MiB</code> + cache wyników <code>2,0&#8239;MiB</code>, zapas <code>8,34&#8239;MiB</code>) <span class="tag">decyzja</span>. W prawdziwym rozszerzeniu Safari na iPadzie Air M3 szczyt wyniósł <strong>107,89&#8239;MiB</strong>, co z pełnym cache'em zostawia <strong>14,11&#8239;MiB</strong> zapasu do naszego limitu i <strong>72,11&#8239;MiB</strong> do ściany kernela <code>180,0&#8239;MiB</code> <span class="tag">zmierzone</span>.</li>
+<li><strong>Ochrona przed startem i wyciekiem:</strong> przed załadowaniem modelu sprawdzamy wolną rezerwę startową (<code>105,12&#8239;MiB</code> na iPadzie, <code>308,63&#8239;MiB</code> w serwisie XPC na Macu). Po zwolnieniu modelu proces musi zejść poniżej <code>20&#8239;MiB</code> — w pomiarze 33.4 spadł do <strong>5,70&#8239;MiB</strong>, co potwierdza uwolnienie bufora BLAS <span class="tag">zmierzone</span>.</li>
+<li><strong>Trade-off:</strong> baza samego handlera ma w specyfikacji <code>0&#8239;B</code>, bo wliczamy ją w zmierzony szczyt silnika. Dzięki temu nic nie liczymy podwójnie, a każda zmiana w rozszerzeniu przechodzi pomiar szczytu procesu <span class="tag">decyzja</span>.</li>
+<li><strong>Po przekroczeniu:</strong> w CI blokuje bramka <code>PERF-03</code>; w działaniu governor rezygnuje z ładowania i zostawia posty widoczne (<em>fail-open</em>).</li>
+</ul>
+<p class="sources">Źródła (blisko metalu): <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/memory-ledger.example.yaml">memory-ledger.example.yaml</a> (<code>result-cache</code>, <code>handler-baseline</code>, <code>incremental_load_reservation_bytes</code>), <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">sekcja 29.4</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09 (33.4)</a>.</p>
 <p><strong>Co z tego wynika.</strong> Największa pozycja to stan rekurencyjny dwóch
 sekwencji (38,5&#8239;MiB), którego nie zmniejszy żadne ustawienie rozmiaru; mniejszy może być
 tylko w niższej precyzji (karta O11, hipoteza) albo w innym modelu (<a href="#stan-kv">punkt 7</a>).
@@ -107,17 +111,64 @@ bufory), po pierwszym dekodowaniu 113,4&#8239;MiB (BLAS i narzut alokatora).</p>
 <p><strong>Dlaczego w R2 zostawiamy <code>ggml-blas</code> (Apple Accelerate).</strong> Bez BLAS mnożenie macierzy na CPU jest około 2× wolniejsze. Z BLAS płacimy ~25,6&#8239;MiB za bufor roboczy, ale ten koszt mieści się już w limicie TCB (<code>26,00&#8239;MiB</code>), a usunięcie słownika <code>llama_vocab</code> w R2 zwalnia ~14&#8239;MiB. W <code>ggml</code> moduł <code>ggml-blas</code> jest osobnym backendem, więc łatwo go po cichu wyłączyć albo zostawić niezwolniony bufor. Dlatego silnik Rust jawnie uruchamia i zwalnia oba backendy (<code>BLAS</code> + <code>CPU</code>) w schedulerze grafu (<code>ggml_backend_sched</code>), a bramka <code>BUILD-01</code> sprawdza obecność <code>ggml-blas</code> i <code>Accelerate</code> w buildzie <span class="tag">decyzja</span>.</p>
 <p class="sources">Źródła R2: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/hardware-tcb.example.yaml">hardware-tcb.example.yaml</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-02-rust-core-and-declarative-build-configurator.md">ENG-02</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-04-pluggable-backend-adapters-apple-and-cuda.md">ENG-04</a>.</p>
 
-<h2 id="mapowanie">5. Wagi mapowane tylko do odczytu</h2>
-<p><strong>Co to znaczy.</strong> Plik modelu nie jest wczytywany do pamięci
-procesu. System „przypina” go jako widok na plik (<code>mmap</code>): strony
-pliku są czytane z dysku, gdy model ich dotyka, i należą do page cache
-systemu. Strona czysta, czyli nigdy niezapisana, nie wlicza się do
-<code>phys_footprint</code>, którym kernel mierzy proces. Dlatego zmapowanie
-812&#8239;MB pliku pico i dotknięcie każdej strony kosztowało 0,39–0,48&#8239;MB
-footprintu, a kopia wag na stercie kosztuje ich pełny rozmiar. W R1 domyślny model jest osadzony dokładnie raz w podpisanym frameworku tylko do odczytu <code>UnpolarBundledModel.framework</code> w <code>Frameworks/</code>, współdzielonym przez <code>.app</code> i <code>.appex</code> (zero duplikatów na dysku i zero kopiowania do App Group; karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">071a</a>)
-<span class="tag">zmierzone</span>
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.2–30.3</a>).</p>
+<h2 id="mapowanie">5. Wagi mapowane tylko do odczytu (<code>mmap</code>)</h2>
+<p><strong>O co chodzi po ludzku.</strong> Plik <code>pico-t</code> waży <code>548,95&#8239;MiB</code>, a proces rozszerzenia na iOS ma twardy limit <code>180&#8239;MiB</code>. Mieści się w nim tylko dlatego, że system wcale nie kopiuje wag do prywatnej pamięci procesu. Zamiast tego przypina plik w trybie tylko do odczytu (<code>mmap</code>): czyste, nigdy niezapisane strony siedzą w systemowym <em>page cache</em>, którego kernel XNU nie dolicza do <code>phys_footprint</code>. Gdy tylko spróbujesz przepakować albo skopiować wagi na stertę, stają się „brudne” i natychmiast zabijają proces.</p>
+<figure class="diagram" id="diag-mmap-vs-footprint"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 295" role="img" aria-labelledby="d-mmap-vs-footprint-t d-mmap-vs-footprint-d">
+  <title id="d-mmap-vs-footprint-t">Jak plik 549 MiB mieści się w limicie 124 MiB dzięki mmap</title>
+  <desc id="d-mmap-vs-footprint-d">Diagram porównuje bezpieczne mapowanie wag mmap tylko do odczytu z zakazanym przepakowaniem wag CPU_REPACK. W ścieżce mmap czyste strony pliku leżą w systemowym page cache i kosztują poniżej 1 MiB w phys_footprint, więc cały proces zajmuje 107,89 MiB. W ścieżce CPU_REPACK kopia wag na stertę podnosi zużycie do 590 MiB i wywołuje natychmiastowy SIGKILL Jetsam.</desc>
+  <defs>
+    <marker id="d-mmap-vs-footprint-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="d-mmap-vs-footprint-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">Dlaczego plik 549 MiB nie zużywa 549 MiB z limitu iOS</text>
+
+  <!-- File on disk -->
+  <rect class="wash" x="20" y="96" width="124" height="86" rx="4"/>
+  <text class="boxlabel" x="82" y="124" text-anchor="middle">Plik pico-t</text>
+  <text class="mono" x="82" y="144" text-anchor="middle">548,95 MiB</text>
+  <text class="sub" x="82" y="164" text-anchor="middle">dysk (RO)</text>
+
+  <!-- Top path: mmap -->
+  <path class="edge" d="M 144 120 L 176 120 L 176 86 L 204 86" marker-end="url(#d-mmap-vs-footprint-arrow)"/>
+  <text class="edgelabel" x="176" y="72" text-anchor="middle">mmap RO</text>
+
+  <rect class="wash" x="206" y="48" width="160" height="76" rx="4"/>
+  <text class="boxlabel" x="286" y="72" text-anchor="middle">OS Page Cache</text>
+  <text class="sub" x="286" y="90" text-anchor="middle">czyste strony pliku</text>
+  <text class="sub" x="286" y="108" text-anchor="middle">poza phys_footprint</text>
+
+  <line class="edge" x1="366" y1="86" x2="396" y2="86" marker-end="url(#d-mmap-vs-footprint-arrow)"/>
+
+  <rect class="box" x="398" y="48" width="174" height="76" rx="4"/>
+  <rect x="406" y="92" width="124" height="22" fill="url(#d-mmap-vs-footprint-hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="boxlabel" x="485" y="70" text-anchor="middle">phys_footprint</text>
+  <text class="mono" x="485" y="86" text-anchor="middle">107,89 MiB (wagi &lt;1)</text>
+
+  <!-- Bottom path: CPU_REPACK -->
+  <path class="edge dashed" d="M 144 158 L 176 158 L 176 206 L 204 206" marker-end="url(#d-mmap-vs-footprint-arrow)"/>
+  <text class="edgelabel" x="176" y="226" text-anchor="middle">CPU_REPACK</text>
+
+  <rect class="ghost" x="206" y="170" width="468" height="68" rx="4"/>
+  <text class="boxlabel" x="392" y="196" text-anchor="middle">Kopia wag na stercie (use_extra_bufts = true)</text>
+  <text class="mono" x="392" y="218" text-anchor="middle">590 MiB → przekracza 180 MiB → SIGKILL</text>
+
+  <!-- Vertical walls -->
+  <line class="wall" x1="590" y1="42" x2="590" y2="246"/>
+  <text class="mono" x="590" y="260" text-anchor="middle">124 MiB</text>
+
+  <line class="wall" x1="652" y1="42" x2="652" y2="246"/>
+  <text class="mono" x="652" y="260" text-anchor="middle">180 MiB</text>
+
+  <!-- Legend -->
+  <text class="legend" x="20" y="284">Szare: poza limitem procesu · Kreskowanie: phys_footprint · Grube ściany: 124 i 180 MiB</text>
+</svg><figcaption>Czyste strony mmap leżą w systemowym page cache i prawie nie obciążają phys_footprint (< 1 MiB), podczas gdy przepakowanie wag CPU_REPACK natychmiast wysadza limit 180 MiB (590 MiB → SIGKILL).</figcaption></figure>
+<p><strong>Co zmierzono i jak pakujemy wagi.</strong> Zmapowanie <code>774,23&#8239;MiB</code> (<code>812&#8239;MB</code>) pliku <code>pico</code> i dotknięcie każdej jego strony kosztowało zaledwie <strong>0,39–0,48&#8239;MB</strong> footprintu <span class="tag">zmierzone</span>. W R1 domyślny model leży raz w podpisanym frameworku tylko do odczytu <code>UnpolarBundledModel.framework</code> współdzielonym przez aplikację i rozszerzenie — zero kopii w App Group <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">sekcja 29</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30.2–30.3</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">karta 071a</a>.</p>
 <p id="strony"><strong>Co znaczy „czyta tylko niektóre strony modelu”.</strong> Plik
 jest podzielony na strony pamięci. Zaraz po zmapowaniu w pamięci nie ma żadnej
 z nich: system czyta stronę z dysku dopiero wtedy, gdy model jej dotknie, i trzyma
@@ -184,22 +235,76 @@ symbolu Metal. Na Macu pełny offload na Metal (<code>n_gpu_layers = -1</code>) 
 dał <strong>2,49–3,12× przyspieszenia</strong> wobec CPU+BLAS (337,1&#8239;ms i 235,8&#8239;MB przy <code>u128</code> dla 3 filtrów; zgodność MODEL-05 = 0,0017 &le; 0,01), podczas gdy sam wkompilowany Metal przy <code>n_gpu_layers = 0</code> był wolniejszy od CPU (1&#8239;358 vs 1&#8239;068&#8239;ms); karta 078 kwalifikuje ten build w handlerze Safari.</p>
 
 <h2 id="ksztalt">7. Stan rekurencyjny, KV cache, kontekst i mikro-batch</h2>
-<p id="stan-kv"><strong>Co to jest stan rekurencyjny, a co KV cache.</strong> pico ma
-24 warstwy: 18 to Gated DeltaNet, 6 to attention
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34.1</a>).
-Warstwa Gated DeltaNet czyta tekst token po tokenie i streszcza wszystko, co
-przeczytała, w macierzy stałego rozmiaru: to stan rekurencyjny. Nie rośnie
-z długością posta, ale jest duży: 19,27&#8239;MiB na sekwencję, trzymany w F32.
-Warstwa attention pamięta za to każdy przeczytany token osobno, jako jego klucz
-i wartość (key, value), żeby móc spojrzeć wstecz na dowolny z nich: to KV cache.
-Rośnie z liczbą tokenów, na które zarezerwowano miejsce (<code>n_ctx</code>).
-Sekwencja to jeden tekst w pamięci modelu; handler trzyma dwie: stan posta i jego
-kopię, od której startuje pytanie. W ledgerze iOS dla dwóch sekwencji przy
-<code>n_ctx</code> 1&#8239;024 stan rekurencyjny to 40,4&#8239;MB (38,5&#8239;MiB), a KV cache
-12,6&#8239;MB (12&#8239;MiB) <span class="tag">zmierzone</span>
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.2, 29.4</a>).
-Trzecia duża pozycja, słownik, jest opisana na stronie
-<a href="model.html#slownik">Model, punkt 2</a>.</p>
+<p id="stan-kv"><strong>O co chodzi po ludzku.</strong> Model <code>pico</code> to architektura hybrydowa: na 24 warstwy aż 18 to warstwy rekurencyjne (<strong>Gated DeltaNet</strong>), a tylko 6 to klasyczne warstwy <strong>attention</strong>. Warstwa Gated DeltaNet streszcza cały przeczytany tekst do jednej macierzy stałego rozmiaru — zajmuje tyle samo pamięci dla krótkiego i długiego posta (<strong>38,54&#8239;MiB</strong> dla dwóch sekwencji w F32). Warstwa attention pamięta natomiast każdy token osobno w <strong>KV cache</strong>, więc rośnie liniowo wraz z <code>n_ctx</code> (<strong>12&#8239;MiB</strong> przy 1&#8239;024 tokenach, <strong>24&#8239;MiB</strong> przy 2&#8239;048) <span class="tag">zmierzone</span>.</p>
+<figure class="diagram" id="diag-hybrid-gdn-vs-kv"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 285" role="img" aria-labelledby="d-hybrid-gdn-vs-kv-t d-hybrid-gdn-vs-kv-d">
+  <title id="d-hybrid-gdn-vs-kv-t">Hybryda Qwen3.5: 18 warstw Gated DeltaNet kontra 6 warstw Attention</title>
+  <desc id="d-hybrid-gdn-vs-kv-d">Schemat 24 warstw modelu basal-omni-pico w rytmie 6 bloków po 3 warstwy Gated DeltaNet i 1 warstwę Attention. Warstwy GDN trzymają stałą macierz stanu 38,54 MiB dla 2 sekwencji niezależnie od długości posta, a 6 warstw Attention trzyma KV cache rosnący liniowo z n_ctx (12 MiB przy 1024, 24 MiB przy 2048).</desc>
+  <defs>
+    <pattern id="d-hybrid-gdn-vs-kv-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">24 warstwy pico: dlaczego tylko część RAM zależy od n_ctx</text>
+
+  <g>
+    <rect x="20" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="47" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="74" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="101" y="40" width="24" height="24"/>
+
+    <rect x="131" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="158" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="185" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="212" y="40" width="24" height="24"/>
+
+    <rect x="242" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="269" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="296" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="323" y="40" width="24" height="24"/>
+
+    <rect x="353" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="380" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="407" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="434" y="40" width="24" height="24"/>
+
+    <rect x="464" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="491" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="518" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="545" y="40" width="24" height="24"/>
+
+    <rect x="575" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="602" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="629" y="40" width="24" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="656" y="40" width="24" height="24"/>
+  </g>
+  <text class="sub" x="350" y="80" text-anchor="middle">6 bloków × [3× Gated DeltaNet + 1× Attention]</text>
+
+  <!-- Left card: GDN -->
+  <rect class="wash" x="20" y="96" width="320" height="154" rx="4"/>
+  <text class="title" x="34" y="118">18× Gated DeltaNet (stan stały)</text>
+  <text class="sub" x="34" y="138">Stała macierz (F32), niezależna od posta</text>
+  <rect x="34" y="152" width="292" height="24" fill="url(#d-hybrid-gdn-vs-kv-hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="mono" x="34" y="194">2 sekwencje = 38,54 MiB (stałe)</text>
+  <text class="sub" x="34" y="214">Krótszy post nie zmniejsza tej pozycji.</text>
+  <text class="sub" x="34" y="232">Redukcja tylko przez F16 (O11).</text>
+
+  <!-- Right card: Attention -->
+  <rect class="box" x="360" y="96" width="320" height="154" rx="4"/>
+  <text class="title" x="374" y="118">6× Attention (KV cache)</text>
+  <text class="sub" x="374" y="138">Pamięta tokeny osobno → rośnie z n_ctx</text>
+
+  <rect class="wash" x="374" y="152" width="130" height="20"/>
+  <text class="mono" x="512" y="166">1 024 → 12 MiB</text>
+
+  <rect class="ghost" x="374" y="180" width="260" height="20"/>
+  <text class="mono" x="374" y="216">2 048 → 24 MiB (szczyt 132,5 &gt; 124)</text>
+  <text class="sub" x="374" y="234">Dlatego na iOS trzymamy n_ctx = 1 024.</text>
+
+  <!-- Legend -->
+  <text class="legend" x="20" y="272">Kreskowanie: stały GDN | Białe: liniowy KV cache | Szare: ponad 124 MiB</text>
+</svg><figcaption>W hybrydowym Qwen3.5 aż 38,54 MiB to stały stan 18 warstw Gated DeltaNet niezależny od długości posta, a tylko 12 MiB (6 warstw Attention) rośnie liniowo wraz z n_ctx.</figcaption></figure>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">sekcja 29.2 i 29.4</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34.1</a>, <a href="model.html#slownik">Model, punkt 2</a>.</p>
 <p><strong>Jak można je zmniejszyć.</strong></p>
 <ol class="points">
 <li><strong>Niższa precyzja.</strong> Stan w F16 zamiast F32 i KV cache w 8 bitach

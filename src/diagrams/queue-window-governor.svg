@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 315" role="img" aria-labelledby="t d">
+  <title id="t">Kolejka scrollowania i czterostopniowa degradacja Governora (fail-open)</title>
+  <desc id="d">Lewa kolumna pokazuje priorytet oceny postów: najpierw cache LRU (0 ms), potem widoczne na ekranie, następnie 3 posty pod ekranem (lookahead) i w wolnym czasie do 10 postów (idle prefetch). Prawa kolumna pokazuje czterostopniowe schodki Governora pod presją czasu, pamięci lub temperatury, kończące się zawsze w trybie fail-open (posty zostają widoczne).</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <!-- Left panel: Queue -->
+  <rect class="panel" x="20" y="14" width="318" height="266" rx="4"/>
+  <text class="title" x="34" y="36">Kolejka priorytetów (okno max 10)</text>
+
+  <rect class="wash" x="34" y="50" width="290" height="40" rx="4"/>
+  <text class="boxlabel" x="46" y="68">0. Cache LRU (≤ 2 MiB)</text>
+  <text class="sub" x="46" y="83">Natychmiast (0 ms)</text>
+
+  <rect class="box" x="34" y="100" width="290" height="46" rx="4"/>
+  <rect x="34" y="100" width="8" height="46" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="boxlabel" x="50" y="120">1. Widoczne (v1–v3)</text>
+  <text class="sub" x="50" y="137">Priorytet, termin 5 s</text>
+
+  <rect class="box" x="34" y="156" width="290" height="46" rx="4"/>
+  <text class="boxlabel" x="46" y="176">2. Lookahead (p1–p3)</text>
+  <text class="sub" x="46" y="193">3 posty pod ekranem</text>
+
+  <rect class="wash" x="34" y="212" width="290" height="46" rx="4"/>
+  <text class="boxlabel" x="46" y="232">3. Idle prefetch (p4–p10)</text>
+  <text class="sub" x="46" y="249">Przy wolnym silniku</text>
+
+  <line class="edge dashed" x1="338" y1="145" x2="364" y2="145" marker-end="url(#arrow)"/>
+
+  <!-- Right panel: Governor -->
+  <rect class="panel" x="366" y="14" width="314" height="266" rx="4"/>
+  <text class="title" x="380" y="36">Governor: degradacja</text>
+
+  <rect class="box" x="380" y="50" width="286" height="40" rx="4"/>
+  <text class="boxlabel" x="392" y="68">1) czas &gt; 5 s (seria)</text>
+  <text class="sub" x="392" y="83">Tnie idle prefetch → lookahead</text>
+
+  <line class="edge" x1="523" y1="90" x2="523" y2="104" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="380" y="106" width="286" height="42" rx="4"/>
+  <text class="boxlabel" x="392" y="124">2) wolne &lt; 34 MiB / .warning</text>
+  <text class="sub" x="392" y="140">Zrzuca cache między postami</text>
+
+  <line class="edge" x1="523" y1="148" x2="523" y2="162" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="380" y="164" width="286" height="42" rx="4"/>
+  <text class="boxlabel" x="392" y="182">3) wolne &lt; 20 MiB / .critical</text>
+  <text class="sub" x="392" y="198">Wyładowuje model (~5,7 MiB)</text>
+
+  <line class="edge dashed" x1="523" y1="206" x2="523" y2="220" marker-end="url(#arrow)"/>
+
+  <rect class="wash" x="380" y="222" width="286" height="44" rx="4"/>
+  <text class="title" x="523" y="241" text-anchor="middle">FAIL-OPEN: posty widoczne</text>
+  <text class="sub" x="523" y="257" text-anchor="middle">2× crash / thermal → pauza</text>
+
+  <text class="legend" x="20" y="302">Governor nie ucina posta i nie ukrywa na ślepo — schodzi z pracy (fail-open)</text>
+</svg>

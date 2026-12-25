@@ -152,18 +152,9 @@ bajtowe (<a href="kontekst.html#pisma">Kontekst, punkt 3</a>).</p>
 <!-- chart:token-inflation -->
 
 <h2 id="quota">3a. Reguła quota dla polskich tokenów (potwierdzona 2026-12-19)</h2>
-<p><strong>Gdzie siedzi limit.</strong> <code>pico-t</code> trzyma 40&#8239;000 tokenów, bo plik
-modelu na iOS ma limit <code>&le; 572&#8239;MiB</code> <span class="tag">decyzja</span>
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>).
-Każdy token w słowniku to jeden wiersz embeddingu, więc o miejsce konkurują polskie
-i angielskie kawałki słów.</p>
-<p><strong>Co jest nie tak z globalną rangą.</strong> Reguła z punktu 3 brała tokeny według
-rangi scalenia BPE ze wszystkich języków łacińskich. Tokeny z <code>ó</code> z hiszpańskiego
-czy wietnamskiego wypierały polskie i angielskie kawałki słów ASCII <span class="tag">założenie</span>. Polski post z 1&#8239;200 znaków to 551 tokenów
-<code>pico-t</code> wobec 374 w <code>pico</code>, czyli 1,47 raza więcej <span class="tag">zmierzone</span>
-(wyliczone z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09, tabela 2.2</a>: 901 − 350 i 605 − 231). Bramka karty
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a>
-pozwala najwyżej na 1,25 raza i najwyżej 1,0% byte-fallbacku (zaktualizowane 2026-12-24 po pomiarze <a href="#wyniki-benchmarku-2026-12-24">punktu 6a</a>) <span class="tag">decyzja</span>.</p>
+<p><strong>O co chodzi po ludzku.</strong> Wagi modelu w <code>pico</code> i <code>pico-t</code> są identyczne — różni się tylko rozmiar słownika (<code>248&#8239;320</code> vs <code>40&#8239;000</code> tokenów), żeby słownik zmieścił się w limicie pamięci (<code>14,0&#8239;MiB</code> zamiast <code>68,7&#8239;MiB</code>) i pliku (<code>&le; 572&#8239;MiB</code>). Kiedy początkowo zostawiliśmy po prostu najczęstsze globalnie tokeny, obce języki łacińskie wypchnęły polskie kawałki słów. Ten sam polski post puchł aż <strong>1,47×</strong> w tokenach, co zjadało okno <code>1&#8239;024</code> i podwoiło czas p95. Reguła <strong>balanced quota</strong> rezerwuje miejsce dla polskich diakrytyków, zbijając inflację do <strong>1,21×</strong> i <strong>0,00%</strong> byte-fallbacku <span class="tag">zmierzone</span>.</p>
+<!-- diagram:vocab-trim-inflation -->
+<p><strong>Dlaczego zaprojektowaliśmy to tak, a nie inaczej.</strong></p>
 <p><strong>Reguła, którą potwierdziłeś 2026-12-19</strong> (karta
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/026c-collection-decisions.md">026c</a>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">8.10</a>) <span class="tag">decyzja</span>:</p>

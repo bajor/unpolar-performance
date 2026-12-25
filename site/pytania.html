@@ -11,7 +11,7 @@
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
   <span>stan na 2026-12-24 · architektura @ <code>152c5bb</code> · silnik @ <code>bfcf563</code></span>
 </header>
-<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
+<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
 <div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
 <div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html" class="here">Pytania z review</a></span></div></nav>
@@ -106,11 +106,9 @@ miało iść tylko pierwsze pytanie. Na Twoją prośbę z review architektura to
 Mac i iPhone uruchamiają modele z różnymi słownikami, więc ten sam filtr z tym
 samym progiem przyciemniałby na nich różne posty. Filtr dla domeny piszesz na
 każdym urządzeniu osobno (<a href="model.html#mac-iphone">Model, punkt 7</a>).</li>
-<li><strong>Ikona „i” mówi to w aplikacji.</strong> Na iPhonie i iPadzie: że jedno pytanie
-trzyma krótko czas oczekiwania każdego posta. Na Macu: że można mieć do trzech
-i że każde kolejne dokłada około 170&#8239;ms na post
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/074-filter-editor-and-try-it.md">karta 074</a>,
-ADR-0056).</li>
+<li><strong>Ikona „i” mówi to w aplikacji.</strong> Pierwotna wersja (2026-12-05) informowała o limicie 1 pytania na iOS i 3 na Macu; po <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a> (2026-12-10) komunikat odzwierciedla aktualny limit <strong>do 3 pytań na iOS/iPadOS</strong> i <strong>do 9 pytań na Macu</strong> oraz koszt każdego kolejnego pytania
+(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/074-bdd-filter-editor-and-try-it.md">karta 074</a>,
+ADR-0056, ADR-0066).</li>
 </ul></li>
 <li id="q-licznik"><strong>Licznik znaków z ikoną (i).</strong> Dopisane do architektury
 jako Twoje wymaganie: pod pytaniem i każdą odpowiedzią edytor pokazuje, ile znaków

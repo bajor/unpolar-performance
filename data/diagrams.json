@@ -1,1 +1,53 @@
-{}
+{
+  "r1-r2-r3-r4-roadmap": {
+    "caption": "R2 dowozi własny silnik Rust i optymalizacje jeszcze przed wykładem DSS AI Edition w czerwcu 2027 — niezależnie od blokera BYOM-01, który otwiera dopiero R3.",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md"
+    ]
+  },
+  "placement-topology": {
+    "caption": "Na iOS model musi zmieścić się w 124 MiB wewnątrz rozszerzenia Safari, a na Macu lekki mostek .appex oddaje pracę trwałemu serwisowi XPC, żeby uniknąć cold-startu Metala (4,67 s).",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md"
+    ]
+  },
+  "mmap-vs-footprint": {
+    "caption": "Czyste strony mmap leżą w systemowym page cache i prawie nie obciążają phys_footprint (< 1 MiB), podczas gdy przepakowanie wag CPU_REPACK natychmiast wysadza limit 180 MiB (590 MiB → SIGKILL).",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-11-extension-model-load/index.md"
+    ]
+  },
+  "hybrid-gdn-vs-kv": {
+    "caption": "W hybrydowym Qwen3.5 aż 38,54 MiB to stały stan 18 warstw Gated DeltaNet niezależny od długości posta, a tylko 12 MiB (6 warstw Attention) rośnie liniowo wraz z n_ctx.",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md"
+    ]
+  },
+  "vocab-trim-inflation": {
+    "caption": "Przycięcie słownika nie zmienia wag warstw, tylko granulację cięcia tekstu: reguła balanced quota zachowuje wszystkie 1 671 polskich tokenów i zbija inflację z 1,47× do 1,21× przy 0,00% byte-fallbacku.",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md",
+      "https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md"
+    ]
+  },
+  "prefill-seqcp-timeline": {
+    "caption": "Jeden prefill posta (seq 0) plus kopia stanu do seq 1 i wczesne zatrzymanie (early exit) sprawiają, że 3 filtry na iPadzie kosztują ok. 1,55 s zamiast ponad 3,5 s.",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md"
+    ]
+  },
+  "queue-window-governor": {
+    "caption": "Priorytet dostają posty widoczne na ekranie i 3 kolejne pod ekranem, a pod presją pamięci, czasu lub temperatury Governor schodzi po schodkach aż do pauzy — zawsze w trybie fail-open.",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md"
+    ]
+  }
+}

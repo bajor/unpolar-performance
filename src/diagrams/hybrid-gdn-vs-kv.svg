@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 285" role="img" aria-labelledby="t d">
+  <title id="t">Hybryda Qwen3.5: 18 warstw Gated DeltaNet kontra 6 warstw Attention</title>
+  <desc id="d">Schemat 24 warstw modelu basal-omni-pico w rytmie 6 bloków po 3 warstwy Gated DeltaNet i 1 warstwę Attention. Warstwy GDN trzymają stałą macierz stanu 38,54 MiB dla 2 sekwencji niezależnie od długości posta, a 6 warstw Attention trzyma KV cache rosnący liniowo z n_ctx (12 MiB przy 1024, 24 MiB przy 2048).</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">24 warstwy pico: dlaczego tylko część RAM zależy od n_ctx</text>
+
+  <g>
+    <rect x="20" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="47" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="74" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="101" y="40" width="24" height="24"/>
+
+    <rect x="131" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="158" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="185" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="212" y="40" width="24" height="24"/>
+
+    <rect x="242" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="269" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="296" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="323" y="40" width="24" height="24"/>
+
+    <rect x="353" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="380" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="407" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="434" y="40" width="24" height="24"/>
+
+    <rect x="464" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="491" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="518" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="545" y="40" width="24" height="24"/>
+
+    <rect x="575" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="602" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect x="629" y="40" width="24" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+    <rect class="box" x="656" y="40" width="24" height="24"/>
+  </g>
+  <text class="sub" x="350" y="80" text-anchor="middle">6 bloków × [3× Gated DeltaNet + 1× Attention]</text>
+
+  <!-- Left card: GDN -->
+  <rect class="wash" x="20" y="96" width="320" height="154" rx="4"/>
+  <text class="title" x="34" y="118">18× Gated DeltaNet (stan stały)</text>
+  <text class="sub" x="34" y="138">Stała macierz (F32), niezależna od posta</text>
+  <rect x="34" y="152" width="292" height="24" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="mono" x="34" y="194">2 sekwencje = 38,54 MiB (stałe)</text>
+  <text class="sub" x="34" y="214">Krótszy post nie zmniejsza tej pozycji.</text>
+  <text class="sub" x="34" y="232">Redukcja tylko przez F16 (O11).</text>
+
+  <!-- Right card: Attention -->
+  <rect class="box" x="360" y="96" width="320" height="154" rx="4"/>
+  <text class="title" x="374" y="118">6× Attention (KV cache)</text>
+  <text class="sub" x="374" y="138">Pamięta tokeny osobno → rośnie z n_ctx</text>
+
+  <rect class="wash" x="374" y="152" width="130" height="20"/>
+  <text class="mono" x="512" y="166">1 024 → 12 MiB</text>
+
+  <rect class="ghost" x="374" y="180" width="260" height="20"/>
+  <text class="mono" x="374" y="216">2 048 → 24 MiB (szczyt 132,5 &gt; 124)</text>
+  <text class="sub" x="374" y="234">Dlatego na iOS trzymamy n_ctx = 1 024.</text>
+
+  <!-- Legend -->
+  <text class="legend" x="20" y="272">Kreskowanie: stały GDN | Białe: liniowy KV cache | Szare: ponad 124 MiB</text>
+</svg>

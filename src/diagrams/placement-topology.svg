@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 340" role="img" aria-labelledby="t d">
+  <title id="t">Topologia procesów: iOS appex kontra macOS trwały serwis XPC</title>
+  <desc id="d">Schemat porównuje uruchomienie modelu na iOS i macOS. Na iOS silnik działa wewnątrz rozszerzenia Safari z twardym limitem 124 MiB i ścianą Jetsam 180 MiB. Na macOS rozszerzenie jest lekkim mostkiem łączącym się przez NSXPCConnection z trwałym serwisem XPC o limicie 730 MiB z Metalem, co usuwa powtarzane cold-starty 4,67 s.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+  </defs>
+
+  <!-- iOS Panel -->
+  <rect class="panel" x="20" y="14" width="660" height="138" rx="4"/>
+  <text class="title" x="32" y="34">iOS / iPadOS (ios-decision) — model wewnątrz rozszerzenia</text>
+
+  <rect class="wash" x="32" y="48" width="128" height="62" rx="4"/>
+  <text class="boxlabel" x="96" y="72" text-anchor="middle">Safari (Web)</text>
+  <text class="sub" x="96" y="92" text-anchor="middle">Content + BG</text>
+
+  <line class="boundary" x1="184" y1="42" x2="184" y2="122"/>
+  <text class="edgelabel" x="184" y="136" text-anchor="middle">native msg</text>
+  <line class="edge" x1="160" y1="79" x2="206" y2="79" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="208" y="48" width="234" height="62" rx="4"/>
+  <text class="boxlabel" x="325" y="70" text-anchor="middle">SafariWebExtensionHandler</text>
+  <text class="sub" x="325" y="88" text-anchor="middle">pico-t · CPU + BLAS (bez Metala)</text>
+  <text class="sub" x="325" y="103" text-anchor="middle">szczyt 107,89 MiB</text>
+
+  <line class="edge dashed" x1="442" y1="79" x2="474" y2="79" marker-end="url(#arrow)"/>
+
+  <rect class="wash" x="476" y="48" width="144" height="62" rx="4"/>
+  <text class="boxlabel" x="548" y="72" text-anchor="middle">BundledModel.fw</text>
+  <text class="sub" x="548" y="92" text-anchor="middle">mmap RO · 0 B kopii</text>
+
+  <line class="wall" x1="636" y1="44" x2="636" y2="116"/>
+  <text class="mono" x="642" y="74" text-anchor="start">124</text>
+  <text class="sub" x="642" y="90" text-anchor="start">/180</text>
+  <text class="sub" x="642" y="104" text-anchor="start">MiB</text>
+
+  <!-- macOS Panel -->
+  <rect class="panel" x="20" y="166" width="660" height="142" rx="4"/>
+  <text class="title" x="32" y="186">macOS (macos-decision) — cienki mostek .appex → serwis XPC</text>
+
+  <rect class="wash" x="32" y="200" width="112" height="62" rx="4"/>
+  <text class="boxlabel" x="88" y="224" text-anchor="middle">Safari (Web)</text>
+  <text class="sub" x="88" y="244" text-anchor="middle">Content + BG</text>
+
+  <line class="edge" x1="144" y1="231" x2="168" y2="231" marker-end="url(#arrow)"/>
+
+  <rect class="wash" x="170" y="200" width="118" height="62" rx="4"/>
+  <text class="boxlabel" x="229" y="224" text-anchor="middle">Mostek .appex</text>
+  <text class="sub" x="229" y="244" text-anchor="middle">bez modelu w RAM</text>
+
+  <line class="boundary" x1="316" y1="194" x2="316" y2="274"/>
+  <text class="edgelabel" x="316" y="288" text-anchor="middle">NSXPCConnection</text>
+  <line class="edge" x1="288" y1="231" x2="342" y2="231" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="344" y="200" width="272" height="62" rx="4"/>
+  <text class="boxlabel" x="480" y="220" text-anchor="middle">inference-xpc (trwały proces)</text>
+  <text class="sub" x="480" y="238" text-anchor="middle">pico 248k · Metal GPU (25/25)</text>
+  <text class="sub" x="480" y="254" text-anchor="middle">224,9 MiB · bez cold-startu 4,67 s</text>
+
+  <line class="wall" x1="636" y1="196" x2="636" y2="268"/>
+  <text class="mono" x="642" y="228" text-anchor="start">730</text>
+  <text class="sub" x="642" y="244" text-anchor="start">MiB</text>
+
+  <!-- Legend -->
+  <text class="legend" x="20" y="328">Białe: proces z modelem · Szare: sandbox / mmap RO · Przerywana: IPC · Gruba: limit RAM</text>
+</svg>

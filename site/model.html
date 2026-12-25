@@ -11,7 +11,7 @@
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
   <span>stan na 2026-12-24 · architektura @ <code>152c5bb</code> · silnik @ <code>bfcf563</code></span>
 </header>
-<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
+<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html" class="here">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
 <div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
 <div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
@@ -169,18 +169,49 @@ bajtowe (<a href="kontekst.html#pisma">Kontekst, punkt 3</a>).</p>
 <figure class="chart" id="token-inflation"><svg viewBox="0 0 700 172" role="img" aria-label="Tokeny pico-t na token pico: angielski 1,027, polski do 1,430, emoji do 1,258, ukraiński do 4,812, chiński do 5,211."><defs><pattern id="c-token-inflation-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-token-inflation-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text x="20.0" y="22.0" text-anchor="start">angielski</text><rect class="seg0" fill="url(#c-token-inflation-hatch)" x="220" y="10" width="65.0" height="16"/><text class="muted" x="291.0" y="22.0" text-anchor="start">1,021–1,027×</text><text x="20.0" y="50.0" text-anchor="start">polski</text><rect class="seg0" fill="url(#c-token-inflation-hatch)" x="220" y="38" width="90.6" height="16"/><text class="muted" x="316.6" y="50.0" text-anchor="start">1,387–1,430×</text><text x="20.0" y="78.0" text-anchor="start">post z emoji</text><rect class="seg0" fill="url(#c-token-inflation-hatch)" x="220" y="66" width="79.7" height="16"/><text class="muted" x="305.7" y="78.0" text-anchor="start">1,234–1,258×</text><text x="20.0" y="106.0" text-anchor="start">ukraiński</text><rect class="seg0" fill="url(#c-token-inflation-hatch)" x="220" y="94" width="304.8" height="16"/><text class="muted" x="530.8" y="106.0" text-anchor="start">4,709–4,812×</text><text x="20.0" y="134.0" text-anchor="start">chiński</text><rect class="seg0" fill="url(#c-token-inflation-hatch)" x="220" y="122" width="330.0" height="16"/><text class="muted" x="556.0" y="134.0" text-anchor="start">5,109–5,211×</text><line class="mark" x1="283.3" y1="2" x2="283.3" y2="148"/><text class="muted" x="283.3" y="164.0" text-anchor="start">pełny słownik = 1</text></svg><figcaption>Rysunek 2. Ile razy więcej tokenów potrzebuje ten sam tekst po przycięciu słownika. Pasek do górnej granicy zmierzonego zakresu. Źródło: M-2026-11-26 (33.7).</figcaption></figure>
 
 <h2 id="quota">3a. Reguła quota dla polskich tokenów (potwierdzona 2026-12-19)</h2>
-<p><strong>Gdzie siedzi limit.</strong> <code>pico-t</code> trzyma 40&#8239;000 tokenów, bo plik
-modelu na iOS ma limit <code>&le; 572&#8239;MiB</code> <span class="tag">decyzja</span>
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>).
-Każdy token w słowniku to jeden wiersz embeddingu, więc o miejsce konkurują polskie
-i angielskie kawałki słów.</p>
-<p><strong>Co jest nie tak z globalną rangą.</strong> Reguła z punktu 3 brała tokeny według
-rangi scalenia BPE ze wszystkich języków łacińskich. Tokeny z <code>ó</code> z hiszpańskiego
-czy wietnamskiego wypierały polskie i angielskie kawałki słów ASCII <span class="tag">założenie</span>. Polski post z 1&#8239;200 znaków to 551 tokenów
-<code>pico-t</code> wobec 374 w <code>pico</code>, czyli 1,47 raza więcej <span class="tag">zmierzone</span>
-(wyliczone z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09, tabela 2.2</a>: 901 − 350 i 605 − 231). Bramka karty
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">071b</a>
-pozwala najwyżej na 1,25 raza i najwyżej 1,0% byte-fallbacku (zaktualizowane 2026-12-24 po pomiarze <a href="#wyniki-benchmarku-2026-12-24">punktu 6a</a>) <span class="tag">decyzja</span>.</p>
+<p><strong>O co chodzi po ludzku.</strong> Wagi modelu w <code>pico</code> i <code>pico-t</code> są identyczne — różni się tylko rozmiar słownika (<code>248&#8239;320</code> vs <code>40&#8239;000</code> tokenów), żeby słownik zmieścił się w limicie pamięci (<code>14,0&#8239;MiB</code> zamiast <code>68,7&#8239;MiB</code>) i pliku (<code>&le; 572&#8239;MiB</code>). Kiedy początkowo zostawiliśmy po prostu najczęstsze globalnie tokeny, obce języki łacińskie wypchnęły polskie kawałki słów. Ten sam polski post puchł aż <strong>1,47×</strong> w tokenach, co zjadało okno <code>1&#8239;024</code> i podwoiło czas p95. Reguła <strong>balanced quota</strong> rezerwuje miejsce dla polskich diakrytyków, zbijając inflację do <strong>1,21×</strong> i <strong>0,00%</strong> byte-fallbacku <span class="tag">zmierzone</span>.</p>
+<figure class="diagram" id="diag-vocab-trim-inflation"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 285" role="img" aria-labelledby="d-vocab-trim-inflation-t d-vocab-trim-inflation-d">
+  <title id="d-vocab-trim-inflation-t">Przycięcie słownika 248k na 40k: global-rank kontra balanced quota</title>
+  <desc id="d-vocab-trim-inflation-d">Diagram porównuje trzy tokenizery na tym samym polskim poście 1200 znaków. Pełny pico 248k daje 374 tokeny, ale słownik zajmuje 68,7 MiB RAM. Wariant global-rank 40k schodzi do 14,0 MiB RAM, ale podbija polską inflację do 1,47x. Wariant balanced quota 40k zachowuje polskie diakrytyki, schodzi do 1,21x i 0,00 procent byte-fallbacku.</desc>
+  <defs>
+    <marker id="d-vocab-trim-inflation-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="d-vocab-trim-inflation-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">Ten sam polski post (1 200 zn.) w 3 słownikach — wagi bez zmian</text>
+
+  <rect class="wash" x="20" y="106" width="132" height="72" rx="4"/>
+  <text class="boxlabel" x="86" y="132" text-anchor="middle">Polski post</text>
+  <text class="mono" x="86" y="152" text-anchor="middle">1 200 znaków</text>
+  <text class="sub" x="86" y="168" text-anchor="middle">+ polski filtr</text>
+
+  <path class="edge" d="M 152 126 L 180 126 L 180 72 L 204 72" marker-end="url(#d-vocab-trim-inflation-arrow)"/>
+  <line class="edge dashed" x1="152" y1="142" x2="204" y2="142" marker-end="url(#d-vocab-trim-inflation-arrow)"/>
+  <path class="edge" d="M 152 158 L 180 158 L 180 214 L 204 214" marker-end="url(#d-vocab-trim-inflation-arrow)"/>
+
+  <rect class="wash" x="206" y="44" width="474" height="56" rx="4"/>
+  <text class="boxlabel" x="220" y="66">1. pico 248k (Mac)</text>
+  <text class="sub" x="220" y="86">Słownik: 68,7 MiB RAM · Plik: 774 MiB (za duży na iOS)</text>
+  <text class="mono" x="668" y="76" text-anchor="end">1,00× (374 tok)</text>
+
+  <rect class="ghost" x="206" y="114" width="474" height="56" rx="4"/>
+  <text class="boxlabel" x="220" y="136">2. pico-t global-rank 40k (ODRZUCONY)</text>
+  <text class="sub" x="220" y="156">14,0 MiB RAM · oblał ≤ 1,25× · p95 2× wolniejsze</text>
+  <text class="mono" x="668" y="146" text-anchor="end">1,47× (551 tok)</text>
+
+  <rect class="box" x="206" y="184" width="474" height="62" rx="4"/>
+  <rect x="206" y="184" width="10" height="62" fill="url(#d-vocab-trim-inflation-hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="title" x="226" y="206">3. pico-t balanced quota 40k (WYBRANY R1)</text>
+  <text class="sub" x="226" y="226">1 671 polskich tokenów · 0,00% byte-fallback · 549 MiB</text>
+  <text class="mono" x="668" y="216" text-anchor="end">1,21× · 14,0 MiB</text>
+
+  <text class="legend" x="20" y="272">Wyższa inflacja = więcej tokenów = dłuższy prefill i mniejszy zapas w 1 024</text>
+</svg><figcaption>Przycięcie słownika nie zmienia wag warstw, tylko granulację cięcia tekstu: reguła balanced quota zachowuje wszystkie 1 671 polskich tokenów i zbija inflację z 1,47× do 1,21× przy 0,00% byte-fallbacku.</figcaption></figure>
+<p><strong>Dlaczego zaprojektowaliśmy to tak, a nie inaczej.</strong></p>
 <p><strong>Reguła, którą potwierdziłeś 2026-12-19</strong> (karta
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/026c-collection-decisions.md">026c</a>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">8.10</a>) <span class="tag">decyzja</span>:</p>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 265" role="img" aria-labelledby="t d">
+  <title id="t">Mapa wydań R1, R2, R3 i R4 z wykładem DSS 06.2027</title>
+  <desc id="d">Diagram osi czasu pokazuje cztery etapy rozwoju unpolar: R1 (inferencja llama.cpp), R2 (własny silnik Rust przed wykładem DSS AI Edition w czerwcu 2027), R3 (import modeli BYOM i Core ML ANE po bramce BYOM-01) oraz R4 (CUDA i otwarty trening na zbiorach publicznych). Dolny pas wyklucza Premium, telemetrię i iCloud w każdym wydaniu.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">Ścieżka unpolar: silnik R2 jedzie przed wykładem DSS 06.2027</text>
+
+  <!-- R1 -->
+  <rect class="wash" x="20" y="44" width="132" height="114" rx="4"/>
+  <text class="title" x="86" y="66" text-anchor="middle">R1 · Baza</text>
+  <text class="boxlabel" x="86" y="88" text-anchor="middle">llama.cpp + Swift</text>
+  <text class="sub" x="86" y="106" text-anchor="middle">X + Instagram</text>
+  <text class="sub" x="86" y="122" text-anchor="middle">pico / pico-t</text>
+  <text class="mono" x="86" y="144" text-anchor="middle">B0 · 078 / 078p</text>
+
+  <line class="edge" x1="152" y1="101" x2="178" y2="101" marker-end="url(#arrow)"/>
+
+  <!-- R2 -->
+  <rect class="box" x="180" y="44" width="154" height="114" rx="4"/>
+  <rect x="180" y="44" width="154" height="8" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="title" x="257" y="70" text-anchor="middle">R2 · Silnik Rust</text>
+  <text class="boxlabel" x="257" y="90" text-anchor="middle">core + ggml-sys</text>
+  <text class="sub" x="257" y="108" text-anchor="middle">Arena + TCB + FV</text>
+  <text class="sub" x="257" y="124" text-anchor="middle">O12–O15 (bez BYOM)</text>
+  <text class="mono" x="257" y="144" text-anchor="middle">ENG-05 / 05b</text>
+
+  <!-- DSS 2027 Milestone wall -->
+  <line class="wall" x1="358" y1="36" x2="358" y2="168"/>
+  <text class="title" x="358" y="184" text-anchor="middle">DSS 06.2027</text>
+
+  <line class="edge dashed" x1="334" y1="101" x2="380" y2="101" marker-end="url(#arrow)"/>
+
+  <!-- R3 -->
+  <rect class="wash" x="382" y="44" width="138" height="114" rx="4"/>
+  <text class="title" x="451" y="66" text-anchor="middle">R3 · BYOM</text>
+  <text class="boxlabel" x="451" y="88" text-anchor="middle">Własne modele</text>
+  <text class="sub" x="451" y="106" text-anchor="middle">tylko dense</text>
+  <text class="sub" x="451" y="122" text-anchor="middle">Core ML · strony</text>
+  <text class="mono" x="451" y="144" text-anchor="middle">po BYOM-01</text>
+
+  <line class="edge dashed" x1="520" y1="101" x2="544" y2="101" marker-end="url(#arrow)"/>
+
+  <!-- R4 -->
+  <rect class="wash" x="546" y="44" width="134" height="114" rx="4"/>
+  <text class="title" x="613" y="66" text-anchor="middle">R4 · Trening</text>
+  <text class="boxlabel" x="613" y="88" text-anchor="middle">CUDA + tuning</text>
+  <text class="sub" x="613" y="106" text-anchor="middle">otwarte zbiory</text>
+  <text class="sub" x="613" y="122" text-anchor="middle">otwarte wydania</text>
+  <text class="mono" x="613" y="144" text-anchor="middle">ENG-R4-01</text>
+
+  <!-- Never bar -->
+  <rect class="ghost" x="20" y="202" width="660" height="32" rx="4"/>
+  <text class="boxlabel" x="350" y="222" text-anchor="middle">Nigdy: Premium, telemetria, iCloud sync, prywatny trening, DEC-03</text>
+
+  <!-- Legend -->
+  <text class="legend" x="20" y="253">Ciągła: do DSS | Gruba: 06.2027 | Przerywana: po DSS | Szare: wykluczone</text>
+</svg>

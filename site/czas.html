@@ -11,7 +11,7 @@
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
   <span>stan na 2026-12-24 · architektura @ <code>152c5bb</code> · silnik @ <code>bfcf563</code></span>
 </header>
-<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
+<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html" class="here">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
 <div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
 <div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
@@ -36,11 +36,61 @@
 <a href="#optymalizacje">7. Optymalizacje</a>
 </nav>
 
-<h2 id="model-kosztu">1. Z czego składa się czas</h2>
-<p><code>czas posta = prefill(stan) + N × c</code>, gdzie stan to tekst posta w oknie
-stanu, N to liczba pytań (do 3 na iPhonie i iPadzie, do 9 na Macu od <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>, z wczesnym wyjściem po pierwszym trafieniu), a c to stały koszt pytania: ~47&#8239;ms na Macu z Metalem (46,46–47,30&#8239;ms w u64/u512), ~193&#8239;ms na iPadzie w handlerze 33.4, ~260&#8239;ms na iPhonie. c nie zależy od długości stanu, bo stan liczy się raz, a każde kolejne pytanie dostaje jego kopię (<code>llama_memory_seq_cp</code>, bez dodatkowej pamięci) <span class="tag">zmierzone</span>
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30.5</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>).</p>
+<h2 id="model-kosztu">1. Z czego składa się czas: jeden prefill + tanie pytania</h2>
+<p><strong>O co chodzi po ludzku.</strong> Unpolar nie generuje tekstu jak chatbot — nie produkuje ani jednego tokenu odpowiedzi. Model czyta treść posta <strong>dokładnie raz</strong> (<em>prefill</em> do <code>seq 0</code>), a potem dla każdego pytania filtra kopiuje gotowy stan (<code>seq_cp</code> do <code>seq 1</code>) i odczytuje prawdopodobieństwa 2–5 opcji. Gdy któryś filtr zdecyduje o ukryciu posta, pozostałe pytania są od razu pomijane (<em>early exit</em>). Jeśli użytkownik wróci do tego samego posta albo zmieni próg, odpowiada cache LRU w <strong>0&#8239;ms</strong>.</p>
+<figure class="diagram" id="diag-prefill-seqcp-timeline"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 265" role="img" aria-labelledby="d-prefill-seqcp-timeline-t d-prefill-seqcp-timeline-d">
+  <title id="d-prefill-seqcp-timeline-t">Oś czasu oceny posta: jeden prefill, kopia stanu seq_cp i early exit</title>
+  <desc id="d-prefill-seqcp-timeline-d">Porównanie trzech ścieżek czasu oceny posta z trzema pytaniami. Bez kopiowania stanu każdy filtr powtarza prefill. Z seq_cp silnik wykonuje jeden prefill seq 0 (967 ms na iPadzie), kopiuje stan do seq 1 i dokłada po 193 ms na pytanie, przerywając po trafieniu (early exit). Trafienie w cache LRU trwa 0 ms.</desc>
+  <defs>
+    <marker id="d-prefill-seqcp-timeline-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="d-prefill-seqcp-timeline-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">3 filtry na iPad Air M3: 1× prefill + seq_cp</text>
+
+  <text class="sub" x="20" y="52">Bez kopii stanu (odrzucone)</text>
+  <rect class="ghost" x="20" y="60" width="175" height="28"/>
+  <text class="sub" x="107" y="78" text-anchor="middle">Prefill + P1</text>
+  <rect class="ghost" x="197" y="60" width="175" height="28"/>
+  <text class="sub" x="284" y="78" text-anchor="middle">Prefill + P2</text>
+  <rect class="ghost" x="374" y="60" width="175" height="28"/>
+  <text class="sub" x="461" y="78" text-anchor="middle">Prefill + P3</text>
+  <text class="mono" x="558" y="78">~3,5 s (10q: 8,6 s)</text>
+
+  <text class="boxlabel" x="20" y="114">unpolar: 1× prefill (seq 0) + seq_cp + early exit</text>
+  <rect x="20" y="122" width="190" height="32" fill="url(#d-prefill-seqcp-timeline-hatch)" stroke="#1c1b19" stroke-width="1.2"/>
+  <text class="boxlabel" x="115" y="142" text-anchor="middle">Prefill seq 0 (967 ms)</text>
+
+  <line class="edge" x1="210" y1="138" x2="234" y2="138" marker-end="url(#d-prefill-seqcp-timeline-arrow)"/>
+
+  <rect class="box" x="236" y="122" width="84" height="32"/>
+  <text class="boxlabel" x="278" y="142" text-anchor="middle">P1 193 ms</text>
+
+  <line class="edge" x1="320" y1="138" x2="340" y2="138" marker-end="url(#d-prefill-seqcp-timeline-arrow)"/>
+
+  <rect class="box" x="342" y="122" width="104" height="32"/>
+  <text class="boxlabel" x="394" y="142" text-anchor="middle">P2 TRAFIENIE</text>
+
+  <line class="wall" x1="454" y1="114" x2="454" y2="162"/>
+  <text class="edgelabel" x="454" y="176" text-anchor="middle">early exit</text>
+
+  <rect class="ghost" x="466" y="122" width="84" height="32"/>
+  <text class="sub" x="508" y="142" text-anchor="middle">P3 pominięte</text>
+  <text class="mono" x="560" y="142">1,35 s (3q: 1,55 s)</text>
+
+  <text class="boxlabel" x="20" y="204">Powrót lub zmiana progu</text>
+  <rect class="wash" x="20" y="212" width="236" height="26" rx="4"/>
+  <text class="mono" x="32" y="229">Cache LRU (2 MiB): 0 ms</text>
+  <text class="sub" x="272" y="229">Mac Metal: 47 ms/pyt (9q ≈ 620 ms)</text>
+
+  <text class="legend" x="20" y="255">Kreskowanie: prefill | Białe: kopia seq 1 | Gruba: early exit</text>
+</svg><figcaption>Jeden prefill posta (seq 0) plus kopia stanu do seq 1 i wczesne zatrzymanie (early exit) sprawiają, że 3 filtry na iPadzie kosztują ok. 1,55 s zamiast ponad 3,5 s.</figcaption></figure>
+<p><strong>Wzór i realne koszty:</strong> <code>czas posta = prefill(stan) + N × c</code>, gdzie <code>N</code> to liczba pytań (<strong>do 3 na iOS/iPadOS</strong> i <strong>do 9 na Macu</strong>), a <code>c</code> to stały koszt jednego pytania niezależny od długości posta: <strong>~47&#8239;ms</strong> na Macu M4 (Metal), <strong>~193&#8239;ms</strong> na iPadzie Air M3 (handler 33.4) i <strong>~260&#8239;ms</strong> na iPhonie Air <span class="tag">zmierzone</span>. Kopiowanie stanu z <code>seq 0</code> do <code>seq 1</code> nie wymaga dodatkowej pamięci — w zamian <code>n_seq_max = 2</code> na stałe rezerwuje miejsce na obie sekwencje.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30.5</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0066-three-ios-nine-macos-questions.md">ADR-0066</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>.</p>
 <figure class="chart" id="prefill-question"><svg viewBox="0 0 700 346" role="img" aria-label="Czas posta na iPadzie z jednym pytaniem: stan 142 tokeny 279 plus 164 ms, 231 tokenów 434 plus 167, 407 tokenów 895 plus 196, 762 tokeny 1 318 plus 169."><defs><pattern id="c-prefill-question-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatchline" x1="0" y1="0" x2="0" y2="6"/></pattern><pattern id="c-prefill-question-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="dotfill" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><text class="title" x="20.0" y="20.0" text-anchor="start">stan 142 tokeny</text><rect class="seg0" fill="url(#c-prefill-question-hatch)" x="20.0" y="28" width="102.3" height="22"/><rect class="seg1" x="122.3" y="28" width="60.1" height="22"/><text x="188.4" y="44.0" text-anchor="start">443 ms</text><text class="title" x="20.0" y="96.0" text-anchor="start">stan 231 tokenów</text><rect class="seg0" fill="url(#c-prefill-question-hatch)" x="20.0" y="104" width="159.1" height="22"/><rect class="seg1" x="179.1" y="104" width="61.2" height="22"/><text x="246.4" y="120.0" text-anchor="start">601 ms</text><text class="title" x="20.0" y="172.0" text-anchor="start">stan 407 tokenów</text><rect class="seg0" fill="url(#c-prefill-question-hatch)" x="20.0" y="180" width="328.2" height="22"/><rect class="seg1" x="348.2" y="180" width="71.9" height="22"/><text x="426.0" y="196.0" text-anchor="start">1 091 ms</text><text class="title" x="20.0" y="248.0" text-anchor="start">stan 762 tokeny</text><rect class="seg0" fill="url(#c-prefill-question-hatch)" x="20.0" y="256" width="483.3" height="22"/><rect class="seg1" x="503.3" y="256" width="62.0" height="22"/><text x="571.2" y="272.0" text-anchor="start">1 487 ms</text><text class="muted" x="20.0" y="338.0" text-anchor="start">kreskowanie: prefill stanu · biały: jedno pytanie</text></svg><figcaption>Rysunek 1. Prefill stanu i jedno pytanie na iPadzie Air M3 (<code>n_ubatch</code> 128). Oba składniki zmierzone (M-2026-11-24), suma wyliczona dla jednego pytania.</figcaption></figure>
 <p>Wniosek: przy jednym filtrze większość czasu to prefill stanu, więc okno stanu
 i <strong>wybrany tokenizer dla danego języka</strong> decydują o szybkości tak samo jak o pamięci
@@ -172,8 +222,7 @@ wynika „przyciemnić czy nie”, więc zmiana progu też nie uruchamia modelu.
 ułożone od ostatnio użytego (LRU, least recently used): trafienie przesuwa wpis na
 początek, nowy wpis trafia na początek, a gdy lista osiągnie Twój rozmiar albo jej
 policzone bajty przekroczyłyby 2,0&#8239;MiB pozycji <code>result-cache</code> w ledgerze,
-wpisy wypadają z końca. Zmniejszenie rozmiaru usuwa nadmiar od razu. Governor nadal
-zrzuca cały cache przy 80% limitu pamięci (punkt 5).</li>
+wpisy wypadają z końca. Zmniejszenie rozmiaru usuwa nadmiar od razu. Governor zrzuca cały cache między postami przy spadku wolnej pamięci poniżej <code>34&#8239;MiB</code>, przekroczeniu <code>cap_mib − 4&#8239;MiB</code> albo zdarzeniu <code>.warning</code> (punkt 5; zastąpiło stary próg 80% w ADR-0064).</li>
 <li><strong>Skąd ustawienia.</strong> Handler czyta <code>DecisionSettings</code> z magazynu
 App Group przy każdej wiadomości. Background dostaje timeout i okno w odpowiedzi na
 sprawdzenie rewizji, które biegnie przy każdej zmianie widoczności strony i zanim nowo
@@ -214,11 +263,72 @@ widoczne posty przed lookaheadem i lookahead przed resztą okna, decyzję dla po
 PERF-01 ma przypadek z pełnym cache'em
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">sekcja 20</a>).</p>
 
-<h2 id="governor">5. Governor po ludzku</h2>
-<p>Governor to strażnik w rozszerzeniu, który pilnuje pamięci, czasu, temperatury
-i baterii. Zasada nadrzędna: nigdy nie ukrywa niczego na zapas. Gdy coś jest
-nie tak, robi mniej i zostawia posty widoczne (fail open)
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.9</a>).</p>
+<h2 id="governor">5. Kolejka i Governor po ludzku (zawsze fail-open)</h2>
+<p><strong>O co chodzi po ludzku.</strong> Governor to strażnik w rozszerzeniu, który pilnuje pamięci, czasu, temperatury i baterii. Zasada nadrzędna jest prosta: <strong>nigdy nie ukrywamy posta na ślepo</strong>. Gdy telefon nie nadąża, kończy się pamięć albo proces właśnie padł, system schodzi po schodkach z pracy w tle — a w ostateczności pauzuje i zostawia wszystkie posty widoczne (<em>fail-open</em>).</p>
+<figure class="diagram" id="diag-queue-window-governor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 315" role="img" aria-labelledby="d-queue-window-governor-t d-queue-window-governor-d">
+  <title id="d-queue-window-governor-t">Kolejka scrollowania i czterostopniowa degradacja Governora (fail-open)</title>
+  <desc id="d-queue-window-governor-d">Lewa kolumna pokazuje priorytet oceny postów: najpierw cache LRU (0 ms), potem widoczne na ekranie, następnie 3 posty pod ekranem (lookahead) i w wolnym czasie do 10 postów (idle prefetch). Prawa kolumna pokazuje czterostopniowe schodki Governora pod presją czasu, pamięci lub temperatury, kończące się zawsze w trybie fail-open (posty zostają widoczne).</desc>
+  <defs>
+    <marker id="d-queue-window-governor-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="d-queue-window-governor-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <!-- Left panel: Queue -->
+  <rect class="panel" x="20" y="14" width="318" height="266" rx="4"/>
+  <text class="title" x="34" y="36">Kolejka priorytetów (okno max 10)</text>
+
+  <rect class="wash" x="34" y="50" width="290" height="40" rx="4"/>
+  <text class="boxlabel" x="46" y="68">0. Cache LRU (≤ 2 MiB)</text>
+  <text class="sub" x="46" y="83">Natychmiast (0 ms)</text>
+
+  <rect class="box" x="34" y="100" width="290" height="46" rx="4"/>
+  <rect x="34" y="100" width="8" height="46" fill="url(#d-queue-window-governor-hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="boxlabel" x="50" y="120">1. Widoczne (v1–v3)</text>
+  <text class="sub" x="50" y="137">Priorytet, termin 5 s</text>
+
+  <rect class="box" x="34" y="156" width="290" height="46" rx="4"/>
+  <text class="boxlabel" x="46" y="176">2. Lookahead (p1–p3)</text>
+  <text class="sub" x="46" y="193">3 posty pod ekranem</text>
+
+  <rect class="wash" x="34" y="212" width="290" height="46" rx="4"/>
+  <text class="boxlabel" x="46" y="232">3. Idle prefetch (p4–p10)</text>
+  <text class="sub" x="46" y="249">Przy wolnym silniku</text>
+
+  <line class="edge dashed" x1="338" y1="145" x2="364" y2="145" marker-end="url(#d-queue-window-governor-arrow)"/>
+
+  <!-- Right panel: Governor -->
+  <rect class="panel" x="366" y="14" width="314" height="266" rx="4"/>
+  <text class="title" x="380" y="36">Governor: degradacja</text>
+
+  <rect class="box" x="380" y="50" width="286" height="40" rx="4"/>
+  <text class="boxlabel" x="392" y="68">1) czas &gt; 5 s (seria)</text>
+  <text class="sub" x="392" y="83">Tnie idle prefetch → lookahead</text>
+
+  <line class="edge" x1="523" y1="90" x2="523" y2="104" marker-end="url(#d-queue-window-governor-arrow)"/>
+
+  <rect class="box" x="380" y="106" width="286" height="42" rx="4"/>
+  <text class="boxlabel" x="392" y="124">2) wolne &lt; 34 MiB / .warning</text>
+  <text class="sub" x="392" y="140">Zrzuca cache między postami</text>
+
+  <line class="edge" x1="523" y1="148" x2="523" y2="162" marker-end="url(#d-queue-window-governor-arrow)"/>
+
+  <rect class="box" x="380" y="164" width="286" height="42" rx="4"/>
+  <text class="boxlabel" x="392" y="182">3) wolne &lt; 20 MiB / .critical</text>
+  <text class="sub" x="392" y="198">Wyładowuje model (~5,7 MiB)</text>
+
+  <line class="edge dashed" x1="523" y1="206" x2="523" y2="220" marker-end="url(#d-queue-window-governor-arrow)"/>
+
+  <rect class="wash" x="380" y="222" width="286" height="44" rx="4"/>
+  <text class="title" x="523" y="241" text-anchor="middle">FAIL-OPEN: posty widoczne</text>
+  <text class="sub" x="523" y="257" text-anchor="middle">2× crash / thermal → pauza</text>
+
+  <text class="legend" x="20" y="302">Governor nie ucina posta i nie ukrywa na ślepo — schodzi z pracy (fail-open)</text>
+</svg><figcaption>Priorytet dostają posty widoczne na ekranie i 3 kolejne pod ekranem, a pod presją pamięci, czasu lub temperatury Governor schodzi po schodkach aż do pauzy — zawsze w trybie fail-open.</figcaption></figure>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">sekcja 29.9 i 29.9.1</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0057-five-seconds-per-post.md">ADR-0057</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>.</p>
 <ol class="points">
 <li><strong>Ocena dłuższa niż budżet 5&#8239;s przez kilka postów z rzędu:</strong> najpierw
 przestaje oceniać posty pod ekranem poza lookaheadem (prefetch), potem także

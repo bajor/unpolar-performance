@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 295" role="img" aria-labelledby="t d">
+  <title id="t">Jak plik 549 MiB mieści się w limicie 124 MiB dzięki mmap</title>
+  <desc id="d">Diagram porównuje bezpieczne mapowanie wag mmap tylko do odczytu z zakazanym przepakowaniem wag CPU_REPACK. W ścieżce mmap czyste strony pliku leżą w systemowym page cache i kosztują poniżej 1 MiB w phys_footprint, więc cały proces zajmuje 107,89 MiB. W ścieżce CPU_REPACK kopia wag na stertę podnosi zużycie do 590 MiB i wywołuje natychmiastowy SIGKILL Jetsam.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">Dlaczego plik 549 MiB nie zużywa 549 MiB z limitu iOS</text>
+
+  <!-- File on disk -->
+  <rect class="wash" x="20" y="96" width="124" height="86" rx="4"/>
+  <text class="boxlabel" x="82" y="124" text-anchor="middle">Plik pico-t</text>
+  <text class="mono" x="82" y="144" text-anchor="middle">548,95 MiB</text>
+  <text class="sub" x="82" y="164" text-anchor="middle">dysk (RO)</text>
+
+  <!-- Top path: mmap -->
+  <path class="edge" d="M 144 120 L 176 120 L 176 86 L 204 86" marker-end="url(#arrow)"/>
+  <text class="edgelabel" x="176" y="72" text-anchor="middle">mmap RO</text>
+
+  <rect class="wash" x="206" y="48" width="160" height="76" rx="4"/>
+  <text class="boxlabel" x="286" y="72" text-anchor="middle">OS Page Cache</text>
+  <text class="sub" x="286" y="90" text-anchor="middle">czyste strony pliku</text>
+  <text class="sub" x="286" y="108" text-anchor="middle">poza phys_footprint</text>
+
+  <line class="edge" x1="366" y1="86" x2="396" y2="86" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="398" y="48" width="174" height="76" rx="4"/>
+  <rect x="406" y="92" width="124" height="22" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="boxlabel" x="485" y="70" text-anchor="middle">phys_footprint</text>
+  <text class="mono" x="485" y="86" text-anchor="middle">107,89 MiB (wagi &lt;1)</text>
+
+  <!-- Bottom path: CPU_REPACK -->
+  <path class="edge dashed" d="M 144 158 L 176 158 L 176 206 L 204 206" marker-end="url(#arrow)"/>
+  <text class="edgelabel" x="176" y="226" text-anchor="middle">CPU_REPACK</text>
+
+  <rect class="ghost" x="206" y="170" width="468" height="68" rx="4"/>
+  <text class="boxlabel" x="392" y="196" text-anchor="middle">Kopia wag na stercie (use_extra_bufts = true)</text>
+  <text class="mono" x="392" y="218" text-anchor="middle">590 MiB → przekracza 180 MiB → SIGKILL</text>
+
+  <!-- Vertical walls -->
+  <line class="wall" x1="590" y1="42" x2="590" y2="246"/>
+  <text class="mono" x="590" y="260" text-anchor="middle">124 MiB</text>
+
+  <line class="wall" x1="652" y1="42" x2="652" y2="246"/>
+  <text class="mono" x="652" y="260" text-anchor="middle">180 MiB</text>
+
+  <!-- Legend -->
+  <text class="legend" x="20" y="284">Szare: poza limitem procesu · Kreskowanie: phys_footprint · Grube ściany: 124 i 180 MiB</text>
+</svg>

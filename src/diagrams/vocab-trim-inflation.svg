@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 285" role="img" aria-labelledby="t d">
+  <title id="t">Przycięcie słownika 248k na 40k: global-rank kontra balanced quota</title>
+  <desc id="d">Diagram porównuje trzy tokenizery na tym samym polskim poście 1200 znaków. Pełny pico 248k daje 374 tokeny, ale słownik zajmuje 68,7 MiB RAM. Wariant global-rank 40k schodzi do 14,0 MiB RAM, ale podbija polską inflację do 1,47x. Wariant balanced quota 40k zachowuje polskie diakrytyki, schodzi do 1,21x i 0,00 procent byte-fallbacku.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">Ten sam polski post (1 200 zn.) w 3 słownikach — wagi bez zmian</text>
+
+  <rect class="wash" x="20" y="106" width="132" height="72" rx="4"/>
+  <text class="boxlabel" x="86" y="132" text-anchor="middle">Polski post</text>
+  <text class="mono" x="86" y="152" text-anchor="middle">1 200 znaków</text>
+  <text class="sub" x="86" y="168" text-anchor="middle">+ polski filtr</text>
+
+  <path class="edge" d="M 152 126 L 180 126 L 180 72 L 204 72" marker-end="url(#arrow)"/>
+  <line class="edge dashed" x1="152" y1="142" x2="204" y2="142" marker-end="url(#arrow)"/>
+  <path class="edge" d="M 152 158 L 180 158 L 180 214 L 204 214" marker-end="url(#arrow)"/>
+
+  <rect class="wash" x="206" y="44" width="474" height="56" rx="4"/>
+  <text class="boxlabel" x="220" y="66">1. pico 248k (Mac)</text>
+  <text class="sub" x="220" y="86">Słownik: 68,7 MiB RAM · Plik: 774 MiB (za duży na iOS)</text>
+  <text class="mono" x="668" y="76" text-anchor="end">1,00× (374 tok)</text>
+
+  <rect class="ghost" x="206" y="114" width="474" height="56" rx="4"/>
+  <text class="boxlabel" x="220" y="136">2. pico-t global-rank 40k (ODRZUCONY)</text>
+  <text class="sub" x="220" y="156">14,0 MiB RAM · oblał ≤ 1,25× · p95 2× wolniejsze</text>
+  <text class="mono" x="668" y="146" text-anchor="end">1,47× (551 tok)</text>
+
+  <rect class="box" x="206" y="184" width="474" height="62" rx="4"/>
+  <rect x="206" y="184" width="10" height="62" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="title" x="226" y="206">3. pico-t balanced quota 40k (WYBRANY R1)</text>
+  <text class="sub" x="226" y="226">1 671 polskich tokenów · 0,00% byte-fallback · 549 MiB</text>
+  <text class="mono" x="668" y="216" text-anchor="end">1,21× · 14,0 MiB</text>
+
+  <text class="legend" x="20" y="272">Wyższa inflacja = więcej tokenów = dłuższy prefill i mniejszy zapas w 1 024</text>
+</svg>

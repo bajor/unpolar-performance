@@ -1,91 +1,58 @@
 <!-- title: Start -->
-<h1>unpolar: modularny silnik inferencji, plan do DSS, limity, postęp i raporty</h1>
-<div class="meta">Repozytorium wsparcia wydajności i wykrywania potencjalnych degradacji: optymalizacje R1 oraz konfiguracje modularne od R2</div>
+<h1>unpolar: jak działa silnik, limity i optymalizacje</h1>
+<div class="meta">Centrum zrozumienia architektury, wydajności i silnika inferencji · źródła prawdy: unpolar-architecture i unpolar-inference</div>
 
 <div class="box">
-<p><span class="label">Co to jest</span></p>
+<p><span class="label">O co chodzi w tym repozytorium</span></p>
 <ul>
-<li><strong>Plan i postęp do wykładu:</strong> tydzień po tygodniu do <strong>DSS AI Edition w czerwcu 2027</strong> o własnym, modularnym silniku inferencji w Ruście, razem ze zmierzonymi wynikami optymalizacji.</li>
-<li><strong>Limity i liczby R1:</strong> każde ograniczenie projektu opisane w jednym schemacie — gdzie leży, skąd wynika, co zmierzono, ile zostało zapasu i co można zoptymalizować. R1 to sama lokalna inferencja (<code>124&#8239;MiB</code> iOS, bramka real-load <code>&lt; 115&#8239;MiB</code>, <code>730&#8239;MiB</code> w serwisie XPC na Macu).</li>
-<li><strong>Silnik R2 (przed wykładem) i R3 (BYOM):</strong> R2 dowozi własny rdzeń w Ruście na istniejących kernelach (<code>ggml</code> + Apple Accelerate BLAS na CPU, Metal na Macu), dwa grafy (<code>PrefillGraph</code> + wycinek <code>lm_head</code>), typowanie Granina w Ruście i Swift 6 (<code>ENG-02a</code>), dwudomenową Statyczną Arenę, <code>TCB-01</code> oraz parametryczne <code>Kani/Miri/ASan/TLA+</code> bez czekania na <code>BYOM-01</code>; R3 dokłada import własnych gęstych modeli (<code>BYOM</code>), Core ML ANE i importowane strony (po wykładzie albo wcześniej, jeśli R2 skończy się przed czasem).</li>
-<li><strong>R4 (CUDA i otwarty trening):</strong> pełne buildy CUDA (<code>ENG-R4-01</code>) i otwarty trening modeli na publicznych zbiorach danych; żadne wydanie nie ma wersji Premium, zbierania danych użytkownika ani synchronizacji iCloud.</li>
+<li><strong>Zrozumienie designu po polsku:</strong> tłumaczymy tu, <em>dlaczego</em> system i silnik inferencji działają tak, a nie inaczej — bez ścian kodu, ze spójnymi diagramami SVG.</li>
+<li><strong>Dwa źródła prawdy:</strong> polityki, budżety i ADR-y leżą w <code>unpolar-architecture</code>, a kod i specyfikacje blisko metalu w <code>unpolar-inference</code>.</li>
+<li><strong>Droga do DSS AI Edition (06.2027):</strong> R1 dowozi działającą inferencję na urządzeniu, a R2 zastępuje warstwę <code>llama.cpp</code> własnym silnikiem w Ruście jeszcze przed wykładem.</li>
+<li><strong>Twarde zasady produktu:</strong> lokalna inferencja na urządzeniu, własne filtry użytkownika, treść zawsze do odsłonięcia — zero Premium, telemetrii i iCloud w żadnym wydaniu.</li>
 </ul>
-<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture">architektura unpolar</a> (wygrywa przy rozbieżnościach), <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md">ADR-0080</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0083-withdraw-deterministic-inference.md">ADR-0083</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a> <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła prawdy: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">unpolar-architecture (sekcja 2.0)</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference (architektura silnika R2)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a> <span class="tag">decyzja</span>.</p>
 </div>
 
-<h2 id="spis">Spis treści</h2>
+<h2 id="mapa-etapow">Gdzie jesteśmy i dokąd jedziemy</h2>
+<p><strong>O co chodzi po ludzku.</strong> Zamiast budować naraz silnik, import obcych modeli i własny trening, podzieliliśmy projekt na cztery czyste etapy. R1 sprawdza fizykę urządzeń na gotowym <code>llama.cpp</code>. R2 wstawia nasz własny rdzeń w Ruście na istniejących kernelach <code>ggml</code>, żeby na czerwcowym wykładzie DSS 2027 pokazać prawdziwe liczby z naszego silnika. Dopiero po wykładzie (albo szybciej, jeśli R2 skończy się przed czasem) wchodzą własne modele użytkowników (<code>BYOM</code>) i otwarty trening na zbiorach publicznych.</p>
 
-<h3>Plan i postęp</h3>
+<!-- diagram:r1-r2-r3-r4-roadmap -->
+
+<h2 id="spis">Jak czytać tę stronę</h2>
+
+<h3>1. Start i architektura systemu</h3>
 <ol class="points">
-<li><a href="plan.html"><strong>Plan do DSS</strong></a>: tydzień po tygodniu od 7 grudnia 2026 do czerwca 2027; także <a href="plan-notatki.html">do Apple Notes</a> i <a href="plan-a4.pdf">na ścianę (A4)</a>.</li>
-<li><a href="postep.html"><strong>Postęp</strong></a>: każdy krok optymalizacji od B0 z czasem na element, szczytem pamięci i dryfem odczytów.</li>
-<li><a href="optymalizacje.html"><strong>Optymalizacje</strong></a>: wszystkie dźwignie w jednym miejscu — zysk, koszt i status.</li>
-<li><a href="techniki.html"><strong>Techniki LLM</strong></a>: popularna lista 14 technik (KV cache, prompt caching, speculative decoding, batching…) z krótkim werdyktem, które unpolar stosuje, które czekają na pomiar i które nie pasują.</li>
-<li><a href="eksperymenty.html"><strong>Eksperymenty</strong></a>: 17 eksperymentów sekcji 33 i ich rekordy pomiarowe.</li>
+<li><a href="architektura-systemu.html"><strong>Architektura systemu</strong></a>: gdzie żyje model na iOS (<code>.appex</code>) i Macu (serwis <code>XPC</code>), jak płynie post od Safari do silnika i czemu odrzuciliśmy WebGPU.</li>
+<li><a href="mapa.html"><strong>Mapa limitów</strong></a>: wszystkie budżety i zapasy (<em>headroom</em>) w jednym miejscu oraz otwarte niewiadome R1.</li>
+<li><a href="slownik.html"><strong>Słownik pojęć</strong></a>: jasne definicje terminów ML, Apple Silicon i weryfikacji formalnej po ludzku.</li>
 </ol>
 
-<h3>Limity R1 w liczbach</h3>
-<ol class="points" start="6">
-<li><a href="mapa.html"><strong>Mapa limitów</strong></a>: wszystkie limity w jednej tabeli, wykres zapasu i otwarte niewiadome.</li>
-<li><a href="pamiec.html"><strong>Pamięć</strong></a>: 180&#8239;MiB kernela i nasze 124&#8239;MiB na iOS (bramka <code>&lt; 115&#8239;MiB</code>), 730&#8239;MiB w serwisie XPC na Macu, ledger, <code>mmap</code>, Metal, KV cache i stan rekurencyjny.</li>
-<li><a href="model.html"><strong>Model i słownik</strong></a>: dlaczego <code>pico</code> i <code>pico-t</code> (40&#8239;000 tokenów), własna inferencja vs Apple <code>SystemLanguageModel</code>, benchmark kwantyzacji (<code>071b</code>) i rozmiar pliku (572&#8239;MiB).</li>
-<li><a href="kontekst.html"><strong>Kontekst i filtry</strong></a>: 1&#8239;024 tokeny na post i pytanie, okno 1&#8239;200 znaków i limity filtrów PL/EN.</li>
-<li><a href="czas.html"><strong>Czas na element</strong></a>: prefill i koszt pytania, budżet 5&#8239;s na post, kolejka, cache decyzji, governor i energia.</li>
-<li><a href="inne.html"><strong>Inne limity</strong></a>: szczyt silnika, sekwencje, ładowanie, skrypty stron, urządzenia i rozbieżności w architekturze.</li>
+<h3>2. Silnik, pamięć, model i czas</h3>
+<ol class="points" start="4">
+<li><a href="pamiec.html"><strong>Pamięć</strong></a>: fizyka <code>mmap</code> vs <code>phys_footprint</code>, ściana Jetsam <code>180&#8239;MiB</code>, nasz limit <code>124&#8239;MiB</code>, serwis XPC <code>730&#8239;MiB</code> oraz hybryda 18 warstw Gated DeltaNet vs 6 warstw Attention.</li>
+<li><a href="model.html"><strong>Model i słownik</strong></a>: dlaczego <code>pico</code> i <code>pico-t</code> (40&#8239;000 tokenów), reguła <em>quota</em> dla polszczyzny, benchmark kwantyzacji <code>071b</code>, zakaz MoE i wybór wobec Apple <code>SystemLanguageModel</code>.</li>
+<li><a href="kontekst.html"><strong>Kontekst i filtry</strong></a>: okno <code>1&#8239;024</code> tokenów, limit <code>1&#8239;200</code> znaków posta i test <code>PromptFitPort</code> dla polskich i angielskich filtrów.</li>
+<li><a href="czas.html"><strong>Czas na element</strong></a>: jeden <em>prefill</em> + kopia stanu <code>seq_cp</code> + <em>early exit</em>, kolejka scrollowania, 4-stopniowy Governor (<em>fail-open</em>) i opóźnienie termiczne.</li>
+<li><a href="silnik-r2.html"><strong>Architektura silnika R2</strong></a>: dwupoziomowy szew Rust + <code>ggml-sys</code>, <code>PrefillGraph</code> i wycinek <code>lm_head</code> (2–5 wierszy), <code>.uvocab</code> v1 i typowanie Granina.</li>
+<li><a href="bezpieczenstwo-r2.html"><strong>Weryfikacja i bezpieczeństwo (R2)</strong></a>: dwudomenowa Statyczna Arena vs zewnętrzne <code>TCB-01</code> oraz granica tego, co udowadniają <code>Kani</code>, <code>Miri</code>, sanitizery i <code>TLA+</code>.</li>
 </ol>
 
-<h3>Silnik R2, raporty i słownik</h3>
-<ol class="points" start="12">
-<li><a href="silnik-r2.html"><strong>Architektura silnika R2</strong></a>: topologia warstw rdzenia w Ruście, porównanie R1 vs R2, podział R2 / R3 / R4, typowanie Granina (<code>ENG-02a</code>) i kontrolowane patche <code>ggml</code>.</li>
-<li><a href="bezpieczenstwo-r2.html"><strong>Weryfikacja i bezpieczeństwo (R2)</strong></a>: dwudomenowa Statyczna Arena, <code>verify_plan</code> w <code>Bytes(u64)</code>, narzut <code>TCB-01</code>, strażnik <code>libmalloc</code>, parametryczne <code>Kani/Miri/ASan/TLA+</code> i karty przełączenia.</li>
-<li><a href="raporty.html"><strong>Raporty wydajności</strong></a>: cykliczne raporty z repozytoriów R1 i śledzenie regresji per konfiguracja w R2.</li>
-<li><a href="slownik.html"><strong>Słownik pojęć</strong></a>: krótkie definicje terminów ML i systemowych używanych na stronie.</li>
-<li><a href="pytania.html"><strong>Pytania z review</strong></a>: archiwum pytań i decyzji z sesji review z grudnia 2026.</li>
+<h3>3. Wydajność, optymalizacje i plan do DSS</h3>
+<ol class="points" start="10">
+<li><a href="optymalizacje.html"><strong>Optymalizacje</strong></a>: program <code>O01–O15</code>, wąskie gardła, Gate G1 i granica czasowa <code>2027-03-01</code>.</li>
+<li><a href="techniki.html"><strong>Techniki LLM</strong></a>: 14 popularnych technik z jasnym werdyktem, co stosuje unpolar, co czeka na pomiar i co odrzuciliśmy.</li>
+<li><a href="eksperymenty.html"><strong>Eksperymenty</strong></a>: dyscyplina pomiarowa i rekordy 17 eksperymentów sekcji 33.</li>
+<li><a href="plan.html"><strong>Plan do DSS</strong></a>: tydzień po tygodniu do czerwca 2027; wersja <a href="plan-notatki.html">do Apple Notes</a> i <a href="plan-a4.pdf">na ścianę (A4 PDF)</a>.</li>
+<li><a href="postep.html"><strong>Postęp</strong></a>: trajektoria pomiarów od <code>F0</code> / <code>B0</code> przez przełączenie <code>ENG-05</code> aż po <code>O15</code>.</li>
+<li><a href="raporty.html"><strong>Raporty wydajności</strong></a>, <a href="inne.html"><strong>Inne limity</strong></a> i <a href="pytania.html"><strong>Pytania z review</strong></a>.</li>
 </ol>
 
-<h2 id="raporty">Raporty wydajności</h2>
-<p>W trybie advisory/weekly repozytoria <code>unpolar</code> i <code>unpolar-inference</code>
-zapisują tu raport (repozytorium treningowe dołączy w R4 dla otwartego treningu na publicznych zbiorach, bez Premium, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>): każdą wartość z rekordów
-wydajności, jej zmianę wobec bazy, regresje i poprawy z commitem, przyczyną
-i komendą, która je odtwarza. Raporty lądują w
-<a href="https://github.com/bajor/unpolar-performance/tree/main/reports">reports/</a>
-tego repozytorium, a ich lista jest na stronie
-<a href="raporty.html">Raporty wydajności</a>. Pierwsze raporty dla <code>unpolar</code> i <code>unpolar-inference</code> są już opublikowane, a od R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-01-blocking-regression-gate.md"><code>PERF-R2-01</code></a>) śledzą również regresje per konfiguracja modularna <code>(profile &times; backend &times; tokenizer)</code> <span class="tag">decyzja</span>.</p>
-
-<h2 id="architektura">Powiązanie z architekturą</h2>
-<ul>
-<li>Lista repozytoriów, sekcja 5.1, opisuje tę stronę i jej raporty:
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/05-monorepo.md">docs/05-monorepo.md</a>.</li>
-<li>Bramka PERF-12 zbiera raporty wydajności w trybie advisory/weekly (bez blokowania każdego lokalnego pusha):
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">docs/20-enforcement.md</a>.</li>
-<li>Karta P01a buduje tu format raportów, wiersze metryk i check; karty P03c
-i 066g (oraz 066h, odłożona z repozytorium treningowym do R4 per <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>) dają repozytoriom skill <code>perf-report</code>,
-który podaje ten adres jako miejsce raportów:
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P01a-performance-reports-for-every-repository.md">P01a</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P03c-product-performance-report-skill.md">P03c</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/066g-inference-performance-report-skill.md">066g</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/066h-training-performance-report-skill.md">066h</a>.</li>
-<li>Cel do wykładu i zakres R1: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>; program optymalizacji, którego kroki
-pokazują strony Plan i Postęp: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34</a> i
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/README.md">backlog optymalizacji</a>.</li>
-<li><code>AGENTS.md</code> architektury każe po zmianie limitu, pomiaru albo
-eksperymentu odświeżyć tę stronę skillem <code>refresh-limits</code>:
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/AGENTS.md">AGENTS.md</a>.</li>
-</ul>
-
-<h2 id="utrzymanie">Jak strona jest utrzymywana</h2>
+<h2 id="utrzymanie">Jak ta strona pozostaje aktualna</h2>
+<p>Strona synchronizuje się automatycznie przy zmianach w repozytoriach źródłowych dzięki trzem skillom w <code>.agents/skills/</code> oraz manifestowi <code>data/sync-manifest.json</code>:</p>
 <ol class="points">
-<li><strong>Wyjaśnienia limitów</strong> odświeża skill
-<a href="https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/refresh-limits/SKILL.md"><code>refresh-limits</code></a>
-z tego repozytorium. Stopka każdej strony podaje commit architektury, z którym
-liczby były ostatnio porównane.</li>
-<li><strong>Plan i postęp</strong> zmieniasz w <code>data/plan.json</code>
-i <code>data/progress.json</code>, razem z kartami architektury; po zmianie planu
-<code>make pdf</code> drukuje A4 od nowa, a <code>make check</code> nie przepuści
-PDF-u wydrukowanego ze starej wersji.</li>
-<li><strong>Raporty</strong> dopisują skille <code>perf-report</code> repozytoriów R1, nigdy
-ręcznie; opublikowanego raportu się nie przepisuje.</li>
-<li><strong>Publikacja</strong>: <code>make check</code> uruchamia testy, sprawdza, czy strona
-jest zbudowana z aktualnych źródeł, i sprawdza linki; hook pre-commit i CI
-robią to samo przed publikacją na GitHub Pages.</li>
+<li><a href="https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/sync-engine-architecture/SKILL.md"><code>sync-engine-architecture</code></a> aktualizuje strony koncepcyjne i diagramy SVG po każdej zmianie architektury silnika w <code>unpolar-inference</code>.</li>
+<li><a href="https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/refresh-limits/SKILL.md"><code>refresh-limits</code></a> odświeża budżety, pomiary, plan (<code>make pdf</code>) i wykresy danych ze wszystkich repozytoriów.</li>
+<li><a href="https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/bro-visual-review/SKILL.md"><code>bro-visual-review</code></a> uruchamia pass <code>bro-model</code> (jasna polszczyzna bez żargonu), waliduje monochromatyczne SVG oraz niezależne review przed <code>make check</code>.</li>
+<li><strong>Raporty <code>PERF-12</code></strong> dopisują wyłącznie skille <code>perf-report</code> z <code>unpolar</code> i <code>unpolar-inference</code> (<a href="raporty.html">lista raportów</a>).</li>
 </ol>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/05-monorepo.md">docs/05-monorepo.md</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">docs/20-enforcement.md</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/AGENTS.md">unpolar-inference/AGENTS.md</a>.</p>

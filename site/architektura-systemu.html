@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architektura systemu · unpolar: architektura, silnik i wydajność</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
+  <span>stan na 2026-12-24 · architektura @ <code>152c5bb</code> · silnik @ <code>bfcf563</code></span>
+</header>
+<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html" class="here">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
+<div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
+<div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
+<div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
+<main>
+<h1>Architektura systemu: gdzie działa model i jak płynie post</h1>
+<div class="meta">Granice procesów na iOS i macOS, dlaczego nie WebGPU ani główna aplikacja, trwały serwis XPC oraz ścieżka od ekranu Safari do decyzji filtra</div>
+
+<div class="box">
+<p><span class="label">O co chodzi po ludzku</span></p>
+<ul>
+<li><strong>iPhone i iPad:</strong> model działa bezpośrednio w procesie rozszerzenia Safari (<code>.appex</code>), pod twardą ścianą kernela <code>180&#8239;MiB</code> (nasz limit <code>124&#8239;MiB</code>, real-load <code>&lt; 115&#8239;MiB</code>).</li>
+<li><strong>Mac:</strong> rozszerzenie to tylko lekki mostek. Właściwy silnik z Metalem żyje w trwałym procesie <code>XPC</code> (limit <code>730&#8239;MiB</code>), żeby Safari nie wyrzucało rozgrzanego modelu z pamięci.</li>
+<li><strong>Zero kopiowania wag:</strong> plik modelu leży raz w podpisanym frameworku tylko do odczytu i jest mapowany przez <code>mmap</code>.</li>
+<li><strong>Zawsze bezpiecznie:</strong> żaden błąd, przekroczenie czasu ani brak pamięci nie ukrywa posta — system zawsze zostawia treść widoczną (<em>fail-open</em>).</li>
+</ul>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30 (placement)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/Package.swift">DecisionKit (unpolar-inference)</a> <span class="tag">decyzja</span>.</p>
+</div>
+
+<nav class="toc">
+<strong>Na tej stronie:</strong>
+<a href="#topologia">1. Dlaczego iOS i Mac różnią się topologią</a>
+<a href="#odrzucone">2. Co odrzuciliśmy (JS, WebGPU, główna appka)</a>
+<a href="#przeplyw">3. Ścieżka jednego posta</a>
+<a href="#granice">4. Kontrakt między aplikacją a silnikiem</a>
+<a href="#pakowanie">5. Framework wag i PreparationStamp</a>
+</nav>
+
+<h2 id="topologia">1. Dlaczego model działa w innym miejscu na iOS niż na Macu</h2>
+<p><strong>O co chodzi po ludzku.</strong> Gdy przeglądasz X lub Instagrama w Safari, główna aplikacja <code>unpolar</code> najczęściej śpi w tle. Rozszerzenie przeglądarki (<code>SafariWebExtensionHandler</code>) nie potrafi jej obudzić ani poprosić o ocenę posta. Dlatego silnik inferencji musi żyć tam, gdzie rozszerzenie ma do niego bezpośredni dostęp — a reguły systemu operacyjnego na iOS i macOS są zupełnie inne.</p>
+
+<figure class="diagram" id="diag-placement-topology"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 340" role="img" aria-labelledby="d-placement-topology-t d-placement-topology-d">
+  <title id="d-placement-topology-t">Topologia procesów: iOS appex kontra macOS trwały serwis XPC</title>
+  <desc id="d-placement-topology-d">Schemat porównuje uruchomienie modelu na iOS i macOS. Na iOS silnik działa wewnątrz rozszerzenia Safari z twardym limitem 124 MiB i ścianą Jetsam 180 MiB. Na macOS rozszerzenie jest lekkim mostkiem łączącym się przez NSXPCConnection z trwałym serwisem XPC o limicie 730 MiB z Metalem, co usuwa powtarzane cold-starty 4,67 s.</desc>
+  <defs>
+    <marker id="d-placement-topology-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+  </defs>
+
+  <!-- iOS Panel -->
+  <rect class="panel" x="20" y="14" width="660" height="138" rx="4"/>
+  <text class="title" x="32" y="34">iOS / iPadOS (ios-decision) — model wewnątrz rozszerzenia</text>
+
+  <rect class="wash" x="32" y="48" width="128" height="62" rx="4"/>
+  <text class="boxlabel" x="96" y="72" text-anchor="middle">Safari (Web)</text>
+  <text class="sub" x="96" y="92" text-anchor="middle">Content + BG</text>
+
+  <line class="boundary" x1="184" y1="42" x2="184" y2="122"/>
+  <text class="edgelabel" x="184" y="136" text-anchor="middle">native msg</text>
+  <line class="edge" x1="160" y1="79" x2="206" y2="79" marker-end="url(#d-placement-topology-arrow)"/>
+
+  <rect class="box" x="208" y="48" width="234" height="62" rx="4"/>
+  <text class="boxlabel" x="325" y="70" text-anchor="middle">SafariWebExtensionHandler</text>
+  <text class="sub" x="325" y="88" text-anchor="middle">pico-t · CPU + BLAS (bez Metala)</text>
+  <text class="sub" x="325" y="103" text-anchor="middle">szczyt 107,89 MiB</text>
+
+  <line class="edge dashed" x1="442" y1="79" x2="474" y2="79" marker-end="url(#d-placement-topology-arrow)"/>
+
+  <rect class="wash" x="476" y="48" width="144" height="62" rx="4"/>
+  <text class="boxlabel" x="548" y="72" text-anchor="middle">BundledModel.fw</text>
+  <text class="sub" x="548" y="92" text-anchor="middle">mmap RO · 0 B kopii</text>
+
+  <line class="wall" x1="636" y1="44" x2="636" y2="116"/>
+  <text class="mono" x="642" y="74" text-anchor="start">124</text>
+  <text class="sub" x="642" y="90" text-anchor="start">/180</text>
+  <text class="sub" x="642" y="104" text-anchor="start">MiB</text>
+
+  <!-- macOS Panel -->
+  <rect class="panel" x="20" y="166" width="660" height="142" rx="4"/>
+  <text class="title" x="32" y="186">macOS (macos-decision) — cienki mostek .appex → serwis XPC</text>
+
+  <rect class="wash" x="32" y="200" width="112" height="62" rx="4"/>
+  <text class="boxlabel" x="88" y="224" text-anchor="middle">Safari (Web)</text>
+  <text class="sub" x="88" y="244" text-anchor="middle">Content + BG</text>
+
+  <line class="edge" x1="144" y1="231" x2="168" y2="231" marker-end="url(#d-placement-topology-arrow)"/>
+
+  <rect class="wash" x="170" y="200" width="118" height="62" rx="4"/>
+  <text class="boxlabel" x="229" y="224" text-anchor="middle">Mostek .appex</text>
+  <text class="sub" x="229" y="244" text-anchor="middle">bez modelu w RAM</text>
+
+  <line class="boundary" x1="316" y1="194" x2="316" y2="274"/>
+  <text class="edgelabel" x="316" y="288" text-anchor="middle">NSXPCConnection</text>
+  <line class="edge" x1="288" y1="231" x2="342" y2="231" marker-end="url(#d-placement-topology-arrow)"/>
+
+  <rect class="box" x="344" y="200" width="272" height="62" rx="4"/>
+  <text class="boxlabel" x="480" y="220" text-anchor="middle">inference-xpc (trwały proces)</text>
+  <text class="sub" x="480" y="238" text-anchor="middle">pico 248k · Metal GPU (25/25)</text>
+  <text class="sub" x="480" y="254" text-anchor="middle">224,9 MiB · bez cold-startu 4,67 s</text>
+
+  <line class="wall" x1="636" y1="196" x2="636" y2="268"/>
+  <text class="mono" x="642" y="228" text-anchor="start">730</text>
+  <text class="sub" x="642" y="244" text-anchor="start">MiB</text>
+
+  <!-- Legend -->
+  <text class="legend" x="20" y="328">Białe: proces z modelem · Szare: sandbox / mmap RO · Przerywana: IPC · Gruba: limit RAM</text>
+</svg><figcaption>Na iOS model musi zmieścić się w 124 MiB wewnątrz rozszerzenia Safari, a na Macu lekki mostek .appex oddaje pracę trwałemu serwisowi XPC, żeby uniknąć cold-startu Metala (4,67 s).</figcaption></figure>
+
+<p><strong>Dlaczego zaprojektowaliśmy to tak, a nie inaczej.</strong></p>
+<ul>
+<li><strong>iOS i iPadOS (<code>ios-decision</code>):</strong> proces <code>.appex</code> uruchamia silnik bezpośrednio na CPU z Apple Accelerate (<code>GGML_METAL=OFF</code>). Twardy limit kernela Jetsam wynosi <strong>180,0&#8239;MiB</strong> niezależnie od tego, czy urządzenie ma 8&#8239;GB czy 12&#8239;GB RAM <span class="tag">zmierzone</span>. Nasz produktowy limit to <strong>124&#8239;MiB</strong>, a bramka pod realnym obciążeniem kart Safari wymaga <strong>&lt; 115&#8239;MiB</strong> <span class="tag">decyzja</span>.</li>
+<li><strong>macOS (<code>macos-decision</code>):</strong> Safari potrafi zamykać i ponownie uruchamiać proces <code>.appex</code> między sesjami. Gdyby silnik siedział w <code>.appex</code>, każde odrodzenie procesu wywoływałoby zimny start Metala (<strong>4,67&#8239;s</strong> pierwszej kompilacji shaderów, <strong>155–168&#8239;ms</strong> ponownego ładowania) <span class="tag">zmierzone</span>. Dlatego na Macu <code>.appex</code> jest cienkim mostkiem, który wysyła zapytania po <code>NSXPCConnection</code> do trwałego, odizolowanego serwisu <code>app.unpolar.macos.inference-xpc</code> (limit <strong>730&#8239;MiB</strong>, zmierzony szczyt Metala <strong>224,9&#8239;MiB</strong>) <span class="tag">decyzja</span>.</li>
+</ul>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30.1–30.4</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-12-09-review-measurements/index.md">M-2026-12-09</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/072m-macos-persistent-xpc-inference-service.md">karta 072m</a>.</p>
+
+<h2 id="odrzucone">2. Dlaczego odrzuciliśmy JavaScript, WebGPU i główną aplikację</h2>
+<p><strong>O co chodzi po ludzku.</strong> Na papierze najprościej byłoby odpalić model w JavaScript w rozszerzeniu albo przekazać tekst do głównej aplikacji <code>unpolar</code>. Obie drogi rozbijają się jednak o sposób, w jaki iOS zarządza pamięcią i cyklem życia rozszerzeń Safari.</p>
+
+<div class="scroll"><table>
+<tr><th>Rozważana opcja</th><th>Dlaczego kusi</th><th>Dlaczego przegrała</th></tr>
+<tr><td><strong>Główna aplikacja w tle</strong></td><td>Wyższy limit pamięci niż w <code>.appex</code></td><td>Na iOS główna aplikacja jest zawieszona i rozszerzenie Safari nie ma legalnego sposobu jej wybudzenia ani przesyłania postów na żywo.</td></tr>
+<tr><td><strong>WebGPU / WASM w JS</strong></td><td>Jeden kod bez natywnego mostka Swift/Rust</td><td>Nietrwały skrypt <em>background</em> traci wagi przy każdym uśpieniu, WebGPU w rozszerzeniach Safari iOS jest niezweryfikowane, a iOS 27 ogranicza akceleratory w tle.</td></tr>
+<tr><td><strong>Apple <code>SystemLanguageModel</code></strong></td><td>Omija limit Jetsam (żyje w daemonie Apple)</td><td>Brak skalibrowanych prawdopodobieństw, brak języka polskiego, wygaszone adaptery <code>.fmadapter</code> i systemowy rate-limit na baterii (<a href="model.html#apple-foundation-models">szczegóły</a>).</td></tr>
+</table></div>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30.1 i 30.3</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0022-inference-placement.md">ADR-0022</a>.</p>
+
+<h2 id="przeplyw">3. Ścieżka jednego posta: od ekranu do przyciemnienia</h2>
+<p><strong>O co chodzi po ludzku.</strong> Gdy przewijasz X albo Instagrama, rozszerzenie nie wysyła całej strony naraz do modelu. Zamiast tego cztery małe warstwy pilnują, żeby pierwszeństwo miały posty, na które właśnie patrzysz, a zmiana karty natychmiast kasowała nieaktualną kolejkę.</p>
+<ol class="points">
+<li><strong>Skrypt strony (<em>content script</em>):</strong> wykrywa widoczne posty w kolejności wizualnej ekranu (<code>IntersectionObserverEntry.boundingClientRect</code>, a nie kolejności DOM) i wycina tekst do okna <strong>1&#8239;200 znaków / 2&#8239;400&#8239;B</strong>.</li>
+<li><strong>Scheduler aktywnej karty (<em>background</em>):</strong> nadaje karcie token aktywacji, układa kolejkę (najpierw widoczne, potem 3 posty pod ekranem, w wolnym czasie do 10) i przy przełączeniu karty wysyła <code>Supersede</code>. Osobny komunikat <code>Warmup</code> rozgrzewa model bez zjadania 5-sekundowego budżetu pierwszego posta.</li>
+<li><strong>Natywny handler (Swift):</strong> pojedynczy szeregowy wykonawca (<code>static let shared</code>) sprawdza najpierw cache LRU (0&#8239;ms), potem termin 5&#8239;s i stan pamięci (Governor). Komunikaty sterujące omijają kolejkę obliczeń.</li>
+<li><strong>Silnik inferencji (<code>DecisionEngine</code>):</strong> czyta post raz (<em>prefill</em>) i zwraca skalibrowane prawdopodobieństwa dla pytań filtra. Logika produktu (<code>FilterGate</code>) porównuje je z progiem użytkownika — zmiana progu działa natychmiast z cache'u bez ponownej inferencji.</li>
+</ol>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30.5</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">sekcja 29.9.1</a>, <a href="czas.html#czekanie">Czas na element</a>.</p>
+
+<h2 id="granice">4. Czysta granica: aplikacja nie zna wnętrza silnika</h2>
+<p><strong>O co chodzi po ludzku.</strong> Aplikacja <code>unpolar</code> nie wie, czy pod spodem działa <code>llama.cpp</code> z R1, własny silnik Rust z R2, czy Core ML z R3. Oba światy rozmawiają przez wąski kontrakt <code>InferencePort</code> &rarr; <code>DecisionEngine</code> z repozytorium <code>unpolar-inference</code>.</p>
+<p><strong>Dlaczego zaprojektowaliśmy to tak, a nie inaczej.</strong> Dzięki tej granicy repozytorium silnika nie ma żadnej zależności od domeny aplikacji (nie zna typów <code>BoundedItem</code> ani <code>SiteId</code>). Możemy wymienić cały rdzeń z C++ na Rust w <code>ENG-05</code> i <code>ENG-05b</code> bez przepisywania rozszerzenia Safari, edytora filtrów ani testów zachowania aplikacji <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła (blisko metalu): <a href="https://github.com/bajor/unpolar-inference/blob/main/Package.swift">Package.swift</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/diagrams/architecture.svg">diagram targetów DecisionKit</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">r2-engine-architecture.md</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0052-inference-repo-boundary.md">ADR-0052</a>.</p>
+
+<h2 id="pakowanie">5. Zero kopii wag i 5-polowy <code>PreparationStamp</code></h2>
+<p><strong>O co chodzi po ludzku.</strong> Domyślny model waży ponad pół gigabajta. Gdyby aplikacja kopiowała go do katalogu współdzielonego App Group, zajmowałby podwójne miejsce na dysku i spowalniał pierwsze uruchomienie. Zamiast tego siedzi dokładnie raz w podpisanym frameworku <code>UnpolarBundledModel.framework</code>, współdzielonym przez aplikację i rozszerzenie tylko do odczytu.</p>
+<p><strong>Dlaczego aktualizacje iOS nie przerywają filtrowania.</strong> Przed pierwszym użyciem modelu aplikacja zapisuje 5-polowy podpis przygotowania (<em>PreparationStamp</em>): wersję artefaktu modelu, wersję walidatora, binarkę runtime'u, tokenizer oraz <code>n_ubatch</code>. Celowo <strong>nie</strong> wpisujemy tam numeru wersji iOS ani numeru buildu aplikacji — dzięki temu zwykła aktualizacja systemu w nocy nie zmusza rozszerzenia do ponownej kwalifikacji i nie zatrzymuje filtrowania <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">sekcja 30.2 i 30.6</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071a-fetch-and-bundle-default-models.md">karta 071a</a>, <a href="pamiec.html#mapowanie">Pamięć: mmap</a>.</p>
+
+</main>
+<footer class="site">
+  Strona tłumaczy architekturę, silnik inferencji, limity i optymalizacje unpolar po polsku —
+  nie zastępuje źródeł prawdy. Kontrakty i limity systemu leżą w
+  <a href="https://github.com/bajor/unpolar-architecture">unpolar-architecture</a>, a kod i specyfikacje
+  blisko metalu w <a href="https://github.com/bajor/unpolar-inference">unpolar-inference</a>;
+  gdy strona i repozytoria źródłowe się różnią, rację mają źródła.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1&#8239;000&#8239;000 bajtów, MiB to 1&#8239;048&#8239;576.
+  Kod strony: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>

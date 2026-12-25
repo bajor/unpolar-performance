@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 265" role="img" aria-labelledby="t d">
+  <title id="t">Oś czasu oceny posta: jeden prefill, kopia stanu seq_cp i early exit</title>
+  <desc id="d">Porównanie trzech ścieżek czasu oceny posta z trzema pytaniami. Bez kopiowania stanu każdy filtr powtarza prefill. Z seq_cp silnik wykonuje jeden prefill seq 0 (967 ms na iPadzie), kopiuje stan do seq 1 i dokłada po 193 ms na pytanie, przerywając po trafieniu (early exit). Trafienie w cache LRU trwa 0 ms.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">3 filtry na iPad Air M3: 1× prefill + seq_cp</text>
+
+  <text class="sub" x="20" y="52">Bez kopii stanu (odrzucone)</text>
+  <rect class="ghost" x="20" y="60" width="175" height="28"/>
+  <text class="sub" x="107" y="78" text-anchor="middle">Prefill + P1</text>
+  <rect class="ghost" x="197" y="60" width="175" height="28"/>
+  <text class="sub" x="284" y="78" text-anchor="middle">Prefill + P2</text>
+  <rect class="ghost" x="374" y="60" width="175" height="28"/>
+  <text class="sub" x="461" y="78" text-anchor="middle">Prefill + P3</text>
+  <text class="mono" x="558" y="78">~3,5 s (10q: 8,6 s)</text>
+
+  <text class="boxlabel" x="20" y="114">unpolar: 1× prefill (seq 0) + seq_cp + early exit</text>
+  <rect x="20" y="122" width="190" height="32" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1.2"/>
+  <text class="boxlabel" x="115" y="142" text-anchor="middle">Prefill seq 0 (967 ms)</text>
+
+  <line class="edge" x1="210" y1="138" x2="234" y2="138" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="236" y="122" width="84" height="32"/>
+  <text class="boxlabel" x="278" y="142" text-anchor="middle">P1 193 ms</text>
+
+  <line class="edge" x1="320" y1="138" x2="340" y2="138" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="342" y="122" width="104" height="32"/>
+  <text class="boxlabel" x="394" y="142" text-anchor="middle">P2 TRAFIENIE</text>
+
+  <line class="wall" x1="454" y1="114" x2="454" y2="162"/>
+  <text class="edgelabel" x="454" y="176" text-anchor="middle">early exit</text>
+
+  <rect class="ghost" x="466" y="122" width="84" height="32"/>
+  <text class="sub" x="508" y="142" text-anchor="middle">P3 pominięte</text>
+  <text class="mono" x="560" y="142">1,35 s (3q: 1,55 s)</text>
+
+  <text class="boxlabel" x="20" y="204">Powrót lub zmiana progu</text>
+  <rect class="wash" x="20" y="212" width="236" height="26" rx="4"/>
+  <text class="mono" x="32" y="229">Cache LRU (2 MiB): 0 ms</text>
+  <text class="sub" x="272" y="229">Mac Metal: 47 ms/pyt (9q ≈ 620 ms)</text>
+
+  <text class="legend" x="20" y="255">Kreskowanie: prefill | Białe: kopia seq 1 | Gruba: early exit</text>
+</svg>

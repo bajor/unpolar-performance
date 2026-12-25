@@ -5,6 +5,11 @@
     "group": "Start i system"
   },
   {
+    "file": "architektura-systemu.html",
+    "nav": "Architektura systemu",
+    "group": "Start i system"
+  },
+  {
     "file": "mapa.html",
     "nav": "Mapa limitów",
     "group": "Start i system"
