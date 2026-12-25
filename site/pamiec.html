@@ -3,31 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pamięć · unpolar: plan do DSS, limity R1 i postęp</title>
+<title>Pamięć · unpolar: architektura, silnik i wydajność</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site">
-  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na 2026-12-24 · architektura @ <code>152c5bb</code></span>
+  <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
+  <span>stan na 2026-12-24 · architektura @ <code>152c5bb</code> · silnik @ <code>bfcf563</code></span>
 </header>
-<nav class="pages"><a href="index.html">Start</a>
-<a href="plan.html">Plan do DSS</a>
-<a href="postep.html">Postęp</a>
-<a href="mapa.html">Mapa limitów</a>
-<a href="pamiec.html" class="here">Pamięć</a>
-<a href="model.html">Model i słownik</a>
-<a href="silnik-r2.html">Silnik R2</a>
-<a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a>
-<a href="kontekst.html">Kontekst i filtry</a>
-<a href="czas.html">Czas na element</a>
-<a href="inne.html">Inne limity</a>
-<a href="optymalizacje.html">Optymalizacje</a>
-<a href="techniki.html">Techniki LLM</a>
-<a href="eksperymenty.html">Eksperymenty</a>
-<a href="raporty.html">Raporty</a>
-<a href="slownik.html">Słownik</a>
-<a href="pytania.html">Pytania z review</a></nav>
+<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
+<div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html" class="here">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
+<div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
+<div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
 <main>
 <h1>Pamięć: 124&#8239;MiB na iPhonie i iPadzie, 730&#8239;MiB w serwisie XPC na Macu</h1>
 <div class="meta">Gdzie jest limit w binarnych MiB (ADR-0072), dlaczego ujednolicono jednostki, co zmierzono i jak działa bramka real-load &lt; 115 MiB oraz serwis XPC na Macu</div>
@@ -264,13 +251,15 @@ szczytu i energii na iPhonie <span class="tag">pomysł</span>; destylowany mniej
 
 </main>
 <footer class="site">
-  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
-  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
-  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
+  Strona tłumaczy architekturę, silnik inferencji, limity i optymalizacje unpolar po polsku —
+  nie zastępuje źródeł prawdy. Kontrakty i limity systemu leżą w
+  <a href="https://github.com/bajor/unpolar-architecture">unpolar-architecture</a>, a kod i specyfikacje
+  blisko metalu w <a href="https://github.com/bajor/unpolar-inference">unpolar-inference</a>;
+  gdy strona i repozytoria źródłowe się różnią, rację mają źródła.
   Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
   <span class="tag">decyzja</span> wybór projektowy albo właściciela,
-  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
-  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+  <span class="tag">założenie</span> niezmierzone. MB to 1&#8239;000&#8239;000 bajtów, MiB to 1&#8239;048&#8239;576.
+  Kod strony: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
 </footer>
 </body>
 </html>

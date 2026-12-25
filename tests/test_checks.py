@@ -103,6 +103,19 @@ class CheckSiteTest(unittest.TestCase):
         ok = self.problems({"a.html": page(f'{SOURCE}<p class="sources">Źródła: {ids}.</p>')})
         self.assertEqual(ok, [])
 
+    def test_given_a_page_with_inference_source_only_when_checked_then_nothing_is_reported(self):
+        inf_source = '<a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">r2</a>'
+        self.assertEqual(self.problems({"a.html": page(f"<p>Silnik R2 {inf_source}</p>")}), [])
+
+    def test_given_overlong_box_list_item_when_checked_then_it_is_reported(self):
+        long_li = " ".join(["słowo"] * (check_site.MAX_BOX_LI_WORDS + 1))
+        body = f'{SOURCE}<div class="box"><ul><li>{long_li}</li></ul></div>'
+        problems = self.problems({"a.html": page(body)})
+        self.assertEqual(
+            problems,
+            [f"a.html: summary box list item has {check_site.MAX_BOX_LI_WORDS + 1} words (max {check_site.MAX_BOX_LI_WORDS}); tighten for /bro clarity"],
+        )
+
     def test_given_duplicate_element_ids_when_checked_then_it_is_reported(self):
         body = f'{SOURCE}<h2 id="dup">A</h2><figure id="dup"><figcaption>B</figcaption></figure>'
         self.assertEqual(self.problems({"a.html": page(body)}), ["a.html: duplicate id dup"])

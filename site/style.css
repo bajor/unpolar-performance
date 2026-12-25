@@ -1,5 +1,5 @@
-/* Hatched and dotted fills are SVG patterns set by scripts/build.py per chart. */
-/* Black and white, as the ipad-review-export template: ink on paper, no colour carries meaning. */
+/* Hatched and dotted fills are SVG patterns set by scripts/build.py per chart or diagram. */
+/* Strictly monochrome ink on paper, as the ipad-review-export template: no colour carries meaning. */
 :root {
   --ink: #1c1b19;
   --muted: #6f6b64;
@@ -31,7 +31,7 @@ header.site {
   color: var(--faint);
   border-bottom: 1px solid var(--rule);
   padding-bottom: 0.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
 }
 header.site .dot {
   display: inline-block;
@@ -43,11 +43,35 @@ header.site .dot {
 header.site a { color: var(--muted); }
 nav.pages {
   font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
-  font-size: 0.85rem;
+  font-size: 0.83rem;
   margin-bottom: 2rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--rule);
 }
-nav.pages a { color: var(--ink); margin-right: 0.9rem; white-space: nowrap; }
-nav.pages a.here { font-weight: 600; text-decoration: none; }
+.nav-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+.nav-group:last-child { margin-bottom: 0; }
+.nav-label {
+  min-width: 10.2rem;
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.8rem;
+  flex: 1 1 20rem;
+}
+nav.pages a { color: var(--ink); white-space: nowrap; }
+nav.pages a.here { font-weight: 600; text-decoration: none; border-bottom: 1.5px solid var(--ink); }
 h1 { font-size: 1.9rem; font-weight: 600; line-height: 1.25; margin: 0 0 0.4rem; }
 .meta {
   font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
@@ -102,6 +126,13 @@ ol.points > li { margin-bottom: 0.8rem; }
   margin: 1rem 0 1.2rem;
 }
 .box > :last-child { margin-bottom: 0; }
+.note {
+  background: var(--wash);
+  border-left: 3px solid var(--ink);
+  padding: 0.65rem 0.9rem;
+  margin: 1rem 0 1.2rem;
+}
+.note > :last-child { margin-bottom: 0; }
 .label {
   font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
   font-size: 0.75rem;
@@ -139,13 +170,18 @@ th {
   color: var(--muted);
 }
 td.num, th.num { text-align: right; white-space: nowrap; }
-figure.chart { margin: 1.2rem 0 1.6rem; }
-figure.chart svg { display: block; width: 100%; height: auto; }
-figure.chart figcaption {
+figure.chart, figure.diagram { margin: 1.2rem 0 1.6rem; }
+figure.chart svg, figure.diagram svg { display: block; width: 100%; height: auto; }
+figure.diagram {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 0.7rem 0 0.55rem;
+}
+figure.chart figcaption, figure.diagram figcaption {
   font-family: -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
   font-size: 0.8rem;
   color: var(--muted);
-  margin-top: 0.4rem;
+  margin-top: 0.45rem;
 }
 svg .track { fill: var(--wash); stroke: var(--rule); stroke-width: 1; }
 svg .used { stroke: var(--ink); stroke-width: 1; }
@@ -165,9 +201,13 @@ svg .seg3 { stroke: var(--ink); stroke-width: 1; }
 svg .seg4 { fill: var(--muted); stroke: var(--ink); stroke-width: 1; }
 svg .hatchline { stroke: var(--ink); stroke-width: 1; }
 svg .dotfill { fill: var(--ink); }
-svg .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
-svg .wash { fill: var(--wash); stroke: var(--ink); stroke-width: 1.2; }
-svg .edge { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+svg .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.25; }
+svg .wash { fill: var(--wash); stroke: var(--ink); stroke-width: 1.15; }
+svg .ghost { fill: var(--rule); stroke: var(--muted); stroke-width: 1.1; stroke-dasharray: 5 3; }
+svg .panel { fill: var(--wash); stroke: var(--faint); stroke-width: 1; stroke-dasharray: 4 3; }
+svg .boundary { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 6 4; }
+svg .wall { stroke: var(--ink); stroke-width: 3; }
+svg .edge { fill: none; stroke: var(--ink); stroke-width: 1.35; }
 svg .edge.dashed { stroke-dasharray: 5 4; }
 svg .band { fill: var(--wash); stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 3; }
 svg text {
@@ -177,8 +217,11 @@ svg text {
 }
 svg text.boxlabel { font-size: 11.5px; }
 svg text.edgelabel { font-size: 10.5px; }
+svg text.sub { font-size: 10.5px; fill: var(--muted); }
+svg text.legend { font-size: 10.5px; fill: var(--muted); }
+svg text.mono { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 11px; }
 svg text.muted { fill: var(--muted); }
-svg text.title { font-weight: 600; }
+svg text.title { font-size: 13px; font-weight: 600; }
 footer.site {
   margin-top: 3rem;
   padding-top: 0.6rem;
@@ -190,8 +233,10 @@ footer.site {
 }
 footer.site a { color: var(--muted); }
 @media print {
-  body { max-width: none; font-size: 10.5pt; }
+  @page { size: A4; margin: 16mm 18mm 18mm 18mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { max-width: none; font-size: 10.5pt; padding: 0; }
   nav.pages { display: none; }
-  figure.chart, table, .box { break-inside: avoid-page; }
+  figure.chart, figure.diagram, table, .box, .note { break-inside: avoid-page; }
   h2, h3 { break-after: avoid-page; }
 }

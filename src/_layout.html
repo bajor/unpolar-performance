@@ -3,26 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{title}} · unpolar: plan do DSS, limity R1 i postęp</title>
+<title>{{title}} · unpolar: architektura, silnik i wydajność</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site">
-  <span><span class="dot"></span>unpolar · plan do DSS, limity R1 i postęp</span>
-  <span>stan na {{as_of}} · architektura @ <code>{{source_commit}}</code></span>
+  <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
+  <span>stan na {{as_of}} · architektura @ <code>{{source_commit}}</code> · silnik @ <code>{{inference_commit}}</code></span>
 </header>
-<nav class="pages">{{nav}}</nav>
+<nav class="pages" aria-label="Nawigacja strony">{{nav}}</nav>
 <main>
 {{body}}
 </main>
 <footer class="site">
-  Strona wyjaśnia limity architektury unpolar, nie zastępuje jej. Każda liczba
-  ma źródło w repozytorium <a href="https://github.com/bajor/unpolar-architecture">github.com/bajor/unpolar-architecture</a>
-  (publiczne, na GitHubie); gdy strona i architektura się różnią, rację ma architektura.
+  Strona tłumaczy architekturę, silnik inferencji, limity i optymalizacje unpolar po polsku —
+  nie zastępuje źródeł prawdy. Kontrakty i limity systemu leżą w
+  <a href="https://github.com/bajor/unpolar-architecture">unpolar-architecture</a>, a kod i specyfikacje
+  blisko metalu w <a href="https://github.com/bajor/unpolar-inference">unpolar-inference</a>;
+  gdy strona i repozytoria źródłowe się różnią, rację mają źródła.
   Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
   <span class="tag">decyzja</span> wybór projektowy albo właściciela,
-  <span class="tag">założenie</span> niezmierzone. MB to 1 000 000 bajtów, MiB to 1 048 576.
-  Kod: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+  <span class="tag">założenie</span> niezmierzone. MB to 1&#8239;000&#8239;000 bajtów, MiB to 1&#8239;048&#8239;576.
+  Kod strony: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
 </footer>
 </body>
 </html>

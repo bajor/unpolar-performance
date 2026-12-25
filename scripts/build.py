@@ -1,4 +1,5 @@
-"""Build the site: wrap each page of src/ in the layout and draw its charts from data/charts.json.
+"""Build the site: wrap each page of src/ in the layout, draw charts from data/charts.json,
+and inline conceptual diagrams from src/diagrams/*.svg + data/diagrams.json.
 
 Usage:
   python3 scripts/build.py          write site/
@@ -18,6 +19,7 @@ import re
 import shutil
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import plan as plan_pages
@@ -25,10 +27,15 @@ import progress
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC, DATA, SITE = ROOT / "src", ROOT / "data", ROOT / "site"
+DIAGRAMS_DIR = SRC / "diagrams"
 CHART_MARKER = re.compile(r"<!-- chart:([a-z0-9-]+) -->")
+DIAGRAM_MARKER = re.compile(r"<!-- diagram:([a-z0-9-]+) -->")
 REPORTS_MARKER = "<!-- reports -->"
 PLAN_MARKER = "<!-- plan -->"
 PROGRESS_MARKER = "<!-- progress -->"
+SYNC_MANIFEST_SKILLS = ("refresh-limits", "sync-engine-architecture")
+HEX_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+SVG_ID_RE = re.compile(r'\bid="([^"]+)"')
 REPORTS = ROOT / "reports"
 # The R1 repositories whose perf-report skills write here (gate PERF-12 of the architecture).
 # The training repository joins in R4 for open model tuning on public datasets (architecture ADR-0081).
@@ -298,8 +305,91 @@ def progress_html(data: dict, cards: dict[str, str]) -> str:
     return progress.table(data=data, cards=cards) + figures
 
 
+def prefix_svg_ids(svg_text: str, prefix: str) -> str:
+    """Scope every id inside an inline conceptual SVG so multiple diagrams on one page never collide."""
+    ids = set(SVG_ID_RE.findall(svg_text))
+    if not ids:
+        return svg_text
+    mapping = {elem_id: (elem_id if elem_id.startswith(prefix) else f"{prefix}{elem_id}") for elem_id in ids}
+
+    def repl_id(match: re.Match[str]) -> str:
+        return f'id="{mapping[match.group(1)]}"'
+
+    def repl_url(match: re.Match[str]) -> str:
+        target = match.group(1)
+        return f"url(#{mapping.get(target, target)})"
+
+    def repl_href(match: re.Match[str]) -> str:
+        attr, target = match.group(1), match.group(2)
+        return f'{attr}="#{mapping.get(target, target)}"'
+
+    def repl_labelledby(match: re.Match[str]) -> str:
+        tokens = [mapping.get(tok, tok) for tok in match.group(1).split()]
+        return f'aria-labelledby="{" ".join(tokens)}"'
+
+    out = SVG_ID_RE.sub(repl_id, svg_text)
+    out = re.sub(r"url\(#([^)]+)\)", repl_url, out)
+    out = re.sub(r'\b(href|xlink:href)="#([^"]+)"', repl_href, out)
+    out = re.sub(r'\baria-labelledby="([^"]+)"', repl_labelledby, out)
+    return out
+
+
+def diagram_figure(diagram_id: str, spec: dict, svg_text: str) -> str:
+    """Validate and wrap one conceptual SVG from src/diagrams/<id>.svg inside a <figure class="diagram">."""
+    cleaned = svg_text.strip()
+    try:
+        root = ET.fromstring(cleaned)
+    except ET.ParseError as exc:
+        raise SystemExit(f"diagram {diagram_id}: invalid SVG XML: {exc}") from exc
+    if not root.tag.endswith("svg"):
+        raise SystemExit(f"diagram {diagram_id}: root element must be <svg>, got {root.tag}")
+    scoped = prefix_svg_ids(cleaned, f"d-{diagram_id}-")
+    caption = spec.get("caption", "").strip()
+    if not caption:
+        raise SystemExit(f"diagram {diagram_id}: missing caption in data/diagrams.json")
+    return f'<figure class="diagram" id="diag-{diagram_id}">{scoped}<figcaption>{caption}</figcaption></figure>'
+
+
+def render_nav(pages: list[dict], current_file: str) -> str:
+    """Render flat or grouped zero-JS navigation from data/pages.json."""
+    here = ' class="here"'
+    if not any("group" in p for p in pages):
+        return "\n".join(
+            f'<a href="{p["file"]}"{here if p["file"] == current_file else ""}>{esc(p["nav"])}</a>'
+            for p in pages
+        )
+    groups: list[tuple[str, list[dict]]] = []
+    index: dict[str, list[dict]] = {}
+    for entry in pages:
+        group_name = entry.get("group", "Inne")
+        if group_name not in index:
+            bucket: list[dict] = []
+            index[group_name] = bucket
+            groups.append((group_name, bucket))
+        index[group_name].append(entry)
+    rows = []
+    for group_name, entries in groups:
+        links = "".join(
+            f'<a href="{p["file"]}"{here if p["file"] == current_file else ""}>{esc(p["nav"])}</a>'
+            for p in entries
+        )
+        rows.append(
+            f'<div class="nav-group"><span class="nav-label">{esc(group_name)}</span>'
+            f'<span class="nav-links">{links}</span></div>'
+        )
+    return "\n".join(rows)
+
+
 def page(
-    name: str, text: str, pages: list[dict], charts: dict, meta: dict, extra: dict[str, str], reports: Path = REPORTS
+    name: str,
+    text: str,
+    pages: list[dict],
+    charts: dict,
+    meta: dict,
+    extra: dict[str, str],
+    reports: Path = REPORTS,
+    diagrams: dict | None = None,
+    diagrams_dir: Path = DIAGRAMS_DIR,
 ) -> str:
     match = TITLE_MARKER.match(text)
     if not match:
@@ -309,15 +399,34 @@ def page(
     if missing:
         raise SystemExit(f"{name}: unknown chart {sorted(missing)}")
     body = CHART_MARKER.sub(lambda m: figure(m.group(1), charts[m.group(1)]), body)
+    diagram_specs = diagrams or {}
+    missing_diagrams = set(DIAGRAM_MARKER.findall(body)) - diagram_specs.keys()
+    if missing_diagrams:
+        raise SystemExit(f"{name}: unknown diagram {sorted(missing_diagrams)}")
+
+    def render_diagram(match_obj: re.Match[str]) -> str:
+        diag_id = match_obj.group(1)
+        svg_path = diagrams_dir / f"{diag_id}.svg"
+        if not svg_path.exists():
+            raise SystemExit(f"{name}: missing diagram file {svg_path}")
+        return diagram_figure(diag_id, diagram_specs[diag_id], svg_path.read_text(encoding="utf-8"))
+
+    body = DIAGRAM_MARKER.sub(render_diagram, body)
     body = body.replace(REPORTS_MARKER, reports_list(reports))
     for marker, content in extra.items():
         body = body.replace(marker, content)
-    here = ' class="here"'
-    nav = "\n".join(f'<a href="{p["file"]}"{here if p["file"] == name else ""}>{esc(p["nav"])}</a>'
-                    for p in pages)
-    layout = (SRC / "_layout.html").read_text()
-    return (layout.replace("{{title}}", esc(title)).replace("{{nav}}", nav).replace("{{body}}", body)
-            .replace("{{as_of}}", esc(meta["as_of"])).replace("{{source_commit}}", esc(meta["source_commit"])))
+    nav = render_nav(pages, name)
+    inf_sha = (meta.get("source_commits") or {}).get("unpolar-inference") or ""
+    inf_short = inf_sha[:7] if inf_sha else "—"
+    layout = (SRC / "_layout.html").read_text(encoding="utf-8")
+    return (
+        layout.replace("{{title}}", esc(title))
+        .replace("{{nav}}", nav)
+        .replace("{{body}}", body)
+        .replace("{{as_of}}", esc(meta["as_of"]))
+        .replace("{{source_commit}}", esc(meta["source_commit"]))
+        .replace("{{inference_commit}}", esc(inf_short))
+    )
 
 
 def validate_meta(meta: dict) -> None:
@@ -332,33 +441,91 @@ def validate_meta(meta: dict) -> None:
             raise SystemExit("data/meta.json: source_commits keys must be non-empty strings")
         if sha is not None and (not isinstance(sha, str) or not sha.strip()):
             raise SystemExit(f"data/meta.json: source_commits[{repo_name!r}] must be a non-empty SHA string or null")
+    arch_full = sc.get("unpolar-architecture")
+    arch_short = meta.get("source_commit", "")
+    if isinstance(arch_full, str) and arch_short and not arch_full.startswith(arch_short):
+        raise SystemExit(
+            f"data/meta.json: source_commits['unpolar-architecture'] ({arch_full}) "
+            f"does not start with source_commit ({arch_short})"
+        )
+
+
+def validate_sync_manifest(manifest: dict, pages: list[dict], diagrams: dict) -> None:
+    """Validate data/sync-manifest.json page, diagram, skill, source, and commit integrity."""
+    if manifest.get("version") != 1:
+        raise SystemExit("data/sync-manifest.json: version must be 1")
+    entries = manifest.get("entries")
+    if not isinstance(entries, list):
+        raise SystemExit("data/sync-manifest.json: entries must be a list")
+    valid_pages = {f'src/{p["file"]}' for p in pages}
+    for idx, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise SystemExit(f"data/sync-manifest.json: entries[{idx}] must be an object")
+        page_path = entry.get("page")
+        if page_path not in valid_pages:
+            raise SystemExit(f"data/sync-manifest.json: unknown page {page_path!r}")
+        for diag_id in entry.get("diagrams", []):
+            if diag_id not in diagrams:
+                raise SystemExit(f"data/sync-manifest.json: unknown diagram {diag_id!r} in {page_path}")
+        skill = entry.get("skill")
+        if skill not in SYNC_MANIFEST_SKILLS:
+            raise SystemExit(f"data/sync-manifest.json: invalid skill {skill!r} in {page_path}")
+        sources = entry.get("sources")
+        if not isinstance(sources, dict) or not sources:
+            raise SystemExit(f"data/sync-manifest.json: non-empty sources map required in {page_path}")
+        for repo, rel_paths in sources.items():
+            if not isinstance(repo, str) or not isinstance(rel_paths, list) or not rel_paths:
+                raise SystemExit(f"data/sync-manifest.json: invalid sources[{repo!r}] in {page_path}")
+        commits = entry.get("verified_commits", {})
+        if not isinstance(commits, dict):
+            raise SystemExit(f"data/sync-manifest.json: verified_commits must be an object in {page_path}")
+        for repo, sha in commits.items():
+            if sha is not None and (not isinstance(sha, str) or not HEX_SHA_RE.match(sha)):
+                raise SystemExit(
+                    f"data/sync-manifest.json: verified_commits[{repo!r}] must be a 40-char lowercase hex SHA or null"
+                )
 
 
 def build(out: Path, reports: Path = REPORTS) -> None:
-    pages = json.loads((DATA / "pages.json").read_text())
-    charts = json.loads((DATA / "charts.json").read_text())
-    meta = json.loads((DATA / "meta.json").read_text())
+    pages = json.loads((DATA / "pages.json").read_text(encoding="utf-8"))
+    charts = json.loads((DATA / "charts.json").read_text(encoding="utf-8"))
+    diagrams_path = DATA / "diagrams.json"
+    diagrams = json.loads(diagrams_path.read_text(encoding="utf-8")) if diagrams_path.exists() else {}
+    meta = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))
     validate_meta(meta)
-    owner_plan = json.loads((DATA / "plan.json").read_text())
+    manifest_path = DATA / "sync-manifest.json"
+    if manifest_path.exists():
+        validate_sync_manifest(json.loads(manifest_path.read_text(encoding="utf-8")), pages, diagrams)
+    owner_plan = json.loads((DATA / "plan.json").read_text(encoding="utf-8"))
     extra = {PLAN_MARKER: plan_pages.page_body(owner_plan),
-             PROGRESS_MARKER: progress_html(json.loads((DATA / "progress.json").read_text()), owner_plan["cards"])}
-    used = set()
+             PROGRESS_MARKER: progress_html(json.loads((DATA / "progress.json").read_text(encoding="utf-8")), owner_plan["cards"])}
+    used_charts: set[str] = set()
+    used_diagrams: set[str] = set()
     out.mkdir(parents=True, exist_ok=True)
     for entry in pages:
-        text = (SRC / entry["file"]).read_text()
-        used |= set(CHART_MARKER.findall(text))
+        text = (SRC / entry["file"]).read_text(encoding="utf-8")
+        used_charts |= set(CHART_MARKER.findall(text))
+        used_diagrams |= set(DIAGRAM_MARKER.findall(text))
         (out / entry["file"]).write_text(
-            page(entry["file"], text, pages, charts, meta, extra, reports=reports)
+            page(entry["file"], text, pages, charts, meta, extra, reports=reports, diagrams=diagrams),
+            encoding="utf-8",
         )
-    unused = charts.keys() - used
-    if unused:
-        raise SystemExit(f"charts defined but used on no page: {sorted(unused)}")
-    (out / NOTES_PAGE).write_text(plan_pages.notes_page(owner_plan))
-    (out / A4_PAGE).write_text(plan_pages.a4_page(owner_plan))
+    unused_charts = charts.keys() - used_charts
+    if unused_charts:
+        raise SystemExit(f"charts defined but used on no page: {sorted(unused_charts)}")
+    unused_diagrams = diagrams.keys() - used_diagrams
+    if unused_diagrams:
+        raise SystemExit(f"diagrams defined but used on no page: {sorted(unused_diagrams)}")
+    if DIAGRAMS_DIR.exists():
+        orphan_svgs = sorted(p.stem for p in DIAGRAMS_DIR.glob("*.svg") if p.stem not in diagrams)
+        if orphan_svgs:
+            raise SystemExit(f"diagram SVG files missing from data/diagrams.json: {orphan_svgs}")
+    (out / NOTES_PAGE).write_text(plan_pages.notes_page(owner_plan), encoding="utf-8")
+    (out / A4_PAGE).write_text(plan_pages.a4_page(owner_plan), encoding="utf-8")
     if (SRC / A4_PDF).exists():
         shutil.copyfile(SRC / A4_PDF, out / A4_PDF)
     shutil.copyfile(SRC / "style.css", out / "style.css")
-    (out / ".nojekyll").write_text("")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
 
 
 def stale_pdf(built: Path, src: Path = SRC) -> str | None:

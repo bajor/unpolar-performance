@@ -1,70 +1,87 @@
 [
   {
     "file": "index.html",
-    "nav": "Start"
-  },
-  {
-    "file": "plan.html",
-    "nav": "Plan do DSS"
-  },
-  {
-    "file": "postep.html",
-    "nav": "Postęp"
+    "nav": "Start",
+    "group": "Start i system"
   },
   {
     "file": "mapa.html",
-    "nav": "Mapa limitów"
-  },
-  {
-    "file": "pamiec.html",
-    "nav": "Pamięć"
-  },
-  {
-    "file": "model.html",
-    "nav": "Model i słownik"
-  },
-  {
-    "file": "silnik-r2.html",
-    "nav": "Silnik R2"
-  },
-  {
-    "file": "bezpieczenstwo-r2.html",
-    "nav": "Weryfikacja (R2)"
-  },
-  {
-    "file": "kontekst.html",
-    "nav": "Kontekst i filtry"
-  },
-  {
-    "file": "czas.html",
-    "nav": "Czas na element"
-  },
-  {
-    "file": "inne.html",
-    "nav": "Inne limity"
-  },
-  {
-    "file": "optymalizacje.html",
-    "nav": "Optymalizacje"
-  },
-  {
-    "file": "techniki.html",
-    "nav": "Techniki LLM"
-  },
-  {
-    "file": "eksperymenty.html",
-    "nav": "Eksperymenty"
-  },
-  {
-    "file": "raporty.html",
-    "nav": "Raporty"
+    "nav": "Mapa limitów",
+    "group": "Start i system"
   },
   {
     "file": "slownik.html",
-    "nav": "Słownik"
+    "nav": "Słownik",
+    "group": "Start i system"
+  },
+  {
+    "file": "pamiec.html",
+    "nav": "Pamięć",
+    "group": "Silnik i limity"
+  },
+  {
+    "file": "model.html",
+    "nav": "Model i słownik",
+    "group": "Silnik i limity"
+  },
+  {
+    "file": "kontekst.html",
+    "nav": "Kontekst i filtry",
+    "group": "Silnik i limity"
+  },
+  {
+    "file": "czas.html",
+    "nav": "Czas na element",
+    "group": "Silnik i limity"
+  },
+  {
+    "file": "silnik-r2.html",
+    "nav": "Silnik R2",
+    "group": "Silnik i limity"
+  },
+  {
+    "file": "bezpieczenstwo-r2.html",
+    "nav": "Weryfikacja (R2)",
+    "group": "Silnik i limity"
+  },
+  {
+    "file": "optymalizacje.html",
+    "nav": "Optymalizacje",
+    "group": "Wydajność i optymalizacje"
+  },
+  {
+    "file": "techniki.html",
+    "nav": "Techniki LLM",
+    "group": "Wydajność i optymalizacje"
+  },
+  {
+    "file": "eksperymenty.html",
+    "nav": "Eksperymenty",
+    "group": "Wydajność i optymalizacje"
+  },
+  {
+    "file": "plan.html",
+    "nav": "Plan do DSS",
+    "group": "Plan i archiwum"
+  },
+  {
+    "file": "postep.html",
+    "nav": "Postęp",
+    "group": "Plan i archiwum"
+  },
+  {
+    "file": "raporty.html",
+    "nav": "Raporty",
+    "group": "Plan i archiwum"
+  },
+  {
+    "file": "inne.html",
+    "nav": "Inne limity",
+    "group": "Plan i archiwum"
   },
   {
     "file": "pytania.html",
-    "nav": "Pytania z review"
+    "nav": "Pytania z review",
+    "group": "Plan i archiwum"
   }
 ]
