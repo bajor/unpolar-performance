@@ -54,23 +54,23 @@
 
   <line class="edge" x1="484" y1="166" x2="484" y2="180" marker-end="url(#arrow)"/>
 
-  <rect class="box" x="302" y="182" width="116" height="54" rx="4"/>
-  <text class="boxlabel" x="360" y="202" text-anchor="middle">unpolar-core</text>
-  <text class="sub" x="360" y="218" text-anchor="middle">#![no_std]</text>
-  <text class="sub" x="360" y="230" text-anchor="middle">verify_plan</text>
+  <rect class="box" x="302" y="180" width="116" height="58" rx="4"/>
+  <text class="boxlabel" x="360" y="198" text-anchor="middle">unpolar-core</text>
+  <text class="sub" x="360" y="215" text-anchor="middle">#![no_std]</text>
+  <text class="sub" x="360" y="231" text-anchor="middle">verify_plan</text>
 
-  <rect class="box" x="426" y="182" width="116" height="54" rx="4"/>
-  <text class="boxlabel" x="484" y="202" text-anchor="middle">admission</text>
-  <text class="sub" x="484" y="218" text-anchor="middle">GGUF + dense</text>
-  <text class="sub" x="484" y="230" text-anchor="middle">TOK-02/TCB</text>
+  <rect class="box" x="426" y="180" width="116" height="58" rx="4"/>
+  <text class="boxlabel" x="484" y="198" text-anchor="middle">admission</text>
+  <text class="sub" x="484" y="215" text-anchor="middle">GGUF + dense</text>
+  <text class="sub" x="484" y="231" text-anchor="middle">TOK-02/TCB</text>
 
-  <rect class="box" x="550" y="182" width="116" height="54" rx="4"/>
-  <text class="boxlabel" x="608" y="202" text-anchor="middle">tokenizer</text>
-  <text class="sub" x="608" y="218" text-anchor="middle">.uvocab mmap</text>
-  <text class="sub" x="608" y="230" text-anchor="middle">−14 MiB</text>
+  <rect class="box" x="550" y="180" width="116" height="58" rx="4"/>
+  <text class="boxlabel" x="608" y="198" text-anchor="middle">tokenizer</text>
+  <text class="sub" x="608" y="215" text-anchor="middle">.uvocab mmap</text>
+  <text class="sub" x="608" y="231" text-anchor="middle">−14 MiB</text>
 
-  <line class="edge" x1="360" y1="236" x2="360" y2="252" marker-end="url(#arrow)"/>
-  <path class="edge dashed" d="M 390 236 L 390 245 L 608 245 L 608 296" marker-end="url(#arrow)"/>
+  <line class="edge" x1="360" y1="238" x2="360" y2="252" marker-end="url(#arrow)"/>
+  <path class="edge dashed" d="M 390 238 L 390 246 L 608 246 L 608 296" marker-end="url(#arrow)"/>
 
   <rect class="box" x="302" y="254" width="238" height="36" rx="4"/>
   <text class="boxlabel" x="421" y="276" text-anchor="middle">unpolar-ggml-runtime (Arena+grafy)</text>

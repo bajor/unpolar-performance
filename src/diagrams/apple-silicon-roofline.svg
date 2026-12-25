@@ -24,7 +24,7 @@
 
   <!-- Roofline curve -->
   <polyline class="line" points="56,224 188,96 318,96"/>
-  <text class="edgelabel" x="108" y="142" text-anchor="middle">ściana pamięci</text>
+  <text class="edgelabel" x="92" y="130" text-anchor="middle">ściana pamięci</text>
   <text class="edgelabel" x="256" y="88" text-anchor="middle">sufit obliczeń</text>
 
   <!-- Points -->

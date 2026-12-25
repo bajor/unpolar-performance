@@ -113,7 +113,7 @@ class CheckSiteTest(unittest.TestCase):
         problems = self.problems({"a.html": page(body)})
         self.assertEqual(
             problems,
-            [f"a.html: summary box list item has {check_site.MAX_BOX_LI_WORDS + 1} words (max {check_site.MAX_BOX_LI_WORDS}); tighten for /bro clarity"],
+            [f"a.html: summary box list item has {check_site.MAX_BOX_LI_WORDS + 1} words (max {check_site.MAX_BOX_LI_WORDS}); tighten for bro-model clarity"],
         )
 
     def test_given_duplicate_element_ids_when_checked_then_it_is_reported(self):

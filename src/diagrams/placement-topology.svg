@@ -63,5 +63,5 @@
   <text class="sub" x="642" y="244" text-anchor="start">MiB</text>
 
   <!-- Legend -->
-  <text class="legend" x="20" y="328">Białe: proces z modelem · Szare: sandbox / mmap RO · Przerywana: IPC · Gruba: limit RAM</text>
+  <text class="legend" x="20" y="328">Białe: model | Pionowa przerywana: IPC | Pozioma przerywana: mmap RO | Gruba: limit</text>
 </svg>

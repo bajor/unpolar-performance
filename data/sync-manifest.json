@@ -71,7 +71,7 @@
         "unpolar-architecture": [
           "docs/08-ml-architecture.md",
           "docs/36-custom-model-verification-and-import.md",
-          "docs/adr/0082-r2-dense-only-models-no-moe.md"
+          "docs/adr/0082-dense-models-only-no-moe.md"
         ],
         "unpolar-inference": [
           "contract/profiles.yaml",

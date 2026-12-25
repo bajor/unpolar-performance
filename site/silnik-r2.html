@@ -101,23 +101,23 @@
 
   <line class="edge" x1="484" y1="166" x2="484" y2="180" marker-end="url(#d-r1-to-r2-evolution-arrow)"/>
 
-  <rect class="box" x="302" y="182" width="116" height="54" rx="4"/>
-  <text class="boxlabel" x="360" y="202" text-anchor="middle">unpolar-core</text>
-  <text class="sub" x="360" y="218" text-anchor="middle">#![no_std]</text>
-  <text class="sub" x="360" y="230" text-anchor="middle">verify_plan</text>
+  <rect class="box" x="302" y="180" width="116" height="58" rx="4"/>
+  <text class="boxlabel" x="360" y="198" text-anchor="middle">unpolar-core</text>
+  <text class="sub" x="360" y="215" text-anchor="middle">#![no_std]</text>
+  <text class="sub" x="360" y="231" text-anchor="middle">verify_plan</text>
 
-  <rect class="box" x="426" y="182" width="116" height="54" rx="4"/>
-  <text class="boxlabel" x="484" y="202" text-anchor="middle">admission</text>
-  <text class="sub" x="484" y="218" text-anchor="middle">GGUF + dense</text>
-  <text class="sub" x="484" y="230" text-anchor="middle">TOK-02/TCB</text>
+  <rect class="box" x="426" y="180" width="116" height="58" rx="4"/>
+  <text class="boxlabel" x="484" y="198" text-anchor="middle">admission</text>
+  <text class="sub" x="484" y="215" text-anchor="middle">GGUF + dense</text>
+  <text class="sub" x="484" y="231" text-anchor="middle">TOK-02/TCB</text>
 
-  <rect class="box" x="550" y="182" width="116" height="54" rx="4"/>
-  <text class="boxlabel" x="608" y="202" text-anchor="middle">tokenizer</text>
-  <text class="sub" x="608" y="218" text-anchor="middle">.uvocab mmap</text>
-  <text class="sub" x="608" y="230" text-anchor="middle">−14 MiB</text>
+  <rect class="box" x="550" y="180" width="116" height="58" rx="4"/>
+  <text class="boxlabel" x="608" y="198" text-anchor="middle">tokenizer</text>
+  <text class="sub" x="608" y="215" text-anchor="middle">.uvocab mmap</text>
+  <text class="sub" x="608" y="231" text-anchor="middle">−14 MiB</text>
 
-  <line class="edge" x1="360" y1="236" x2="360" y2="252" marker-end="url(#d-r1-to-r2-evolution-arrow)"/>
-  <path class="edge dashed" d="M 390 236 L 390 245 L 608 245 L 608 296" marker-end="url(#d-r1-to-r2-evolution-arrow)"/>
+  <line class="edge" x1="360" y1="238" x2="360" y2="252" marker-end="url(#d-r1-to-r2-evolution-arrow)"/>
+  <path class="edge dashed" d="M 390 238 L 390 246 L 608 246 L 608 296" marker-end="url(#d-r1-to-r2-evolution-arrow)"/>
 
   <rect class="box" x="302" y="254" width="238" height="36" rx="4"/>
   <text class="boxlabel" x="421" y="276" text-anchor="middle">unpolar-ggml-runtime (Arena+grafy)</text>
@@ -141,7 +141,7 @@
 <h2 id="graf-tokenizer">2. Dwa osobne grafy i bezpieczny tokenizer <code>.uvocab</code> v1</h2>
 <p><strong>Dlaczego dwa grafy zamiast jednego (<code>ENG-04b</code>).</strong> Podczas wczytywania posta (<em>prefill</em>) nie potrzebujemy jeszcze prawdopodobieństw odpowiedzi, więc liczenie pełnej macierzy wyjściowej <code>lm_head</code> (40&#8239;000 lub 248&#8239;320 wierszy) byłoby czystą stratą czasu i RAM. Z kolei przy pytaniu filtra interesuje nas wyłącznie 2 do 5 konkretnych kodów odpowiedzi.</p>
 <p><strong>Jak to działa w praktyce.</strong> Rozdzieliliśmy wykonanie na dwa osobne grafy z buforami w Statycznej Arenie:</p>
-<figure class="diagram" id="diag-two-graphs-sliced-lmhead"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 275" role="img" aria-labelledby="d-two-graphs-sliced-lmhead-t d-two-graphs-sliced-lmhead-d">
+<figure class="diagram" id="diag-two-graphs-sliced-lmhead"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 285" role="img" aria-labelledby="d-two-graphs-sliced-lmhead-t d-two-graphs-sliced-lmhead-d">
   <title id="d-two-graphs-sliced-lmhead-t">Dwa grafy w R2: PrefillGraph bez lm_head i QuestionGraph z wycinkiem 2–5 wierszy</title>
   <desc id="d-two-graphs-sliced-lmhead-d">Schemat rozdziału obliczeń w silniku R2. PrefillGraph przetwarza post przez 18 warstw GDN i 6 Attention bez liczenia macierzy lm_head. QuestionGraph kopiuje stan, liczy krótkie pytanie i wycina przez ggml_get_rows jedynie 2 do 5 wierszy odpowiedzi zamiast 40 000 lub 248 320 wierszy całego słownika.</desc>
   <defs>
@@ -176,40 +176,39 @@
   <rect class="ghost" x="530" y="68" width="136" height="40" rx="4"/>
   <text class="sub" x="598" y="92" text-anchor="middle">0 operacji lm_head</text>
 
-  <!-- Link down -->
-  <line class="edge" x1="451" y1="108" x2="451" y2="128"/>
-  <path class="edge" d="M 451 128 L 98 128 L 98 158" marker-end="url(#d-two-graphs-sliced-lmhead-arrow)"/>
-  <text class="edgelabel" x="275" y="124" text-anchor="middle">seq_cp (seq 0 → seq 1)</text>
-
   <!-- QuestionGraph -->
-  <rect class="panel" x="20" y="138" width="660" height="106" rx="4"/>
-  <text class="title" x="34" y="158">2. QuestionGraph (na każde pytanie — wycinek lm_head)</text>
+  <rect class="panel" x="20" y="146" width="660" height="108" rx="4"/>
+  <text class="title" x="34" y="166">2. QuestionGraph (na każde pytanie — wycinek lm_head)</text>
 
-  <rect class="wash" x="34" y="170" width="128" height="58" rx="4"/>
-  <text class="boxlabel" x="98" y="194" text-anchor="middle">Kopia seq 1</text>
-  <text class="sub" x="98" y="212" text-anchor="middle">+ tokeny pytania</text>
+  <!-- Clean routed seq_cp arrow entering Kopia seq 1 from left margin without touching panel title -->
+  <path class="edge" d="M 451 108 L 451 134 L 26 134 L 26 206 L 32 206" marker-end="url(#d-two-graphs-sliced-lmhead-arrow)"/>
+  <text class="edgelabel" x="240" y="130" text-anchor="middle">seq_cp (seq 0 → seq 1)</text>
 
-  <line class="edge" x1="162" y1="199" x2="188" y2="199" marker-end="url(#d-two-graphs-sliced-lmhead-arrow)"/>
+  <rect class="wash" x="34" y="178" width="124" height="58" rx="4"/>
+  <text class="boxlabel" x="96" y="202" text-anchor="middle">Kopia seq 1</text>
+  <text class="sub" x="96" y="220" text-anchor="middle">+ tokeny pytania</text>
 
-  <rect class="box" x="190" y="170" width="118" height="58" rx="4"/>
-  <text class="boxlabel" x="249" y="194" text-anchor="middle">Ostatni wektor</text>
-  <text class="mono" x="249" y="212" text-anchor="middle">h (1 024)</text>
+  <line class="edge" x1="158" y1="207" x2="184" y2="207" marker-end="url(#d-two-graphs-sliced-lmhead-arrow)"/>
 
-  <line class="edge" x1="308" y1="199" x2="334" y2="199" marker-end="url(#d-two-graphs-sliced-lmhead-arrow)"/>
+  <rect class="box" x="186" y="178" width="118" height="58" rx="4"/>
+  <text class="boxlabel" x="245" y="202" text-anchor="middle">Ostatni wektor</text>
+  <text class="mono" x="245" y="220" text-anchor="middle">h (1 024)</text>
+
+  <line class="edge" x1="304" y1="207" x2="328" y2="207" marker-end="url(#d-two-graphs-sliced-lmhead-arrow)"/>
 
   <!-- Sliced lm_head vs full -->
-  <rect class="ghost" x="336" y="170" width="174" height="58" rx="4"/>
-  <text class="sub" x="423" y="186" text-anchor="middle">całe lm_head: 40k–248k (pominięte)</text>
-  <rect class="box" x="344" y="196" width="158" height="24" rx="2"/>
-  <text class="mono" x="423" y="212" text-anchor="middle">wycinek: 2–5 wierszy</text>
+  <rect class="ghost" x="330" y="178" width="182" height="58" rx="4"/>
+  <text class="sub" x="421" y="194" text-anchor="middle">całe lm_head (40k–248k)</text>
+  <rect class="box" x="338" y="204" width="166" height="24" rx="2"/>
+  <text class="mono" x="421" y="220" text-anchor="middle">wycinek: 2–5 wierszy</text>
 
-  <line class="edge" x1="510" y1="199" x2="534" y2="199" marker-end="url(#d-two-graphs-sliced-lmhead-arrow)"/>
+  <line class="edge" x1="512" y1="207" x2="536" y2="207" marker-end="url(#d-two-graphs-sliced-lmhead-arrow)"/>
 
-  <rect class="box" x="536" y="170" width="130" height="58" rx="4"/>
-  <text class="boxlabel" x="601" y="194" text-anchor="middle">Temp + Softmax</text>
-  <text class="mono" x="601" y="212" text-anchor="middle">OptionProbs</text>
+  <rect class="box" x="538" y="178" width="128" height="58" rx="4"/>
+  <text class="boxlabel" x="602" y="202" text-anchor="middle">Temp + Softmax</text>
+  <text class="mono" x="602" y="220" text-anchor="middle">OptionProbs</text>
 
-  <text class="legend" x="20" y="263">Wycinek ggml_get_rows zmniejsza mnożenie wyjściowe 8 000–50 000× i zwalnia ~1,89 MiB na Macu</text>
+  <text class="legend" x="20" y="273">Wycinek ggml_get_rows tnie mnożenie wyjściowe 8 000–50 000× i zwalnia ~1,89 MiB na Macu</text>
 </svg><figcaption>PrefillGraph całkowicie pomija lm_head, a QuestionGraph wycina przez ggml_get_rows wyłącznie 2–5 wierszy odpowiedzi zamiast mnożyć przez cały słownik 40k–248k.</figcaption></figure>
 <ul class="points">
 <li><strong><code>PrefillGraph</code> (bez <code>lm_head</code>):</strong> przechodzi przez 18 warstw Gated DeltaNet i 6 warstw attention dla posta oraz zapisuje gotowy stan w slocie sekwencji 0.</li>

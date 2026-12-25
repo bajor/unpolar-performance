@@ -336,7 +336,7 @@ def check(site: Path) -> list[str]:
             )
         for words in page.box_long_items:
             problems.append(
-                f"{name}: summary box list item has {words} words (max {MAX_BOX_LI_WORDS}); tighten for /bro clarity"
+                f"{name}: summary box list item has {words} words (max {MAX_BOX_LI_WORDS}); tighten for bro-model clarity"
             )
         for id_count in page.dense_id_sentences:
             problems.append(

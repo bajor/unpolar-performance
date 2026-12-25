@@ -96,7 +96,7 @@ this site is fixed:
 3. **Zero code/metadata dumps in prose.** Keep raw identifiers
    (`incremental_load_reservation_bytes`, `ggml_backend_sched_reserve`) in
    compact tables or `<p class="sources">`. Limit architecture/gate IDs in
-   narrative sentences (max 3 enforced by `check_site.py`; target <= 2).
+   narrative sentences (max 4 enforced by `check_site.py`; target <= 2).
 4. **Short scannable `.box` summaries.** At most 3–5 short sentences or bullets
    summarizing what holds *today* (enforced by `check_site.py` on both `<p>`
    and `<li>`). Separate current design from historical/rejected options.
