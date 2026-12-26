@@ -14,6 +14,8 @@ from typing import Any
 from report_facts import list_added_records, resolve_range_bounds
 from report_schema import (
     DEFAULT_REPORTS_DIR,
+    R2_MATRIX_METRIC_META,
+    R2_VERDICT_TO_OUTCOME,
     SUPPORTED_REPOS,
     compute_verdict,
     direction_for,
@@ -40,6 +42,101 @@ def _utc_author_date(checkout: Path, sha: str) -> str:
     return dt.datetime.fromisoformat(raw).astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _expand_r2_matrix_values(record: dict[str, Any], record_path: str) -> tuple[list[dict[str, Any]], str, str]:
+    """Adapt an R2 perf-matrix-record.schema.json dict into normalized PERF-12 value entries."""
+    stage = _str_field(record.get("record_stage"))
+    if stage and stage not in ("raw", "scored"):
+        raise ValueError(f"{record_path}: invalid record_stage '{stage}' (expected 'raw' or 'scored')")
+
+    raw_verdict = _str_field(record.get("verdict"))
+    dual_verdict = _str_field(record.get("dual_baseline_verdict"))
+    effective_verdict = raw_verdict or dual_verdict
+    if effective_verdict:
+        if effective_verdict not in R2_VERDICT_TO_OUTCOME:
+            raise ValueError(f"{record_path}: unsupported R2 verdict '{effective_verdict}'")
+        outcome = R2_VERDICT_TO_OUTCOME[effective_verdict]
+    else:
+        outcome = "none"
+
+    config_id = _str_field(record.get("configuration_id"))
+    language = _str_field(record.get("language"))
+    workload = f"{config_id}:{language}" if config_id and language else (config_id or _str_field(record.get("workload")))
+
+    baseline_record = _str_field(record.get("baseline_record"))
+    baseline_values = record.get("baseline_values") if isinstance(record.get("baseline_values"), dict) else {}
+    thresholds_pct = record.get("thresholds_pct") if isinstance(record.get("thresholds_pct"), dict) else {}
+
+    metrics_obj = record.get("metrics")
+    if not isinstance(metrics_obj, dict):
+        raise ValueError(f"{record_path}: R2 perf-matrix record must contain a 'metrics' object")
+
+    entries: list[dict[str, Any]] = []
+    for key, val in metrics_obj.items():
+        if key == "phase_timings_us" and isinstance(val, dict):
+            for phase_key, phase_val in val.items():
+                if phase_val is None or isinstance(phase_val, bool):
+                    continue
+                metric_name = f"phase_{phase_key}"
+                entries.append(
+                    {
+                        "metric": metric_name,
+                        "statistic": "median",
+                        "unit": "us",
+                        "value": phase_val,
+                        "workload": workload,
+                        "outcome": outcome,
+                        "baseline_record": baseline_record,
+                        "baseline_value": baseline_values.get(metric_name),
+                        "threshold_pct": thresholds_pct.get(metric_name, "none"),
+                    }
+                )
+            continue
+        if val is None or isinstance(val, bool) or not isinstance(val, (int, float)):
+            continue
+        stat_name, unit_name = R2_MATRIX_METRIC_META.get(key, ("value", "none"))
+        entries.append(
+            {
+                "metric": key,
+                "statistic": stat_name,
+                "unit": unit_name,
+                "value": val,
+                "workload": workload,
+                "outcome": outcome,
+                "baseline_record": baseline_record,
+                "baseline_value": baseline_values.get(key),
+                "threshold_pct": thresholds_pct.get(key, "none"),
+            }
+        )
+
+    native_stab = record.get("native_alloc_stability")
+    if isinstance(native_stab, dict):
+        for stab_key in ("malloc_zones_delta_bytes", "phys_footprint_delta_mib", "vbuffer_realloc_count"):
+            stab_val = native_stab.get(stab_key)
+            if stab_val is None or isinstance(stab_val, bool) or not isinstance(stab_val, (int, float)):
+                continue
+            stat_name, unit_name = R2_MATRIX_METRIC_META[stab_key]
+            entries.append(
+                {
+                    "metric": stab_key,
+                    "statistic": stat_name,
+                    "unit": unit_name,
+                    "value": stab_val,
+                    "workload": workload,
+                    "outcome": outcome,
+                    "baseline_record": baseline_record,
+                    "baseline_value": baseline_values.get(stab_key),
+                    "threshold_pct": thresholds_pct.get(stab_key, "none"),
+                }
+            )
+
+    if not entries and outcome == "blocked":
+        reason = _str_field(record.get("blocked_reason")) or effective_verdict or "blocked"
+        entries.append({"metric": "engine_peak_mib", "statistic": "peak", "unit": "MiB", "status": "blocked", "reason": reason})
+    if not entries:
+        raise ValueError(f"{record_path}: R2 perf-matrix record contains no numeric metrics")
+    return entries, workload, outcome
+
+
 def rows_from_record(
     *,
     repo: str,
@@ -50,13 +147,18 @@ def rows_from_record(
     record: dict[str, Any],
     start_index: int,
 ) -> list[dict[str, str]]:
-    """Build deterministic CSV rows for every value in one performance record."""
+    """Build deterministic CSV rows for every value in one R1 or R2 performance record."""
     to7 = range_to[:7]
-    measured_commit = _str_field(record.get("measured_commit") or record.get("commit"))
+    measured_commit = _str_field(record.get("measured_commit") or record.get("commit_sha") or record.get("commit"))
     if not measured_commit:
         raise ValueError(f"{record_path}: missing measured_commit")
     device_or_host = _str_field(
-        record.get("device_or_host") or record.get("device_class") or record.get("host_class") or record.get("device")
+        record.get("device_or_host")
+        or record.get("device_id")
+        or record.get("device_class")
+        or record.get("host_class")
+        or record.get("device_model")
+        or record.get("device")
     )
     if device_or_host:
         bad_ids = find_identifiers(device_or_host)
@@ -65,7 +167,12 @@ def rows_from_record(
     record_outcome = _str_field(record.get("outcome"), default="none") or "none"
     default_workload = _str_field(record.get("workload"))
 
-    raw_values = record.get("values") if "values" in record else record.get("metrics")
+    if "values" in record:
+        raw_values = record.get("values")
+    elif isinstance(record.get("metrics"), dict):
+        raw_values, default_workload, record_outcome = _expand_r2_matrix_values(record, record_path)
+    else:
+        raw_values = record.get("metrics")
     if not isinstance(raw_values, list) or not raw_values:
         raise ValueError(f"{record_path}: performance record must contain a non-empty 'values' list")
 

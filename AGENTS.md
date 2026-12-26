@@ -20,7 +20,7 @@ this site is fixed:
    for the inference engine: Rust/Swift architecture (`docs/r2-engine-architecture.md`,
    `docs/r2-model-requirements.md`, `docs/diagrams/architecture.svg`), crate and
    target boundaries, C ABI/FFI, `.uvocab` binary format, Static Arena / TCB
-   contracts (`contract/profiles.yaml`, `contract/hardware-tcb.yaml`), kernels,
+   contracts (`contract/profiles.yaml`, `formal/hardware-tcb.yaml`), kernels,
    and engine benchmarks.
 2. **`github.com/bajor/unpolar-architecture`** — system-wide source of truth for
    product limits, memory/latency budgets (`docs/29`, `docs/30`, `docs/34`,

@@ -14,11 +14,10 @@ niezmienionego <code>llama.cpp b12110</code> (lub zamrożonych fixture'ów po <c
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>.</p>
 <p>Dziś odniesieniem jest F0, pomiar wykonalności w procesie aplikacji
-<span class="tag">zmierzone</span>, który niczego nie kwalifikuje. Gdy karta 078 zmierzy
-B0 w prawdziwym handlerze Safari, B0 zostaje odniesieniem. Od R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-01-blocking-regression-gate.md"><code>PERF-R2-01</code></a>)
-trajektoria i wykrywanie potencjalnych degradacji obejmują również każdą konfigurację modularną
-<code>(profile &times; backend &times; tokenizer)</code> z deklaratywnego konfiguratora buildów (<code>BUILD-01</code>) <span class="tag">decyzja</span>.
-Wiersze „czeka na pomiar” to kroki z <a href="plan.html">planu</a> <span class="tag">decyzja</span>, jeszcze bez rekordu.</p>
+<span class="tag">zmierzone</span>, który niczego nie kwalifikuje. Gdy karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md">065a</a> zamrozi
+<code>B0-R1-065a</code> w prawdziwym handlerze Safari, ten wynik zostaje odniesieniem. Od R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md"><code>PERF-R2-02</code></a>)
+trajektoria i bramka modularności <code>MOD-01</code> pilnują każdej konfiguracji
+<code>(profile &times; backend &times; tokenizer)</code> bez psucia niezależności modułów <span class="tag">decyzja</span>.</p>
 </div>
 
 <h2 id="trajektoria">Trajektoria</h2>
@@ -27,7 +26,7 @@ Wiersze „czeka na pomiar” to kroki z <a href="plan.html">planu</a> <span cla
 <h2 id="tracking-r2">Śledzenie degradacji i telemetria faz w R2 (<code>PERF-13</code>)</h2>
 <p>W R2 każde uruchomienie <code>cargo xtask perf-matrix</code> pilnuje pięciu rozszerzeń z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a> i <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a> <span class="tag">decyzja</span>:</p>
 <ul class="points">
-<li><strong>Kotwica kamienia milowego (<em>dual-baseline</em> przeciw powolnemu pełzaniu):</strong> obok porównania z ostatnim zielonym <code>main</code> bramka sprawdza skumulowany dryf wobec jawnie przypiętej przez właściciela kotwicy <code>cumulative_anchor</code> (nigdy automatycznie niezerowanej przy kolejnych wydaniach <code>REL-02</code>) z osobnymi limitami per metryka: <code>+5%</code> czasu, <code>+1,0&#8239;MiB</code> RAM iOS / <code>+10,0&#8239;MiB</code> macOS i <code>+25&#8239;ms</code> czasu ładowania — oraz zawsze pokazuje deltę wobec zamrożonego R1 <code>B0</code>.</li>
+<li><strong>Kotwica kamienia milowego (<em>dual-baseline</em> przeciw powolnemu pełzaniu):</strong> obok porównania z ostatnim zielonym <code>main</code> bramka sprawdza skumulowany dryf wobec jawnie przypiętej kotwicy <code>cumulative_anchor</code> w <code>perf/perf-matrix-baselines/</code> (poza <code>contract/</code>, nigdy automatycznie niezerowanej przy kolejnych wydaniach <code>REL-02</code>) z osobnymi limitami per metryka: <code>+5%</code> czasu, <code>+1,0&#8239;MiB</code> RAM iOS / <code>+10,0&#8239;MiB</code> macOS i <code>+25&#8239;ms</code> czasu ładowania — oraz zawsze pokazuje deltę wobec zamrożonego <code>B0-R1-065a</code>.</li>
 <li><strong>Bez-narzutowa telemetria faz (<code>TelemetrySink</code> &rarr; <code>PhaseTimingsUs</code>):</strong> w produkcji kompilowana do pustego typu (<code>0&#8239;B</code> narzutu), a w <code>bench/</code> zapisuje czasy każdej podfazy (<code>tokenize_us</code>, <code>graph_bind_us</code>, <code>prefill_compute_us</code>, <code>state_copy_us</code>, <code>question_compute_us</code>, <code>readout_us</code>, <code>sync_us</code>), żeby od razu wskazać winowajcę regresji.</li>
 <li><strong>Odporność na throttling bezwentylatorowego sprzętu:</strong> minimum <code>N &ge; 20</code> mierzonych iteracji po <code>3</code> rozgrzewkach, agregacja 3 świeżych procesów (mediana czasu, maksimum RAM i <code>ru_majflt</code>), przerwa termiczna między wierszami i 1-postowy kanarek przepustowości (<code>&plusmn;5%</code> wobec zimnego wzorca), bo sam <code>thermalState</code> Apple reaguje z opóźnieniem.</li>
 <li><strong>Błędy stron, ogon p99 i rozgrzewka:</strong> macierz rejestruje <code>ru_majflt</code> (dla <code>mmap</code> GGUF i <code>.uvocab</code> v1), <code>item_latency_p99_ms</code>, <code>worst_case_3x313_pl_ms</code> oraz <code>cold_to_warm_ratio</code>.</li>

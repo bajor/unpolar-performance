@@ -15,18 +15,25 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REPORTS_DIR = ROOT / "reports"
 
-SUPPORTED_REPOS: tuple[str, ...] = ("unpolar", "unpolar-inference", "unpolar-training")
+SUPPORTED_REPOS: tuple[str, ...] = (
+    "unpolar",
+    "unpolar-inference",
+    "unpolar-training",
+    "unpolar-post-training",
+)
 
 REPO_RECORD_PREFIXES: dict[str, tuple[str, ...]] = {
     "unpolar": ("performance/measurements/",),
-    "unpolar-inference": ("docs/measurements/history/",),
+    "unpolar-inference": ("docs/measurements/history/", "perf/perf-matrix-records/"),
     "unpolar-training": ("docs/measurements/history/",),
+    "unpolar-post-training": ("docs/measurements/history/",),
 }
 
 REPO_BUDGET_FILES: dict[str, tuple[str, ...]] = {
     "unpolar": ("perf/budgets.yaml",),
-    "unpolar-inference": ("contract/profiles.yaml",),
+    "unpolar-inference": ("contract/profiles.yaml", "formal/hardware-tcb.yaml"),
     "unpolar-training": (),
+    "unpolar-post-training": (),
 }
 
 CSV_COLUMNS: tuple[str, ...] = (
@@ -67,6 +74,9 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "item_latency_ms": "lower",
     "item_latency_p50_ms": "lower",
     "item_latency_p95_ms": "lower",
+    "item_latency_p99_ms": "lower",
+    "worst_case_3x313_pl_ms": "lower",
+    "state_prefill_p95_ms": "lower",
     "batch_latency_ms": "lower",
     "batch_latency_p50_ms": "lower",
     "batch_latency_p95_ms": "lower",
@@ -74,8 +84,16 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "first_load_ms": "lower",
     "cold_load_ms": "lower",
     "warm_load_ms": "lower",
+    "cold_to_warm_ratio": "lower",
     "prefill_ms": "lower",
     "decode_ms": "lower",
+    "phase_tokenize_us": "lower",
+    "phase_graph_bind_us": "lower",
+    "phase_prefill_compute_us": "lower",
+    "phase_state_copy_us": "lower",
+    "phase_question_compute_us": "lower",
+    "phase_readout_us": "lower",
+    "phase_sync_us": "lower",
     "frame_gap_ms": "lower",
     "frame_gaps_over_threshold_per_minute": "lower",
     "raf_gap_ms": "lower",
@@ -90,6 +108,15 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "xpc_service_peak_memory_mib": "lower",
     "phys_footprint_peak_mib": "lower",
     "engine_peak_mib": "lower",
+    "certified_arena_mib": "lower",
+    "measured_residual_mib": "lower",
+    "total_tcb_mib": "lower",
+    "wired_memory_delta_mib": "lower",
+    "malloc_zones_delta_bytes": "lower",
+    "phys_footprint_delta_mib": "lower",
+    "vbuffer_realloc_count": "lower",
+    "ru_majflt": "lower",
+    "post_tokens_at_storage_char_limit": "lower",
     "peak_mib": "lower",
     "peak_handler_footprint_mib": "lower",
     "peak_service_footprint_mib": "lower",
@@ -151,6 +178,44 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "items_per_min": "higher",
     "cap_headroom_mib": "higher",
     "jetsam_headroom_mib": "higher",
+    "prompt_fit_headroom_tokens": "higher",
+    "post_token_allowance_headroom_tokens": "higher",
+}
+
+R2_MATRIX_METRIC_META: dict[str, tuple[str, str]] = {
+    "state_prefill_p95_ms": ("p95", "ms"),
+    "item_latency_p50_ms": ("p50", "ms"),
+    "item_latency_p95_ms": ("p95", "ms"),
+    "item_latency_p99_ms": ("p99", "ms"),
+    "worst_case_3x313_pl_ms": ("max", "ms"),
+    "model_load_ms": ("median", "ms"),
+    "cold_to_warm_ratio": ("ratio", "ratio"),
+    "engine_peak_mib": ("peak", "MiB"),
+    "certified_arena_mib": ("exact", "MiB"),
+    "measured_residual_mib": ("peak", "MiB"),
+    "total_tcb_mib": ("cap", "MiB"),
+    "wired_memory_delta_mib": ("peak", "MiB"),
+    "ru_majflt": ("max", "count"),
+    "post_tokens_at_storage_char_limit": ("exact", "tokens"),
+    "prompt_fit_headroom_tokens": ("min", "tokens"),
+    "post_token_allowance_headroom_tokens": ("min", "tokens"),
+    "malloc_zones_delta_bytes": ("delta", "bytes"),
+    "phys_footprint_delta_mib": ("delta", "MiB"),
+    "vbuffer_realloc_count": ("max", "count"),
+}
+
+R2_VERDICT_TO_OUTCOME: dict[str, str] = {
+    "pass": "pass",
+    "regressed": "fail",
+    "cumulative-drift": "fail",
+    "tcb-exceeded": "fail",
+    "cap-exceeded": "fail",
+    "tail-cap-exceeded": "fail",
+    "thermal-invalid": "fail",
+    "missing-anchor": "fail",
+    "parity-failed": "fail",
+    "unmeasured-build-only": "blocked",
+    "blocked": "blocked",
 }
 
 VALID_DIRECTIONS = frozenset({"lower", "higher", "none"})

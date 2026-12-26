@@ -84,7 +84,7 @@ def charts(data: dict) -> dict[str, dict]:
     noise_pct = float(data.get("noise_band_pct", 3.0))
     timeline_steps = data["steps"]
     labels = [s["id"] for s in timeline_steps]
-    r2_start = next((i for i, s in enumerate(timeline_steps) if s["id"] == "O12"), None)
+    r2_start = next((i for i, s in enumerate(timeline_steps) if s["id"] in ("ENG-05", "O12")), None)
     r1_vals: list[float | None] = []
     r2_vals: list[float | None] = []
     for i, s in enumerate(timeline_steps):
