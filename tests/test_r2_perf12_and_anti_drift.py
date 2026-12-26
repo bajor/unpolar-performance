@@ -313,7 +313,7 @@ class R2DocsAntiDriftTests(unittest.TestCase):
     def test_all_src_pages_avoid_stale_r2_drift_and_keep_mod01_markers(self) -> None:
         all_src = {p.name: p.read_text(encoding="utf-8") for p in sorted((ROOT / "src").glob("*.html"))}
         combined = "\n".join(all_src.values())
-        for required in ("MOD-01", "crates/unpolar-arena", "formal/hardware-tcb.yaml", "covered_tree_sha256", "AtomicU8"):
+        for required in ("MOD-01", "crates/unpolar-arena", "unpolar-ggml-spi", "ENG-04c", "formal/hardware-tcb.yaml", "module_tree_sha256", "covered_tree_sha256", "AtomicU8"):
             self.assertIn(required, combined, f"Missing required R2 marker: {required}")
         for fname, text in all_src.items():
             for forbidden in ("contract/hardware-tcb.yaml", "sync_commit", "native-alloc-audit", "worst_case_3x313_pl_ms"):
