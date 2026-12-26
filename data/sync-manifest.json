@@ -3,7 +3,9 @@
   "entries": [
     {
       "page": "src/index.html",
-      "diagrams": ["r1-r2-r3-r4-roadmap"],
+      "diagrams": [
+        "r1-r2-r3-r4-roadmap"
+      ],
       "skill": "refresh-limits",
       "sources": {
         "unpolar-architecture": [
@@ -21,14 +23,16 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "0dc8799600e700f7f8cf084bc0b1327b5e4e1fa2",
+        "unpolar-architecture": "3f1d9eed38ba8eb8bd6ad0d2928b031b4c113184",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/architektura-systemu.html",
-      "diagrams": ["placement-topology"],
+      "diagrams": [
+        "placement-topology"
+      ],
       "skill": "sync-engine-architecture",
       "sources": {
         "unpolar-architecture": [
@@ -42,14 +46,17 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "0dc8799600e700f7f8cf084bc0b1327b5e4e1fa2",
+        "unpolar-architecture": "3f1d9eed38ba8eb8bd6ad0d2928b031b4c113184",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/pamiec.html",
-      "diagrams": ["mmap-vs-footprint", "hybrid-gdn-vs-kv"],
+      "diagrams": [
+        "mmap-vs-footprint",
+        "hybrid-gdn-vs-kv"
+      ],
       "skill": "refresh-limits",
       "sources": {
         "unpolar-architecture": [
@@ -62,14 +69,16 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "0dc8799600e700f7f8cf084bc0b1327b5e4e1fa2",
+        "unpolar-architecture": "3f1d9eed38ba8eb8bd6ad0d2928b031b4c113184",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/model.html",
-      "diagrams": ["vocab-trim-inflation"],
+      "diagrams": [
+        "vocab-trim-inflation"
+      ],
       "skill": "refresh-limits",
       "sources": {
         "unpolar-architecture": [
@@ -87,14 +96,17 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "0dc8799600e700f7f8cf084bc0b1327b5e4e1fa2",
+        "unpolar-architecture": "3f1d9eed38ba8eb8bd6ad0d2928b031b4c113184",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/czas.html",
-      "diagrams": ["prefill-seqcp-timeline", "queue-window-governor"],
+      "diagrams": [
+        "prefill-seqcp-timeline",
+        "queue-window-governor"
+      ],
       "skill": "refresh-limits",
       "sources": {
         "unpolar-architecture": [
@@ -106,13 +118,16 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "0dc8799600e700f7f8cf084bc0b1327b5e4e1fa2"
+        "unpolar-architecture": "3f1d9eed38ba8eb8bd6ad0d2928b031b4c113184"
       },
       "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/silnik-r2.html",
-      "diagrams": ["r1-to-r2-evolution", "two-graphs-sliced-lmhead"],
+      "diagrams": [
+        "r1-to-r2-evolution",
+        "two-graphs-sliced-lmhead"
+      ],
       "skill": "sync-engine-architecture",
       "sources": {
         "unpolar-inference": [
@@ -136,13 +151,16 @@
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "0dc8799600e700f7f8cf084bc0b1327b5e4e1fa2"
+        "unpolar-architecture": "3f1d9eed38ba8eb8bd6ad0d2928b031b4c113184"
       },
       "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/bezpieczenstwo-r2.html",
-      "diagrams": ["arena-vs-heap-tcb", "typestate-and-fv-shield"],
+      "diagrams": [
+        "arena-vs-heap-tcb",
+        "typestate-and-fv-shield"
+      ],
       "skill": "sync-engine-architecture",
       "sources": {
         "unpolar-inference": [
@@ -159,13 +177,15 @@
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "0dc8799600e700f7f8cf084bc0b1327b5e4e1fa2"
+        "unpolar-architecture": "3f1d9eed38ba8eb8bd6ad0d2928b031b4c113184"
       },
       "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/fizyka-optymalizacji.html",
-      "diagrams": ["apple-silicon-roofline"],
+      "diagrams": [
+        "apple-silicon-roofline"
+      ],
       "skill": "sync-engine-architecture",
       "sources": {
         "unpolar-architecture": [
@@ -177,7 +197,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "0dc8799600e700f7f8cf084bc0b1327b5e4e1fa2",
+        "unpolar-architecture": "3f1d9eed38ba8eb8bd6ad0d2928b031b4c113184",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
