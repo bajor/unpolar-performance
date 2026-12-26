@@ -16,6 +16,7 @@
           "docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md",
           "docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md",
           "docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md",
+          "docs/adr/0090-decouple-from-basal-from-r2-onward.md",
           "docs/37-cross-platform-and-browser-limits.md"
         ],
         "unpolar-inference": [
@@ -23,7 +24,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "dcdcaa96a40b3359dae04d1cf091e05b2621e372",
+        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
@@ -46,7 +47,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "dcdcaa96a40b3359dae04d1cf091e05b2621e372",
+        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
@@ -69,7 +70,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "dcdcaa96a40b3359dae04d1cf091e05b2621e372",
+        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
@@ -88,6 +89,7 @@
           "docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md",
           "docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md",
           "docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md",
+          "docs/adr/0090-decouple-from-basal-from-r2-onward.md",
           "docs/37-cross-platform-and-browser-limits.md"
         ],
         "unpolar-inference": [
@@ -96,7 +98,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "dcdcaa96a40b3359dae04d1cf091e05b2621e372",
+        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
@@ -118,7 +120,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "dcdcaa96a40b3359dae04d1cf091e05b2621e372"
+        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e"
       },
       "bro_reviewed_on": "2026-12-26"
     },
@@ -143,6 +145,7 @@
           "docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md",
           "docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md",
           "docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md",
+          "docs/adr/0090-decouple-from-basal-from-r2-onward.md",
           "docs/37-cross-platform-and-browser-limits.md",
           "docs/specs/unpolar-ffi-abi.md",
           "docs/specs/uvocab-v1-format.md",
@@ -151,7 +154,7 @@
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "dcdcaa96a40b3359dae04d1cf091e05b2621e372"
+        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e"
       },
       "bro_reviewed_on": "2026-12-26"
     },
@@ -177,7 +180,7 @@
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "dcdcaa96a40b3359dae04d1cf091e05b2621e372"
+        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e"
       },
       "bro_reviewed_on": "2026-12-26"
     },
@@ -197,7 +200,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "dcdcaa96a40b3359dae04d1cf091e05b2621e372",
+        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
