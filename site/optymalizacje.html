@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
-  <span>stan na 2026-12-26 · architektura @ <code>3812c8f</code> · silnik @ <code>ee83944</code></span>
+  <span>stan na 2026-12-26 · architektura @ <code>4df424b</code> · silnik @ <code>ee83944</code></span>
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
@@ -50,7 +50,7 @@ zbieraniem danych (<a href="https://github.com/bajor/unpolar-architecture/blob/m
 <tr><td><code>n_ctx</code> 2&#8239;048</td><td>większe okno posta</td><td>138,9&#8239;MB, ponad limitem</td><td>odrzucone</td></tr>
 <tr><td><code>n_ctx</code> 1&#8239;536</td><td>większe okno posta albo dłuższe filtry</td><td>przy <code>n_ubatch</code> 128 szczyt gdzieś między 125,5 a 138,9&#8239;MB, przy 64 niżej</td><td>pomysł; mierzy go karta O10</td></tr>
 <tr><td>Kwantyzacja KV cache (llama.cpp ma parametry typu cache)</td><td>część z 12&#8239;MiB KV cache</td><td>mały zysk, bo 6 z 24 warstw to attention; wpływ na odpowiedzi nieznany</td><td>pomysł; mierzy go karta O11</td></tr>
-<tr><td>Destylowany, mniejszy uczeń</td><td>mniejszy plik, stan i czas</td><td>trening, korpus, licencja nauczyciela, inne odpowiedzi niż Mac</td><td>odłożone do R4 (otwarty trening projektu na publicznych zbiorach, bez Premium; <a href="model.html#destylacja">ADR-0054</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>)</td></tr>
+<tr><td>Destylowany, mniejszy uczeń</td><td>mniejszy plik, stan i czas</td><td>trening, korpus, licencja nauczyciela, inne odpowiedzi niż Mac</td><td>odłożone do R4 (otwarty trening projektu na publicznych zbiorach, R1–R5 całkowicie darmowe; <a href="model.html#destylacja">ADR-0054</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md">ADR-0088</a>)</td></tr>
 <tr><td>Niezależny tokenizer w Ruście + Single Vocab Ownership (<code>mmap</code>, pominięcie <code>llama_vocab</code>)</td><td>potencjalny odzysk części z 14,0&#8239;MiB słownika <code>llama.cpp</code> + wspólny tokenizer dla <code>ANE-01</code> i UI</td><td>ryzyko podwojenia słownika lub szczytu JSON DOM bez dyscypliny iOS embedded (<code>System</code> allocator, brak <code>rayon</code>/<code>tokio</code>)</td><td>zaplanowane na R2 po fizycznym spike'u (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ENG-01-ios-rust-staticlib-and-tokenizer-memory-spike.md">ENG-01</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>)</td></tr>
 </table></div>
 

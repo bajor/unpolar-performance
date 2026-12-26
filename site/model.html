@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
-  <span>stan na 2026-12-26 · architektura @ <code>3812c8f</code> · silnik @ <code>ee83944</code></span>
+  <span>stan na 2026-12-26 · architektura @ <code>4df424b</code> · silnik @ <code>ee83944</code></span>
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html" class="here">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
@@ -337,8 +337,7 @@ przesunęły się o maksymalnie 0,320 po polsku i 0,384 po angielsku
 0,8 może więc na iPhonie przyciemnić inne posty.</p>
 <p><strong>Inaczej to jeszcze nie gorzej.</strong> Żeby powiedzieć „gorzej”, trzeba
 porównać odpowiedzi z etykietami, czyli z tym, co powinno wyjść. Tego R1 nie
-robi: otwarty trening projektu na publicznych zbiorach danych i pomiar wobec oryginału czekają na R4 (bez Premium i bez zbierania danych dla autora w żadnym wydaniu; opcjonalne, wyłącznie lokalne zbieranie par użytkownika z zewnętrznym testem degradacji generalizacji wchodzi dopiero w R5,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md">ADR-0087</a>).
+robi: otwarty trening projektu na zbiorach publicznych i pomiar wobec oryginału czekają na R4 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>). Opcjonalne, lokalne zbieranie par użytkownika z testem generalizacji wchodzi w R5 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md">ADR-0087</a>), a R6 szkicuje opcjonalną, jednorazowo płatną automatyzację tego samego procesu bez subskrypcji (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md">ADR-0088</a>).
 W R4 każdy rekord pomiarowy pokaże wartości oryginałów na zestawie retencji, czyli ile
 przycięcie tam kosztuje; w R1 ta liczba niczego nie blokuje
 <span class="tag">decyzja</span>
@@ -551,9 +550,9 @@ gorzej niż <code>pico-t</code> <span class="tag">decyzja</span>.</p>
 odtwarzał rozkład odpowiedzi większego modelu (nauczyciela). Dla iOS byłby to
 uczeń o architekturze pico z mniejszą liczbą warstw, więc mniejszym plikiem
 i mniejszym stanem w pamięci.</p>
-<p><strong>Twoja decyzja z 2026-12-05 (zaktualizowana 2026-12-21).</strong> Destylacja zostaje: jako zapasowa droga
-dla iOS i jako otwarte badanie treningowe na publicznych zbiorach od R4 (bez Premium,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>) <span class="tag">decyzja</span>
+<p><strong>Twoja decyzja z 2026-12-05 (zaktualizowana 2026-12-21 i 2026-12-26).</strong> Destylacja zostaje: jako zapasowa droga
+dla iOS i jako otwarte badanie treningowe na publicznych zbiorach od R4 (bez subskrypcji i bez płatnych blokad rdzenia,
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md">ADR-0088</a>) <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>).
 Badanie obejmuje większe otwarte modele w dwóch rolach: jako nauczyciela i jako
 autora syntetycznego korpusu po polsku i angielsku. Druga rola usuwa dzisiejszą

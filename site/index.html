@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
-  <span>stan na 2026-12-26 · architektura @ <code>3812c8f</code> · silnik @ <code>ee83944</code></span>
+  <span>stan na 2026-12-26 · architektura @ <code>4df424b</code> · silnik @ <code>ee83944</code></span>
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html" class="here">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
@@ -25,17 +25,17 @@
 <li><strong>Zrozumienie designu po polsku:</strong> tłumaczymy tu, <em>dlaczego</em> system i silnik inferencji działają tak, a nie inaczej — bez ścian kodu, ze spójnymi diagramami SVG.</li>
 <li><strong>Dwa źródła prawdy:</strong> polityki, budżety i ADR-y leżą w <code>unpolar-architecture</code>, a kod i specyfikacje blisko metalu w <code>unpolar-inference</code>.</li>
 <li><strong>Droga do DSS AI Edition (06.2027):</strong> R1 dowozi działającą inferencję na urządzeniu, a R2 zastępuje warstwę <code>llama.cpp</code> własnym silnikiem w Ruście jeszcze przed wykładem.</li>
-<li><strong>Twarde zasady produktu:</strong> lokalna inferencja na urządzeniu, własne filtry użytkownika, treść zawsze do odsłonięcia — zero Premium, telemetrii i iCloud w żadnym wydaniu.</li>
+<li><strong>Twarde zasady produktu:</strong> lokalna inferencja na urządzeniu, własne filtry użytkownika i treść zawsze do odsłonięcia. Wydania R1–R5 są w 100% darmowe, a R6 szkicuje opcjonalną, jednorazowo płatną automatyzację — bez subskrypcji, telemetrii w tle ani iCloud w żadnym wydaniu.</li>
 </ul>
-<p class="sources">Źródła prawdy: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">unpolar-architecture (sekcja 2.0)</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference (architektura silnika R2)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a> <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła prawdy: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">unpolar-architecture (sekcja 2.0)</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference (architektura silnika R2)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md">ADR-0087</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md">ADR-0088</a> <span class="tag">decyzja</span>.</p>
 </div>
 
 <h2 id="mapa-etapow">Gdzie jesteśmy i dokąd jedziemy</h2>
-<p><strong>O co chodzi po ludzku.</strong> Zamiast budować naraz silnik, import obcych modeli i własny trening, podzieliliśmy projekt na cztery czyste etapy. R1 sprawdza fizykę urządzeń na gotowym <code>llama.cpp</code>. R2 wstawia nasz własny rdzeń w Ruście na istniejących kernelach <code>ggml</code>, żeby na czerwcowym wykładzie DSS 2027 pokazać prawdziwe liczby z naszego silnika. Dopiero po wykładzie (albo szybciej, jeśli R2 skończy się przed czasem) wchodzą własne modele użytkowników (<code>BYOM</code>) i otwarty trening na zbiorach publicznych.</p>
+<p><strong>O co chodzi po ludzku.</strong> Zamiast budować naraz silnik, import obcych modeli i trening, podzieliliśmy projekt na czyste etapy. R1 sprawdza fizykę urządzeń na <code>llama.cpp</code>, a R2 wstawia nasz rdzeń w Ruście na kernelach <code>ggml</code> jeszcze przed czerwcowym wykładem DSS 2027. Po wykładzie (lub wcześniej) wchodzą własne gęste modele <code>BYOM</code> (R3) oraz otwarty trening projektu na zbiorach publicznych (R4). Później dochodzą lokalne zbieranie par użytkownika z zewnętrznym fine-tuningiem (R5) oraz szkic opcjonalnej, jednorazowo płatnej automatyzacji tego samego procesu bez subskrypcji (R6).</p>
 
 <figure class="diagram" id="diag-r1-r2-r3-r4-roadmap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 265" role="img" aria-labelledby="d-r1-r2-r3-r4-roadmap-t d-r1-r2-r3-r4-roadmap-d">
   <title id="d-r1-r2-r3-r4-roadmap-t">Mapa wydań R1, R2, R3 i R4 z wykładem DSS 06.2027</title>
-  <desc id="d-r1-r2-r3-r4-roadmap-d">Diagram osi czasu pokazuje cztery etapy rozwoju unpolar: R1 (inferencja llama.cpp), R2 (własny silnik Rust przed wykładem DSS AI Edition w czerwcu 2027), R3 (import modeli BYOM i Core ML ANE po bramce BYOM-01) oraz R4 (CUDA i otwarty trening na zbiorach publicznych). Dolny pas wyklucza Premium, telemetrię i iCloud w każdym wydaniu.</desc>
+  <desc id="d-r1-r2-r3-r4-roadmap-d">Diagram osi czasu pokazuje etapy R1–R4 przed i po wykładzie DSS 06.2027 (później czekają R5 lokalne pary i szkic R6 z jednorazowo płatną automatyzacją). Dolny pas wyklucza subskrypcje, telemetrię, iCloud sync, trening w apce i DEC-03.</desc>
   <defs>
     <marker id="d-r1-r2-r3-r4-roadmap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
@@ -92,11 +92,11 @@
 
   <!-- Never bar -->
   <rect class="ghost" x="20" y="202" width="660" height="32" rx="4"/>
-  <text class="boxlabel" x="350" y="222" text-anchor="middle">Nigdy: Premium, telemetria, iCloud sync, prywatny trening, DEC-03</text>
+  <text class="boxlabel" x="350" y="222" text-anchor="middle">Nigdy: subskrypcje, telemetria, iCloud sync, trening w apce, DEC-03</text>
 
   <!-- Legend -->
   <text class="legend" x="20" y="253">Ciągła: do DSS | Gruba: 06.2027 | Przerywana: po DSS | Szare: wykluczone</text>
-</svg><figcaption>R2 dowozi własny silnik Rust i optymalizacje jeszcze przed wykładem DSS AI Edition w czerwcu 2027 — niezależnie od blokera BYOM-01, który otwiera dopiero R3.</figcaption></figure>
+</svg><figcaption>R2 dowozi własny silnik Rust i optymalizacje jeszcze przed wykładem DSS AI Edition w czerwcu 2027 — niezależnie od blokera BYOM-01, który otwiera dopiero R3. Po R4 czekają R5 (lokalne pary z bramką generalizacji) i szkic R6 (opcjonalna, jednorazowo płatna automatyzacja procesu R5).</figcaption></figure>
 
 <h2 id="spis">Jak czytać tę stronę</h2>
 

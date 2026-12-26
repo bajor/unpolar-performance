@@ -1,10 +1,12 @@
 {
   "r1-r2-r3-r4-roadmap": {
-    "caption": "R2 dowozi własny silnik Rust i optymalizacje jeszcze przed wykładem DSS AI Edition w czerwcu 2027 — niezależnie od blokera BYOM-01, który otwiera dopiero R3.",
+    "caption": "R2 dowozi własny silnik Rust i optymalizacje jeszcze przed wykładem DSS AI Edition w czerwcu 2027 — niezależnie od blokera BYOM-01, który otwiera dopiero R3. Po R4 czekają R5 (lokalne pary z bramką generalizacji) i szkic R6 (opcjonalna, jednorazowo płatna automatyzacja procesu R5).",
     "sources": [
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md",
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md"
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md"
     ]
   },
   "placement-topology": {

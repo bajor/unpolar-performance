@@ -59,7 +59,7 @@ po której redakcja się poddaje i zapisuje oznaczenie bez tekstu, żeby nigdy n
 zapisać czyjegoś telefonu (dziś tylko 20&#8239;ms w harnessie, a najgorsze wywołanie
 trwało 22,75&#8239;ms). <code>redactor</code> to 1&#8239;MB zarezerwowany na redakcję w budżecie
 130&#8239;MB; z name taggerem prawdopodobnie za mało.
-<strong>Aktualizacja 2026-12-21 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>):</strong> zrezygnowano całkowicie ze zbierania danych użytkownika, redakcji na urządzeniu, synchronizacji iCloud i wersji Premium w każdym wydaniu. Eksperyment 33.18 i sekcja 31.2 zostały wycofane; redakcja korpusu dotyczy wyłącznie publicznych zbiorów treningowych projektu w R4 (<code>local-training scrub</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/31-privacy-consent-and-legal-notices.md">31.3</a>) <span class="tag">decyzja</span>.</li>
+<strong>Aktualizacja 2026-12-21 i 2026-12-26 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md">ADR-0087</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md">ADR-0088</a>):</strong> zrezygnowano z redakcji na urządzeniu, synchronizacji iCloud, subskrypcji i zbierania danych w tle w każdym wydaniu. Eksperyment 33.18 został wycofany; <code>local-training scrub</code> działa poza aplikacją dla publicznych korpusów projektu (R4, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/31-privacy-consent-and-legal-notices.md">31.3</a>), opcjonalnie w DIY R5 i obowiązkowo w szkicu jednorazowo płatnej automatyzacji R6 <span class="tag">decyzja</span>.</li>
 </ol>
 
 <h2 id="pytania-2026-12-05">Pytania z 2026-12-05</h2>
@@ -164,7 +164,7 @@ naraz: 124&#8239;MiB szczytu (bramka real-load &lt; 115&#8239;MiB w 078p) i 572&
 <code>pico-t</code> liczy bit w bit to samo co pico. Prawdziwy tekst dzieli się jednak
 inaczej, więc prawdopodobieństwa przesuwają się o maksymalnie 0,320 po polsku
 i 0,384 po angielsku <span class="tag">zmierzone</span>. To znaczy „inaczej”, nie
-udowodnione „gorzej”: jakości wobec etykiet R1 nie mierzy, bo otwarty trening projektu i pomiar wobec oryginału czekają na R4 (bez Premium, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>).
+udowodnione „gorzej”: jakości wobec etykiet R1 nie mierzy, bo otwarty trening projektu i pomiar wobec oryginału czekają na R4 (R1–R5 całkowicie darmowe, bez subskrypcji w żadnym wydaniu; <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md">ADR-0088</a>).
 <a href="model.html#kalibracja">Więcej: Model, punkt 6.</a></li>
 </ol>
 

@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
-  <span>stan na 2026-12-26 · architektura @ <code>3812c8f</code> · silnik @ <code>ee83944</code></span>
+  <span>stan na 2026-12-26 · architektura @ <code>4df424b</code> · silnik @ <code>ee83944</code></span>
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html" class="here">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
@@ -34,7 +34,7 @@
 <a href="#topologia">1. Topologia warstw</a>
 <a href="#graf-tokenizer">2. Dwa grafy i <code>.uvocab</code> v1</a>
 <a href="#porownanie">3. R1 vs R2</a>
-<a href="#etapy">4. R2, R3 i R4</a>
+<a href="#etapy">4. R2–R6</a>
 <a href="#typy">5. Typy w Ruście i Swift 6</a>
 <a href="#pamiec-patche">6. Pamięć, <code>libmalloc</code> i patche <code>ggml</code></a>
 <a href="#synchronizacja">7. Źródło prawdy i sync</a>
@@ -229,7 +229,7 @@
 </table></div>
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference: docs/r2-engine-architecture.md</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0083-withdraw-deterministic-inference.md">ADR-0083</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>.</p>
 
-<h2 id="etapy">4. Podział zakresu: R2 (silnik), R3 (BYOM/ANE/strony) i R4 (CUDA + trening)</h2>
+<h2 id="etapy">4. Podział zakresu: R2 (silnik), R3 (BYOM), R4 (trening), R5 (lokalne pary) i R6 (szkic)</h2>
 <p><strong>Jaki problem rozwiązuje.</strong> Dawny plan blokował pierwszy test pamięci Rusta na iPadzie (<code>ENG-01</code>) zamknięciem ośmiu decyzji importu BYOM oraz wrzucał do R2 algorytmy tokenizera bez modeli i ciężkie buildy CUDA bez karty NVIDIA.</p>
 <p><strong>Decyzja (2026-12-24).</strong> Rozdzieliliśmy etapy tak, aby najpierw dowieźć szybki, zweryfikowany silnik na DSS 2027, a przełączenie podzieliliśmy na dwie czyste karty: silnik (<code>ENG-05</code>) i integrację w aplikacji (<code>ENG-05b</code>), domknięte kartą wydania <code>REL-R2-01</code> <span class="tag">decyzja</span>:</p>
 <div class="scroll"><table>
@@ -238,8 +238,9 @@
 <tr><td><strong>R3 (BYOM i dodatki)</strong></td><td>Po zamknięciu <code>BYOM-01</code> i <code>REL-R2-01</code> (po DSS 2027 albo wcześniej, jeśli R2 skończy się przed czasem)</td><td>Import własnych gęstych modeli (<code>BYOM-01</code>–<code>BYOM-07</code>, <code>077</code>, <code>FV-04</code>), opcjonalny adapter Core ML / ANE (<code>ANE-01</code>), dodatkowe algorytmy tokenizera pod konkretny model BYOM, importowane strony (<code>080</code>–<code>082a</code>, <code>SITE-R3-01</code>) oraz lokalne przyciski kopiowania instrukcji AI (<code>URL-01</code>)</td></tr>
 <tr><td><strong>R4 (CUDA i otwarty trening)</strong></td><td>Po wydaniu R3</td><td>Pełne buildy i CI <code>windows-cuda</code> oraz <code>linux-cuda</code> (<code>ENG-R4-01</code>), otwarty trening na publicznych zbiorach danych w <code>unpolar-post-training</code> (<code>L0</code>–<code>L5</code>) oraz publikacja na Hugging Face (<code>D-01</code>–<code>D-03</code>)</td></tr>
 <tr><td><strong>R5 (Lokalne pary i bramka generalizacji)</strong></td><td>Po wydaniu R4 i bramce projektowej <code>R5-01</code></td><td>Opcjonalne (domyślnie wyłączone), wyłącznie lokalne zbieranie par postów ze snapshotem aktywnych filtrów (<code>R5-02</code>–<code>R5-04</code>, <code>LCOL-01</code>), zewnętrzna atrybucja par do pytań przez AI (<code>R5-05</code>, <code>ATTR-01</code>) i wielodomenowy test degradacji generalizacji przy fine-tuningu (<code>R5-06</code>, <code>R5-07</code>, <code>MEAS-04</code>)</td></tr>
+<tr><td><strong>R6 (Szkic: jednorazowo płatna automatyzacja)</strong></td><td>Po wydaniu R5 i bramce projektowej <code>R6-01</code></td><td>Opcjonalna, jednorazowo płatna automatyzacja (zero subskrypcji) identycznego publicznego procesu R5 (<code>R6-02</code>–<code>R6-05</code>, <code>PAID-01</code>), z obowiązkowym <code>scrub</code>, osobną zgodą na uruchomienie i automatycznym usuwaniem danych po zadaniu (<code>EPH-01</code>)</td></tr>
 </table></div>
-<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md">ADR-0086</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md">ADR-0087</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/README.md">backlog R2–R5</a>.</p>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0086-in-app-ai-authoring-prompts-and-url-freshness.md">ADR-0086</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md">ADR-0087</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md">ADR-0088</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/README.md">backlog R2–R6</a>.</p>
 
 <h2 id="typy">5. Pragmatyczny type-level design w Ruście i Swift 6 (<code>ENG-02a</code>)</h2>
 <p><strong>Jaki problem rozwiązuje.</strong> Przy optymalizacji silnika najgroźniejsze są ciche błędy: alokacja niezweryfikowanej areny, pomylenie bajtów z tokenami, zostawienie brudnego stanu po przerwanym poście albo jednoczesne wywołanie tej samej sesji z dwóch wątków Swift. Przenosimy te reguły do kompilatora bez narzutu w RAM ani w czasie działania.</p>
