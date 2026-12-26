@@ -14,8 +14,11 @@ from report_facts import (
 from report_schema import (
     ChainEntry,
     load_record_text,
+    normalize_record_values,
     parse_finite_float,
     parse_special_record_path,
+    record_device_or_host,
+    record_measured_commit,
     try_git,
 )
 
@@ -166,13 +169,12 @@ def _added_record_covered_by_blocked_rows(
         return False
     try:
         record = load_record_text(text=proc.stdout, path=rec_path)
+        raw_values, default_workload, _ = normalize_record_values(record, rec_path)
     except (ValueError, TypeError, KeyError):
         return False
-    raw_values = record.get("values") if "values" in record else record.get("metrics")
-    if not isinstance(raw_values, list) or not raw_values:
+    if not raw_values:
         return False
-    rec_commit = _str_val(record.get("measured_commit") or record.get("commit"))
-    default_workload = _str_val(record.get("workload"))
+    rec_commit = record_measured_commit(record)
     blocked_keys = _blocked_row_keys(report_rows)
     for item in raw_values:
         if not isinstance(item, dict) or not _is_blocked_item(item):
@@ -218,15 +220,12 @@ def _check_cited_records_match_source(
             continue
 
         allowed_profiles |= _extract_profile_paths_from_cause(record.get("cause"))
-        rec_commit = _str_val(record.get("measured_commit") or record.get("commit"))
-        rec_device = _str_val(
-            record.get("device_or_host") or record.get("device_class") or record.get("host_class") or record.get("device")
-        )
-        rec_outcome = _str_val(record.get("outcome")) or "none"
-        default_workload = _str_val(record.get("workload"))
-        raw_values = record.get("values") if "values" in record else record.get("metrics")
-        if not isinstance(raw_values, list):
-            errors.append(f"{label}: cited record '{rec_path}' has no values list")
+        rec_commit = record_measured_commit(record)
+        rec_device = record_device_or_host(record)
+        try:
+            raw_values, default_workload, rec_outcome = normalize_record_values(record, rec_path)
+        except ValueError as exc:
+            errors.append(f"{label}: cited record '{rec_path}' could not be normalized: {exc}")
             continue
 
         by_key: dict[tuple[str, str, str], dict[str, Any]] = {}
@@ -428,7 +427,7 @@ def _baseline_measured_commit(checkout: Path, range_to: str, baseline_record: st
         rec = load_record_text(text=proc.stdout, path=baseline_record)
     except (ValueError, TypeError):
         return None
-    val = _str_val(rec.get("measured_commit") or rec.get("commit"))
+    val = record_measured_commit(rec)
     return val or None
 
 

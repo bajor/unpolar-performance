@@ -122,7 +122,7 @@
   "O14": "docs/optimization-delivery/tasks/O14-user-view.md",
   "O15": "docs/optimization-delivery/tasks/O15-final-run.md",
   "PERF-R2-02": "docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md",
-  "ENG-05": "docs/r2-delivery/tasks/ENG-05-remove-llamacpp-and-complete-r2-cutover.md",
+  "ENG-05": "docs/r2-delivery/tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md",
   "ENG-05b": "docs/r2-delivery/tasks/ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md",
   "REL-R2-01": "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md"
  },
