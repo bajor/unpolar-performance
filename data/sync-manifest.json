@@ -12,14 +12,16 @@
           "docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md",
           "docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
           "docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md",
-          "docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md"
+          "docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md",
+          "docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md",
+          "docs/37-cross-platform-and-browser-limits.md"
         ],
         "unpolar-inference": [
           "docs/r2-engine-architecture.md"
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "eed2a054d4e71af5a9eb1a331004dc490a23aa8e",
+        "unpolar-architecture": "2d667613105350aed518615da6a4670e52e43ae6",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
@@ -40,7 +42,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "eed2a054d4e71af5a9eb1a331004dc490a23aa8e",
+        "unpolar-architecture": "2d667613105350aed518615da6a4670e52e43ae6",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
@@ -60,7 +62,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "eed2a054d4e71af5a9eb1a331004dc490a23aa8e",
+        "unpolar-architecture": "2d667613105350aed518615da6a4670e52e43ae6",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
@@ -75,7 +77,9 @@
           "docs/36-custom-model-verification-and-import.md",
           "docs/adr/0082-dense-models-only-no-moe.md",
           "docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md",
-          "docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md"
+          "docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md",
+          "docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md",
+          "docs/37-cross-platform-and-browser-limits.md"
         ],
         "unpolar-inference": [
           "contract/profiles.yaml",
@@ -83,7 +87,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "eed2a054d4e71af5a9eb1a331004dc490a23aa8e",
+        "unpolar-architecture": "2d667613105350aed518615da6a4670e52e43ae6",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
@@ -102,7 +106,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "eed2a054d4e71af5a9eb1a331004dc490a23aa8e"
+        "unpolar-architecture": "2d667613105350aed518615da6a4670e52e43ae6"
       },
       "bro_reviewed_on": "2026-12-26"
     },
@@ -130,7 +134,7 @@
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "eed2a054d4e71af5a9eb1a331004dc490a23aa8e"
+        "unpolar-architecture": "2d667613105350aed518615da6a4670e52e43ae6"
       },
       "bro_reviewed_on": "2026-12-26"
     },
@@ -153,7 +157,7 @@
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "eed2a054d4e71af5a9eb1a331004dc490a23aa8e"
+        "unpolar-architecture": "2d667613105350aed518615da6a4670e52e43ae6"
       },
       "bro_reviewed_on": "2026-12-26"
     },
@@ -171,7 +175,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "eed2a054d4e71af5a9eb1a331004dc490a23aa8e",
+        "unpolar-architecture": "2d667613105350aed518615da6a4670e52e43ae6",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-26"
