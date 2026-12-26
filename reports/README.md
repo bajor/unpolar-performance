@@ -44,14 +44,19 @@ performance records and budget-citation files (no repository declares them):
 | Repository | Performance record directory | Budget-cited record index |
 |---|---|---|
 | `unpolar` | `performance/measurements/` (PERF-09, PERF-10, card `P09`) | `perf/budgets.yaml` |
-| `unpolar-inference` | `docs/measurements/history/` (HIST-01, card `069a`) | `contract/profiles.yaml` |
-| `unpolar-training` (R2+) | `docs/measurements/history/` (HIST-01, card `066f`) | none |
+| `unpolar-inference` | `docs/measurements/history/` (HIST-01, card `069a`) and `perf/perf-matrix-records/` (R2 `PERF-13`, card `PERF-R2-02`) | `contract/profiles.yaml`, `formal/hardware-tcb.yaml` |
+| `unpolar-training` / `unpolar-post-training` (R4+) | `docs/measurements/history/` (HIST-01, card `066f`) | none |
 
-Each value in a performance record carries `metric`, `statistic`, `unit`,
+Each R1 value in a performance record carries `metric`, `statistic`, `unit`,
 `value`, `command`, `threshold_pct`, and (when the record has a baseline)
 `baseline_record` and `baseline_value`; each record carries `measured_commit`,
 `device_or_host` (never a device identifier), `outcome` (`pass`, `fail`,
 `blocked`, or `none`), and `cause` whenever any value crosses its threshold.
+R2 `perf-matrix-record.schema.json` records (`commit_sha`, `device_id`,
+`configuration_id`, `language`, `record_stage`, object `metrics` with nested
+`phase_timings_us`, `native_alloc_stability`, and `verdict`/`dual_baseline_verdict`)
+are adapted automatically into the same fixed 19-column CSV schema by
+`scripts/report_metrics.py`.
 
 ## Fixed metrics CSV columns
 
@@ -86,15 +91,15 @@ Every metric listed below has a fixed direction; any metric not listed (such as
 
 | Direction | Metrics |
 |---|---|
-| `lower` (time & latency) | `app_launch_cold_ms`, `app_launch_warm_ms`, `item_latency_ms`, `item_latency_p50_ms`, `item_latency_p95_ms`, `batch_latency_ms`, `batch_latency_p50_ms`, `batch_latency_p95_ms`, `model_load_ms`, `first_load_ms`, `cold_load_ms`, `warm_load_ms`, `prefill_ms`, `decode_ms`, `frame_gap_ms`, `frame_gaps_over_threshold_per_minute`, `raf_gap_ms`, `scroll_latency_ms`, `redaction_ms`, `launch_ms`, `time_ms`, `latency_ms` |
-| `lower` (memory) | `app_idle_memory_mib`, `extension_peak_memory_mib`, `xpc_service_peak_memory_mib`, `phys_footprint_peak_mib`, `engine_peak_mib`, `peak_mib`, `peak_handler_footprint_mib`, `peak_service_footprint_mib`, `peak_footprint_mb`, `ledger_phys_footprint_peak_mb`, `ledger_phys_footprint_peak_bytes`, `peak_memory_mb`, `footprint_after_load_mb`, `wired_pages_mb`, `memory_mb`, `rss_mb` |
+| `lower` (time & latency) | `app_launch_cold_ms`, `app_launch_warm_ms`, `item_latency_ms`, `item_latency_p50_ms`, `item_latency_p95_ms`, `item_latency_p99_ms`, `worst_case_3x313_pl_ms`, `state_prefill_p95_ms`, `batch_latency_ms`, `batch_latency_p50_ms`, `batch_latency_p95_ms`, `model_load_ms`, `first_load_ms`, `cold_load_ms`, `warm_load_ms`, `cold_to_warm_ratio`, `prefill_ms`, `decode_ms`, `phase_tokenize_us`, `phase_graph_bind_us`, `phase_prefill_compute_us`, `phase_state_copy_us`, `phase_question_compute_us`, `phase_readout_us`, `phase_sync_us`, `frame_gap_ms`, `frame_gaps_over_threshold_per_minute`, `raf_gap_ms`, `scroll_latency_ms`, `redaction_ms`, `launch_ms`, `time_ms`, `latency_ms` |
+| `lower` (memory) | `app_idle_memory_mib`, `extension_peak_memory_mib`, `xpc_service_peak_memory_mib`, `phys_footprint_peak_mib`, `engine_peak_mib`, `certified_arena_mib`, `measured_residual_mib`, `total_tcb_mib`, `wired_memory_delta_mib`, `malloc_zones_delta_bytes`, `phys_footprint_delta_mib`, `vbuffer_realloc_count`, `ru_majflt`, `post_tokens_at_storage_char_limit`, `peak_mib`, `peak_handler_footprint_mib`, `peak_service_footprint_mib`, `peak_footprint_mb`, `ledger_phys_footprint_peak_mb`, `ledger_phys_footprint_peak_bytes`, `peak_memory_mb`, `footprint_after_load_mb`, `wired_pages_mb`, `memory_mb`, `rss_mb` |
 | `lower` (CPU time) | `cpu_time_ms`, `cpu_time_per_100_items_ms`, `cpu_seconds_per_100_items`, `cpu_ms` |
 | `lower` (energy) | `energy_mj`, `energy_mwh`, `power_mw`, `battery_drain_pct`, `session_energy_delta_pct` |
 | `lower` (bytes & file growth) | `artifact_bytes`, `bundle_bytes`, `extension_bytes`, `file_growth_bytes`, `cache_bytes`, `storage_bytes`, `size_bytes`, `size_mb` |
 | `lower` (counts of work) | `native_messages`, `dom_queries`, `decode_calls`, `prompt_count`, `reclassifications`, `work_count` |
 | `lower` (terminations & relaunches) | `terminations`, `memorystatus_terminations`, `relaunches_per_min`, `handler_relaunches_per_min`, `handler_cold_loads_per_minute` |
 | `lower` (numerical divergence) | `trim_divergence`, `state_reuse_delta`, `max_prob_delta`, `max_dp`, `reference_delta`, `divergence` |
-| `higher` (throughput & headroom) | `throughput`, `throughput_tok_s`, `tokens_per_sec`, `prefill_tok_s`, `decode_tok_s`, `items_per_sec`, `items_per_min`, `cap_headroom_mib`, `jetsam_headroom_mib` |
+| `higher` (throughput & headroom) | `throughput`, `throughput_tok_s`, `tokens_per_sec`, `prefill_tok_s`, `decode_tok_s`, `items_per_sec`, `items_per_min`, `cap_headroom_mib`, `jetsam_headroom_mib`, `prompt_fit_headroom_tokens`, `post_token_allowance_headroom_tokens` |
 | `none` | Any metric not listed above (for example `thermal_state`) |
 
 ## Verdict decision order

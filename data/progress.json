@@ -1,5 +1,5 @@
 {
- "shape": "iPhone Air, pico-t, stan 256 tokenów, jedno pytanie",
+ "shape": "floor-mobile (iPad Air M3, ADR-0065; historyczne F0/F1 na iPhonie Air), pico-t, stan 256 tokenów",
  "reference": "F0",
  "steps": [
   {
@@ -27,11 +27,11 @@
    "record": "arch:docs/measurements/2026-11-27-floor-iphone/index.md"
   },
   {
-   "id": "B0",
+   "id": "B0-R1-065a",
    "date": null,
-   "label": "R1 w prawdziwym handlerze Safari, llama.cpp <code>b12110</code> bez zmian, dwa wymagane urządzenia floor (<code>floor-mobile</code> + <code>floor-mac</code>, ADR-0065)",
-   "short": "B0",
-   "card": "078",
+   "label": "Zamrożony baseline R1 w prawdziwym handlerze Safari (<code>llama.cpp b12110</code> bez zmian) na wymaganych urządzeniach floor (<code>floor-mobile</code> iPad Air M3 + <code>floor-mac</code> Mac M4, ADR-0065)",
+   "short": "B0-R1-065a",
+   "card": "065a",
    "item_ms": null,
    "peak_mib": null,
    "max_dp": null,
@@ -99,9 +99,21 @@
    "record": null
   },
   {
+   "id": "ENG-05",
+   "date": null,
+   "label": "Przełączenie rdzenia na własny silnik Rust i usunięcie warstwy <code>llama.cpp</code> (<code>ENG-05</code> + cutover aplikacji <code>ENG-05b</code>)",
+   "short": "Rust ENG-05",
+   "card": "ENG-05",
+   "item_ms": null,
+   "peak_mib": null,
+   "max_dp": null,
+   "decision": "—",
+   "record": null
+  },
+  {
    "id": "O12",
    "date": null,
-   "label": "Optymalizacja rdzenia Rust (po ENG-05)",
+   "label": "Optymalizacja rdzenia Rust (po ENG-05, z bramką modularności MOD-01)",
    "short": "Rust O12",
    "card": "O12",
    "item_ms": null,

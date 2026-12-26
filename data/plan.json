@@ -5,7 +5,7 @@
  "goal": "Na DSS AI Edition w czerwcu 2027 pokażesz na przykładzie unpolar, jak projekt przeszedł od R1 na niezmienionym <code>llama.cpp b12110</code> (B0) do własnego <strong>modularnego silnika inferencji w Ruście</strong> na istniejących kernelach <code>ggml</code> (z niezależnym tokenizerem, typowaniem Granina, dwudomenową Statyczną Areną i deklaratywnym konfiguratorem buildów — ADR-0074, ADR-0075, ADR-0084, ADR-0085), oraz jak pomiar i repo <code>unpolar-performance</code> (śledzące optymalizacje i potencjalne degradacje per konfiguracja od R2) prowadziły każdą decyzję.",
  "principles": [
   "<strong>Ograniczenia decydują.</strong> Każda zmiana mieści się w limitach: szczyt 124&#8239;MiB w handlerze Safari na iOS (bramka real-load &lt; 115&#8239;MiB w 078p), odczyty najwyżej 0,01 od niezmienionego silnika, wagi Q8_0 mapowane i nieprzepakowane, tylko CPU na iPhonie i iPadzie, instrukcje procesora, które ma każde dopuszczone urządzenie.",
-  "<strong>Pomiar rozstrzyga.</strong> Najpierw zapisujesz przewidywanie i wynik, który by je obalił, potem mierzysz na iPhonie Air, potem wyjaśniasz różnicę. Jedna zmiana naraz, zawsze wobec B0.",
+  "<strong>Pomiar rozstrzyga.</strong> Najpierw zapisujesz przewidywanie i wynik, który by je obalił, potem mierzysz na wymaganym urządzeniu <code>floor-mobile</code> (iPad Air M3, ADR-0065) i <code>floor-mac</code> (Mac M4), potem wyjaśniasz różnicę. Jedna zmiana naraz, zawsze wobec B0.",
   "<strong>Bez rekordu nie ma liczby.</strong> Liczba trafia na slajd tylko z rekordem pomiaru, a odrzucona zmiana też zostaje w dzienniku: „dlaczego nie” to wynik."
  ],
  "rhythm": "5–6&#8239;h tygodniowo: około 90&#8239;min nauki, 2–3&#8239;h prowadzenia agentów, review i pomiaru, 60–90&#8239;min dziennika (przewidywanie, wynik, wniosek). Kod piszą agenci według kart; Ty rozumiesz, decydujesz i mierzysz. Wyjątek: od 21.12 do 04.01 urlop i sprint generowania R1.",
@@ -13,7 +13,7 @@
  "metrics": [
   [
    "M1",
-   "czas na element, p50 i p95: iPhone Air, stan 256 tokenów i okno stanu, jedno pytanie, trzy świeże procesy i proces rozgrzany"
+   "czas na element, p50, p95 i p99: <code>floor-mobile</code> (iPad Air M3, do 3 pytań) i <code>floor-mac</code> (Mac M4, do 9 pytań), stan 256 tokenów i okno stanu, N &ge; 20 powtórzeń, trzy świeże procesy i proces rozgrzany"
   ],
   [
    "M2",
@@ -29,7 +29,7 @@
   ],
   [
    "M5",
-   "energia (punkty baterii na godzinę, co najmniej 35 minut) i stan termiczny"
+   "energia (sesja 300&#8239;s w Apple Power Profiler, protokół O14/079) i stan termiczny"
   ],
   [
    "M6",
@@ -91,6 +91,7 @@
   "018": "docs/r1-delivery/tasks/018-apple-target-skeletons.md",
   "001": "docs/r1-delivery/tasks/001-r1-delivery-contract.md",
   "045a": "docs/r1-delivery/tasks/045a-bundle-x-plugin.md",
+  "065a": "docs/r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md",
   "066c": "docs/r1-delivery/tasks/066c-inference-repository.md",
   "066": "docs/r1-delivery/tasks/066-model-artifact-contract.md",
   "067": "docs/r1-delivery/tasks/067-format2-runtime-and-readout.md",
@@ -119,7 +120,11 @@
   "O12": "docs/optimization-delivery/tasks/O12-branch-work.md",
   "O13": "docs/optimization-delivery/tasks/O13-fresh-and-warm.md",
   "O14": "docs/optimization-delivery/tasks/O14-user-view.md",
-  "O15": "docs/optimization-delivery/tasks/O15-final-run.md"
+  "O15": "docs/optimization-delivery/tasks/O15-final-run.md",
+  "PERF-R2-02": "docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md",
+  "ENG-05": "docs/r2-delivery/tasks/ENG-05-remove-llamacpp-and-complete-r2-cutover.md",
+  "ENG-05b": "docs/r2-delivery/tasks/ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md",
+  "REL-R2-01": "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md"
  },
  "a4_title": "Modularny silnik inferencji",
  "a4_goal": "Cel: wykład na DSS AI Edition w czerwcu 2027 (ADR-0074, ADR-0075).",
@@ -533,7 +538,7 @@
      "title": "Bramka G1 (rozstrzygnięta przez ADR-0075): profil i zapis liczb",
      "a4": "O09: zapis liczb G1 dla rdzenia Rust; abstrakt na DSS.",
      "learn": "Sekcja 34.6, ADR-0074, ADR-0075 i Twoje rekordy O01–O08: jak udział narzutu poza mnożeniami i rekurencją (warunek 1) wyznacza priorytety rdzenia w Ruście.",
-     "do": "Karta O09: zapis rozstrzygnięcia G1 (ADR-0075: własny modularny rdzeń w Ruście na istniejących kernelach ggml, zastępujący llama.cpp w ENG-05) wraz z liczbami O01–O08. Napisz abstrakt na DSS (modularny silnik inferencji, B0, profil, ADR-0074/0075/0084) i wyślij, gdy ruszy CFP 2027.",
+     "do": "Karta O09: zapis rozstrzygnięcia G1 (ADR-0075: własny modularny rdzeń w Ruście na istniejących kernelach ggml, zastępujący llama.cpp w ENG-05) wraz z liczbami O01–O08. Punkt odcięcia <code>2027-03-01</code>: jeśli <code>ENG-04</code> nie ruszyło, wstrzymujemy opcjonalne eksperymenty wyłącznie dla <code>llama.cpp</code> (O10/O11/O13), a O12 rusza bezpośrednio po <code>ENG-05</code> bez czekania na O09. Napisz abstrakt na DSS i wyślij, gdy ruszy CFP 2027.",
      "measure": "Przewidź zysk każdej gałęzi jako Σ udział × (1 − 1/przyspieszenie), ze źródłem każdego przyspieszenia: zmierzona łatka, prototyp albo założenie.",
      "check": "Decyzja zapisana z trzema warunkami i liczbami; bronisz jej w dwóch zdaniach.",
      "cards": [
@@ -608,16 +613,17 @@
      "title": "Optymalizacja rdzenia Rust (O12), tydzień 1",
      "a4": "O12: rdzeń Rust (graf, wątki, kopie) po ENG-05.",
      "learn": "ADR-0075 i warunek 1 sekcji 34.6: narzut nad kernelami ggml (budowa grafu, harmonogramowanie, start wątków, bariery, kopie) oraz przenoszenie wniosków O05–O08.",
-     "do": "Karta O12 (po ENG-05): pierwsze zmiany w modularnym rdzeniu Rust nad istniejącymi kernelami, z parytetem do 0,01 wobec zamrożonych fixture'ów llama.cpp b12110.",
-     "measure": "Każda łatka i każdy kamień milowy prototypu ma własne M1, M2 i M3 wobec B0.",
-     "check": "Pokazujesz diff łatki albo warstwy i jego wpływ na M1 jednym zdaniem.",
+     "do": "Karta O12 (bezpośrednio po ENG-05, bez blokady na O09): pierwsze zmiany w modularnym rdzeniu Rust nad istniejącymi kernelami, z bramką modularności <code>MOD-01</code> i parytetem do 0,01 na prawdopodobieństwach oraz wycentrowanych logitach wobec zamrożonych fixture'ów llama.cpp b12110.",
+     "measure": "Każda łatka i każdy kamień milowy ma własne M1, M2 i M3 oraz podfazy <code>phase_timings_us.graph_bind_us</code> wobec B0.",
+     "check": "Pokazujesz diff łatki albo warstwy, wynik <code>MOD-01</code> i jego wpływ na M1 jednym zdaniem.",
      "cards": [
-      "O12"
+      "O12",
+      "ENG-05"
      ],
      "links": [
       [
-       "Analiza CTranslate2, T29: rekurencja GDN w jednej pętli",
-       "eng:opennmt--ctranslate2.md#t29-rekurencja-gateddeltanet-na-cpu-z-aktualizacją-stanu-i-odczytem-w-jednej-pętli"
+       "ADR-0085: modularność, ABI, typy i formalna weryfikacja R2",
+       "arch:docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md"
       ],
       [
        "Karpathy: llama2.c, run.c",
@@ -645,17 +651,18 @@
      "dates": "29.03–04.04",
      "title": "Optymalizacja rdzenia Rust (O12), tydzień 2",
      "a4": "O12: kolejna zmiana rdzenia Rust i pomiar per konfig.",
-     "learn": "Pomiar kosztów nad kernelami w konfiguracjach modularnych (<code>ios-decision</code> CPU, <code>macos-decision</code> Metal) i wykrywanie potencjalnej degradacji (PERF-R2-01).",
-     "do": "Karta O12: kolejna zmiana w rdzeniu Rust (harmonogram, kopie sekwencji, pamięć) z kontrolą M3 wobec zamrożonych fixture'ów B0.",
+     "learn": "Pomiar kosztów nad kernelami w konfiguracjach modularnych (<code>ios-decision</code> CPU, <code>macos-decision</code> Metal) i wykrywanie potencjalnej degradacji (<code>PERF-R2-02</code> / <code>PERF-13</code>).",
+     "do": "Karta O12: kolejna zmiana w rdzeniu Rust (harmonogram, kopie sekwencji, pamięć) z kontrolą <code>MOD-01</code> i M3 wobec zamrożonych fixture'ów B0.",
      "measure": "Porównanie z B0 i z najlepszą dotychczasową łatką; M3 zawsze wobec stocku.",
      "check": "Wiesz, która zmiana dała najwięcej i ile kosztowała w pamięci i w dryfie.",
      "cards": [
-      "O12"
+      "O12",
+      "PERF-R2-02"
      ],
      "links": [
       [
-       "Analiza ExLlamaV3, T18: fuzje wokół scanu GDN",
-       "eng:turboderp-org--exllamav3.md#t18-fuzje-wokół-scanu-gdn-bramki-beta-i-g-w-jednym-kernelu-i-gated-rmsnorm-w-jednym-przejściu"
+       "Specyfikacja macierzy wydajności PERF-13",
+       "arch:docs/specs/engine-perf-matrix.example.yaml"
       ],
       [
        "Analiza ExLlamaV3, T16: stan GDN w FP16",
@@ -712,7 +719,7 @@
      "title": "Co widzi użytkownik",
      "a4": "O14: posty ocenione na czas, energia, budżet latencji.",
      "learn": "Apple Power Profiler i eksperyment 33.6 (tempo napływu postów przy przewijaniu).",
-     "do": "Karta O14 (w github.com/bajor/unpolar po przypięciu silnika O12 przez 078c): tempo napływu (items/min) i percentyle czasu widoczności na X i Instagramie, odsetek postów ocenionych w Twoich 5&#8239;s przed zniknięciem, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout (5&#8239;s) i okno lookahead (3), 35 minut energii, Mac do 9 pytań i floor-mobile do 3 (porównanie Mac Metal vs CPU w O15).",
+     "do": "Karta O14 (w github.com/bajor/unpolar po przełączeniu ENG-05b i przypięciu silnika O12): tempo napływu (items/min) i percentyle czasu widoczności na X i Instagramie, odsetek postów ocenionych w Twoich 5&#8239;s przed zniknięciem, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout (5&#8239;s) i okno lookahead (3), sesja 300&#8239;s w Apple Power Profiler, Mac do 9 pytań i floor-mobile do 3 (porównanie Mac Metal vs CPU w O15).",
      "measure": "Przewidź, ile postów ucieka nieocenionych przy B0, a ile po optymalizacjach.",
      "check": "Wiesz z pomiaru przewijania, ile postów przepuszcza budżet 5&#8239;s z domyślnym timeoutem i oknem, i czy chcesz zmienić wartości domyślne.",
      "cards": [
@@ -737,12 +744,13 @@
      "title": "Pomiar końcowy i zamrożenie dowodów",
      "a4": "O15: trajektoria od B0 do końca, liczby zamrożone.",
      "learn": "Sekcja 34.7: co prezentacja pokazuje i skąd biorą się liczby.",
-     "do": "Karta O15: pełny protokół 078 na końcowym buildzie obok B0, trajektoria na stronie Postęp i lista liczb do prezentacji.",
-     "measure": "Końcowe M1–M5 na trzech urządzeniach wobec B0.",
-     "check": "Każda liczba z przyszłych slajdów ma rekord.",
+     "do": "Karta O15 i zamknięcie wydania R2 (<code>REL-R2-01</code>): pełny protokół 078/065a na końcowym buildzie obok zamrożonego <code>B0-R1-065a</code>, trajektoria na stronie Postęp i lista liczb do prezentacji.",
+     "measure": "Końcowe M1–M5 na wymaganych urządzeniach (<code>floor-mobile</code> + <code>floor-mac</code> oraz opcjonalnym <code>floor-iphone</code>) wobec <code>B0-R1-065a</code>.",
+     "check": "Każda liczba z przyszłych slajdów ma rekord, a <code>REL-R2-01</code> zamyka R2 i odblokowuje R3.",
      "cards": [
       "O15",
-      "078"
+      "065a",
+      "REL-R2-01"
      ],
      "links": [
       [
