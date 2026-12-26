@@ -75,12 +75,15 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "item_latency_p50_ms": "lower",
     "item_latency_p95_ms": "lower",
     "item_latency_p99_ms": "lower",
-    "worst_case_3x313_pl_ms": "lower",
+    "worst_case_3x313_pl_p95_ms": "lower",
+    "worst_case_3x313_pl_p99_ms": "lower",
     "state_prefill_p95_ms": "lower",
     "batch_latency_ms": "lower",
     "batch_latency_p50_ms": "lower",
     "batch_latency_p95_ms": "lower",
     "model_load_ms": "lower",
+    "model_load_cold_ms": "lower",
+    "model_load_warm_ms": "lower",
     "first_load_ms": "lower",
     "cold_load_ms": "lower",
     "warm_load_ms": "lower",
@@ -108,13 +111,16 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "xpc_service_peak_memory_mib": "lower",
     "phys_footprint_peak_mib": "lower",
     "engine_peak_mib": "lower",
+    "mtl_current_allocated_mib": "lower",
     "certified_arena_mib": "lower",
     "measured_residual_mib": "lower",
-    "total_tcb_mib": "lower",
     "wired_memory_delta_mib": "lower",
-    "malloc_zones_delta_bytes": "lower",
-    "phys_footprint_delta_mib": "lower",
-    "vbuffer_realloc_count": "lower",
+    "malloc_zones_delta_10_to_200_kib": "lower",
+    "malloc_zones_delta_100_to_200_kib": "lower",
+    "phys_footprint_delta_10_to_200_kib": "lower",
+    "phys_footprint_delta_100_to_200_kib": "lower",
+    "jitter_kib": "lower",
+    "hot_path_rust_alloc_violations": "lower",
     "ru_majflt": "lower",
     "post_tokens_at_storage_char_limit": "lower",
     "peak_mib": "lower",
@@ -168,6 +174,8 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "max_dp": "lower",
     "reference_delta": "lower",
     "divergence": "lower",
+    "model05_max_abs_prob_diff": "lower",
+    "model05_max_abs_centered_option_logit_diff": "lower",
     # Throughput and headroom (higher is better)
     "throughput": "higher",
     "throughput_tok_s": "higher",
@@ -178,45 +186,181 @@ METRIC_DIRECTIONS: dict[str, str] = {
     "items_per_min": "higher",
     "cap_headroom_mib": "higher",
     "jetsam_headroom_mib": "higher",
+    "tcb_headroom_mib": "higher",
     "prompt_fit_headroom_tokens": "higher",
     "post_token_allowance_headroom_tokens": "higher",
 }
 
 R2_MATRIX_METRIC_META: dict[str, tuple[str, str]] = {
+    "model_load_cold_ms": ("median", "ms"),
+    "model_load_warm_ms": ("median", "ms"),
+    "cold_to_warm_ratio": ("ratio", "ratio"),
     "state_prefill_p95_ms": ("p95", "ms"),
-    "item_latency_p50_ms": ("p50", "ms"),
     "item_latency_p95_ms": ("p95", "ms"),
     "item_latency_p99_ms": ("p99", "ms"),
-    "worst_case_3x313_pl_ms": ("max", "ms"),
-    "model_load_ms": ("median", "ms"),
-    "cold_to_warm_ratio": ("ratio", "ratio"),
+    "worst_case_3x313_pl_p95_ms": ("p95", "ms"),
+    "worst_case_3x313_pl_p99_ms": ("p99", "ms"),
     "engine_peak_mib": ("peak", "MiB"),
+    "mtl_current_allocated_mib": ("peak", "MiB"),
+    "wired_memory_delta_mib": ("peak", "MiB"),
     "certified_arena_mib": ("exact", "MiB"),
     "measured_residual_mib": ("peak", "MiB"),
-    "total_tcb_mib": ("cap", "MiB"),
-    "wired_memory_delta_mib": ("peak", "MiB"),
+    "tcb_headroom_mib": ("min", "MiB"),
     "ru_majflt": ("max", "count"),
     "post_tokens_at_storage_char_limit": ("exact", "tokens"),
     "prompt_fit_headroom_tokens": ("min", "tokens"),
     "post_token_allowance_headroom_tokens": ("min", "tokens"),
-    "malloc_zones_delta_bytes": ("delta", "bytes"),
-    "phys_footprint_delta_mib": ("delta", "MiB"),
-    "vbuffer_realloc_count": ("max", "count"),
+    "model05_max_abs_prob_diff": ("max", "prob"),
+    "model05_max_abs_centered_option_logit_diff": ("max", "logit"),
+    "malloc_zones_delta_10_to_200_kib": ("delta", "KiB"),
+    "malloc_zones_delta_100_to_200_kib": ("delta", "KiB"),
+    "phys_footprint_delta_10_to_200_kib": ("delta", "KiB"),
+    "phys_footprint_delta_100_to_200_kib": ("delta", "KiB"),
+    "jitter_kib": ("max", "KiB"),
+    "hot_path_rust_alloc_violations": ("max", "count"),
 }
 
 R2_VERDICT_TO_OUTCOME: dict[str, str] = {
     "pass": "pass",
+    "reported": "pass",
     "regressed": "fail",
     "cumulative-drift": "fail",
+    "over-budget": "fail",
     "tcb-exceeded": "fail",
-    "cap-exceeded": "fail",
     "tail-cap-exceeded": "fail",
-    "thermal-invalid": "fail",
-    "missing-anchor": "fail",
     "parity-failed": "fail",
-    "unmeasured-build-only": "blocked",
-    "blocked": "blocked",
+    "missing-anchor": "fail",
+    "missing": "blocked",
+    "no-baseline": "blocked",
+    "no-tolerance": "blocked",
+    "not measured": "blocked",
 }
+
+
+def _norm_str(value: Any, default: str = "") -> str:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value).strip()
+
+
+def record_measured_commit(record: dict[str, Any]) -> str:
+    """Extract the measured commit SHA from an R1 or R2 performance record."""
+    return _norm_str(record.get("measured_commit") or record.get("commit_sha") or record.get("commit"))
+
+
+def record_device_or_host(record: dict[str, Any]) -> str:
+    """Extract the logical device/host class from an R1 or R2 performance record."""
+    return _norm_str(
+        record.get("device_or_host")
+        or record.get("device_id")
+        or record.get("device_class")
+        or record.get("host_class")
+        or record.get("device_model")
+        or record.get("device")
+    )
+
+
+def _r2_effective_verdict(record: dict[str, Any]) -> str:
+    verdict = _norm_str(record.get("verdict"))
+    if verdict:
+        return verdict
+    dual = record.get("dual_baseline_verdict")
+    if isinstance(dual, dict):
+        status = _norm_str(dual.get("status"))
+        if status and status != "skipped_pre_anchor":
+            return status
+    elif isinstance(dual, str) and dual.strip():
+        return dual.strip()
+    return ""
+
+
+def normalize_record_values(
+    record: dict[str, Any],
+    record_path: str,
+) -> tuple[list[dict[str, Any]], str, str]:
+    """Normalize either an R1 values-list record or an R2 perf-matrix-record dict."""
+    if "values" in record:
+        raw_values = record.get("values")
+        if not isinstance(raw_values, list) or not raw_values:
+            raise ValueError(f"{record_path}: performance record must contain a non-empty 'values' list")
+        return raw_values, _norm_str(record.get("workload")), (_norm_str(record.get("outcome"), default="none") or "none")
+
+    metrics_obj = record.get("metrics")
+    if not isinstance(metrics_obj, dict):
+        if isinstance(metrics_obj, list) and metrics_obj:
+            return metrics_obj, _norm_str(record.get("workload")), (_norm_str(record.get("outcome"), default="none") or "none")
+        raise ValueError(f"{record_path}: performance record must contain a non-empty 'values' list or 'metrics' object")
+
+    stage = _norm_str(record.get("record_stage"))
+    if stage and stage not in ("raw", "scored"):
+        raise ValueError(f"{record_path}: invalid record_stage '{stage}' (expected 'raw' or 'scored')")
+
+    effective_verdict = _r2_effective_verdict(record)
+    if effective_verdict:
+        if effective_verdict not in R2_VERDICT_TO_OUTCOME:
+            raise ValueError(f"{record_path}: unsupported R2 verdict '{effective_verdict}'")
+        outcome = R2_VERDICT_TO_OUTCOME[effective_verdict]
+    else:
+        outcome = "none"
+
+    config_id = _norm_str(record.get("configuration_id"))
+    language = _norm_str(record.get("language"))
+    workload = f"{config_id}:{language}" if config_id and language else (config_id or _norm_str(record.get("workload")))
+
+    baseline_record = _norm_str(record.get("baseline_record"))
+    baseline_values = record.get("baseline_values") if isinstance(record.get("baseline_values"), dict) else {}
+    thresholds_pct = record.get("thresholds_pct") if isinstance(record.get("thresholds_pct"), dict) else {}
+
+    def _entry(metric_name: str, stat_name: str, unit_name: str, val: Any) -> dict[str, Any]:
+        return {
+            "metric": metric_name,
+            "statistic": stat_name,
+            "unit": unit_name,
+            "value": val,
+            "workload": workload,
+            "outcome": outcome,
+            "baseline_record": baseline_record,
+            "baseline_value": baseline_values.get(metric_name),
+            "threshold_pct": thresholds_pct.get(metric_name, "none"),
+        }
+
+    entries: list[dict[str, Any]] = []
+    for key, val in metrics_obj.items():
+        if key == "phase_timings_us" and isinstance(val, dict):
+            for phase_key, phase_val in val.items():
+                if phase_val is None or isinstance(phase_val, bool) or not isinstance(phase_val, (int, float)):
+                    continue
+                entries.append(_entry(f"phase_{phase_key}", "median", "us", phase_val))
+            continue
+        if val is None or isinstance(val, bool) or not isinstance(val, (int, float)):
+            continue
+        stat_name, unit_name = R2_MATRIX_METRIC_META.get(key, ("value", "none"))
+        entries.append(_entry(key, stat_name, unit_name, val))
+
+    native_stab = record.get("native_alloc_stability")
+    if isinstance(native_stab, dict):
+        for stab_key in (
+            "malloc_zones_delta_10_to_200_kib",
+            "malloc_zones_delta_100_to_200_kib",
+            "phys_footprint_delta_10_to_200_kib",
+            "phys_footprint_delta_100_to_200_kib",
+            "jitter_kib",
+            "hot_path_rust_alloc_violations",
+        ):
+            stab_val = native_stab.get(stab_key)
+            if stab_val is None or isinstance(stab_val, bool) or not isinstance(stab_val, (int, float)):
+                continue
+            stat_name, unit_name = R2_MATRIX_METRIC_META[stab_key]
+            entries.append(_entry(stab_key, stat_name, unit_name, stab_val))
+
+    if not entries and outcome == "blocked":
+        reason = _norm_str(record.get("blocked_reason")) or effective_verdict or "blocked"
+        entries.append({"metric": "engine_peak_mib", "statistic": "peak", "unit": "MiB", "workload": workload, "status": "blocked", "reason": reason})
+    if not entries:
+        raise ValueError(f"{record_path}: R2 perf-matrix record contains no numeric metrics")
+    return entries, workload, outcome
 
 VALID_DIRECTIONS = frozenset({"lower", "higher", "none"})
 VALID_VERDICTS = frozenset(
