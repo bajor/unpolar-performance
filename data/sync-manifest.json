@@ -17,10 +17,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "66e3282b689d78f42750a08095367a21a7ed2395",
+        "unpolar-architecture": "65d8e592fa77ca63da7ab773110a9135cc09d9e4",
         "unpolar-inference": "ee83944426c794b2066ce6a2315aae063e27f2ce"
       },
-      "bro_reviewed_on": "2026-12-25"
+      "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/architektura-systemu.html",
@@ -38,10 +38,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "66e3282b689d78f42750a08095367a21a7ed2395",
+        "unpolar-architecture": "65d8e592fa77ca63da7ab773110a9135cc09d9e4",
         "unpolar-inference": "ee83944426c794b2066ce6a2315aae063e27f2ce"
       },
-      "bro_reviewed_on": "2026-12-25"
+      "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/pamiec.html",
@@ -58,10 +58,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "66e3282b689d78f42750a08095367a21a7ed2395",
+        "unpolar-architecture": "65d8e592fa77ca63da7ab773110a9135cc09d9e4",
         "unpolar-inference": "ee83944426c794b2066ce6a2315aae063e27f2ce"
       },
-      "bro_reviewed_on": "2026-12-25"
+      "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/model.html",
@@ -79,10 +79,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "66e3282b689d78f42750a08095367a21a7ed2395",
+        "unpolar-architecture": "65d8e592fa77ca63da7ab773110a9135cc09d9e4",
         "unpolar-inference": "ee83944426c794b2066ce6a2315aae063e27f2ce"
       },
-      "bro_reviewed_on": "2026-12-25"
+      "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/czas.html",
@@ -98,9 +98,9 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "66e3282b689d78f42750a08095367a21a7ed2395"
+        "unpolar-architecture": "65d8e592fa77ca63da7ab773110a9135cc09d9e4"
       },
-      "bro_reviewed_on": "2026-12-25"
+      "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/silnik-r2.html",
@@ -116,14 +116,17 @@
           "docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md",
           "docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md",
           "docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
-          "docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md"
+          "docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md",
+          "docs/specs/unpolar-ffi-abi.md",
+          "docs/specs/uvocab-v1-format.md",
+          "docs/specs/qwen35-gguf-contract.yaml"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "ee83944426c794b2066ce6a2315aae063e27f2ce",
-        "unpolar-architecture": "66e3282b689d78f42750a08095367a21a7ed2395"
+        "unpolar-architecture": "65d8e592fa77ca63da7ab773110a9135cc09d9e4"
       },
-      "bro_reviewed_on": "2026-12-25"
+      "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/bezpieczenstwo-r2.html",
@@ -137,14 +140,16 @@
           "docs/adr/0080-r2-static-arena-tcb-accounting-and-pragmatic-formal-verification.md",
           "docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
           "docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md",
-          "docs/specs/hardware-tcb.example.yaml"
+          "docs/specs/hardware-tcb.example.yaml",
+          "docs/specs/inference-ci.example.yml",
+          "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "ee83944426c794b2066ce6a2315aae063e27f2ce",
-        "unpolar-architecture": "66e3282b689d78f42750a08095367a21a7ed2395"
+        "unpolar-architecture": "65d8e592fa77ca63da7ab773110a9135cc09d9e4"
       },
-      "bro_reviewed_on": "2026-12-25"
+      "bro_reviewed_on": "2026-12-26"
     },
     {
       "page": "src/fizyka-optymalizacji.html",
@@ -160,10 +165,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "66e3282b689d78f42750a08095367a21a7ed2395",
+        "unpolar-architecture": "65d8e592fa77ca63da7ab773110a9135cc09d9e4",
         "unpolar-inference": "ee83944426c794b2066ce6a2315aae063e27f2ce"
       },
-      "bro_reviewed_on": "2026-12-25"
+      "bro_reviewed_on": "2026-12-26"
     }
   ]
 }
