@@ -71,7 +71,8 @@
         ],
         "unpolar-inference": [
           "contract/profiles.yaml",
-          "docs/measurements/2026-12-27-macos-appex-metal-probe/index.md"
+          "docs/measurements/2026-12-27-macos-appex-metal-probe/index.md",
+          "docs/measurements/2026-12-27-macos-appex-metal-probe/report.json"
         ]
       },
       "verified_commits": {
