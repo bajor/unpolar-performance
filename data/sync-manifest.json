@@ -17,17 +17,19 @@
           "docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md",
           "docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md",
           "docs/adr/0090-decouple-from-basal-from-r2-onward.md",
-          "docs/37-cross-platform-and-browser-limits.md"
+          "docs/37-cross-platform-and-browser-limits.md",
+          "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
+          "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
           "docs/r2-engine-architecture.md"
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e",
+        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
-      "bro_reviewed_on": "2026-12-26"
+      "bro_reviewed_on": "2026-12-27"
     },
     {
       "page": "src/architektura-systemu.html",
@@ -47,10 +49,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e",
+        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
-      "bro_reviewed_on": "2026-12-26"
+      "bro_reviewed_on": "2026-12-27"
     },
     {
       "page": "src/pamiec.html",
@@ -70,10 +72,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e",
+        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
-      "bro_reviewed_on": "2026-12-26"
+      "bro_reviewed_on": "2026-12-27"
     },
     {
       "page": "src/model.html",
@@ -98,10 +100,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e",
+        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
-      "bro_reviewed_on": "2026-12-26"
+      "bro_reviewed_on": "2026-12-27"
     },
     {
       "page": "src/czas.html",
@@ -120,9 +122,9 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e"
+        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f"
       },
-      "bro_reviewed_on": "2026-12-26"
+      "bro_reviewed_on": "2026-12-27"
     },
     {
       "page": "src/silnik-r2.html",
@@ -149,14 +151,16 @@
           "docs/37-cross-platform-and-browser-limits.md",
           "docs/specs/unpolar-ffi-abi.md",
           "docs/specs/uvocab-v1-format.md",
-          "docs/specs/qwen35-gguf-contract.yaml"
+          "docs/specs/qwen35-gguf-contract.yaml",
+          "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
+          "docs/38-r4-engine-optimization.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e"
+        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f"
       },
-      "bro_reviewed_on": "2026-12-26"
+      "bro_reviewed_on": "2026-12-27"
     },
     {
       "page": "src/bezpieczenstwo-r2.html",
@@ -180,9 +184,9 @@
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e"
+        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f"
       },
-      "bro_reviewed_on": "2026-12-26"
+      "bro_reviewed_on": "2026-12-27"
     },
     {
       "page": "src/fizyka-optymalizacji.html",
@@ -193,17 +197,19 @@
       "sources": {
         "unpolar-architecture": [
           "docs/34-inference-optimization.md",
-          "docs/measurements/2026-12-09-review-measurements/index.md"
+          "docs/measurements/2026-12-09-review-measurements/index.md",
+          "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
+          "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
           "docs/r2-engine-architecture.md"
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "ff7dbbe00c41871164e00e8f9986f6020acb399e",
+        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
-      "bro_reviewed_on": "2026-12-26"
+      "bro_reviewed_on": "2026-12-27"
     }
   ]
 }

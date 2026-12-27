@@ -83,7 +83,7 @@
 
   <rect class="wash" x="550" y="298" width="116" height="44" rx="4"/>
   <text class="boxlabel" x="608" y="317" text-anchor="middle">Core ML ANE</text>
-  <text class="sub" x="608" y="333" text-anchor="middle">R4 opcja</text>
+  <text class="sub" x="608" y="333" text-anchor="middle">R5 opcja</text>
 
   <text class="legend" x="20" y="376">Szare: usuwane | Białe: czysty Rust | Kreskowane: jeden ggml-sys</text>
 </svg>
