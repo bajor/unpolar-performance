@@ -142,3 +142,8 @@ Before pushing any narrative, diagram, or skill change, run an independent
 review in a fresh subagent with no prior implementation context (never after a
 push, and never via `claude -p`, `agy -p`, or `codex`). If CI fails, fix
 locally, review the fix, then push.
+
+<!-- entire-agent:begin -->
+Read .entire/agent-guide.md for this repository's workflow, source inspection, and verification guidance.
+@.entire/agent-guide.md
+<!-- entire-agent:end -->

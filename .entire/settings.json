@@ -4,6 +4,10 @@
     "push_sessions": false
   },
   "telemetry": false,
+  "summary_generation": {
+    "provider": "claude-code"
+  },
+  "summary_timeout_seconds": 300,
   "checkpoints": {
     "primary": {
       "type": "git-refs"
