@@ -19,6 +19,7 @@
           "docs/adr/0090-decouple-from-basal-from-r2-onward.md",
           "docs/37-cross-platform-and-browser-limits.md",
           "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
+          "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
           "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
@@ -26,7 +27,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
+        "unpolar-architecture": "0ea2e42c65ab9d6214b722b488e8f83f367952df",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-27"
@@ -73,7 +74,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "33c7ce72eaf020866abf6293b7721918586a23ac",
+        "unpolar-architecture": "0ea2e42c65ab9d6214b722b488e8f83f367952df",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-27"
@@ -101,7 +102,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
+        "unpolar-architecture": "0ea2e42c65ab9d6214b722b488e8f83f367952df",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-27"
@@ -154,12 +155,13 @@
           "docs/specs/uvocab-v1-format.md",
           "docs/specs/qwen35-gguf-contract.yaml",
           "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
+          "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
           "docs/38-r4-engine-optimization.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f"
+        "unpolar-architecture": "0ea2e42c65ab9d6214b722b488e8f83f367952df"
       },
       "bro_reviewed_on": "2026-12-27"
     },
@@ -186,7 +188,7 @@
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "33c7ce72eaf020866abf6293b7721918586a23ac"
+        "unpolar-architecture": "0ea2e42c65ab9d6214b722b488e8f83f367952df"
       },
       "bro_reviewed_on": "2026-12-27"
     },
@@ -201,6 +203,7 @@
           "docs/34-inference-optimization.md",
           "docs/measurements/2026-12-09-review-measurements/index.md",
           "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
+          "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
           "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
@@ -208,7 +211,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
+        "unpolar-architecture": "0ea2e42c65ab9d6214b722b488e8f83f367952df",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-27"

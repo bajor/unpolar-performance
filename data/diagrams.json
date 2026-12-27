@@ -1,13 +1,15 @@
 {
   "r1-r2-r3-r4-roadmap": {
-    "caption": "R2 dowozi własny silnik Rust przed wykładem DSS AI Edition 06.2027, bez czekania na R3-01, R4-01 ani BYOM-01. R3 bada limity, optymalizuje działanie na laptopach bez dedykowanego GPU i buduje wersje desktopowego Chrome dla Windows 11, macOS i Linuksa (bez Androida, Edge'a, Firefoksa i Flatpaka). Całe R4 optymalizuje silnik na bazie katalogu open-source-inference-engines (R4-01..R4-08). Dalej wchodzą R5 (BYOM), R6 (trening), R7 (lokalne pary) i szkic R8 (jednorazowo płatna automatyzacja).",
+    "caption": "R2 dowozi własny silnik Rust przed wykładem DSS AI Edition 06.2027, bez czekania na R3-01, R4-01 ani BYOM-01. R3 bada limity i buduje wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux) oraz Firefoksa na Androidzie przez lokalną aplikację towarzyszącą (bez Chrome na Androidzie, Firefoksa na iOS, Edge'a i Flatpaka Chrome). Całe R4 optymalizuje silnik na wszystkich wydanych platformach (w tym CPU Androida arm64) na bazie katalogu open-source-inference-engines (R4-01..R4-08). Dalej wchodzą R5 (BYOM), R6 (trening), R7 (lokalne pary) i szkic R8 (jednorazowo płatna automatyzacja).",
     "sources": [
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md",
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md",
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md",
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md"
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md"
     ]
   },
   "placement-topology": {

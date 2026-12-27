@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
-  <span>stan na 2026-12-27 · architektura @ <code>33c7ce7</code> · silnik @ <code>1dae1e7</code></span>
+  <span>stan na 2026-12-27 · architektura @ <code>0ea2e42</code> · silnik @ <code>1dae1e7</code></span>
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html" class="here">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
@@ -27,15 +27,15 @@
 <li><strong>Droga do DSS AI Edition (06.2027):</strong> R1 dowozi działającą inferencję na urządzeniu, a R2 zastępuje warstwę <code>llama.cpp</code> własnym silnikiem w Ruście jeszcze przed wykładem.</li>
 <li><strong>Twarde zasady produktu:</strong> lokalna inferencja na urządzeniu, własne filtry użytkownika i treść zawsze do odsłonięcia. Wydania R1–R7 są w 100% darmowe, a R8 szkicuje opcjonalną, jednorazowo płatną automatyzację — bez subskrypcji, telemetrii w tle ani iCloud w żadnym wydaniu.</li>
 </ul>
-<p class="sources">Źródła prawdy: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">unpolar-architecture (sekcja 2.0)</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference (architektura silnika R2)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md">ADR-0087</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md">ADR-0088</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md">ADR-0089</a> <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła prawdy: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">unpolar-architecture (sekcja 2.0)</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference (architektura silnika R2)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md">ADR-0087</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md">ADR-0088</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md">ADR-0089</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md">ADR-0091</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md">ADR-0093</a> <span class="tag">decyzja</span>.</p>
 </div>
 
 <h2 id="mapa-etapow">Gdzie jesteśmy i dokąd jedziemy</h2>
-<p><strong>O co chodzi po ludzku.</strong> Zamiast budować naraz silnik, inne systemy, import modeli i trening, podzieliliśmy projekt na czyste etapy. R1 sprawdza fizykę Apple na <code>llama.cpp</code>, a R2 wstawia nasz rdzeń w Ruście na kernelach <code>ggml</code> przed czerwcowym wykładem DSS 2027. Po wykładzie (lub wcześniej) R3 bada limity i buduje natywne wersje wyłącznie dla desktopowego Google Chrome na Windows 11, macOS i Linuksie (paczki <code>.deb</code>/<code>.rpm</code>, bez Androida, Edge'a, Firefoksa i Flatpaka). Całe <strong>R4</strong> poświęcamy wyłącznie na optymalizację silnika w Ruście w oparciu o techniki z naszego katalogu <code>open-source-inference-engines</code> na wszystkich wydanych platformach (<code>R4-01</code>–<code>R4-08</code>, bramka <code>OPT-01</code>). Dalej wchodzą własne gęste modele <code>BYOM</code> (R5), otwarty trening na zbiorach publicznych (R6), lokalne zbieranie par użytkownika (R7) oraz szkic jednorazowo płatnej automatyzacji tego samego procesu bez subskrypcji (R8).</p>
+<p><strong>O co chodzi po ludzku.</strong> Zamiast budować naraz silnik, inne systemy, import modeli i trening, podzieliliśmy projekt na czyste etapy. R1 sprawdza fizykę Apple na <code>llama.cpp</code>, a R2 wstawia nasz rdzeń w Ruście na kernelach <code>ggml</code> przed czerwcowym wykładem DSS 2027. Po wykładzie (lub wcześniej) R3 dodaje desktopowego Chrome i Firefoksa na Windows 11, macOS i Linuksie oraz Firefoksa na Androidzie przez lokalną aplikację towarzyszącą. Wykluczone zostają Chrome na Androidzie, Firefox na iOS, Edge i Flatpak Chrome. Całe <strong>R4</strong> optymalizuje silnik w Ruście na bazie katalogu <code>open-source-inference-engines</code> na wszystkich wydanych platformach, w tym CPU Androida arm64. Dalej wchodzą własne gęste modele <code>BYOM</code> (R5), otwarty trening (R6), lokalne zbieranie par (R7) oraz szkic jednorazowo płatnej automatyzacji bez subskrypcji (R8).</p>
 
 <figure class="diagram" id="diag-r1-r2-r3-r4-roadmap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 265" role="img" aria-labelledby="d-r1-r2-r3-r4-roadmap-t d-r1-r2-r3-r4-roadmap-d">
   <title id="d-r1-r2-r3-r4-roadmap-t">Mapa wydań R1, R2, R3 i R4 z wykładem DSS 06.2027</title>
-  <desc id="d-r1-r2-r3-r4-roadmap-d">Diagram osi czasu pokazuje etapy R1–R4 przed i po wykładzie DSS 06.2027: R3 bada limity i buduje wersje desktopowego Chrome na Windows 11, macOS i Linuksie (bez Androida, Edge i Firefoksa), R4 to cały release optymalizacji silnika na bazie katalogu open-source-inference-engines, a później czekają R5 BYOM, R6 trening, R7 lokalne pary i szkic R8 z jednorazowo płatną automatyzacją. Dolny pas wyklucza subskrypcje, telemetrię, iCloud sync, trening w apce i DEC-03.</desc>
+  <desc id="d-r1-r2-r3-r4-roadmap-d">Diagram osi czasu pokazuje etapy R1–R4 przed i po wykładzie DSS 06.2027: R3 bada limity i buduje wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux) oraz Firefoksa na Androidzie przez lokalną aplikację towarzyszącą (bez Chrome na Androidzie, Firefoksa na iOS i Edge), R4 optymalizuje silnik na bazie katalogu open-source-inference-engines (w tym Android arm64 CPU), a później czekają R5 BYOM, R6 trening, R7 lokalne pary i szkic R8. Dolny pas wyklucza subskrypcje, telemetrię, iCloud sync, trening w apce i DEC-03.</desc>
   <defs>
     <marker id="d-r1-r2-r3-r4-roadmap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
@@ -74,11 +74,11 @@
 
   <!-- R3 -->
   <rect class="wash" x="382" y="44" width="138" height="114" rx="4"/>
-  <text class="title" x="451" y="66" text-anchor="middle">R3 · Chrome</text>
-  <text class="boxlabel" x="451" y="88" text-anchor="middle">Win11/Mac/Lin</text>
-  <text class="sub" x="451" y="106" text-anchor="middle">CPU/Vulkan · MV3</text>
-  <text class="sub" x="451" y="122" text-anchor="middle">limity i optymal.</text>
-  <text class="mono" x="451" y="144" text-anchor="middle">R3-01..R3-05</text>
+  <text class="title" x="451" y="66" text-anchor="middle">R3 · Chrome+FF</text>
+  <text class="boxlabel" x="451" y="88" text-anchor="middle">Desktop + Andr.</text>
+  <text class="sub" x="451" y="106" text-anchor="middle">Native + 127.0.0.1</text>
+  <text class="sub" x="451" y="122" text-anchor="middle">CPU/Vulkan · 16K</text>
+  <text class="mono" x="451" y="144" text-anchor="middle">R3-01..R3-07</text>
 
   <line class="edge dashed" x1="520" y1="101" x2="544" y2="101" marker-end="url(#d-r1-r2-r3-r4-roadmap-arrow)"/>
 
@@ -96,7 +96,7 @@
 
   <!-- Legend -->
   <text class="legend" x="20" y="253">Ciągła: do DSS | Gruba: 06.2027 | Przerywana: po DSS | Szare: wykluczone</text>
-</svg><figcaption>R2 dowozi własny silnik Rust przed wykładem DSS AI Edition 06.2027, bez czekania na R3-01, R4-01 ani BYOM-01. R3 bada limity, optymalizuje działanie na laptopach bez dedykowanego GPU i buduje wersje desktopowego Chrome dla Windows 11, macOS i Linuksa (bez Androida, Edge'a, Firefoksa i Flatpaka). Całe R4 optymalizuje silnik na bazie katalogu open-source-inference-engines (R4-01..R4-08). Dalej wchodzą R5 (BYOM), R6 (trening), R7 (lokalne pary) i szkic R8 (jednorazowo płatna automatyzacja).</figcaption></figure>
+</svg><figcaption>R2 dowozi własny silnik Rust przed wykładem DSS AI Edition 06.2027, bez czekania na R3-01, R4-01 ani BYOM-01. R3 bada limity i buduje wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux) oraz Firefoksa na Androidzie przez lokalną aplikację towarzyszącą (bez Chrome na Androidzie, Firefoksa na iOS, Edge'a i Flatpaka Chrome). Całe R4 optymalizuje silnik na wszystkich wydanych platformach (w tym CPU Androida arm64) na bazie katalogu open-source-inference-engines (R4-01..R4-08). Dalej wchodzą R5 (BYOM), R6 (trening), R7 (lokalne pary) i szkic R8 (jednorazowo płatna automatyzacja).</figcaption></figure>
 
 <h2 id="spis">Jak czytać tę stronę</h2>
 
