@@ -20,6 +20,7 @@
           "docs/37-cross-platform-and-browser-limits.md",
           "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
           "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
+          "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
           "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
@@ -27,10 +28,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "39251441520dbcf64632b0584fb9a26f27d72553",
+        "unpolar-architecture": "537409736c97ad71913279722dee45bfe726d3c0",
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
       },
-      "bro_reviewed_on": "2026-12-27"
+      "bro_reviewed_on": "2026-12-28"
     },
     {
       "page": "src/architektura-systemu.html",
@@ -158,14 +159,16 @@
           "docs/specs/qwen35-gguf-contract.yaml",
           "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
           "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
+          "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
+          "docs/specs/opt-trial-guard.example.yaml",
           "docs/38-r4-engine-optimization.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "39251441520dbcf64632b0584fb9a26f27d72553"
+        "unpolar-architecture": "537409736c97ad71913279722dee45bfe726d3c0"
       },
-      "bro_reviewed_on": "2026-12-27"
+      "bro_reviewed_on": "2026-12-28"
     },
     {
       "page": "src/bezpieczenstwo-r2.html",
@@ -184,15 +187,18 @@
           "docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md",
           "docs/specs/hardware-tcb.example.yaml",
           "docs/specs/inference-ci.example.yml",
+          "docs/specs/opt-trial-guard.example.yaml",
           "docs/adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md",
+          "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
+          "docs/r2-delivery/tasks/OPT-GUARD-R2-01-autonomous-perf-hillclimbing-guardrails.md",
           "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "39251441520dbcf64632b0584fb9a26f27d72553"
+        "unpolar-architecture": "537409736c97ad71913279722dee45bfe726d3c0"
       },
-      "bro_reviewed_on": "2026-12-27"
+      "bro_reviewed_on": "2026-12-28"
     },
     {
       "page": "src/fizyka-optymalizacji.html",
@@ -206,6 +212,7 @@
           "docs/measurements/2026-12-09-review-measurements/index.md",
           "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
           "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
+          "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
           "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
@@ -213,10 +220,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "39251441520dbcf64632b0584fb9a26f27d72553",
+        "unpolar-architecture": "537409736c97ad71913279722dee45bfe726d3c0",
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
       },
-      "bro_reviewed_on": "2026-12-27"
+      "bro_reviewed_on": "2026-12-28"
     }
   ]
 }
