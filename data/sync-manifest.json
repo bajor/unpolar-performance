@@ -65,14 +65,15 @@
         "unpolar-architecture": [
           "docs/29-device-performance.md",
           "docs/specs/memory-ledger.example.yaml",
-          "docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md"
+          "docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md",
+          "docs/adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md"
         ],
         "unpolar-inference": [
           "contract/profiles.yaml"
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
+        "unpolar-architecture": "33c7ce72eaf020866abf6293b7721918586a23ac",
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d"
       },
       "bro_reviewed_on": "2026-12-27"
@@ -179,12 +180,13 @@
           "docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md",
           "docs/specs/hardware-tcb.example.yaml",
           "docs/specs/inference-ci.example.yml",
+          "docs/adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md",
           "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "1dae1e783f0b7f9914d4c26e12fc131a15f2534d",
-        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f"
+        "unpolar-architecture": "33c7ce72eaf020866abf6293b7721918586a23ac"
       },
       "bro_reviewed_on": "2026-12-27"
     },
