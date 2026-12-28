@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 265" role="img" aria-labelledby="t d">
   <title id="t">Mapa wydań R1, R2, R3 i R4 z wykładem DSS 06.2027</title>
-  <desc id="d">Diagram osi czasu pokazuje etapy R1–R4 przed i po wykładzie DSS 06.2027: R3 bada limity i buduje wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux) oraz Firefoksa na Androidzie przez lokalną aplikację towarzyszącą (bez Chrome na Androidzie, Firefoksa na iOS i Edge), R4 optymalizuje silnik na bazie katalogu open-source-inference-engines (w tym Android arm64 CPU), a później czekają R5 BYOM, R6 trening, R7 lokalne pary i szkic R8. Dolny pas wyklucza subskrypcje, telemetrię, iCloud sync, trening w apce i DEC-03.</desc>
+  <desc id="d">Diagram osi czasu pokazuje etapy R1–R4: R1 sprawdza bazę Apple na llama.cpp, R2 dowozi własny silnik w Ruście z barierkami OPT-GUARD-01 i DEV-REACH-01 przed wykładem DSS 06.2027, R3 optymalizuje silnik pod Mac i iPada na bazie katalogu open-source-inference-engines (rozwój i screening na Linuksie, testy fizyczne wyłącznie na Macu i iPadzie — materiał na DSS), a R4 buduje natywne wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux), Firefoksa na Androidzie oraz optymalizuje Vulkan i CPU Androida. Dalej czekają R5 BYOM, R6 trening, R7 lokalne pary i szkic R8. Dolny pas wyklucza subskrypcje, telemetrię, iCloud sync, trening w apce i DEC-03.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
@@ -10,7 +10,7 @@
     </pattern>
   </defs>
 
-  <text class="title" x="20" y="24">Ścieżka unpolar: silnik R2 przed DSS 06.2027</text>
+  <text class="title" x="20" y="24">Ścieżka unpolar: R2 silnik Rust + R3 optymalizacja Apple przed R4</text>
 
   <!-- R1 -->
   <rect class="wash" x="20" y="44" width="132" height="114" rx="4"/>
@@ -28,8 +28,8 @@
   <text class="title" x="257" y="70" text-anchor="middle">R2 · Silnik Rust</text>
   <text class="boxlabel" x="257" y="90" text-anchor="middle">core + ggml-sys</text>
   <text class="sub" x="257" y="108" text-anchor="middle">Arena + TCB + FV</text>
-  <text class="sub" x="257" y="124" text-anchor="middle">O12–O15 (bez BYOM)</text>
-  <text class="mono" x="257" y="144" text-anchor="middle">ENG-05 / 05b</text>
+  <text class="sub" x="257" y="124" text-anchor="middle">OPT-GUARD + REACH</text>
+  <text class="mono" x="257" y="144" text-anchor="middle">ENG-05 / REL-R2</text>
 
   <!-- DSS 2027 Milestone wall -->
   <line class="wall" x1="358" y1="36" x2="358" y2="168"/>
@@ -39,20 +39,20 @@
 
   <!-- R3 -->
   <rect class="wash" x="382" y="44" width="138" height="114" rx="4"/>
-  <text class="title" x="451" y="66" text-anchor="middle">R3 · Chrome+FF</text>
-  <text class="boxlabel" x="451" y="88" text-anchor="middle">Desktop + Andr.</text>
-  <text class="sub" x="451" y="106" text-anchor="middle">Native + 127.0.0.1</text>
-  <text class="sub" x="451" y="122" text-anchor="middle">CPU/Vulkan · 16K</text>
-  <text class="mono" x="451" y="144" text-anchor="middle">R3-01..R3-07</text>
+  <text class="title" x="451" y="66" text-anchor="middle">R3 · Optymal.</text>
+  <text class="boxlabel" x="451" y="88" text-anchor="middle">Apple (Mac+iPad)</text>
+  <text class="sub" x="451" y="106" text-anchor="middle">Linux screen N=3</text>
+  <text class="sub" x="451" y="122" text-anchor="middle">CPU·GDN·RAM·Metal</text>
+  <text class="mono" x="451" y="144" text-anchor="middle">R3-00a..R3-08</text>
 
   <line class="edge dashed" x1="520" y1="101" x2="544" y2="101" marker-end="url(#arrow)"/>
 
   <!-- R4 -->
   <rect class="wash" x="546" y="44" width="134" height="114" rx="4"/>
-  <text class="title" x="613" y="66" text-anchor="middle">R4 · Optymal.</text>
-  <text class="boxlabel" x="613" y="88" text-anchor="middle">Katalog silników</text>
-  <text class="sub" x="613" y="106" text-anchor="middle">CPU · GDN · RAM</text>
-  <text class="sub" x="613" y="122" text-anchor="middle">Metal · Vulkan</text>
+  <text class="title" x="613" y="66" text-anchor="middle">R4 · Chrome+FF</text>
+  <text class="boxlabel" x="613" y="88" text-anchor="middle">Desktop + Andr.</text>
+  <text class="sub" x="613" y="106" text-anchor="middle">Native + 127.0.0.1</text>
+  <text class="sub" x="613" y="122" text-anchor="middle">Vulkan opt · 16K</text>
   <text class="mono" x="613" y="144" text-anchor="middle">R4-01..R4-08</text>
 
   <!-- Never bar -->
@@ -60,5 +60,5 @@
   <text class="boxlabel" x="350" y="222" text-anchor="middle">Nigdy: subskrypcje, telemetria, iCloud sync, trening w apce, DEC-03</text>
 
   <!-- Legend -->
-  <text class="legend" x="20" y="253">Ciągła: do DSS | Gruba: 06.2027 | Przerywana: po DSS | Szare: wykluczone</text>
+  <text class="legend" x="20" y="253">Ciągła: do DSS | Gruba: 06.2027 | Przerywana: R3/R4 | Szare: wykluczone</text>
 </svg>

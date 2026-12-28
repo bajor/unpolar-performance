@@ -21,6 +21,7 @@
           "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
           "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
           "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
+          "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
           "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
@@ -28,7 +29,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "537409736c97ad71913279722dee45bfe726d3c0",
+        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
       },
       "bro_reviewed_on": "2026-12-28"
@@ -77,10 +78,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "39251441520dbcf64632b0584fb9a26f27d72553",
+        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
       },
-      "bro_reviewed_on": "2026-12-27"
+      "bro_reviewed_on": "2026-12-28"
     },
     {
       "page": "src/model.html",
@@ -105,10 +106,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "39251441520dbcf64632b0584fb9a26f27d72553",
+        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
       },
-      "bro_reviewed_on": "2026-12-27"
+      "bro_reviewed_on": "2026-12-28"
     },
     {
       "page": "src/czas.html",
@@ -127,9 +128,9 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f"
+        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f"
       },
-      "bro_reviewed_on": "2026-12-27"
+      "bro_reviewed_on": "2026-12-28"
     },
     {
       "page": "src/silnik-r2.html",
@@ -160,13 +161,15 @@
           "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
           "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
           "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
+          "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
           "docs/specs/opt-trial-guard.example.yaml",
+          "docs/specs/device-reachability.example.yaml",
           "docs/38-r4-engine-optimization.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "537409736c97ad71913279722dee45bfe726d3c0"
+        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f"
       },
       "bro_reviewed_on": "2026-12-28"
     },
@@ -188,15 +191,19 @@
           "docs/specs/hardware-tcb.example.yaml",
           "docs/specs/inference-ci.example.yml",
           "docs/specs/opt-trial-guard.example.yaml",
+          "docs/specs/device-reachability.example.yaml",
           "docs/adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md",
           "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
+          "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
           "docs/r2-delivery/tasks/OPT-GUARD-R2-01-autonomous-perf-hillclimbing-guardrails.md",
+          "docs/r2-delivery/tasks/RULESET-R2-01-opt-guard-branch-rulesets-and-linux-cgroups.md",
+          "docs/r2-delivery/tasks/DEV-REACH-R2-01-cross-host-device-reachability-preflight.md",
           "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "537409736c97ad71913279722dee45bfe726d3c0"
+        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f"
       },
       "bro_reviewed_on": "2026-12-28"
     },
@@ -213,6 +220,7 @@
           "docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
           "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
           "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
+          "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
           "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
@@ -220,7 +228,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "537409736c97ad71913279722dee45bfe726d3c0",
+        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
       },
       "bro_reviewed_on": "2026-12-28"
