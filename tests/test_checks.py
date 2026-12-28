@@ -67,15 +67,16 @@ class CheckSiteTest(unittest.TestCase):
             "https://bajor.github.io/unpolar,",
             "https://bajor.github.io/unpolar#top",
             "https://bajor.github.io/unpolar?x=1",
+            "https://bajor.github.io/unpolar-website/",
         ):
             with self.subTest(variant=variant):
                 problems = self.problems({"a.html": page(f"{SOURCE}<p>{variant}</p>")})
                 self.assertIn("a.html: legacy reference stale website URL bajor.github.io/unpolar is forbidden", problems)
 
-    def test_given_current_github_pages_urls_when_checked_then_nothing_is_reported(self):
+    def test_given_current_site_urls_when_checked_then_nothing_is_reported(self):
         body = (
             f"{SOURCE}"
-            '<a href="https://bajor.github.io/unpolar-website/">site</a>'
+            '<a href="https://unpolar.app/">site</a>'
             '<a href="https://bajor.github.io/unpolar-performance/">perf</a>'
         )
         self.assertEqual(self.problems({"a.html": page(body)}), [])
