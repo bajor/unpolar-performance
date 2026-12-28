@@ -162,14 +162,16 @@
           "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
           "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
           "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
+          "docs/adr/0096-r2-r3-formal-engine-classification-parity-verification.md",
           "docs/specs/opt-trial-guard.example.yaml",
           "docs/specs/device-reachability.example.yaml",
+          "docs/specs/engine-classification-parity.example.yaml",
           "docs/38-r4-engine-optimization.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f"
+        "unpolar-architecture": "f04a151d5010e364e38e7f7d38ede907b3261e26"
       },
       "bro_reviewed_on": "2026-12-28"
     },
@@ -192,9 +194,12 @@
           "docs/specs/inference-ci.example.yml",
           "docs/specs/opt-trial-guard.example.yaml",
           "docs/specs/device-reachability.example.yaml",
+          "docs/specs/engine-classification-parity.example.yaml",
           "docs/adr/0092-local-only-device-testing-and-withdraw-self-hosted-runners.md",
           "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
           "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
+          "docs/adr/0096-r2-r3-formal-engine-classification-parity-verification.md",
+          "docs/r2-delivery/tasks/CLASS-R2-01-formal-engine-classification-parity-skill-and-gate.md",
           "docs/r2-delivery/tasks/OPT-GUARD-R2-01-autonomous-perf-hillclimbing-guardrails.md",
           "docs/r2-delivery/tasks/RULESET-R2-01-opt-guard-branch-rulesets-and-linux-cgroups.md",
           "docs/r2-delivery/tasks/DEV-REACH-R2-01-cross-host-device-reachability-preflight.md",
@@ -203,7 +208,7 @@
       },
       "verified_commits": {
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f"
+        "unpolar-architecture": "f04a151d5010e364e38e7f7d38ede907b3261e26"
       },
       "bro_reviewed_on": "2026-12-28"
     },
