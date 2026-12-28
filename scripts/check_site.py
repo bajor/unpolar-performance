@@ -27,7 +27,7 @@ LEGACY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("unpolar-inference-releases", re.compile(r"unpolar-inference-releases", re.IGNORECASE)),
     ("unpolar-site-releases", re.compile(r"unpolar-site-releases", re.IGNORECASE)),
     ("buildkite", re.compile(r"\bbuildkite\b", re.IGNORECASE)),
-    ("stale website URL bajor.github.io/unpolar", re.compile(r"bajor\.github\.io/unpolar(?![-\w])", re.IGNORECASE)),
+    ("stale website URL bajor.github.io/unpolar", re.compile(r"bajor\.github\.io/unpolar(?:-website)?(?![-\w])", re.IGNORECASE)),
 )
 FETCHING = {("link", "href"), ("img", "src"), ("script", "src"), ("source", "srcset"), ("iframe", "src")}
 # Readability checks target narrative <p> blocks and .box summaries,
