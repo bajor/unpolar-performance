@@ -30,7 +30,7 @@
       },
       "verified_commits": {
         "unpolar-architecture": "f4205ab897578724717f0ba84dd8614b3804288f",
-        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f"
+        "unpolar-inference": "b516d552157f7f1cc7dab420c40be731fe468769"
       },
       "bro_reviewed_on": "2026-12-29"
     },
@@ -53,7 +53,7 @@
       },
       "verified_commits": {
         "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
-        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f"
+        "unpolar-inference": "b516d552157f7f1cc7dab420c40be731fe468769"
       },
       "bro_reviewed_on": "2026-12-27"
     },
@@ -79,7 +79,7 @@
       },
       "verified_commits": {
         "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
-        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f"
+        "unpolar-inference": "b516d552157f7f1cc7dab420c40be731fe468769"
       },
       "bro_reviewed_on": "2026-12-28"
     },
@@ -107,7 +107,7 @@
       },
       "verified_commits": {
         "unpolar-architecture": "f4205ab897578724717f0ba84dd8614b3804288f",
-        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f"
+        "unpolar-inference": "b516d552157f7f1cc7dab420c40be731fe468769"
       },
       "bro_reviewed_on": "2026-12-29"
     },
@@ -170,7 +170,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f",
+        "unpolar-inference": "b516d552157f7f1cc7dab420c40be731fe468769",
         "unpolar-architecture": "3b553a2e294450b6cded80763a564f422e744a48"
       },
       "bro_reviewed_on": "2026-12-29"
@@ -212,7 +212,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f",
+        "unpolar-inference": "b516d552157f7f1cc7dab420c40be731fe468769",
         "unpolar-architecture": "141309b90bef596f70480a6db2c00fc548f5dcc5"
       },
       "bro_reviewed_on": "2026-12-29"
@@ -239,7 +239,7 @@
       },
       "verified_commits": {
         "unpolar-architecture": "141309b90bef596f70480a6db2c00fc548f5dcc5",
-        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f"
+        "unpolar-inference": "b516d552157f7f1cc7dab420c40be731fe468769"
       },
       "bro_reviewed_on": "2026-12-29"
     },
@@ -325,10 +325,38 @@
       "verified_commits": {
         "unpolar-architecture": "f4205ab897578724717f0ba84dd8614b3804288f",
         "unpolar": "c8f3ef50a89a207ceb0ad9cc5faa8cc7abe606f4",
-        "unpolar-inference": "31102e955c11bf6351bd455e608bb88239ff0c9a",
+        "unpolar-inference": "b516d552157f7f1cc7dab420c40be731fe468769",
         "unpolar-sites": "52103b96d92ea5312d6c5c1bf886f53c371fa05b",
         "unpolar-models-metrics": "b4793e5c4b81098ea47a034891236be0cb6f1efb",
         "unpolar-website": "5a546c69ff7456affad4a8291bce4225ee3838d6"
+      },
+      "bro_reviewed_on": "2026-12-29"
+    },
+    {
+      "page": "src/benchmark-picot.html",
+      "diagrams": [
+        "picot-split-benchmark"
+      ],
+      "skill": "refresh-limits",
+      "sources": {
+        "unpolar-architecture": [
+          "docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md",
+          "docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md",
+          "docs/adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md",
+          "docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md",
+          "docs/specs/picot-benchmark-golden.schema.json"
+        ],
+        "unpolar-inference": [
+          "Package.swift",
+          "Sources/QuantBenchmark/QuantBenchmarkTypes.swift",
+          "Sources/QuantBenchmark/QuantBenchmarkMetrics.swift",
+          "bench/fixtures/picot-golden-pl-en.jsonl",
+          "bench/README.md"
+        ]
+      },
+      "verified_commits": {
+        "unpolar-architecture": "f4205ab897578724717f0ba84dd8614b3804288f",
+        "unpolar-inference": "b516d552157f7f1cc7dab420c40be731fe468769"
       },
       "bro_reviewed_on": "2026-12-29"
     }

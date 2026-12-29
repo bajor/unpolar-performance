@@ -42,6 +42,14 @@
       "https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md"
     ]
   },
+  "picot-split-benchmark": {
+    "caption": "Rozdzielenie referencji w 071b pokazuje, że główny dryf (1,67% zmian przy 0,7) pochodzi z przycięcia słownika 248k → 40k, a pico-t Q8_0 (548,96 MiB) wygrywa dla R1 dzięki zerowemu dryfowi kwantyzacji i szybkości na CPU.",
+    "sources": [
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md",
+      "https://github.com/bajor/unpolar-inference/blob/main/bench/fixtures/picot-golden-pl-en.jsonl",
+      "https://github.com/bajor/unpolar-inference/releases/tag/picot-f13a8cd5-e2c70b02ac52-r1"
+    ]
+  },
   "prefill-seqcp-timeline": {
     "caption": "Jeden prefill posta (seq 0) plus kopia stanu do seq 1 i wczesne zatrzymanie (early exit) sprawiają, że 3 filtry na iPadzie kosztują ok. 1,55 s zamiast ponad 3,5 s.",
     "sources": [

@@ -355,6 +355,8 @@ twarde bramki w kodzie <code>flip_rate_0_7 &le; 2,0%</code> i <code>delta_ece &l
 W <code>071b</code> domyślnym zwycięzcą pozostaje <code>pico-t balanced Q8_0</code>, a podwójnie kwantyzowane <code>Q8_0 &rarr; Q4_K_M</code> nie jest kandydatem do wydania (czterobitowa kwantyzacja idzie wyłącznie jednokrokowo z BF16 w <code>071d</code>/<code>071e</code>).</li>
 </ol>
 
+<p><strong>Wyniki finalnego benchmarku <code>071b</code> (2026-12-29):</strong> pełne wyniki z 240 dwujęzycznych postów, rozdzielenie dryfu słownika i kwantyzacji oraz sumy SHA-256 opublikowanego wydania <code>picot-f13a8cd5-e2c70b02ac52-r1</code> opisuje osobna strona <a href="benchmark-picot.html"><strong>Benchmark pico-t (071b)</strong></a> <span class="tag">zmierzone</span>.</p>
+
 <h3 id="wyniki-benchmarku-2026-12-24">Co pokazał pełny benchmark modeli R1 (2026-12-24) i dlaczego zmieniliśmy progi</h3>
 <p><strong>Problem, który sprawdzaliśmy.</strong> Przed zamknięciem kart <code>071</code> i <code>071b</code> uruchomiliśmy prawdziwy silnik <code>llama.cpp b12110</code>. Chcieliśmy sprawdzić, czy modele R1 dobrze filtrują treści po polsku i angielsku oraz czy progi z <code>ADR-0072</code> zgadzają się z pomiarami. Przetestowaliśmy oba profile na 240 dwujęzycznych postach i 600 przypadkach HateCheck (<a href="https://bajor.github.io/unpolar-models-metrics/">raport <code>unpolar-models-metrics</code></a> <span class="tag">zmierzone</span>).</p>
 

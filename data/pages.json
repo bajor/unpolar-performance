@@ -75,6 +75,11 @@
     "group": "Wydajność i optymalizacje"
   },
   {
+    "file": "benchmark-picot.html",
+    "nav": "Benchmark pico-t",
+    "group": "Wydajność i optymalizacje"
+  },
+  {
     "file": "plan.html",
     "nav": "Plan pomiarów",
     "group": "Plan i archiwum"

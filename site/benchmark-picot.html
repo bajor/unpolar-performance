@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark pico-t (071b) · unpolar: architektura, silnik i wydajność</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
+  <span>stan na 2026-12-29 · architektura @ <code>f4205ab</code> · silnik @ <code>b516d55</code></span>
+</header>
+<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="wizualizacje-architektury.html">Dokumentacja w repo</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
+<div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
+<div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="fizyka-optymalizacji.html">Fizyka optymalizacji</a><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a><a href="benchmark-picot.html" class="here">Benchmark pico-t</a></span></div>
+<div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan pomiarów</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
+<main>
+<h1>Benchmark <code>pico-t</code>: jak wybraliśmy model R1 dla iOS</h1>
+<div class="meta">Wyniki rozdzielonego benchmarku 071b na 240 postach PL i EN (2026-12-29), dlaczego oddzielamy przycięcie słownika od kwantyzacji wag oraz dlaczego wygrał <code>pico-t Q8_0</code></div>
+
+<div class="box">
+<p><span class="label">O co chodzi po ludzku</span></p>
+<ul>
+<li><strong>Problem przed wydaniem:</strong> iPhone i iPad nie udźwigną pełnego słownika z Maca, więc dostają przycięty model <code>pico-t</code> (40&#8239;000 tokenów). Przed wysłaniem go na urządzenia sprawdziliśmy, czy nie psuje polskich filtrów.</li>
+<li><strong>Dwie osobne miarki:</strong> w jednym teście nie mieszamy krótszego słownika ze ściskaniem wag. Najpierw mierzymy sam słownik, a potem samo zmniejszenie precyzji wag na tym samym słowniku.</li>
+<li><strong>Wynik na 240 postach:</strong> wybrany <code>pico-t Q8_0</code> wydłuża polskie posty o <strong>1,23×</strong> (limit &le; 1,25×), ma <strong>0,00%</strong> rozpadu znaków na bajty i zmienia tylko <strong>1,67%</strong> decyzji wobec Maca <span class="tag">zmierzone</span>.</li>
+<li><strong>Zwycięzca R1:</strong> publikujemy <code>pico-t-Q8_0</code> (548,96&#8239;MiB) w niemodyfikowalnym wydaniu GitHub <code>picot-f13a8cd5-e2c70b02ac52-r1</code> — jest najszybszy na CPU i ma zerowy dryf kwantyzacji <span class="tag">decyzja</span>.</li>
+</ul>
+<p class="sources">Źródła prawdy: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">karta 071b</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/picot-benchmark-golden.schema.json">schemat raportu</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/bench/fixtures/picot-golden-pl-en.jsonl">zbiór 240 postów</a>, <a href="https://github.com/bajor/unpolar-inference/releases/tag/picot-f13a8cd5-e2c70b02ac52-r1">wydanie GitHub Release</a>.</p>
+</div>
+
+<nav class="toc">
+<strong>Na tej stronie:</strong>
+<a href="#po-ludzku">1. Dlaczego dwie osobne miarki</a>
+<a href="#wizualnie">2. Jak to działa wizualnie</a>
+<a href="#wyniki">3. Co zmierzyliśmy (240 postów)</a>
+<a href="#wybor-q8">4. Dlaczego wygrał Q8_0</a>
+<a href="#wydanie">5. Wydanie i sumy SHA-256</a>
+</nav>
+
+<h2 id="po-ludzku">1. Dlaczego nie wolno wrzucać dwóch zmian do jednego worka</h2>
+<p><strong>O co chodzi po ludzku.</strong> Na Macu działa pełny model <code>basal-omni-pico</code> ze słownikiem 248&#8239;320 tokenów (774,23&#8239;MiB). Na iPhonie i iPadzie sam ten słownik zjada 68,7&#8239;MiB RAM w rozszerzeniu Safari i natychmiast kończy się ubiciem procesu przez systemowy mechanizm Jetsam (<a href="model.html#slownik">Model i słownik</a>).</p>
+<p>Żeby zmieścić model na urządzeniu mobilnym bez żadnego ponownego trenowania, mamy dwie niezależne dźwignie. Pierwsza to <strong>przycięcie słownika</strong> (<em>vocab trim</em>) do 40&#8239;000 tokenów z zachowaniem wszystkich polskich znaków diakrytycznych. Druga to <strong>kwantyzacja wag</strong>, czyli zmniejszenie liczby bitów na każdą wagę z 8 bitów (<code>Q8_0</code>) do około 5,5 bita (<code>Q5_K_M</code>) lub 4,5 bita (<code>Q4_K_M</code>).</p>
+<p>Gdybyś porównał 5-bitowy model ze skróconym słownikiem od razu do 8-bitowego modelu z Maca, nie wiedziałbyś, skąd wzięła się różnica w odpowiedziach. Dlatego nasz harness CLI <code>decisions benchmark-quant</code> sprawdza oba kroki osobno na autorskim zbiorze Apache-2.0 zawierającym <strong>240 realistycznych postów</strong> (120 polskich i 120 angielskich, z pełnym zestawem liter <code>ą ć ę ł ń ó ś ź ż</code> i pytaniami o 2–5 odpowiedziach) <span class="tag">decyzja</span>.</p>
+
+<h2 id="wizualnie">2. Jak to działa wizualnie: dwie referencje i cztery miary</h2>
+<p>Krok 1 porównuje przycięty model <code>pico-t Q8_0</code> do pełnego modelu z Maca na dokładnie tych samych wagach 8-bitowych. Krok 2 traktuje już <code>pico-t Q8_0</code> jako punkt odniesienia i mierzy czysty wpływ zmniejszenia precyzji wag na identycznym słowniku 40&#8239;000 tokenów.</p>
+
+<figure class="diagram" id="diag-picot-split-benchmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 312" role="img" aria-labelledby="d-picot-split-benchmark-t d-picot-split-benchmark-d">
+  <title id="d-picot-split-benchmark-t">Rozdzielony benchmark 071b: przycięcie słownika kontra kwantyzacja wag</title>
+  <desc id="d-picot-split-benchmark-d">Schemat pokazuje dwustopniowe porównanie 071b na 240 postach PL i EN. W kroku 1 model pico-t Q8_0 (40 tys. tokenów, 548,96 MiB) jest porównywany do pełnego pico 248k Q8_0 z Maca i spełnia bramki polszczyzny (inflacja 1,23x, 0,00 procent byte-fallbacku, Flip 1,67 procent). W kroku 2 ten sam pico-t Q8_0 służy jako referencja dla wariantów Q5_K_M i Q4_K_M.</desc>
+  <defs>
+    <marker id="d-picot-split-benchmark-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
+    </marker>
+    <pattern id="d-picot-split-benchmark-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatchline" x1="0" y1="0" x2="0" y2="6"/>
+    </pattern>
+  </defs>
+
+  <text class="title" x="20" y="24">Rozdzielony benchmark 071b: dwa osobne kroki na 240 postach</text>
+
+  <rect class="wash" x="20" y="88" width="162" height="110" rx="4"/>
+  <text class="boxlabel" x="101" y="114" text-anchor="middle">Mac: pico 248k</text>
+  <text class="mono" x="101" y="135" text-anchor="middle">Q8_0 · 774,23 MiB</text>
+  <text class="sub" x="101" y="158" text-anchor="middle">Referencja 1</text>
+  <text class="sub" x="101" y="176" text-anchor="middle">ECE 0,0334</text>
+
+  <line class="edge" x1="182" y1="143" x2="252" y2="143" marker-end="url(#d-picot-split-benchmark-arrow)"/>
+  <text class="edgelabel" x="217" y="128" text-anchor="middle">Krok 1</text>
+  <text class="sub" x="217" y="160" text-anchor="middle">248k → 40k</text>
+
+  <rect class="box" x="256" y="66" width="190" height="154" rx="4"/>
+  <rect x="256" y="66" width="10" height="154" fill="url(#d-picot-split-benchmark-hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="title" x="356" y="92" text-anchor="middle">iOS: pico-t Q8_0</text>
+  <text class="mono" x="356" y="114" text-anchor="middle">548,96 MiB · WYBRANY</text>
+  <text class="sub" x="356" y="138" text-anchor="middle">PL 1,23× · fb 0,00%</text>
+  <text class="sub" x="356" y="158" text-anchor="middle">Flip@0,7: 1,67%</text>
+  <text class="sub" x="356" y="178" text-anchor="middle">ΔECE 0,0047</text>
+  <text class="mono" x="356" y="202" text-anchor="middle">Referencja 2 (40k)</text>
+
+  <text class="edgelabel" x="476" y="42" text-anchor="middle">Krok 2 (wagi)</text>
+  <path class="edge dashed" d="M 446 118 L 474 118 L 474 96 L 500 96" marker-end="url(#d-picot-split-benchmark-arrow)"/>
+  <path class="edge dashed" d="M 446 168 L 474 168 L 474 198 L 500 198" marker-end="url(#d-picot-split-benchmark-arrow)"/>
+
+  <rect class="wash" x="504" y="54" width="176" height="84" rx="4"/>
+  <text class="boxlabel" x="592" y="76" text-anchor="middle">pico-t Q5_K_M</text>
+  <text class="mono" x="592" y="96" text-anchor="middle">375,22 MiB</text>
+  <text class="sub" x="592" y="114" text-anchor="middle">Flip@0,7: 0,42% · PASS</text>
+  <text class="sub" x="592" y="130" text-anchor="middle">wolniejszy na CPU</text>
+
+  <rect class="ghost" x="504" y="156" width="176" height="84" rx="4"/>
+  <text class="boxlabel" x="592" y="178" text-anchor="middle">pico-t Q4_K_M</text>
+  <text class="mono" x="592" y="198" text-anchor="middle">328,77 MiB</text>
+  <text class="sub" x="592" y="216" text-anchor="middle">Flip@0,7: 1,25% · PASS</text>
+  <text class="sub" x="592" y="232" text-anchor="middle">z Q8_0 · wykluczony</text>
+
+  <rect x="20" y="274" width="10" height="12" fill="url(#d-picot-split-benchmark-hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="legend" x="36" y="284">Wybrany artefakt R1</text>
+  <line class="edge" x1="176" y1="280" x2="206" y2="280"/>
+  <text class="legend" x="212" y="284">Dryf słownika</text>
+  <line class="edge dashed" x1="316" y1="280" x2="346" y2="280"/>
+  <text class="legend" x="352" y="284">Czysty dryf kwantyzacji</text>
+  <rect class="ghost" x="508" y="274" width="14" height="12" rx="2"/>
+  <text class="legend" x="528" y="284">Wykluczony z publikacji 071b</text>
+</svg><figcaption>Rozdzielenie referencji w 071b pokazuje, że główny dryf (1,67% zmian przy 0,7) pochodzi z przycięcia słownika 248k → 40k, a pico-t Q8_0 (548,96 MiB) wygrywa dla R1 dzięki zerowemu dryfowi kwantyzacji i szybkości na CPU.</figcaption></figure>
+
+<p><strong>Co dokładnie mierzy raport, bez żargonu:</strong></p>
+<ul class="points">
+<li><strong>Inflacja polskich tokenów:</strong> ile razy więcej kawałków potrzebuje krótki słownik, żeby pociąć ten sam polski post. Twarda bramka to najwyżej <strong>1,25×</strong>, żeby długi post nadal mieścił się w oknie 1&#8239;024 tokenów.</li>
+<li><strong>Rozpad na surowe bajty (<em>byte-fallback</em>):</strong> odsetek polskich znaków, których tokenizer nie zna i musi rozbijać na pojedyncze bajty UTF-8. Twarda bramka to najwyżej <strong>1,0%</strong>.</li>
+<li><strong>Odsetek zmienionych decyzji (<em>Flip Rate</em>):</strong> w ilu parach post–filtr jeden model ukrywa wpis, a drugi zostawia go widocznym przy progu <code>0,7</code>. Dla czystej kwantyzacji dopuszczamy najwyżej <strong>2,0%</strong>.</li>
+<li><strong>Przesunięcie kalibracji (<code>&Delta;ECE</code>) i wynik Brier:</strong> czy 80% pewności modelu nadal oznacza około 80% trafień w referencji. Dla kwantyzacji błąd kalibracji może przesunąć się najwyżej o <strong>0,02</strong> (2 punkty procentowe).</li>
+</ul>
+
+<h2 id="wyniki">3. Co zmierzyliśmy na 240 postach PL i EN (2026-12-29)</h2>
+<p>Pomiar wykonaliśmy na maszynie <code>floor-mac</code> w referencyjnym trybie CPU bez Metala (<code>GGML_METAL=OFF</code>), dokładnie tym samym narzędziem <code>decisions benchmark-quant</code>, które uruchamia test jednostkowy. Wszystkie cztery twarde bramki przeszły z zapasem (kod wyjścia <code>0</code>) <span class="tag">zmierzone</span>.</p>
+
+<h3>Krok 1: Dryf samego przycięcia słownika (<code>pico-t Q8_0</code> 40k vs Mac <code>pico Q8_0</code> 248k)</h3>
+<div class="scroll"><table>
+<tr><th>Metryka</th><th class="num">Zmierzony wynik</th><th class="num">Bramka / punkt odniesienia</th><th>Werdykt</th></tr>
+<tr><td>Rozmiar pliku modelu</td><td class="num"><strong>548,96&#8239;MiB</strong></td><td class="num">&le; 572&#8239;MiB (zapas 23,04&#8239;MiB)</td><td>Przechodzi <span class="tag">zmierzone</span></td></tr>
+<tr><td>Inflacja polskich tokenów</td><td class="num"><strong>1,2266×</strong></td><td class="num">&le; 1,25×</td><td>Przechodzi <span class="tag">zmierzone</span></td></tr>
+<tr><td>Polski <em>byte-fallback</em></td><td class="num"><strong>0,00%</strong></td><td class="num">&le; 1,0%</td><td>Przechodzi <span class="tag">zmierzone</span></td></tr>
+<tr><td>Zmienione decyzje przy <code>0,5</code> / <code>0,7</code> / <code>0,85</code></td><td class="num"><strong>0,00%</strong> / <strong>1,67%</strong> / <strong>4,58%</strong></td><td class="num">Raportowane właścicielowi</td><td>Zaakceptowane <span class="tag">decyzja</span></td></tr>
+<tr><td>95. percentyl przesunięcia szans (<code>p95</code>)</td><td class="num">0,1452</td><td class="num">Raportowane właścicielowi</td><td>Zaakceptowane <span class="tag">zmierzone</span></td></tr>
+<tr><td>Kalibracja <code>ECE</code> / <code>&Delta;ECE</code> / <code>Brier</code></td><td class="num">0,0381 / 0,0047 / 0,0191</td><td class="num">Ref. Mac: ECE 0,0334, Brier 0,0127</td><td>Zaakceptowane <span class="tag">zmierzone</span></td></tr>
+<tr><td>Zgodność na tych samych tokenach (<code>MODEL-05</code>)</td><td class="num"><strong>0,0000000</strong></td><td class="num">&le; 0,01</td><td>Bitowo zgodne <span class="tag">zmierzone</span></td></tr>
+</table></div>
+
+<h3>Krok 2: Czysty dryf kwantyzacji (na tym samym słowniku 40k, wobec <code>pico-t Q8_0</code>)</h3>
+<div class="scroll"><table>
+<tr><th>Wariant (słownik 40k)</th><th class="num">Plik</th><th class="num">Flip @0,7 (&le; 2,0%)</th><th class="num">&Delta;ECE (&le; 0,02)</th><th class="num">p95 dryfu</th><th class="num">Brier</th><th>Status w R1</th></tr>
+<tr><td><strong><code>pico-t Q8_0</code></strong></td><td class="num"><strong>548,96&#8239;MiB</strong></td><td class="num">0,00% (ref)</td><td class="num">0,0000</td><td class="num">0,0000</td><td class="num">0,0191</td><td><strong>Wybrany i opublikowany</strong> <span class="tag">decyzja</span></td></tr>
+<tr><td><code>pico-t Q5_K_M</code> (z Q8_0)</td><td class="num">375,22&#8239;MiB</td><td class="num">0,42%</td><td class="num">0,0007</td><td class="num">0,0444</td><td class="num">0,0189</td><td>Przechodzi progi, nie wybrany <span class="tag">zmierzone</span></td></tr>
+<tr><td><code>pico-t Q4_K_M</code> (z Q8_0)</td><td class="num">328,77&#8239;MiB</td><td class="num">1,25%</td><td class="num">0,0062</td><td class="num">0,1138</td><td class="num">0,0224</td><td>Wykluczony (podwójna kwantyzacja) <span class="tag">decyzja</span></td></tr>
+</table></div>
+<p><strong>Wgląd łączny (tylko diagnostycznie):</strong> jeśli porównamy mniejsze warianty bezpośrednio do pełnego modelu 248k z Maca, oba dają <strong>2,08%</strong> zmienionych decyzji przy progu <code>0,7</code> (<code>p95</code> dryfu <code>0,1533</code> dla <code>Q5_K_M</code> oraz <code>0,1655</code> dla <code>Q4_K_M</code>) <span class="tag">zmierzone</span>. Ten wynik potwierdza, że głównym źródłem różnicy między Makiem a iOS jest samo przycięcie słownika, a nie kwantyzacja.</p>
+
+<h2 id="wybor-q8">4. Dlaczego wybraliśmy <code>pico-t Q8_0</code>, choć mniejsze warianty też przeszły</h2>
+<p><strong>Dlaczego zaprojektowaliśmy to tak, a nie inaczej.</strong> Samo przejście bramek jakości nie oznacza, że mniejszy plik jest lepszy na telefonie. Wybór <code>Q8_0</code> opiera się na trzech konkretnych faktach:</p>
+<ol class="points">
+<li><strong>Szybkość na CPU Apple Silicon:</strong> 8-bitowe bloki <code>Q8_0</code> trafiają wprost na sprzętowe instrukcje ARM (<code>dotprod</code> i <code>i8mm</code>). W wcześniejszym pomiarze na CPU 5-bitowy wariant <code>Q5_K_M</code> był o około 28% wolniejszy, bo wymaga rozpakowywania bloków w locie (<a href="model.html#wyniki-benchmarku-2026-12-24">Model i słownik, punkt 6a</a>) <span class="tag">zmierzone</span>.</li>
+<li><strong>Zapas pod limitem pliku już wystarcza:</strong> <code>pico-t Q8_0</code> zajmuje <strong>548,96&#8239;MiB</strong>, czyli mieści się w limicie 572&#8239;MiB z zapasem 23,04&#8239;MiB. Nie musimy więc oddawać szybkości ani dokładać żadnego błędu kwantyzacji, żeby spełnić budżet R1 <span class="tag">decyzja</span>.</li>
+<li><strong>Brak skrótów dla 4 bitów:</strong> testowane tu <code>Q4_K_M</code> powstało przez ponowne ściśnięcie już skwantowanego pliku <code>Q8_0</code>, co podniosło błąd <code>Brier</code> do <code>0,0224</code> i <code>p95</code> dryfu do <code>0,1138</code>. Prawdziwą kwantyzację 4-bitową robimy jednokrokowo z pełnych wag <code>BF16</code> dopiero w późniejszych kartach <code>071d</code> i <code>071e</code> <span class="tag">decyzja</span>.</li>
+</ol>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0077-r1-post-training-repo-bf16-q4-quantization-and-hf-publication.md">ADR-0077</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/071b-picot-quantization-and-vocab-benchmark.md">karta 071b</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/bench/README.md">bench/README.md</a>.</p>
+
+<h2 id="wydanie">5. Opublikowane wydanie i weryfikacja SHA-256</h2>
+<p>Zwycięski wariant <code>pico-t balanced Q8_0</code> trafił jako niemodyfikowalne wydanie GitHub Release <a href="https://github.com/bajor/unpolar-inference/releases/tag/picot-f13a8cd5-e2c70b02ac52-r1"><code>picot-f13a8cd5-e2c70b02ac52-r1</code></a> w repozytorium <code>unpolar-inference</code>. Zgodnie z regułą R1 nie wrzucamy żadnych wag na Hugging Face aż do późniejszego etapu <code>071f</code>, a same pliki <code>.gguf</code> nigdy nie trafiają do historii Gita <span class="tag">decyzja</span>.</p>
+
+<div class="scroll"><table>
+<tr><th>Artefakt w wydaniu</th><th class="num">Rozmiar</th><th>Skrót SHA-256</th></tr>
+<tr><td><code>pico-t-Q8_0.gguf</code></td><td class="num">575&#8239;628&#8239;192&#8239;B</td><td><code>ba99856d723aa132568e8959fef94f52ba60a7cce51042c0b255d2c2ef3dd89e</code></td></tr>
+<tr><td><code>pico-t-tokenizer.json</code></td><td class="num">1&#8239;365&#8239;219&#8239;B</td><td><code>09cd1dc3b7e0505f49b131995b459c7426f91c0cae0a9a606a766a6b9d21ce72</code></td></tr>
+<tr><td><code>pico-t-derivation-record.prequal.json</code></td><td class="num">2&#8239;428&#8239;B</td><td><code>b9400bd207b83e28342b9df64ea373bb1b75f5fc3a89d3495ccc3e580f409e14</code></td></tr>
+<tr><td><code>CALIBRATION.gguf.json</code></td><td class="num">5&#8239;680&#8239;B</td><td><code>b7c9ad8f3270ae9411eeba9f5f4f18594be843aa812f9c061efb2a6cdec81cd1</code></td></tr>
+<tr><td><code>basal.json</code></td><td class="num">374&#8239;B</td><td><code>baf2997becf0d08f589a479d8aef1a2654f09ae8687f0aafd7f1fc83b4e65cf8</code></td></tr>
+<tr><td><code>chat_template.jinja</code></td><td class="num">7&#8239;755&#8239;B</td><td><code>273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80</code></td></tr>
+<tr><td><code>CALIBRATION.json</code></td><td class="num">5&#8239;672&#8239;B</td><td><code>37271567a03f819ea9529cf5930880ece5b6f03b858847cc3eeb6dc38792544b</code></td></tr>
+</table></div>
+<p class="sources">Źródła (blisko metalu): <a href="https://github.com/bajor/unpolar-inference/blob/main/Sources/QuantBenchmark/QuantBenchmarkTypes.swift">QuantBenchmarkTypes.swift</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/Sources/QuantBenchmark/QuantBenchmarkMetrics.swift">QuantBenchmarkMetrics.swift</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/bench/fixtures/picot-golden-pl-en.jsonl">picot-golden-pl-en.jsonl</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/bench/README.md">bench/README.md</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a>.</p>
+
+</main>
+<footer class="site">
+  Strona tłumaczy architekturę, silnik inferencji, limity i optymalizacje unpolar po polsku —
+  nie zastępuje źródeł prawdy. Kontrakty i limity systemu leżą w
+  <a href="https://github.com/bajor/unpolar-architecture">unpolar-architecture</a>, a kod i specyfikacje
+  blisko metalu w <a href="https://github.com/bajor/unpolar-inference">unpolar-inference</a>;
+  gdy strona i repozytoria źródłowe się różnią, rację mają źródła.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1&#8239;000&#8239;000 bajtów, MiB to 1&#8239;048&#8239;576.
+  Kod strony: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>
