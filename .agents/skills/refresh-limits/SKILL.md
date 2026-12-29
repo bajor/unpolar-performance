@@ -49,7 +49,7 @@ written in clear Polish using `bro-model` and monochrome SVG visuals
        jargon walls, active short sentences, preserved technical accuracy),
      - update any conceptual SVG in `src/diagrams/*.svg` whose numbers or
        boundaries changed,
-     - run the independent fresh-subagent review before committing.
+     - run the independent pre-push review via `run_claude_review.py` (`codex` -> `claude` -> `agy`).
 
 4. **Update pins, manifest, rebuild, and check.**
    - Update `data/meta.json`: `as_of` (UTC date), `source_commit` (7-char prefix

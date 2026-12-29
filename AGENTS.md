@@ -123,7 +123,9 @@ it):
 3. **[`bro-visual-review`](.agents/skills/bro-visual-review/SKILL.md)** — runs
    the `bro-model` plain-Polish editorial pass, verifies monochrome SVG diagram
    clarity and A4 print fit, and performs the mandatory independent pre-push
-   review in a fresh subagent before `make check` and commit.
+   review via `../unpolar-architecture/.agents/skills/implement-next-r1-ticket/scripts/run_claude_review.py`
+   (`codex review` -> fallback `claude` -> fallback `agy`) before `make check`
+   and commit.
 
 ## Plan, progress, and performance reports
 
@@ -139,9 +141,15 @@ it):
 ## Independent review
 
 Before pushing any narrative, diagram, or skill change, run an independent
-review in a fresh subagent with no prior implementation context (never after a
-push, and never via `claude -p`, `agy -p`, or `codex`). If CI fails, fix
-locally, review the fix, then push.
+pre-push review in a fresh read-only session via
+`../unpolar-architecture/.agents/skills/implement-next-r1-ticket/scripts/run_claude_review.py`
+using the automatic fallback order:
+(1) `codex review -c 'sandbox_mode="read-only"' -c 'model_reasoning_effort="medium"'`
+(primary), (2) fallback `claude --model opus --effort medium --strict-mcp-config -p`,
+(3) final fallback `agy --model claude-opus-5-5-medium --mode plan -p`
+(retrying once with `gemini-4-neon-medium` on upstream rate limit), with no
+prior implementation context and never after a push. If CI fails, fix locally,
+review the fix via `run_claude_review.py`, then push.
 
 <!-- entire-agent:begin -->
 Read .entire/agent-guide.md for this repository's workflow, source inspection, and verification guidance.
