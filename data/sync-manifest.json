@@ -29,8 +29,8 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "aa22a4be032bb26f1b2c11fa65800bb0ae68552e",
-        "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
+        "unpolar-architecture": "141309b90bef596f70480a6db2c00fc548f5dcc5",
+        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f"
       },
       "bro_reviewed_on": "2026-12-29"
     },
@@ -53,7 +53,7 @@
       },
       "verified_commits": {
         "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
-        "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
+        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f"
       },
       "bro_reviewed_on": "2026-12-27"
     },
@@ -79,7 +79,7 @@
       },
       "verified_commits": {
         "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
-        "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
+        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f"
       },
       "bro_reviewed_on": "2026-12-28"
     },
@@ -107,7 +107,7 @@
       },
       "verified_commits": {
         "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
-        "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
+        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f"
       },
       "bro_reviewed_on": "2026-12-28"
     },
@@ -170,8 +170,8 @@
         ]
       },
       "verified_commits": {
-        "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "aa22a4be032bb26f1b2c11fa65800bb0ae68552e"
+        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f",
+        "unpolar-architecture": "141309b90bef596f70480a6db2c00fc548f5dcc5"
       },
       "bro_reviewed_on": "2026-12-29"
     },
@@ -212,8 +212,8 @@
         ]
       },
       "verified_commits": {
-        "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "aa22a4be032bb26f1b2c11fa65800bb0ae68552e"
+        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f",
+        "unpolar-architecture": "141309b90bef596f70480a6db2c00fc548f5dcc5"
       },
       "bro_reviewed_on": "2026-12-29"
     },
@@ -238,8 +238,8 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "aa22a4be032bb26f1b2c11fa65800bb0ae68552e",
-        "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
+        "unpolar-architecture": "141309b90bef596f70480a6db2c00fc548f5dcc5",
+        "unpolar-inference": "7a145e84810fa65921a281226ec77c2e9530278f"
       },
       "bro_reviewed_on": "2026-12-29"
     },

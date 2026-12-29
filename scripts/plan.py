@@ -11,7 +11,7 @@ ARCH = "https://github.com/bajor/unpolar-architecture/blob/main/"
 ENGINES = "https://github.com/bajor/open-source-inference-engines/blob/main/analyses/"
 LLAMA_CPP = "https://github.com/ggml-org/llama.cpp/blob/b12110/"
 PREFIXES = {"arch:": ARCH, "eng:": ENGINES, "lcpp:": LLAMA_CPP}
-FIELDS = (("learn", "Ucz się"), ("do", "Zrób"), ("measure", "Zmierz"), ("check", "Sprawdzian"), ("dss", "Na DSS"))
+FIELDS = (("learn", "Ucz się"), ("do", "Zrób"), ("measure", "Zmierz"), ("check", "Sprawdzian"), ("result", "Wynik"))
 
 
 def expand(url: str) -> str:
@@ -76,19 +76,19 @@ def months_html(plan: dict, heading: str = "h2") -> str:
     return "\n".join(out)
 
 
-def talk_html(plan: dict) -> str:
-    talk = plan["talk"]
+def evaluation_html(plan: dict) -> str:
+    evaluation = plan["evaluation"]
     return "\n".join([
-        '<h2 id="wyklad">Co ma pokazać wykład</h2>',
-        f"<p><strong>Teza robocza.</strong> {talk['thesis']}</p>",
-        f"<p><strong>Sprawdzian.</strong> {talk['check']}</p>",
+        '<h2 id="ocena">Jak ocenić silnik</h2>',
+        f"<p><strong>Teza robocza.</strong> {evaluation['thesis']}</p>",
+        f"<p><strong>Sprawdzian.</strong> {evaluation['check']}</p>",
         f'<p class="refs">{link_line(plan["links"])}</p>',
     ])
 
 
 def page_body(plan: dict) -> str:
     """The plan inside the site's layout: everything but the title, which the page source holds."""
-    return "\n".join([intro_html(plan), months_html(plan), talk_html(plan)])
+    return "\n".join([intro_html(plan), months_html(plan), evaluation_html(plan)])
 
 
 NOTES_STYLE = (
@@ -144,7 +144,7 @@ def a4_page(plan: dict) -> str:
     """One A4 page for the wall: every week with a box to tick and what it shows at its end."""
     rows = "".join(a4_rows(month=m) for m in plan["months"])
     body = "\n".join([
-        '<div class="top"><span>UNPOLAR / PLAN DO DSS, TYDZIEŃ PO TYGODNIU</span><span>07.12.2026 – 06.2027</span></div>',
+        '<div class="top"><span>UNPOLAR / PLAN POMIARÓW, TYDZIEŃ PO TYGODNIU</span><span>07.12.2026 – 06.2027</span></div>',
         f"<h1>{plan['a4_title']}</h1>", f'<p class="goal">{plan["a4_goal"]}</p>',
         f'<p class="lede">{plan["a4_lede"]}</p>',
         f"<table><tr><th>MIESIĄC</th><th>TYDZIEŃ</th><th>CO ROBIĘ · CO POKAŻĘ NA KONIEC TYGODNIA</th></tr>{rows}</table>",

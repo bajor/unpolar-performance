@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 265" role="img" aria-labelledby="t d">
-  <title id="t">Mapa wydań R1, R2, R3 i R4 z wykładem DSS 06.2027</title>
-  <desc id="d">Diagram osi czasu pokazuje etapy R1–R4: R1 sprawdza bazę Apple na llama.cpp, R2 dowozi własny silnik w Ruście z barierkami OPT-GUARD-01 i DEV-REACH-01 przed wykładem DSS 06.2027, R3 optymalizuje silnik pod Mac i iPada na bazie katalogu open-source-inference-engines (rozwój i screening na Linuksie, testy fizyczne wyłącznie na Macu i iPadzie — materiał na DSS), a R4 buduje natywne wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux), Firefoksa na Androidzie oraz optymalizuje Vulkan i CPU Androida. Dalej czekają R5 BYOM, R6 trening, R7 lokalne pary i szkic R8. Dolny pas wyklucza subskrypcje, telemetrię, iCloud sync, trening w apce i DEC-03.</desc>
+  <title id="t">Mapa wydań R1, R2, R3 i R4</title>
+  <desc id="d">Diagram osi czasu pokazuje etapy R1–R4: R1 sprawdza bazę Apple na llama.cpp, R2 dowozi własny silnik w Ruście z barierkami OPT-GUARD-01 i DEV-REACH-01 do połowy 2027 roku, R3 optymalizuje silnik pod Mac i iPada na bazie katalogu open-source-inference-engines (rozwój i screening na Linuksie, testy fizyczne wyłącznie na Macu i iPadzie), a R4 buduje natywne wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux), Firefoksa na Androidzie oraz optymalizuje Vulkan i CPU Androida. Dalej czekają R5 BYOM, R6 trening, R7 lokalne pary i szkic R8. Dolny pas wyklucza subskrypcje, telemetrię, iCloud sync, trening w apce i DEC-03.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
@@ -10,7 +10,7 @@
     </pattern>
   </defs>
 
-  <text class="title" x="20" y="24">Ścieżka unpolar: R2 silnik Rust + R3 optymalizacja Apple przed R4</text>
+  <text class="title" x="20" y="24">R2: silnik w Ruście. R3: optymalizacja na Macu i iPadzie.</text>
 
   <!-- R1 -->
   <rect class="wash" x="20" y="44" width="132" height="114" rx="4"/>
@@ -31,9 +31,9 @@
   <text class="sub" x="257" y="124" text-anchor="middle">OPT-GUARD + REACH</text>
   <text class="mono" x="257" y="144" text-anchor="middle">ENG-05 / REL-R2</text>
 
-  <!-- DSS 2027 Milestone wall -->
+  <!-- R2 release boundary -->
   <line class="wall" x1="358" y1="36" x2="358" y2="168"/>
-  <text class="title" x="358" y="184" text-anchor="middle">DSS 06.2027</text>
+  <text class="title" x="358" y="184" text-anchor="middle">R2 do połowy 2027</text>
 
   <line class="edge dashed" x1="334" y1="101" x2="380" y2="101" marker-end="url(#arrow)"/>
 
@@ -60,5 +60,5 @@
   <text class="boxlabel" x="350" y="222" text-anchor="middle">Nigdy: subskrypcje, telemetria, iCloud sync, trening w apce, DEC-03</text>
 
   <!-- Legend -->
-  <text class="legend" x="20" y="253">Ciągła: do DSS | Gruba: 06.2027 | Przerywana: R3/R4 | Szare: wykluczone</text>
+  <text class="legend" x="20" y="253">Ciągła: R1/R2 · Gruba: termin · Przerywana: R3/R4 · Szare: wykluczone</text>
 </svg>
