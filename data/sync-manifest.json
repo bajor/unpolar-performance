@@ -10,7 +10,7 @@
       "sources": {
         "unpolar-architecture": [
           "docs/02-product-business-architecture.md",
-          "docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md",
+          "docs/adr/0075-r2-rust-engine.md",
           "docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md",
           "docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
           "docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md",
@@ -29,10 +29,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
+        "unpolar-architecture": "8f3f5321ad701526748c79b7395793782f2e21aa",
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
       },
-      "bro_reviewed_on": "2026-12-28"
+      "bro_reviewed_on": "2026-12-29"
     },
     {
       "page": "src/architektura-systemu.html",
@@ -147,7 +147,7 @@
         ],
         "unpolar-architecture": [
           "docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md",
-          "docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md",
+          "docs/adr/0075-r2-rust-engine.md",
           "docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
           "docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md",
           "docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md",
@@ -171,9 +171,9 @@
       },
       "verified_commits": {
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "15752bbc8a6ff4d01cefd687a9cfe92d0a57e933"
+        "unpolar-architecture": "8f3f5321ad701526748c79b7395793782f2e21aa"
       },
-      "bro_reviewed_on": "2026-12-28"
+      "bro_reviewed_on": "2026-12-29"
     },
     {
       "page": "src/bezpieczenstwo-r2.html",
@@ -213,7 +213,7 @@
       },
       "verified_commits": {
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "450e8e3c7114f25726c64c8c850a6ad60d796d5f"
+        "unpolar-architecture": "8f3f5321ad701526748c79b7395793782f2e21aa"
       },
       "bro_reviewed_on": "2026-12-29"
     },
@@ -238,10 +238,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
+        "unpolar-architecture": "8f3f5321ad701526748c79b7395793782f2e21aa",
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
       },
-      "bro_reviewed_on": "2026-12-28"
+      "bro_reviewed_on": "2026-12-29"
     },
     {
       "page": "src/wizualizacje-architektury.html",
