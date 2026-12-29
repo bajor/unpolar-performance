@@ -1,9 +1,9 @@
 {
-  "as_of": "2026-12-28",
-  "source_commit": "15752bb",
+  "as_of": "2026-12-29",
+  "source_commit": "450e8e3",
   "source_commits": {
     "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-    "unpolar-architecture": "15752bbc8a6ff4d01cefd687a9cfe92d0a57e933",
+    "unpolar-architecture": "450e8e3c7114f25726c64c8c850a6ad60d796d5f",
     "unpolar-sites": "5969b996fe2667011d73b4fd614e56bad573c145"
   }
 }

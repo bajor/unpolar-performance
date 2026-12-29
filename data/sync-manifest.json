@@ -203,14 +203,19 @@
           "docs/r2-delivery/tasks/OPT-GUARD-R2-01-autonomous-perf-hillclimbing-guardrails.md",
           "docs/r2-delivery/tasks/RULESET-R2-01-opt-guard-branch-rulesets-and-linux-cgroups.md",
           "docs/r2-delivery/tasks/DEV-REACH-R2-01-cross-host-device-reachability-preflight.md",
-          "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md"
+          "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md",
+          "docs/r2-delivery/tasks/ENG-02-rust-core-and-declarative-build-configurator.md",
+          "docs/r2-delivery/tasks/FV-01-formal-verification-adr-tcb-schema-and-skills.md",
+          "docs/r2-delivery/tasks/FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md",
+          "docs/r2-delivery/tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md",
+          "docs/r2-delivery/tasks/R3-00a-r3-linux-multitrack-supervisor-and-host-provisioning.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282",
-        "unpolar-architecture": "15752bbc8a6ff4d01cefd687a9cfe92d0a57e933"
+        "unpolar-architecture": "450e8e3c7114f25726c64c8c850a6ad60d796d5f"
       },
-      "bro_reviewed_on": "2026-12-28"
+      "bro_reviewed_on": "2026-12-29"
     },
     {
       "page": "src/fizyka-optymalizacji.html",
