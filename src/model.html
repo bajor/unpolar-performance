@@ -6,7 +6,7 @@
 <p><span class="label">W skrócie</span></p>
 <ul>
 <li><strong>Mac:</strong> uruchamia pełny <code>basal-omni-pico</code> (plik <code>774,23&#8239;MiB</code> wobec limitu <code>858&#8239;MiB</code>, słownik 248&#8239;320 tokenów).</li>
-<li><strong>iPhone i iPad:</strong> dostają <code>pico-t</code> — te same wagi (<code>548,95&#8239;MiB</code> wobec limitu <code>572&#8239;MiB</code>), ale ze słownikiem przyciętym do <strong>40&#8239;000 tokenów</strong> bez fine-tuningu. Powód: pełny słownik zająłby w RAM procesu ~<code>68,7&#8239;MiB</code> z naszego limitu <code>124&#8239;MiB</code>.</li>
+<li><strong>iPhone i iPad:</strong> dostają <code>pico-t</code> — te same wagi (<code>548,96&#8239;MiB</code> wobec limitu <code>572&#8239;MiB</code>), ale ze słownikiem przyciętym do <strong>40&#8239;000 tokenów</strong> bez fine-tuningu. Powód: pełny słownik zająłby w RAM procesu ~<code>68,7&#8239;MiB</code> z naszego limitu <code>124&#8239;MiB</code>.</li>
 <li><strong>Kontrola dryfu (<code>071b</code>):</strong> benchmark na autorskim zbiorze Apache-2.0 (200–300 postów PL+EN) rozdziela dryf przycięcia słownika (inflacja PL &le; 1,25×, byte-fallback &le; 1,0%) od czystego dryfu kwantyzacji <code>Q5_K_M</code>/<code>Q4_K_M</code> vs <code>Q8_0</code> (Flip Rate &le; 2,0%, &Delta;ECE &le; 0,02).</li>
 <li><strong>Języki i trening:</strong> R1 obsługuje wyłącznie angielski i polski i nie prowadzi treningu modeli.</li>
 </ul>
@@ -410,7 +410,7 @@ Użytkownik z Makiem i iPhone'em pisze filtr dla domeny na każdym z nich
 nie liczą się do footprintu (<a href="pamiec.html#mapowanie">Pamięć, punkt 5</a>).
 Limit pliku ogranicza rozmiar pobierania i miejsca na dysku, presję na page
 cache i rozmiar własnych modeli w R5/R6. <strong>572&#8239;MiB</strong> (599&#8239;785&#8239;472&#8239;B, binarny odpowiednik dawnych 600&#8239;MB, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0072-r1-mib-accounting-picot-quant-gate-ios-load-and-macos-xpc.md">ADR-0072</a>) mieści
-<code>pico-t</code> przy Q8_0 (548,95&#8239;MiB; zapas 23,05&#8239;MiB) <span class="tag">decyzja</span>
+<code>pico-t</code> przy Q8_0 (548,96&#8239;MiB w finalnym wydaniu <code>071b</code>; zapas 23,04&#8239;MiB) <span class="tag">decyzja</span>
 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.3</a>).
 Na Macu limit to <strong>858&#8239;MiB</strong> (binarny odpowiednik 900&#8239;MB) i mieści stock pico (774,23&#8239;MiB; zapas 83,77&#8239;MiB). Razem z limitem
 pamięci wyznacza rozmiar słownika (<a href="#rozmiar">punkt 5</a>).</p>

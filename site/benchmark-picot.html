@@ -42,14 +42,14 @@
 <h2 id="po-ludzku">1. Dlaczego nie wolno wrzucać dwóch zmian do jednego worka</h2>
 <p><strong>O co chodzi po ludzku.</strong> Na Macu działa pełny model <code>basal-omni-pico</code> ze słownikiem 248&#8239;320 tokenów (774,23&#8239;MiB). Na iPhonie i iPadzie sam ten słownik zjada 68,7&#8239;MiB RAM w rozszerzeniu Safari i natychmiast kończy się ubiciem procesu przez systemowy mechanizm Jetsam (<a href="model.html#slownik">Model i słownik</a>).</p>
 <p>Żeby zmieścić model na urządzeniu mobilnym bez żadnego ponownego trenowania, mamy dwie niezależne dźwignie. Pierwsza to <strong>przycięcie słownika</strong> (<em>vocab trim</em>) do 40&#8239;000 tokenów z zachowaniem wszystkich polskich znaków diakrytycznych. Druga to <strong>kwantyzacja wag</strong>, czyli zmniejszenie liczby bitów na każdą wagę z 8 bitów (<code>Q8_0</code>) do około 5,5 bita (<code>Q5_K_M</code>) lub 4,5 bita (<code>Q4_K_M</code>).</p>
-<p>Gdybyś porównał 5-bitowy model ze skróconym słownikiem od razu do 8-bitowego modelu z Maca, nie wiedziałbyś, skąd wzięła się różnica w odpowiedziach. Dlatego nasz harness CLI <code>decisions benchmark-quant</code> sprawdza oba kroki osobno na autorskim zbiorze Apache-2.0 zawierającym <strong>240 realistycznych postów</strong> (120 polskich i 120 angielskich, z pełnym zestawem liter <code>ą ć ę ł ń ó ś ź ż</code> i pytaniami o 2–5 odpowiedziach) <span class="tag">decyzja</span>.</p>
+<p>Gdybyś porównał 5-bitowy model ze skróconym słownikiem od razu do 8-bitowego modelu z Maca, nie wiedziałbyś, skąd wzięła się różnica w odpowiedziach. Dlatego nasze narzędzie wiersza poleceń <code>decisions benchmark-quant</code> sprawdza oba kroki osobno na autorskim zbiorze Apache-2.0. Zbiór zawiera <strong>240 realistycznych postów</strong> (120 polskich i 120 angielskich, wszystkie litery <code>ą ć ę ł ń ó ś ź ż</code> oraz pytania o 2–5 odpowiedziach) <span class="tag">decyzja</span>.</p>
 
 <h2 id="wizualnie">2. Jak to działa wizualnie: dwie referencje i cztery miary</h2>
 <p>Krok 1 porównuje przycięty model <code>pico-t Q8_0</code> do pełnego modelu z Maca na dokładnie tych samych wagach 8-bitowych. Krok 2 traktuje już <code>pico-t Q8_0</code> jako punkt odniesienia i mierzy czysty wpływ zmniejszenia precyzji wag na identycznym słowniku 40&#8239;000 tokenów.</p>
 
-<figure class="diagram" id="diag-picot-split-benchmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 312" role="img" aria-labelledby="d-picot-split-benchmark-t d-picot-split-benchmark-d">
+<figure class="diagram" id="diag-picot-split-benchmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 306" role="img" aria-labelledby="d-picot-split-benchmark-t d-picot-split-benchmark-d">
   <title id="d-picot-split-benchmark-t">Rozdzielony benchmark 071b: przycięcie słownika kontra kwantyzacja wag</title>
-  <desc id="d-picot-split-benchmark-d">Schemat pokazuje dwustopniowe porównanie 071b na 240 postach PL i EN. W kroku 1 model pico-t Q8_0 (40 tys. tokenów, 548,96 MiB) jest porównywany do pełnego pico 248k Q8_0 z Maca i spełnia bramki polszczyzny (inflacja 1,23x, 0,00 procent byte-fallbacku, Flip 1,67 procent). W kroku 2 ten sam pico-t Q8_0 służy jako referencja dla wariantów Q5_K_M i Q4_K_M.</desc>
+  <desc id="d-picot-split-benchmark-d">Schemat pokazuje dwustopniowe porównanie 071b na 240 postach PL i EN. W kroku 1 model pico-t Q8_0 (40 tys. tokenów, 548,96 MiB) jest porównywany do pełnego pico 248k Q8_0 z Maca i spełnia bramki polszczyzny (inflacja 1,23×, 0,00 procent byte-fallbacku, Flip 1,67 procent). W kroku 2 ten sam pico-t Q8_0 służy jako referencja dla wariantów Q5_K_M i Q4_K_M.</desc>
   <defs>
     <marker id="d-picot-split-benchmark-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
@@ -59,11 +59,11 @@
     </pattern>
   </defs>
 
-  <text class="title" x="20" y="24">Rozdzielony benchmark 071b: dwa osobne kroki na 240 postach</text>
+  <text class="title" x="20" y="24">Rozdzielony benchmark 071b: dwa kroki na 240 postach</text>
 
   <rect class="wash" x="20" y="88" width="162" height="110" rx="4"/>
   <text class="boxlabel" x="101" y="114" text-anchor="middle">Mac: pico 248k</text>
-  <text class="mono" x="101" y="135" text-anchor="middle">Q8_0 · 774,23 MiB</text>
+  <text class="mono" x="101" y="136" text-anchor="middle">Q8_0 · 774,23 MiB</text>
   <text class="sub" x="101" y="158" text-anchor="middle">Referencja 1</text>
   <text class="sub" x="101" y="176" text-anchor="middle">ECE 0,0334</text>
 
@@ -72,15 +72,15 @@
   <text class="sub" x="217" y="160" text-anchor="middle">248k → 40k</text>
 
   <rect class="box" x="256" y="66" width="190" height="154" rx="4"/>
-  <rect x="256" y="66" width="10" height="154" fill="url(#d-picot-split-benchmark-hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <rect x="258" y="68" width="8" height="150" rx="2" fill="url(#d-picot-split-benchmark-hatch)" stroke="#1c1b19" stroke-width="0.8"/>
   <text class="title" x="356" y="92" text-anchor="middle">iOS: pico-t Q8_0</text>
   <text class="mono" x="356" y="114" text-anchor="middle">548,96 MiB · WYBRANY</text>
   <text class="sub" x="356" y="138" text-anchor="middle">PL 1,23× · fb 0,00%</text>
   <text class="sub" x="356" y="158" text-anchor="middle">Flip@0,7: 1,67%</text>
   <text class="sub" x="356" y="178" text-anchor="middle">ΔECE 0,0047</text>
-  <text class="mono" x="356" y="202" text-anchor="middle">Referencja 2 (40k)</text>
+  <text class="mono" x="356" y="202" text-anchor="middle">Referencja 2</text>
 
-  <text class="edgelabel" x="476" y="42" text-anchor="middle">Krok 2 (wagi)</text>
+  <text class="edgelabel" x="476" y="42" text-anchor="middle">Krok 2</text>
   <path class="edge dashed" d="M 446 118 L 474 118 L 474 96 L 500 96" marker-end="url(#d-picot-split-benchmark-arrow)"/>
   <path class="edge dashed" d="M 446 168 L 474 168 L 474 198 L 500 198" marker-end="url(#d-picot-split-benchmark-arrow)"/>
 
@@ -88,7 +88,7 @@
   <text class="boxlabel" x="592" y="76" text-anchor="middle">pico-t Q5_K_M</text>
   <text class="mono" x="592" y="96" text-anchor="middle">375,22 MiB</text>
   <text class="sub" x="592" y="114" text-anchor="middle">Flip@0,7: 0,42% · PASS</text>
-  <text class="sub" x="592" y="130" text-anchor="middle">wolniejszy na CPU</text>
+  <text class="sub" x="592" y="130" text-anchor="middle">wolniejszy CPU</text>
 
   <rect class="ghost" x="504" y="156" width="176" height="84" rx="4"/>
   <text class="boxlabel" x="592" y="178" text-anchor="middle">pico-t Q4_K_M</text>
@@ -96,14 +96,14 @@
   <text class="sub" x="592" y="216" text-anchor="middle">Flip@0,7: 1,25% · PASS</text>
   <text class="sub" x="592" y="232" text-anchor="middle">z Q8_0 · wykluczony</text>
 
-  <rect x="20" y="274" width="10" height="12" fill="url(#d-picot-split-benchmark-hatch)" stroke="#1c1b19" stroke-width="1"/>
-  <text class="legend" x="36" y="284">Wybrany artefakt R1</text>
-  <line class="edge" x1="176" y1="280" x2="206" y2="280"/>
-  <text class="legend" x="212" y="284">Dryf słownika</text>
-  <line class="edge dashed" x1="316" y1="280" x2="346" y2="280"/>
-  <text class="legend" x="352" y="284">Czysty dryf kwantyzacji</text>
-  <rect class="ghost" x="508" y="274" width="14" height="12" rx="2"/>
-  <text class="legend" x="528" y="284">Wykluczony z publikacji 071b</text>
+  <rect x="20" y="270" width="10" height="12" fill="url(#d-picot-split-benchmark-hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="legend" x="36" y="280">Wybrany R1</text>
+  <line class="edge" x1="126" y1="276" x2="154" y2="276"/>
+  <text class="legend" x="160" y="280">Dryf słownika</text>
+  <line class="edge dashed" x1="256" y1="276" x2="284" y2="276"/>
+  <text class="legend" x="290" y="280">Dryf kwantyzacji</text>
+  <rect class="ghost" x="404" y="270" width="14" height="12" rx="2"/>
+  <text class="legend" x="424" y="280">Wykluczony w 071b</text>
 </svg><figcaption>Rozdzielenie referencji w 071b pokazuje, że główny dryf (1,67% zmian przy 0,7) pochodzi z przycięcia słownika 248k → 40k, a pico-t Q8_0 (548,96 MiB) wygrywa dla R1 dzięki zerowemu dryfowi kwantyzacji i szybkości na CPU.</figcaption></figure>
 
 <p><strong>Co dokładnie mierzy raport, bez żargonu:</strong></p>
@@ -141,7 +141,7 @@
 <h2 id="wybor-q8">4. Dlaczego wybraliśmy <code>pico-t Q8_0</code>, choć mniejsze warianty też przeszły</h2>
 <p><strong>Dlaczego zaprojektowaliśmy to tak, a nie inaczej.</strong> Samo przejście bramek jakości nie oznacza, że mniejszy plik jest lepszy na telefonie. Wybór <code>Q8_0</code> opiera się na trzech konkretnych faktach:</p>
 <ol class="points">
-<li><strong>Szybkość na CPU Apple Silicon:</strong> 8-bitowe bloki <code>Q8_0</code> trafiają wprost na sprzętowe instrukcje ARM (<code>dotprod</code> i <code>i8mm</code>). W wcześniejszym pomiarze na CPU 5-bitowy wariant <code>Q5_K_M</code> był o około 28% wolniejszy, bo wymaga rozpakowywania bloków w locie (<a href="model.html#wyniki-benchmarku-2026-12-24">Model i słownik, punkt 6a</a>) <span class="tag">zmierzone</span>.</li>
+<li><strong>Szybkość na CPU Apple Silicon:</strong> 8-bitowe bloki <code>Q8_0</code> trafiają wprost na sprzętowe instrukcje ARM (<code>dotprod</code> i <code>i8mm</code>). We wcześniejszym pomiarze na CPU 5-bitowy wariant <code>Q5_K_M</code> był o około 28% wolniejszy, bo wymaga rozpakowywania bloków w locie (<a href="model.html#wyniki-benchmarku-2026-12-24">Model i słownik, punkt 6a</a>) <span class="tag">zmierzone</span>.</li>
 <li><strong>Zapas pod limitem pliku już wystarcza:</strong> <code>pico-t Q8_0</code> zajmuje <strong>548,96&#8239;MiB</strong>, czyli mieści się w limicie 572&#8239;MiB z zapasem 23,04&#8239;MiB. Nie musimy więc oddawać szybkości ani dokładać żadnego błędu kwantyzacji, żeby spełnić budżet R1 <span class="tag">decyzja</span>.</li>
 <li><strong>Brak skrótów dla 4 bitów:</strong> testowane tu <code>Q4_K_M</code> powstało przez ponowne ściśnięcie już skwantowanego pliku <code>Q8_0</code>, co podniosło błąd <code>Brier</code> do <code>0,0224</code> i <code>p95</code> dryfu do <code>0,1138</code>. Prawdziwą kwantyzację 4-bitową robimy jednokrokowo z pełnych wag <code>BF16</code> dopiero w późniejszych kartach <code>071d</code> i <code>071e</code> <span class="tag">decyzja</span>.</li>
 </ol>

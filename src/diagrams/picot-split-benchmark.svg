@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 312" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 306" role="img" aria-labelledby="t d">
   <title id="t">Rozdzielony benchmark 071b: przycięcie słownika kontra kwantyzacja wag</title>
-  <desc id="d">Schemat pokazuje dwustopniowe porównanie 071b na 240 postach PL i EN. W kroku 1 model pico-t Q8_0 (40 tys. tokenów, 548,96 MiB) jest porównywany do pełnego pico 248k Q8_0 z Maca i spełnia bramki polszczyzny (inflacja 1,23x, 0,00 procent byte-fallbacku, Flip 1,67 procent). W kroku 2 ten sam pico-t Q8_0 służy jako referencja dla wariantów Q5_K_M i Q4_K_M.</desc>
+  <desc id="d">Schemat pokazuje dwustopniowe porównanie 071b na 240 postach PL i EN. W kroku 1 model pico-t Q8_0 (40 tys. tokenów, 548,96 MiB) jest porównywany do pełnego pico 248k Q8_0 z Maca i spełnia bramki polszczyzny (inflacja 1,23×, 0,00 procent byte-fallbacku, Flip 1,67 procent). W kroku 2 ten sam pico-t Q8_0 służy jako referencja dla wariantów Q5_K_M i Q4_K_M.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
@@ -10,11 +10,11 @@
     </pattern>
   </defs>
 
-  <text class="title" x="20" y="24">Rozdzielony benchmark 071b: dwa osobne kroki na 240 postach</text>
+  <text class="title" x="20" y="24">Rozdzielony benchmark 071b: dwa kroki na 240 postach</text>
 
   <rect class="wash" x="20" y="88" width="162" height="110" rx="4"/>
   <text class="boxlabel" x="101" y="114" text-anchor="middle">Mac: pico 248k</text>
-  <text class="mono" x="101" y="135" text-anchor="middle">Q8_0 · 774,23 MiB</text>
+  <text class="mono" x="101" y="136" text-anchor="middle">Q8_0 · 774,23 MiB</text>
   <text class="sub" x="101" y="158" text-anchor="middle">Referencja 1</text>
   <text class="sub" x="101" y="176" text-anchor="middle">ECE 0,0334</text>
 
@@ -23,15 +23,15 @@
   <text class="sub" x="217" y="160" text-anchor="middle">248k → 40k</text>
 
   <rect class="box" x="256" y="66" width="190" height="154" rx="4"/>
-  <rect x="256" y="66" width="10" height="154" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <rect x="258" y="68" width="8" height="150" rx="2" fill="url(#hatch)" stroke="#1c1b19" stroke-width="0.8"/>
   <text class="title" x="356" y="92" text-anchor="middle">iOS: pico-t Q8_0</text>
   <text class="mono" x="356" y="114" text-anchor="middle">548,96 MiB · WYBRANY</text>
   <text class="sub" x="356" y="138" text-anchor="middle">PL 1,23× · fb 0,00%</text>
   <text class="sub" x="356" y="158" text-anchor="middle">Flip@0,7: 1,67%</text>
   <text class="sub" x="356" y="178" text-anchor="middle">ΔECE 0,0047</text>
-  <text class="mono" x="356" y="202" text-anchor="middle">Referencja 2 (40k)</text>
+  <text class="mono" x="356" y="202" text-anchor="middle">Referencja 2</text>
 
-  <text class="edgelabel" x="476" y="42" text-anchor="middle">Krok 2 (wagi)</text>
+  <text class="edgelabel" x="476" y="42" text-anchor="middle">Krok 2</text>
   <path class="edge dashed" d="M 446 118 L 474 118 L 474 96 L 500 96" marker-end="url(#arrow)"/>
   <path class="edge dashed" d="M 446 168 L 474 168 L 474 198 L 500 198" marker-end="url(#arrow)"/>
 
@@ -39,7 +39,7 @@
   <text class="boxlabel" x="592" y="76" text-anchor="middle">pico-t Q5_K_M</text>
   <text class="mono" x="592" y="96" text-anchor="middle">375,22 MiB</text>
   <text class="sub" x="592" y="114" text-anchor="middle">Flip@0,7: 0,42% · PASS</text>
-  <text class="sub" x="592" y="130" text-anchor="middle">wolniejszy na CPU</text>
+  <text class="sub" x="592" y="130" text-anchor="middle">wolniejszy CPU</text>
 
   <rect class="ghost" x="504" y="156" width="176" height="84" rx="4"/>
   <text class="boxlabel" x="592" y="178" text-anchor="middle">pico-t Q4_K_M</text>
@@ -47,12 +47,12 @@
   <text class="sub" x="592" y="216" text-anchor="middle">Flip@0,7: 1,25% · PASS</text>
   <text class="sub" x="592" y="232" text-anchor="middle">z Q8_0 · wykluczony</text>
 
-  <rect x="20" y="274" width="10" height="12" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
-  <text class="legend" x="36" y="284">Wybrany artefakt R1</text>
-  <line class="edge" x1="176" y1="280" x2="206" y2="280"/>
-  <text class="legend" x="212" y="284">Dryf słownika</text>
-  <line class="edge dashed" x1="316" y1="280" x2="346" y2="280"/>
-  <text class="legend" x="352" y="284">Czysty dryf kwantyzacji</text>
-  <rect class="ghost" x="508" y="274" width="14" height="12" rx="2"/>
-  <text class="legend" x="528" y="284">Wykluczony z publikacji 071b</text>
+  <rect x="20" y="270" width="10" height="12" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="legend" x="36" y="280">Wybrany R1</text>
+  <line class="edge" x1="126" y1="276" x2="154" y2="276"/>
+  <text class="legend" x="160" y="280">Dryf słownika</text>
+  <line class="edge dashed" x1="256" y1="276" x2="284" y2="276"/>
+  <text class="legend" x="290" y="280">Dryf kwantyzacji</text>
+  <rect class="ghost" x="404" y="270" width="14" height="12" rx="2"/>
+  <text class="legend" x="424" y="280">Wykluczony w 071b</text>
 </svg>
