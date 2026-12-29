@@ -69,7 +69,7 @@ clear, readable Polish (`bro-model`) with crisp monochrome SVG diagrams
        while preserving 100% factual and technical precision,
      - validate every SVG against the monochrome *ink on paper* grammar and A4
        print ceiling (`viewBox="0 0 700 H"`, `H <= 440`, `<title>`, `<desc>`),
-     - run the independent fresh-subagent review before committing.
+     - run the independent pre-push review via `run_claude_review.py` (`codex` -> `claude` -> `agy`).
 
 4. **Update manifest, pins, rebuild, and verify.**
    - Update `data/sync-manifest.json`: `sources`, `diagrams`, `verified_commits`

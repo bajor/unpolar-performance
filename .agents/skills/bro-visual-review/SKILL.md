@@ -54,15 +54,18 @@ the underlying ML, systems, or Rust/Apple-Silicon architecture.
      memory layout, process boundary, pipeline, timeline, or comparison that
      would be 5x clearer as a diagram?* If yes, turn it into an SVG.
 
-4. **Stage 4 — Automated checks and independent fresh-subagent review.**
+4. **Stage 4 — Automated checks and independent fresh-session review.**
    - Run `make build && make check` (must pass all unit tests, report check,
      build freshness, SVG linter, and readability checks).
-   - Before committing/pushing substantial narrative or diagram edits, run an
-     independent review in a **fresh subagent** with no prior implementation
-     context checking: (a) Polish naturalness and `bro-model` clarity, (b) zero
-     factual drift vs `unpolar-inference` / `unpolar-architecture`, (c) SVG
-     legibility and zero text collisions.
-   - Fix confirmed findings, re-run `make build && make check`, then commit.
+   - Before pushing substantial narrative or diagram edits, run an independent
+     pre-push review in a **fresh read-only session** via
+     `../unpolar-architecture/.agents/skills/implement-next-r1-ticket/scripts/run_claude_review.py`
+     (automatic fallback chain: `codex review` -> `claude` -> `agy`, with no
+     prior implementation context) checking: (a) Polish naturalness and
+     `bro-model` clarity, (b) zero factual drift vs `unpolar-inference` /
+     `unpolar-architecture`, (c) SVG legibility and zero text collisions.
+   - Fix confirmed findings, re-run `make build && make check`, commit, and
+     re-review via `run_claude_review.py` before pushing.
 
 ## Acceptance criteria
 
