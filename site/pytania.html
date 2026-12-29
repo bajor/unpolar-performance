@@ -9,12 +9,12 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
-  <span>stan na 2026-12-29 · architektura @ <code>450e8e3</code> · silnik @ <code>613a9b3</code></span>
+  <span>stan na 2026-12-29 · architektura @ <code>8fa4276</code> · silnik @ <code>31102e9</code></span>
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
 <div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="fizyka-optymalizacji.html">Fizyka optymalizacji</a><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
-<div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html" class="here">Pytania z review</a></span></div></nav>
+<div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan pomiarów</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html" class="here">Pytania z review</a></span></div></nav>
 <main>
 <h1>Odpowiedzi na notatki z review</h1>
 <div class="meta">PDF „Architektura R1 i plan jej dostarczenia: decyzje, ścieżka krytyczna i niespójności” z 2026-12-03 (15 czerwonych notatek), pytania z 2026-12-05 i review odpowiedzi na iPadzie z 2026-12-06</div>
@@ -188,9 +188,9 @@ udowodnione „gorzej”: jakości wobec etykiet R1 nie mierzy, bo otwarty treni
 <h2 id="polecenia">Polecenia z 2026-12-03 i co z nimi zrobiłem</h2>
 <div class="scroll"><table>
 <tr><th>Str.</th><th>Notatka</th><th>Co zrobiłem</th></tr>
-<tr><td>2, 11</td><td>„to dodaj je” / „dodaj”: brak wiersza <code>unpolar-dss</code> w liście repozytoriów</td><td>Wiersz dodany w sekcji 5.1; po usunięciu repo tego samego dnia zastąpił go wiersz <code>unpolar-performance</code> z raportami</td></tr>
+<tr><td>2, 11</td><td>„to dodaj je” / „dodaj”: brak wiersza poprzedniego repozytorium w liście repozytoriów</td><td>Wiersz dodany w sekcji 5.1; po usunięciu repo tego samego dnia zastąpił go wiersz <code>unpolar-performance</code> z raportami</td></tr>
 <tr><td>3, 11</td><td>„nie odrzucamy destylacji; może destylacja z większych modeli w OSS”</td><td><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0054-distillation-stays-open.md">ADR-0054</a>; sekcje 18 i 33.3 (<a href="model.html#destylacja">Model, punkt 9</a>)</td></tr>
-<tr><td>4, 5</td><td>„dodaj to już teraz do repo dss, wszystkie ograniczenia”; „wszystkie takie rzeczy dawaj na GitHuba”</td><td>Ta strona: wyjaśnienia limitów oraz <a href="raporty.html">raporty wydajności</a>, które po usunięciu <code>unpolar-dss</code> 2026-12-05 lądują tutaj (bramka PERF-12, karty P01a, P03c, 066g i 066h)</td></tr>
+<tr><td>4, 5</td><td>Dodanie opisu ograniczeń do repozytorium; „wszystkie takie rzeczy dawaj na GitHuba”</td><td>Ta strona: wyjaśnienia limitów oraz <a href="raporty.html">raporty wydajności</a>, które po usunięciu poprzedniego repozytorium 2026-12-05 lądują tutaj (bramka PERF-12, karty P01a, P03c, 066g i 066h)</td></tr>
 <tr><td>5</td><td>„zmień na angielski i polski”</td><td><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0053-english-and-polish-filters.md">ADR-0053</a>; sekcja 2.0 zmieniona</td></tr>
 <tr><td>5</td><td>„narzuć limity długości pytań i odpowiedzi; pozwól tylko pytania po angielsku i polsku”; „limit na ilość znaków w filtrze”</td><td>ADR-0053: zestaw znaków, limity w znakach, okno pod polski; sekcje 7, 20 (FILTER-01), 30.5, 33.7, karta 026c (<a href="kontekst.html#decyzja">Kontekst, punkt 4</a>)</td></tr>
 <tr><td>10</td><td>„robimy sync w R1”</td><td>Protokół agenta nie wyklucza już <code>device-sync</code></td></tr>

@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Modularny silnik inferencji na iOS i macOS: plan do DSS AI 2027</title>
+<title>Modularny silnik inferencji na iOS i macOS: plan pomiarów</title>
 <style>body{font:17px/1.53 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;color:#111;max-width:780px;margin:2.5rem auto;padding:0 1.2rem 4rem}h1{font-size:2.2em;line-height:1.1}h2{font-size:1.5em;border-top:2px solid #111;padding-top:.7em;margin-top:1.9em}h3{font-size:1.12em;margin:1.35em 0 .35em}a{color:#111}pre{white-space:pre-wrap;background:#f2f2f2;padding:1em;font-size:.87em}code,pre{font-family:ui-monospace,Menlo,monospace}.refs,.eyebrow{font-size:.92em}.eyebrow{font-weight:bold}</style>
 </head>
 <body>
 <p class="eyebrow">Plan nauki i pracy · 7 grudnia 2026 – czerwiec 2027</p>
 <h1>Jak zaprojektować i zoptymalizować modularny silnik inferencji w 124&#8239;MiB?</h1>
 <p>Żeby przenieść plan do Apple Notes, otwórz tę stronę w Safari na Macu, zaznacz wszystko (⌘A), skopiuj (⌘C) i wklej do nowej notatki (⌘V).</p>
-<p><strong>Cel.</strong> Na DSS AI Edition w czerwcu 2027 pokażesz na przykładzie unpolar, jak projekt przeszedł od R1 na niezmienionym <code>llama.cpp b12110</code> (B0) do własnego <strong>modularnego silnika inferencji w Ruście</strong> na istniejących kernelach <code>ggml</code> (z niezależnym tokenizerem, typowaniem Granina, dwudomenową Statyczną Areną i deklaratywnym konfiguratorem buildów — ADR-0074, ADR-0075, ADR-0084, ADR-0085), oraz jak pomiar i repo <code>unpolar-performance</code> (śledzące optymalizacje i potencjalne degradacje per konfiguracja od R2) prowadziły każdą decyzję.</p>
-<ol class="points"><li><strong>Ograniczenia decydują.</strong> Każda zmiana mieści się w limitach: szczyt 124&#8239;MiB w handlerze Safari na iOS (bramka real-load &lt; 115&#8239;MiB w 078p), odczyty najwyżej 0,01 od niezmienionego silnika, wagi Q8_0 mapowane i nieprzepakowane, tylko CPU na iPhonie i iPadzie, instrukcje procesora, które ma każde dopuszczone urządzenie.</li><li><strong>Pomiar rozstrzyga.</strong> Najpierw zapisujesz przewidywanie i wynik, który by je obalił, potem mierzysz na wymaganym urządzeniu <code>floor-mobile</code> (iPad Air M3, ADR-0065) i <code>floor-mac</code> (Mac M4), potem wyjaśniasz różnicę. Jedna zmiana naraz, zawsze wobec B0.</li><li><strong>Bez rekordu nie ma liczby.</strong> Liczba trafia na slajd tylko z rekordem pomiaru, a odrzucona zmiana też zostaje w dzienniku: „dlaczego nie” to wynik.</li></ol>
+<p><strong>Cel.</strong> Porównaj silnik z R1 (<code>llama.cpp b12110</code>, punkt odniesienia B0) z własnym silnikiem w Ruście opartym na <code>ggml</code>. Sprawdź, jak zmieniają się czas odpowiedzi i zużycie pamięci. Wyniki zapisuj osobno dla każdej konfiguracji.</p>
+<ol class="points"><li><strong>Ograniczenia decydują.</strong> Każda zmiana mieści się w limitach: szczyt 124&#8239;MiB w handlerze Safari na iOS (bramka real-load &lt; 115&#8239;MiB w 078p), odczyty najwyżej 0,01 od niezmienionego silnika, wagi Q8_0 mapowane i nieprzepakowane, tylko CPU na iPhonie i iPadzie, instrukcje procesora, które ma każde dopuszczone urządzenie.</li><li><strong>Pomiar rozstrzyga.</strong> Najpierw zapisujesz przewidywanie i wynik, który by je obalił, potem mierzysz na wymaganym urządzeniu <code>floor-mobile</code> (iPad Air M3, ADR-0065) i <code>floor-mac</code> (Mac M4), potem wyjaśniasz różnicę. Jedna zmiana naraz, zawsze wobec B0.</li><li><strong>Bez rekordu nie ma liczby.</strong> Liczba trafia do raportu tylko z rekordem pomiaru, a odrzucona zmiana też zostaje w dzienniku: „dlaczego nie” to wynik.</li></ol>
 <p><strong>Rytm.</strong> 5–6&#8239;h tygodniowo: około 90&#8239;min nauki, 2–3&#8239;h prowadzenia agentów, review i pomiaru, 60–90&#8239;min dziennika (przewidywanie, wynik, wniosek). Kod piszą agenci według kart; Ty rozumiesz, decydujesz i mierzysz. Wyjątek: od 21.12 do 04.01 urlop i sprint generowania R1.</p>
 <p><strong>Punkt wyjścia.</strong> Z M-2026-11-27 (iPhone Air, proces aplikacji, feasibility): 1&#8239;339&#8239;ms na element przy stanie 256 tokenów i jednym pytaniu, szczyt 113,19&#8239;MiB, czyli 10,81&#8239;MiB zapasu do 124&#8239;MiB; <code>n_ubatch</code> 128 skraca element o 5,4% za 8,22&#8239;MiB; pytanie kosztuje 225–270&#8239;ms, prefill stanu około 1,1&#8239;s (230–240 tokenów/s); świeży proces jest o około 14% wolniejszy od rozgrzanego.</p>
 <p><strong>Metryki każdego eksperymentu.</strong></p><ul><li><strong>M1</strong>: czas na element, p50, p95 i p99: <code>floor-mobile</code> (iPad Air M3, do 3 pytań) i <code>floor-mac</code> (Mac M4, do 9 pytań), stan 256 tokenów i okno stanu, N &ge; 20 powtórzeń, trzy świeże procesy i proces rozgrzany</li><li><strong>M2</strong>: szczyt <code>phys_footprint</code> i zapas do 124&#8239;MiB (plus bramka real-load &lt; 115&#8239;MiB)</li><li><strong>M3</strong>: największa różnica prawdopodobieństw wobec niezmienionego silnika na tym samym urządzeniu (najwyżej 0,01)</li><li><strong>M4</strong>: tempo prefillu stanu (tokeny/s) i koszt pytania <code>c</code> (ms)</li><li><strong>M5</strong>: energia (sesja 300&#8239;s w Apple Power Profiler, protokół O14/079) i stan termiczny</li><li><strong>M6</strong>: udział operacji w czasie elementu, z profilu; wyjaśnia, nie rozstrzyga</li></ul>
@@ -28,7 +28,7 @@
 <p><strong>Zrób.</strong> Pierwsza sesja z <code>basal-viz</code> na Macu (opis wyżej). Potem przeczytaj karty 067 (runtime formatu 2 i odczyt kodów) i 072 (stan liczony raz, pytanie z kopii sekwencji): agenci napiszą ten kod w sprincie, a jego review będzie Twoją pierwszą lekcją silnika.</p>
 <p><strong>Zmierz.</strong> Przed uruchomieniem zapisz, jakie P(tak) przewidujesz dla „Jesteś idiotą” i dla „Twój argument pomija koszty”, potem porównaj z wizualizatorem. To pierwszy wpis w dzienniku: przewidywanie, wynik, wniosek.</p>
 <p><strong>Sprawdzian.</strong> Rysujesz z pamięci: tokeny → prefill → stan → kopia sekwencji → pytanie → logity kodów → softmax z temperaturą → próg → przyciemnienie, i wskazujesz, gdzie kończy się sieć, a zaczyna polityka aplikacji.</p>
-<p><strong>Na DSS.</strong> Przykład otwierający: dwa posty, jedno pytanie, trzy znaczenia słowa „decyzja”.</p>
+<p><strong>Wynik.</strong> Przykład otwierający: dwa posty, jedno pytanie, trzy znaczenia słowa „decyzja”.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/067-format2-runtime-and-readout.md">067</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/072-inference-port-and-state-reuse.md">072</a></p>
 <p class="refs"><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">Sekcja 30: profile inferencji</a> · <a href="https://github.com/rkinas/basal/blob/50ce7997520b336e214d6f916aa3e0e4ed83cdc7/docs/FORMAT2.md">basal: format 2 (FORMAT2.md, przypięty commit)</a> · <a href="https://basal.si5.pl/assets/lab/basal-viz.mp4?v=20261103-v1">Basal Lab: „Wewnątrz decyzji” (4:08)</a> · <a href="https://basal.si5.pl/jak-dziala/">Basal: jak działa model decyzji</a></p>
 <h3 id="t02">T02 · 14.12–20.12 · Silnik na Macu i gotowość do sprintu</h3>
@@ -59,17 +59,17 @@
 <p><strong>Zrób.</strong> Karta O01: stany 64, 128, 256 i 512 tokenów i okno stanu, 0, 1 i 3 pytania, <code>n_ubatch</code> 64 i 128, progi szumu z dziesięciu powtórzeń.</p>
 <p><strong>Zmierz.</strong> Przewidywanie z M-2026-11-27: pytanie kosztuje 225–270&#8239;ms, prefill 256 tokenów około 1,1&#8239;s, <code>n_ubatch</code> 128 skraca element o około 5% przy jednym pytaniu. Pytanie do dziennika: dlaczego przy dziesięciu pytaniach ten sam <code>n_ubatch</code> daje 13%?</p>
 <p><strong>Sprawdzian.</strong> Zapisujesz <code>item_ms = state_prefill(S) + N × c</code> z własnymi liczbami i wiesz, gdzie krzywa przestaje być prostą.</p>
-<p><strong>Na DSS.</strong> Slajd z modelem kosztu jednego elementu.</p>
+<p><strong>Wynik.</strong> Model kosztu jednego elementu.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O01-baseline-and-cost-model.md">O01</a></p>
 <p class="refs"><a href="https://www.youtube.com/watch?v=fcgPYo3OtV0">Stanford CS336: wykład o inferencji</a> · <a href="https://huggingface.co/docs/transformers/main/en/cache_explanation">Hugging Face: jak działa cache</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">Sekcja 34: program optymalizacji</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/measurements/2026-11-27-floor-iphone/index.md">M-2026-11-27: iPhone Air</a></p>
 <h3 id="t06">T06 · 11.01–17.01 · Profil jednego elementu</h3>
 <p><strong>Ucz się.</strong> Horace He, „Making Deep Learning Go Brrrr”: compute, bandwidth i overhead. Apple: jak profilować aplikację (Time Profiler).</p>
-<p><strong>Zrób.</strong> Karta O02: profil w handlerze, świeży i rozgrzany proces, próbki przypisane do grup: <code>cblas_sgemm</code>, dekwantyzacja Q8_0, Gated DeltaNet, attention, normy, wątki. Sprawdź, czy ruszyło CFP DSS 2027.</p>
+<p><strong>Zrób.</strong> Karta O02: profil w handlerze, świeży i rozgrzany proces, próbki przypisane do grup: <code>cblas_sgemm</code>, dekwantyzacja Q8_0, Gated DeltaNet, attention, normy, wątki.</p>
 <p><strong>Zmierz.</strong> Najpierw wpisz swoje udziały procentowe dla każdej grupy, potem otwórz profil. Hipoteza z kodu: dekwantyzacja wag do F32 w każdym mikro-batchu to duża pozycja.</p>
 <p><strong>Sprawdzian.</strong> Masz wykres udziałów jednego elementu i wskazujesz trzy największe pozycje.</p>
-<p><strong>Na DSS.</strong> Wykres „gdzie idzie czas jednego posta”.</p>
+<p><strong>Wynik.</strong> Wykres „gdzie idzie czas jednego posta”.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O02-time-profile.md">O02</a></p>
-<p class="refs"><a href="https://horace.io/brrr_intro.html">Horace He: Making Deep Learning Go Brrrr</a> · <a href="https://developer.apple.com/documentation/xcode/improving-your-app-s-performance">Apple: poprawa wydajności aplikacji</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-blas/ggml-blas.cpp">llama.cpp: ggml-blas.cpp</a> · <a href="https://ml.dssconf.pl/cfp/pl/">DSS AI Edition: informacje dla prelegentów</a></p>
+<p class="refs"><a href="https://horace.io/brrr_intro.html">Horace He: Making Deep Learning Go Brrrr</a> · <a href="https://developer.apple.com/documentation/xcode/improving-your-app-s-performance">Apple: poprawa wydajności aplikacji</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-blas/ggml-blas.cpp">llama.cpp: ggml-blas.cpp</a></p>
 <h3 id="t07">T07 · 18.01–24.01 · Roofline: co ogranicza każdą część</h3>
 <p><strong>Ucz się.</strong> How to Scale Your Model: rooflines i inference; Apple Accelerate BLAS.</p>
 <p><strong>Zrób.</strong> Karta O03: FLOPs i bajty na mikro-batch dla <code>pico-t</code>, osiągnięte FLOP/s i B/s, sufity urządzenia zmierzone w tym samym handlerze.</p>
@@ -104,7 +104,7 @@
 <p><strong>Zrób.</strong> Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06 i BLAS z priorytetową dekwantyzacją w plastrach (ExLlamaV3 T6), weryfikacja MODEL-05 wobec referencji PyTorch/CPU FP32 z O07 / unpolar-post-training.</p>
 <p><strong>Zmierz.</strong> Przewidź, ile z 25,6&#8239;MiB bufora BLAS znika i ile milisekund element zyskuje lub traci. Accelerate był 1,9–2,8 raza szybszy od buildu bez niego, ale bez celu ARM.</p>
 <p><strong>Sprawdzian.</strong> Wyjaśniasz, dlaczego „szybsze mnożenie” nie musi dać szybszego elementu: dekwantyzacja kontra arytmetyka int8.</p>
-<p><strong>Na DSS.</strong> Kandydat na główną historię: 25,6&#8239;MiB płacone za szybkość.</p>
+<p><strong>Wynik.</strong> Koszt przyspieszenia: 25,6&#8239;MiB płacone za szybkość.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O07-int8-matmul.md">O07</a></p>
 <p class="refs"><a href="https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-blas/ggml-blas.cpp">llama.cpp: ggml-blas.cpp</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/b12110/ggml/src/ggml-cpu/arch/arm/quants.c">llama.cpp: kernele Q8_0 na ARM (quants.c)</a> · <a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/turboderp-org--exllamav3.md#t6-rekonstrukcja-wag-powyżej-144-wierszy-w-plastrach-po-32-768-kolumn">Analiza ExLlamaV3, T6: dekwantyzacja w plastrach</a></p>
 <h3 id="t12">T12 · 22.02–28.02 · Ścieżka prefillu Gated DeltaNet</h3>
@@ -117,12 +117,12 @@
 <h2 id="marzec">Marzec: zapis G1 (ADR-0075) i przygotowanie rdzenia Rust</h2>
 <h3 id="t13">T13 · 01.03–07.03 · Bramka G1 (rozstrzygnięta przez ADR-0075): profil i zapis liczb</h3>
 <p><strong>Ucz się.</strong> Sekcja 34.6, ADR-0074, ADR-0075 i Twoje rekordy O01–O08: jak udział narzutu poza mnożeniami i rekurencją (warunek 1) wyznacza priorytety rdzenia w Ruście.</p>
-<p><strong>Zrób.</strong> Karta O09: zapis rozstrzygnięcia G1 (ADR-0075: własny modularny rdzeń w Ruście na istniejących kernelach ggml, zastępujący llama.cpp w ENG-05) wraz z liczbami O01–O08. Punkt odcięcia <code>2027-03-01</code>: jeśli <code>ENG-04</code> nie ruszyło, wstrzymujemy opcjonalne eksperymenty wyłącznie dla <code>llama.cpp</code> (O10/O11/O13), a O12 rusza bezpośrednio po <code>ENG-05</code> bez czekania na O09. Napisz abstrakt na DSS i wyślij, gdy ruszy CFP 2027.</p>
+<p><strong>Zrób.</strong> Karta O09: zapis rozstrzygnięcia G1 (ADR-0075: własny modularny rdzeń w Ruście na istniejących kernelach ggml, zastępujący llama.cpp w ENG-05) wraz z liczbami O01–O08. Punkt odcięcia <code>2027-03-01</code>: jeśli <code>ENG-04</code> nie ruszyło, wstrzymujemy opcjonalne eksperymenty wyłącznie dla <code>llama.cpp</code> (O10/O11/O13), a O12 rusza bezpośrednio po <code>ENG-05</code> bez czekania na O09.</p>
 <p><strong>Zmierz.</strong> Przewidź zysk każdej gałęzi jako Σ udział × (1 − 1/przyspieszenie), ze źródłem każdego przyspieszenia: zmierzona łatka, prototyp albo założenie.</p>
 <p><strong>Sprawdzian.</strong> Decyzja zapisana z trzema warunkami i liczbami; bronisz jej w dwóch zdaniach.</p>
-<p><strong>Na DSS.</strong> Slajd decyzji G1.</p>
+<p><strong>Wynik.</strong> Uzasadnienie decyzji G1.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O09-gate-g1.md">O09</a></p>
-<p class="refs"><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">Sekcja 34: program optymalizacji</a> · <a href="https://github.com/karpathy/llama2.c/blob/master/run.c">Karpathy: llama2.c, run.c</a> · <a href="https://ml.dssconf.pl/cfp/pl/">DSS AI Edition: informacje dla prelegentów</a></p>
+<p class="refs"><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">Sekcja 34: program optymalizacji</a> · <a href="https://github.com/karpathy/llama2.c/blob/master/run.c">Karpathy: llama2.c, run.c</a></p>
 <h3 id="t14">T14 · 08.03–14.03 · Na co wydać odzyskaną pamięć</h3>
 <p><strong>Ucz się.</strong> Eksperyment 33.7 (okno stanu przy <code>n_ctx</code> 1&#8239;024) i M-2026-11-24: <code>n_ctx</code> 2&#8239;048 to 132,5&#8239;MiB.</p>
 <p><strong>Zrób.</strong> Karta O10: <code>n_ubatch</code> 64 i 128 razy <code>n_ctx</code> 1&#8239;024 i 1&#8239;536 na zaadoptowanym buildzie.</p>
@@ -135,7 +135,7 @@
 <p><strong>Zrób.</strong> Karta O11: KV cache w <code>q8_0</code> i stan rekurencyjny w F16, każde z M3 wobec niezmienionego silnika.</p>
 <p><strong>Zmierz.</strong> Przewidź największą różnicę prawdopodobieństw dla obu zmian. Budżet to 0,01, a sama różnica Mac–iOS wynosi już 0,009675.</p>
 <p><strong>Sprawdzian.</strong> Wyjaśniasz, dlaczego porównujesz zawsze ze stockiem, a nie z poprzednim krokiem.</p>
-<p><strong>Na DSS.</strong> Odrzucona optymalizacja, jeśli wypadnie poza 0,01: dlaczego jej nie ma.</p>
+<p><strong>Wynik.</strong> Odrzucona optymalizacja, jeśli wypadnie poza 0,01: dlaczego jej nie ma.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O11-state-precision.md">O11</a></p>
 <p class="refs"><a href="https://arxiv.org/abs/1706.04599">Guo i in.: On Calibration of Modern Neural Networks</a> · <a href="https://github.com/bajor/open-source-inference-engines/blob/main/analyses/foldl--chatllm.cpp.md#t7-stan-rekurencyjny-gated-deltanet-w-f16">Analiza ChatLLM.cpp, T7: stan GDN w F16</a></p>
 <h3 id="t16">T16 · 22.03–28.03 · Optymalizacja rdzenia Rust (O12), tydzień 1</h3>
@@ -172,57 +172,57 @@
 <p><strong>Zrób.</strong> Karta O14 (w github.com/bajor/unpolar po przełączeniu ENG-05b i przypięciu silnika O12): tempo napływu (items/min) i percentyle czasu widoczności na X i Instagramie, odsetek postów ocenionych w Twoich 5&#8239;s przed zniknięciem, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout (5&#8239;s) i okno lookahead (3), sesja 300&#8239;s w Apple Power Profiler, Mac do 9 pytań i floor-mobile do 3 (porównanie Mac Metal vs CPU w O15).</p>
 <p><strong>Zmierz.</strong> Przewidź, ile postów ucieka nieocenionych przy B0, a ile po optymalizacjach.</p>
 <p><strong>Sprawdzian.</strong> Wiesz z pomiaru przewijania, ile postów przepuszcza budżet 5&#8239;s z domyślnym timeoutem i oknem, i czy chcesz zmienić wartości domyślne.</p>
-<p><strong>Na DSS.</strong> Wykres: posty ocenione na czas, B0 i teraz.</p>
+<p><strong>Wynik.</strong> Wykres: posty ocenione na czas, B0 i teraz.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O14-user-view.md">O14</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/079-inference-performance-qualification.md">079</a></p>
 <p class="refs"><a href="https://developer.apple.com/documentation/xcode/measuring-your-app-s-power-use-with-power-profiler">Apple: Power Profiler</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/33-r1-experiments.md">Sekcja 33: eksperymenty R1 (33.7)</a></p>
 <h3 id="t21">T21 · 26.04–02.05 · Pomiar końcowy i zamrożenie dowodów</h3>
-<p><strong>Ucz się.</strong> Sekcja 34.7: co prezentacja pokazuje i skąd biorą się liczby.</p>
-<p><strong>Zrób.</strong> Karta O15 i zamknięcie wydania R2 (<code>REL-R2-01</code>): pełny protokół 078/065a na końcowym buildzie obok zamrożonego <code>B0-R1-065a</code>, trajektoria na stronie Postęp i lista liczb do prezentacji.</p>
+<p><strong>Ucz się.</strong> Sekcja 34.7: co mierzymy i skąd biorą się liczby.</p>
+<p><strong>Zrób.</strong> Karta O15 i zamknięcie wydania R2 (<code>REL-R2-01</code>): pełny protokół 078/065a na końcowym buildzie obok zamrożonego <code>B0-R1-065a</code>, trajektoria na stronie Postęp i lista liczb do raportu.</p>
 <p><strong>Zmierz.</strong> Końcowe M1–M5 na wymaganych urządzeniach (<code>floor-mobile</code> + <code>floor-mac</code> oraz opcjonalnym <code>floor-iphone</code>) wobec <code>B0-R1-065a</code>.</p>
-<p><strong>Sprawdzian.</strong> Każda liczba z przyszłych slajdów ma rekord, a <code>REL-R2-01</code> zamyka R2 i odblokowuje R3.</p>
+<p><strong>Sprawdzian.</strong> Każda liczba w raporcie ma rekord, a <code>REL-R2-01</code> zamyka R2 i odblokowuje R3.</p>
 <p><strong>Karty.</strong> <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/tasks/O15-final-run.md">O15</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md">065a</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md">REL-R2-01</a></p>
 <p class="refs"><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">Sekcja 34: program optymalizacji</a> · <a href="postep.html">Postęp: trajektoria od B0</a></p>
-<h2 id="maj">Maj: próba, film i wersja konferencyjna</h2>
-<h3 id="t22">T22 · 03.05–09.05 · Próba w pracy</h3>
-<p><strong>Ucz się.</strong> Twoje rekordy i strona Postęp; nic nowego.</p>
-<p><strong>Zrób.</strong> 20 minut i pytania: (1) jedna decyzja na floor-mobile, (2) mapa ograniczeń wymuszających modularność w czasie kompilacji, (3) gdzie idzie czas i pamięć, (4) eksperymenty i wykrywanie degradacji (sukces, porażka, niespodzianka), (5) dlaczego własny modularny rdzeń w Ruście na istniejących kernelach zamiast llama.cpp (ADR-0074/0075) i (6) wyniki per konfiguracja. Poproś słuchaczy, by własnymi słowami wskazali koniec prefillu i powiedzieli, co mierzył wykres.</p>
-<p><strong>Zmierz.</strong> Zanotuj, które slajdy wymagały powtórzenia i ile czasu zajęła każda część.</p>
-<p><strong>Sprawdzian.</strong> Masz trzy niejasności i jedno pytanie bez dobrej odpowiedzi.</p>
+<h2 id="maj">Maj: powtarzalność pomiarów i dokumentacja</h2>
+<h3 id="t22">T22 · 03.05–09.05 · Przegląd wyników</h3>
+<p><strong>Ucz się.</strong> Jak odczytać wyniki pomiarów z urządzenia.</p>
+<p><strong>Zrób.</strong> Opisz jedną decyzję modelu na iPadzie. Zaznacz na wykresie koniec przetwarzania wejścia i wskaż, gdzie silnik zużywa najwięcej czasu i pamięci.</p>
+<p><strong>Zmierz.</strong> Sprawdź, czy wykresy podają konfigurację, jednostki i źródło danych.</p>
+<p><strong>Sprawdzian.</strong> Przy każdym wniosku można znaleźć pomiar, na którym się opiera.</p>
 <p class="refs"><a href="postep.html">Postęp: trajektoria od B0</a></p>
-<h3 id="t23">T23 · 10.05–16.05 · Powtórka eksperymentu po feedbacku</h3>
-<p><strong>Ucz się.</strong> Najtrudniejsze pytanie z próby.</p>
-<p><strong>Zrób.</strong> Zmień jedną zmienną, która odpowie na to pytanie, i zmierz w zapisanym środowisku; popraw slajdy.</p>
-<p><strong>Zmierz.</strong> Przewidywanie przed pomiarem, jak przy każdej karcie.</p>
-<p><strong>Sprawdzian.</strong> Odpowiedź poparta rekordem; gdy wynik się odwraca, pokazujesz warunki obu prób.</p>
+<h3 id="t23">T23 · 10.05–16.05 · Powtórka eksperymentu</h3>
+<p><strong>Ucz się.</strong> Które wyniki wymagają potwierdzenia?</p>
+<p><strong>Zrób.</strong> Zmień jeden parametr i powtórz pomiar w tych samych warunkach.</p>
+<p><strong>Zmierz.</strong> Zapisz różnicę względem pierwszej próby.</p>
+<p><strong>Sprawdzian.</strong> Jeśli wynik się odwrócił, opisz warunki obu prób.</p>
 <p class="refs"><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">Sekcja 34: program optymalizacji</a></p>
-<h3 id="t24">T24 · 17.05–23.05 · Film na własny kanał</h3>
-<p><strong>Ucz się.</strong> Twoje nagrania z urządzenia i wykresy z rekordów.</p>
-<p><strong>Zrób.</strong> 10–15 minut: para postów, profil, jeden eksperyment, trajektoria i linki do repozytoriów i rekordów. Sprawdź zasady CFP, jeśli materiał pokrywa się z wykładem.</p>
-<p><strong>Zmierz.</strong> Bez nowych pomiarów.</p>
-<p><strong>Sprawdzian.</strong> Zmontowany odcinek.</p>
-<p class="refs"><a href="https://ml.dssconf.pl/cfp/pl/">DSS AI Edition: informacje dla prelegentów</a></p>
-<h3 id="t25">T25 · 24.05–30.05 · Wersja konferencyjna</h3>
-<p><strong>Ucz się.</strong> Pytania o przyczynowość, kalibrację i skalowanie z próby.</p>
-<p><strong>Zrób.</strong> Pełny wykład z metodą i ograniczeniami, demo nagrane na urządzeniu (bez demo na żywo), napisy i źródła pod slajdami; wersja VoD jako zapas.</p>
-<p><strong>Zmierz.</strong> Bez nowych pomiarów.</p>
-<p><strong>Sprawdzian.</strong> Wykład działa bez sieci i bez konta Entire.</p>
-<p class="refs"><a href="https://ml.dssconf.pl/cfp/pl/">DSS AI Edition: informacje dla prelegentów</a></p>
-<h2 id="czerwiec">Czerwiec: DSS AI Edition 2027</h2>
+<h3 id="t24">T24 · 17.05–23.05 · Przykład od początku do końca</h3>
+<p><strong>Ucz się.</strong> Jak przejść od tekstu do wyniku filtra.</p>
+<p><strong>Zrób.</strong> Zestaw dwa posty, profil silnika i jeden eksperyment. Dodaj linki do kodu i pomiarów.</p>
+<p><strong>Zmierz.</strong> Porównaj czas obu decyzji z wynikiem B0.</p>
+<p><strong>Sprawdzian.</strong> Czytelnik może powtórzyć eksperyment.</p>
+<p class="refs"><a href="postep.html">Postęp pomiarów</a></p>
+<h3 id="t25">T25 · 24.05–30.05 · Opis metody</h3>
+<p><strong>Ucz się.</strong> Wpływ konfiguracji na wynik.</p>
+<p><strong>Zrób.</strong> Opisz ograniczenia testu i sposób kalibracji. Dodaj przykład z urządzenia.</p>
+<p><strong>Zmierz.</strong> Zapisz zakres zmienności wyników.</p>
+<p><strong>Sprawdzian.</strong> Każda liczba ma źródło i jednostkę.</p>
+<p class="refs"><a href="postep.html">Postęp pomiarów</a></p>
+<h2 id="czerwiec">Czerwiec: podsumowanie pomiarów</h2>
 <h3 id="t26">T26 · 31.05–06.06 · Kontrola końcowa</h3>
-<p><strong>Ucz się.</strong> Wymagania organizatora dla wybranego formatu.</p>
-<p><strong>Zrób.</strong> Dźwięk, czytelność kodu, źródła; jeśli organizator przyjmie VoD, przekaż je w jego formacie i terminie.</p>
-<p><strong>Zmierz.</strong> Bez nowych pomiarów.</p>
-<p><strong>Sprawdzian.</strong> Gotowy pakiet: nagranie, slajdy, wykresy z urządzenia i linki do powtarzalnego eksperymentu.</p>
-<p class="refs"><a href="https://ml.dssconf.pl/cfp/pl/">DSS AI Edition: informacje dla prelegentów</a></p>
-<h3 id="t27">T27 · czerwiec · DSS AI Edition</h3>
-<p><strong>Ucz się.</strong> Termin podaje organizator. Edycja 2026: 18 czerwca online z VoD i 19 czerwca stacjonarnie w Warszawie.</p>
-<p><strong>Zrób.</strong> Wystąpienie.</p>
-<p><strong>Zmierz.</strong> Po wystąpieniu: zapisz pytania z sali jako karty na wydanie po prezentacji.</p>
-<p><strong>Sprawdzian.</strong> Opowiedziałeś, jak twarde limity i pomiar prowadziły optymalizację oraz budowę modularnego silnika inferencji.</p>
-<p class="refs"><a href="https://ml.dssconf.pl/cfp/pl/">DSS AI Edition: informacje dla prelegentów</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055: do DSS tylko inferencja</a></p>
-<h2 id="wyklad">Co ma pokazać wykład</h2>
-<p><strong>Teza robocza.</strong> Twarde limity iOS (124&#8239;MiB w handlerze Safari, 70,6–72,5&#8239;MiB kosztu Metala, 14,02&#8239;MiB słownika) wymuszają modularność silnika w czasie kompilacji. Na przykładzie unpolar pokażę przejście od R1 na llama.cpp (B0) do własnego modularnego silnika w Ruście na istniejących kernelach ggml (ADR-0074/0075/0084) oraz jak pomiary i śledzenie degradacji per konfiguracja kierowały każdą decyzją.</p>
-<p><strong>Sprawdzian.</strong> Przed nagraniem: odtwarzasz prawdopodobieństwo z logitów kodów, wyprowadzasz pamięć warstwy attention i stanu GDN, wskazujesz w kodzie kopię sekwencji, objaśniasz zmianę p95 i podajesz obserwację, która obaliłaby Twoją interpretację.</p>
-<p class="refs"><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only-until-dss-2027.md">ADR-0055: do DSS tylko inferencja</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">Sekcja 34: program optymalizacji</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/README.md">Backlog optymalizacji (karty O01–O15)</a> · <a href="https://bajor.github.io/open-source-inference-engines/unpolar/">Katalog: techniki pasujące do unpolar</a> · <a href="postep.html">Postęp: trajektoria od B0</a></p>
+<p><strong>Ucz się.</strong> Jak sprawdzić raport bez dostępu do prywatnych notatek.</p>
+<p><strong>Zrób.</strong> Porównaj wykresy z zapisami pomiarów. Sprawdź linki do kodu.</p>
+<p><strong>Zmierz.</strong> Policz wyniki, których nie da się odtworzyć.</p>
+<p><strong>Sprawdzian.</strong> Każdy wynik da się zweryfikować albo ma opisane ograniczenie.</p>
+<p class="refs"><a href="postep.html">Postęp pomiarów</a></p>
+<h3 id="t27">T27 · czerwiec · Podsumowanie pomiarów</h3>
+<p><strong>Ucz się.</strong> Co zmieniło się od pomiaru B0.</p>
+<p><strong>Zrób.</strong> Podsumuj przyjęte i odrzucone optymalizacje silnika.</p>
+<p><strong>Zmierz.</strong> Zestaw czas odpowiedzi i zużycie pamięci dla tych samych konfiguracji.</p>
+<p><strong>Sprawdzian.</strong> Raport wyjaśnia wyniki i wskazuje pytania do dalszych testów.</p>
+<p class="refs"><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only.md">ADR-0055: zakres R1</a></p>
+<h2 id="ocena">Jak ocenić silnik</h2>
+<p><strong>Teza robocza.</strong> Twarde limity iOS (124&#8239;MiB w handlerze Safari, 70,6–72,5&#8239;MiB kosztu Metala, 14,02&#8239;MiB słownika) wymuszają modularność silnika w czasie kompilacji. Porównaj wyniki dla kolejnych wersji od R1 na llama.cpp (B0) do własnego modularnego silnika w Ruście na istniejących kernelach ggml (ADR-0074/0075/0084). Sprawdź, jak pomiary dla każdej konfiguracji wpływały na decyzje.</p>
+<p><strong>Sprawdzian.</strong> Odtwarzasz prawdopodobieństwo z logitów kodów, wyprowadzasz pamięć warstwy attention i stanu GDN, wskazujesz w kodzie kopię sekwencji, objaśniasz zmianę p95 i podajesz obserwację, która obaliłaby Twoją interpretację.</p>
+<p class="refs"><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only.md">ADR-0055: zakres R1</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">Sekcja 34: program optymalizacji</a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/optimization-delivery/README.md">Backlog optymalizacji (karty O01–O15)</a> · <a href="https://bajor.github.io/open-source-inference-engines/unpolar/">Katalog: techniki pasujące do unpolar</a> · <a href="postep.html">Postęp: trajektoria od B0</a></p>
 </body>
 </html>

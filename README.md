@@ -1,6 +1,6 @@
 # unpolar-performance
 
-The owner's plan to the Data Science Summit AI Edition talk in June 2027,
+The owner's plan for evaluating the engine through mid-2027,
 week by week, with the measured trajectory of the inference optimization
 program; and where the limits of unpolar R1 sit, what causes them, what was
 measured against them and what could be optimized: memory on iPhone, iPad and

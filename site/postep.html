@@ -9,14 +9,14 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
-  <span>stan na 2026-12-29 · architektura @ <code>450e8e3</code> · silnik @ <code>613a9b3</code></span>
+  <span>stan na 2026-12-29 · architektura @ <code>8fa4276</code> · silnik @ <code>31102e9</code></span>
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
 <div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="fizyka-optymalizacji.html">Fizyka optymalizacji</a><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
-<div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html" class="here">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
+<div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan pomiarów</a><a href="postep.html" class="here">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
 <main>
-<h1>Postęp: od B0 do modularnego silnika na DSS 2027</h1>
+<h1>Postęp: od B0 do modularnego silnika</h1>
 <div class="meta">Każdy krok optymalizacji i weryfikacji potencjalnej degradacji (M1, M2, M3) — od R1 na llama.cpp do modularnego rdzenia w Ruście od R2</div>
 
 <div class="box">
@@ -29,7 +29,7 @@ niezmienionego <code>llama.cpp b12110</code> (lub zamrożonych fixture'ów po <c
 0,01 <span class="tag">decyzja</span>. Definicje i zasady:
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">sekcja 34</a>,
 <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0074-r2-modular-rust-engine-pluggable-backends-and-tokenizer.md">ADR-0074</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-before-the-talk-and-one-rust-engine.md">ADR-0075</a>.</p>
+<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-rust-engine.md">ADR-0075</a>.</p>
 <p>Dziś odniesieniem jest F0, pomiar wykonalności w procesie aplikacji
 <span class="tag">zmierzone</span>, który niczego nie kwalifikuje. Gdy karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/065a-r1-full-device-performance-baseline-before-r2.md">065a</a> zamrozi
 <code>B0-R1-065a</code> w prawdziwym handlerze Safari, ten wynik zostaje odniesieniem. Od R2 (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md"><code>PERF-R2-02</code></a>)
@@ -47,7 +47,7 @@ trajektoria i bramka modularności <code>MOD-01</code> pilnują każdej konfigur
 <li><strong>Bez-narzutowa telemetria faz (<code>TelemetrySink</code> &rarr; <code>PhaseTimingsUs</code>):</strong> w produkcji kompilowana do pustego typu (<code>0&#8239;B</code> narzutu), a w <code>bench/</code> zapisuje czasy każdej podfazy (<code>tokenize_us</code>, <code>graph_bind_us</code>, <code>prefill_compute_us</code>, <code>state_copy_us</code>, <code>question_compute_us</code>, <code>readout_us</code>, <code>sync_us</code>), żeby od razu wskazać winowajcę regresji.</li>
 <li><strong>Odporność na throttling bezwentylatorowego sprzętu:</strong> minimum <code>N &ge; 20</code> mierzonych iteracji po <code>3</code> rozgrzewkach, agregacja 3 świeżych procesów (mediana czasu, maksimum RAM i <code>ru_majflt</code>), przerwa termiczna między wierszami i 1-postowy kanarek przepustowości (<code>&plusmn;5%</code> wobec zimnego wzorca), bo sam <code>thermalState</code> Apple reaguje z opóźnieniem.</li>
 <li><strong>Błędy stron, ogon p99 i rozgrzewka:</strong> macierz rejestruje <code>ru_majflt</code> (dla <code>mmap</code> GGUF i <code>.uvocab</code> v1), <code>item_latency_p99_ms</code>, <code>worst_case_3x313_pl_p95_ms</code> / <code>p99_ms</code> oraz <code>cold_to_warm_ratio</code>.</li>
-<li><strong>Wspólny trend R1 &rarr; R2 i punkt odcięcia <code>2027-03-01</code>:</strong> Rysunek 3 powyżej łączy serię R1 i R2 na jednej osi z pionowym znacznikiem <code>ENG-05</code> i pasmem szumu. Jeśli <code>ENG-04</code> nie ruszy do <code>2027-03-01</code>, wstrzymujemy opcjonalne eksperymenty wyłącznie dla <code>llama.cpp</code> (<code>O10</code>, <code>O11</code>, <code>O13</code>), żeby bez ryzyka dowieźć R2 przed DSS 2027.</li>
+<li><strong>Wspólny trend R1 &rarr; R2 i punkt odcięcia <code>2027-03-01</code>:</strong> Rysunek 3 powyżej łączy serię R1 i R2 na jednej osi z pionowym znacznikiem <code>ENG-05</code> i pasmem szumu. Jeśli <code>ENG-04</code> nie ruszy do <code>2027-03-01</code>, wstrzymujemy opcjonalne eksperymenty wyłącznie dla <code>llama.cpp</code> (<code>O10</code>, <code>O11</code>, <code>O13</code>), żeby bez ryzyka dowieźć R2 w terminie.</li>
 </ul>
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md">ADR-0085</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/engine-perf-matrix.example.yaml">engine-perf-matrix.example.yaml</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md">PERF-R2-02</a>.</p>
 
