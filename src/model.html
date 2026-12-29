@@ -488,6 +488,27 @@ model MoE mieści się w limitach pamięci i czasu. Musi też filtrować nie
 gorzej niż <code>pico-t</code> <span class="tag">decyzja</span>.</p>
 <p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0082-dense-models-only-no-moe.md">ADR-0082</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md#362-hard-qualification-criteria-unpolar-performance-unpolar-inference-unpolar">sekcja 36.2, klasa 8</a>, karta <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/BYOM-06-dense-only-admission.md">BYOM-06</a> (R5, odłożona).</p>
 
+<h3 id="byom-vocab-trim">Przycinanie słownika we własnych modelach (R4–R8, iOS i inne platformy)</h3>
+<p><strong>O co chodzi po ludzku.</strong> Duże modele gęste często mają słownik na
+150&#8239;000–256&#8239;000 tokenów. Nawet gdy silnik R2 przenosi słownik do mapowanego pliku
+<code>.uvocab</code> i usuwa koszt RAM tokenizera z <code>llama.cpp</code>, tabela embeddingów
+nadal zajmuje setki&#8239;MiB w pliku GGUF i obciąża pamięć stron systemu podczas czytania
+przez <code>mmap</code>.</p>
+<p><strong>Gdzie to działa.</strong> Na iOS przycinanie słownika pozostaje główną drogą
+zmieszczenia dużego modelu gęstego w limitach pliku i pamięci bez ponownego trenowania
+<span class="tag">decyzja</span>. W R4 ten sam wariant <code>pico-t</code> trafia na Androida,
+a od R5 przycięte własne modele są pełnoprawnie dopuszczone na każdej platformie — w tym na
+macOS, Windowsie i Linuksie, gdy chcesz zmieścić większy model albo zmniejszyć plik na dysku
+<span class="tag">decyzja</span>.</p>
+<div class="scroll"><table>
+<tr><th>Zasada kwalifikacji</th><th>Co dokładnie egzekwujemy</th></tr>
+<tr><td>Limity dla każdego importu</td><td>Limity liczby tokenów, bajtów <code>.uvocab</code>, rozmiaru pliku i pamięci szczytowej obowiązują każdy import — przycięty i nieprzycięty <span class="tag">decyzja</span>.</td></tr>
+<tr><td>Wyłącznie offline</td><td>Przycinanie uruchamiasz poza aplikacją; sama aplikacja i rozszerzenie nigdy nie przepisują wag na urządzeniu. Uogólnione narzędzie CLI wchodzi w R6 <span class="tag">decyzja</span>.</td></tr>
+<tr><td>Jedna mapa wierszy</td><td>Narzędzie tnące stosuje jedną wspólną mapę ID do słownika, tabeli wejściowej i ewentualnej osobnej tabeli wyjściowej, zachowując tokeny bajtowe, specjalne, kody odpowiedzi i domknięcie BPE <span class="tag">decyzja</span>.</td></tr>
+<tr><td>Sprawdzenie języków</td><td>Manifest musi podać niepustą listę języków. Bez rodzica kwalifikator sprawdza zmieszczenie promptu, próg <code>byte-fallback</code> i osobny test numeryczny modelu; z rodzicem dodatkowo porównuje wiersze i odpowiedzi na fixture'ach <span class="tag">decyzja</span>.</td></tr>
+</table></div>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md#3621-vocabulary-size-constraints-and-vocabulary-trimming-ios-and-other-platforms">sekcja 36.2.1</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md#810-one-training-derived-ios-model">sekcja 8.10</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/37-cross-platform-and-browser-limits.md">sekcja 37</a>, karty <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/BYOM-01-custom-model-verification-architecture.md">BYOM-01</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/BYOM-02-generalized-decision-contract-and-cli.md">BYOM-02</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/R4-01-r4-cross-platform-browser-limits-and-hardware-floor-study.md">R4-01</a> i <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/L0-09-first-loop.md">L0-09</a>.</p>
+
 <h2 id="destylacja">9. Destylacja: nie jest odrzucona</h2>
 <p><strong>Co to jest.</strong> Destylacja trenuje mniejszy model (ucznia) tak, żeby
 odtwarzał rozkład odpowiedzi większego modelu (nauczyciela). Dla iOS byłby to
