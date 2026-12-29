@@ -1,6 +1,6 @@
 {
   "r1-r2-r3-r4-roadmap": {
-    "caption": "R2 dowozi własny silnik Rust z barierkami OPT-GUARD-01, rulesetami i DEV-REACH-01 przed wykładem DSS AI Edition 06.2027. Zaraz po nim R3 optymalizuje silnik na bazie katalogu open-source-inference-engines (rozwój i screening na serwerze Linux, fizyczna weryfikacja wyłącznie na Macu i iPadzie — materiał na DSS, bez wariantów Windows i Android). Dopiero R4 dziedziczy szybki silnik R3 i buduje wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux), Firefoksa na Androidzie oraz optymalizuje Vulkan i CPU Androida (R4-01..R4-08). Dalej czekają R5 (BYOM), R6 (trening), R7 (lokalne pary) i szkic R8.",
+    "caption": "R2 dowozi własny silnik Rust z barierkami OPT-GUARD-01, rulesetami i DEV-REACH-01. R3 optymalizuje silnik na bazie katalogu open-source-inference-engines (rozwój i screening na serwerze Linux, fizyczna weryfikacja wyłącznie na Macu i iPadzie, bez wariantów Windows i Android). Dopiero R4 dziedziczy szybki silnik R3 i buduje wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux), Firefoksa na Androidzie oraz optymalizuje Vulkan i CPU Androida (R4-01..R4-08). Dalej czekają R5 (BYOM), R6 (trening), R7 (lokalne pary) i szkic R8.",
     "sources": [
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-rust-engine.md",
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md",

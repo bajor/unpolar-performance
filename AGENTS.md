@@ -7,7 +7,7 @@ companion for the owner of `unpolar`. Published by GitHub Pages at
 This site is the owner's primary place to **understand how `unpolar` works
 conceptually** — system placement, memory physics, the modular Rust/ggml engine,
 formal and type-level safety, hardware bottlenecks, optimization tradeoffs, the
-weekly plan to the Data Science Summit AI Edition talk in June 2027, and the
+weekly plan for evaluating the engine through mid-2027, and the
 measured trajectory (`B0 -> O15`).
 
 ## Sources of truth (dual SoT — never authoritative here)
