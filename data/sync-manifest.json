@@ -242,6 +242,95 @@
         "unpolar-inference": "613a9b3c586af61c67d513c8b66eb16a7cbc8282"
       },
       "bro_reviewed_on": "2026-12-28"
+    },
+    {
+      "page": "src/wizualizacje-architektury.html",
+      "diagrams": [],
+      "skill": "refresh-limits",
+      "sources": {
+        "unpolar-architecture": [
+          "README.md",
+          "docs/01-executive-summary.md",
+          "docs/02-product-business-architecture.md",
+          "docs/03-system-context.md",
+          "docs/04-component-architecture.md",
+          "docs/05-monorepo.md",
+          "docs/06-plugin-architecture.md",
+          "docs/07-module-catalog-contracts.md",
+          "docs/08-ml-architecture.md",
+          "docs/09-data-architecture.md",
+          "docs/10-critical-data-flows.md",
+          "docs/20-enforcement.md",
+          "docs/21-skills.md",
+          "docs/22-apple-verification.md",
+          "docs/25-roadmap.md",
+          "docs/29-device-performance.md",
+          "docs/30-inference-placement.md",
+          "docs/34-inference-optimization.md",
+          "docs/36-custom-model-verification-and-import.md",
+          "docs/37-cross-platform-and-browser-limits.md",
+          "docs/38-r4-engine-optimization.md",
+          "docs/adr/0064-architecture-review-hardening.md",
+          "docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md",
+          "docs/r1-delivery/tasks/P03b-architecture-diagram-skill.md",
+          "docs/r1-delivery/tasks/066d-inference-architecture-diagram-skill.md",
+          "docs/r1-delivery/tasks/036b-sites-architecture-diagram-skill.md",
+          "docs/r1-delivery/tasks/066e-training-architecture-diagram-skill.md",
+          "docs/r1-delivery/tasks/P11-typography-tokens-and-visual-check.md",
+          "docs/r1-delivery/tasks/P12-per-app-visual-review.md",
+          "docs/r2-delivery/tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md"
+        ],
+        "unpolar": [
+          "README.md",
+          "docs/diagrams/architecture.svg",
+          "modules.yaml",
+          "architecture.lock.json",
+          "tools/repo/arch_diagram.py",
+          "tools/repo/architecture_sync.py",
+          "tools/repo/visual_check.py",
+          ".agents/skills/architecture-diagram/SKILL.md",
+          "platform/apple/ios/.agents/skills/ios-app-visual/SKILL.md",
+          "platform/apple/macos/.agents/skills/macos-app-visual/SKILL.md"
+        ],
+        "unpolar-inference": [
+          "README.md",
+          "docs/diagrams/architecture.svg",
+          "Package.swift",
+          "contract/profiles.yaml",
+          "docs/r2-engine-architecture.md",
+          "docs/r2-model-requirements.md",
+          "tools/lib/arch_diagram.py",
+          ".agents/skills/architecture-diagram/SKILL.md"
+        ],
+        "unpolar-sites": [
+          "README.md",
+          "docs/diagrams/architecture.svg",
+          "packages/contract/README.md",
+          "plugins/README.md",
+          "tools/sites/arch_diagram.py",
+          ".agents/skills/architecture-diagram/SKILL.md"
+        ],
+        "unpolar-models-metrics": [
+          "README.md",
+          "index.html",
+          "results/metrics.json"
+        ],
+        "unpolar-website": [
+          "README.md",
+          "STYLE.md",
+          "tests/test_check_style.py",
+          "tests/browser/layout.spec.js"
+        ]
+      },
+      "verified_commits": {
+        "unpolar-architecture": "ceb2ae4df5eb699fd8da43803c1d677d32fd12e3",
+        "unpolar": "c8f3ef50a89a207ceb0ad9cc5faa8cc7abe606f4",
+        "unpolar-inference": "31102e955c11bf6351bd455e608bb88239ff0c9a",
+        "unpolar-sites": "52103b96d92ea5312d6c5c1bf886f53c371fa05b",
+        "unpolar-models-metrics": "b4793e5c4b81098ea47a034891236be0cb6f1efb",
+        "unpolar-website": "5a546c69ff7456affad4a8291bce4225ee3838d6"
+      },
+      "bro_reviewed_on": "2026-12-29"
     }
   ]
 }

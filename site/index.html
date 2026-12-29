@@ -11,7 +11,7 @@
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
   <span>stan na 2026-12-29 · architektura @ <code>450e8e3</code> · silnik @ <code>613a9b3</code></span>
 </header>
-<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html" class="here">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
+<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html" class="here">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="wizualizacje-architektury.html">Dokumentacja w repo</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
 <div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="fizyka-optymalizacji.html">Fizyka optymalizacji</a><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
 <div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
@@ -103,12 +103,13 @@
 <h3>1. Start i architektura systemu</h3>
 <ol class="points">
 <li><a href="architektura-systemu.html"><strong>Architektura systemu</strong></a>: gdzie żyje model na iOS (<code>.appex</code>) i Macu (serwis <code>XPC</code>), jak płynie post od Safari do silnika i czemu odrzuciliśmy WebGPU.</li>
+<li><a href="wizualizacje-architektury.html"><strong>Dokumentacja i wizualizacje w repozytoriach</strong></a>: bezpośrednie linki do dokumentacji architektury, generowanych diagramów <code>DIAG-01</code>, checków wizualnych UI (<code>STYLE-01</code>, <code>P12</code>) i raportów w pozostałych repozytoriach <code>unpolar</code>.</li>
 <li><a href="mapa.html"><strong>Mapa limitów</strong></a>: wszystkie budżety i zapasy (<em>headroom</em>) w jednym miejscu oraz otwarte niewiadome R1.</li>
 <li><a href="slownik.html"><strong>Słownik pojęć</strong></a>: jasne definicje terminów ML, Apple Silicon i weryfikacji formalnej po ludzku.</li>
 </ol>
 
 <h3>2. Silnik, pamięć, model i czas</h3>
-<ol class="points" start="4">
+<ol class="points" start="5">
 <li><a href="pamiec.html"><strong>Pamięć</strong></a>: fizyka <code>mmap</code> vs <code>phys_footprint</code>, ściana Jetsam <code>180&#8239;MiB</code>, nasz limit <code>124&#8239;MiB</code>, serwis XPC <code>730&#8239;MiB</code> oraz hybryda 18 warstw Gated DeltaNet vs 6 warstw Attention.</li>
 <li><a href="model.html"><strong>Model i słownik</strong></a>: dlaczego <code>pico</code> i <code>pico-t</code> (40&#8239;000 tokenów), reguła <em>quota</em> dla polszczyzny, benchmark kwantyzacji <code>071b</code>, zakaz MoE i wybór wobec Apple <code>SystemLanguageModel</code>.</li>
 <li><a href="kontekst.html"><strong>Kontekst i filtry</strong></a>: okno <code>1&#8239;024</code> tokenów, limit <code>1&#8239;200</code> znaków posta i test <code>PromptFitPort</code> dla polskich i angielskich filtrów.</li>
@@ -118,7 +119,7 @@
 </ol>
 
 <h3>3. Wydajność, optymalizacje i plan do DSS</h3>
-<ol class="points" start="10">
+<ol class="points" start="11">
 <li><a href="fizyka-optymalizacji.html"><strong>Fizyka optymalizacji</strong></a>: model Roofline na Apple Silicon, dlaczego BLAS kosztuje <code>25,6&#8239;MiB</code>, czemu <code>Q5_K_M</code> był wolniejszy od <code>Q8_0</code> i skąd bierze się luka 14% oraz opóźnienie termiczne.</li>
 <li><a href="optymalizacje.html"><strong>Optymalizacje</strong></a>: program <code>O01–O15</code>, wąskie gardła, Gate G1 i granica czasowa <code>2027-03-01</code>.</li>
 <li><a href="techniki.html"><strong>Techniki LLM</strong></a>: 14 popularnych technik z jasnym werdyktem, co stosuje unpolar, co czeka na pomiar i co odrzuciliśmy.</li>

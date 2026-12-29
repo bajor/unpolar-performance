@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokumentacja i wizualizacje w repozytoriach · unpolar: architektura, silnik i wydajność</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
+  <span>stan na 2026-12-29 · architektura @ <code>450e8e3</code> · silnik @ <code>613a9b3</code></span>
+</header>
+<nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="wizualizacje-architektury.html" class="here">Dokumentacja w repo</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
+<div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
+<div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="fizyka-optymalizacji.html">Fizyka optymalizacji</a><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a></span></div>
+<div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan do DSS</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
+<main>
+<h1>Dokumentacja architektury i wizualizacje w repozytoriach unpolar</h1>
+<div class="meta">Bezpośrednie odnośniki do istniejących dokumentów architektury, generowanych diagramów SVG (DIAG-01), checków wizualnych UI (STYLE-01, P12) oraz raportów w pozostałych repozytoriach projektu</div>
+
+<div class="box">
+<p><span class="label">Co tu znajdziesz</span></p>
+<ul>
+<li><strong>Diagramy architektury generowane z kodu (<code>DIAG-01</code>):</strong> gotowe pliki <code>docs/diagrams/architecture.svg</code>, generatory i skille weryfikacyjne w <code>unpolar</code>, <code>unpolar-inference</code> i <code>unpolar-sites</code>.</li>
+<li><strong>Dokumentacja źródłowa w repozytoriach:</strong> linki do <code>unpolar-architecture</code>, zsynchronizowanej kopii w <code>unpolar</code>, dokumentów silnika w <code>unpolar-inference</code> oraz kontraktów <code>unpolar-sites</code>.</li>
+<li><strong>Checki wizualne UI i raporty zewnętrzne:</strong> weryfikacja typografii i zrzutów ekranu w <code>unpolar</code>, styl i testy układu w <code>unpolar-website</code> oraz wizualny raport modeli <code>unpolar-models-metrics</code>.</li>
+</ul>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">sekcja 20 (bramki DIAG-01 i STYLE-01)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0064-architecture-review-hardening.md">ADR-0064</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0067-live-architecture-orchestrator-and-pre-r1-hardening.md">ADR-0067</a> <span class="tag">decyzja</span>.</p>
+</div>
+
+<nav class="toc">
+<strong>Na tej stronie:</strong>
+<a href="#diag-01">1. Diagramy architektury (DIAG-01)</a>
+<a href="#unpolar">2. unpolar (monorepo)</a>
+<a href="#unpolar-inference">3. unpolar-inference</a>
+<a href="#unpolar-sites">4. unpolar-sites</a>
+<a href="#unpolar-architecture">5. unpolar-architecture</a>
+<a href="#inne-repo">6. Raporty i strona projektu</a>
+</nav>
+
+<h2 id="diag-01">1. Generowane diagramy architektury i checki zgodności (<code>DIAG-01</code>)</h2>
+<p>Trzy aktywne repozytoria kodu mają własny deterministyczny generator diagramu SVG z manifestów budowania oraz skill <code>architecture-diagram</code> sprawdzający zgodność pliku z kodem co do bajtu (<code>make check-arch-diagram</code>) <span class="tag">decyzja</span>.</p>
+
+<div class="scroll"><table>
+<tr><th>Repozytorium</th><th>Diagram SVG</th><th>Generator i źródło</th><th>Skill weryfikacyjny i karta</th></tr>
+<tr>
+<td><strong><a href="https://github.com/bajor/unpolar"><code>unpolar</code></a></strong></td>
+<td><a href="https://github.com/bajor/unpolar/blob/main/docs/diagrams/architecture.svg"><code>docs/diagrams/architecture.svg</code></a></td>
+<td><a href="https://github.com/bajor/unpolar/blob/main/tools/repo/arch_diagram.py"><code>tools/repo/arch_diagram.py</code></a> (<a href="https://github.com/bajor/unpolar/blob/main/modules.yaml"><code>modules.yaml</code></a>, SwiftPM, TS, Python)</td>
+<td><a href="https://github.com/bajor/unpolar/blob/main/.agents/skills/architecture-diagram/SKILL.md"><code>architecture-diagram</code></a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P03b-architecture-diagram-skill.md">P03b</a> (Done)</td>
+</tr>
+<tr>
+<td><strong><a href="https://github.com/bajor/unpolar-inference"><code>unpolar-inference</code></a></strong></td>
+<td><a href="https://github.com/bajor/unpolar-inference/blob/main/docs/diagrams/architecture.svg"><code>docs/diagrams/architecture.svg</code></a></td>
+<td><a href="https://github.com/bajor/unpolar-inference/blob/main/tools/lib/arch_diagram.py"><code>tools/lib/arch_diagram.py</code></a> (<a href="https://github.com/bajor/unpolar-inference/blob/main/Package.swift"><code>Package.swift</code></a>)</td>
+<td><a href="https://github.com/bajor/unpolar-inference/blob/main/.agents/skills/architecture-diagram/SKILL.md"><code>architecture-diagram</code></a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/066d-inference-architecture-diagram-skill.md">066d</a> (Done)</td>
+</tr>
+<tr>
+<td><strong><a href="https://github.com/bajor/unpolar-sites"><code>unpolar-sites</code></a></strong></td>
+<td><a href="https://github.com/bajor/unpolar-sites/blob/main/docs/diagrams/architecture.svg"><code>docs/diagrams/architecture.svg</code></a></td>
+<td><a href="https://github.com/bajor/unpolar-sites/blob/main/tools/sites/arch_diagram.py"><code>tools/sites/arch_diagram.py</code></a> (<code>pnpm-workspace.yaml</code>, <code>package.json</code>)</td>
+<td><a href="https://github.com/bajor/unpolar-sites/blob/main/.agents/skills/architecture-diagram/SKILL.md"><code>architecture-diagram</code></a> · <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/036b-sites-architecture-diagram-skill.md">036b</a> (Done)</td>
+</tr>
+<tr>
+<td><strong><code>unpolar-post-training</code></strong></td>
+<td><em>planowane w R6</em></td>
+<td>generator pakietu <code>local-training</code></td>
+<td><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/066e-training-architecture-diagram-skill.md">066e</a> (Deferred, R6)</td>
+</tr>
+</table></div>
+
+<h2 id="unpolar">2. <code>github.com/bajor/unpolar</code> (monorepo produktu)</h2>
+<ul>
+<li><strong>Diagram architektury:</strong> <a href="https://github.com/bajor/unpolar/blob/main/docs/diagrams/architecture.svg"><code>docs/diagrams/architecture.svg</code></a> (warstwy <code>platform</code>, <code>feature</code>, <code>shared</code>, <code>perf</code>, <code>docs</code> i zewnętrzne <code>@unpolar/sites</code>).</li>
+<li><strong>Kopia architektury i rejestr modułów:</strong> <a href="https://github.com/bajor/unpolar/blob/main/README.md"><code>README.md</code></a>, <a href="https://github.com/bajor/unpolar/blob/main/modules.yaml"><code>modules.yaml</code></a>, <a href="https://github.com/bajor/unpolar/blob/main/architecture.lock.json"><code>architecture.lock.json</code></a>, <a href="https://github.com/bajor/unpolar/tree/main/docs/architecture"><code>docs/architecture/</code></a> oraz <a href="https://github.com/bajor/unpolar/blob/main/tools/repo/architecture_sync.py"><code>tools/repo/architecture_sync.py</code></a>.</li>
+<li><strong>Checki wizualne UI (<code>STYLE-01</code> i <code>P12</code>):</strong>
+  <a href="https://github.com/bajor/unpolar/blob/main/tools/repo/visual_check.py"><code>tools/repo/visual_check.py</code></a> (<code>make visual-check</code>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P11-typography-tokens-and-visual-check.md">karta P11</a>),
+  <a href="https://github.com/bajor/unpolar/blob/main/platform/apple/ios/.agents/skills/ios-app-visual/SKILL.md"><code>ios-app-visual</code></a> i
+  <a href="https://github.com/bajor/unpolar/blob/main/platform/apple/macos/.agents/skills/macos-app-visual/SKILL.md"><code>macos-app-visual</code></a> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/P12-per-app-visual-review.md">karta P12</a>).</li>
+<li><strong>Dokumentacja techniczna w <code>docs/</code>:</strong>
+  <a href="https://github.com/bajor/unpolar/blob/main/docs/hooks-and-checks.md"><code>hooks-and-checks.md</code></a>,
+  <a href="https://github.com/bajor/unpolar/blob/main/docs/harness-safeguards-and-verification.md"><code>harness-safeguards-and-verification.md</code></a>,
+  <a href="https://github.com/bajor/unpolar/blob/main/docs/toolchain-and-bootstrap.md"><code>toolchain-and-bootstrap.md</code></a>,
+  <a href="https://github.com/bajor/unpolar/blob/main/docs/hygiene-and-licensing.md"><code>hygiene-and-licensing.md</code></a>,
+  <a href="https://github.com/bajor/unpolar/blob/main/docs/mutation-and-formal-qualification.md"><code>mutation-and-formal-qualification.md</code></a>,
+  <a href="https://github.com/bajor/unpolar/blob/main/docs/safari-fixture-route.md"><code>safari-fixture-route.md</code></a>,
+  <a href="https://github.com/bajor/unpolar/blob/main/docs/safari-lifecycle-qualification.md"><code>safari-lifecycle-qualification.md</code></a>,
+  <a href="https://github.com/bajor/unpolar/blob/main/docs/transactional-store-qualification.md"><code>transactional-store-qualification.md</code></a>,
+  <a href="https://github.com/bajor/unpolar/blob/main/docs/protected-app-group-storage-qualification.md"><code>protected-app-group-storage-qualification.md</code></a>,
+  <a href="https://github.com/bajor/unpolar/blob/main/performance/README.md"><code>performance/README.md</code></a>.</li>
+</ul>
+
+<h2 id="unpolar-inference">3. <code>github.com/bajor/unpolar-inference</code> (silnik inferencji)</h2>
+<ul>
+<li><strong>Diagram architektury:</strong> <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/diagrams/architecture.svg"><code>docs/diagrams/architecture.svg</code></a> (targety SwiftPM pakietu <code>DecisionKit</code> z wydzieloną grupą <code>PURE-01</code>).</li>
+<li><strong>Dokumentacja silnika i wymagań:</strong>
+  <a href="https://github.com/bajor/unpolar-inference/blob/main/README.md"><code>README.md</code></a>,
+  <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md"><code>docs/r2-engine-architecture.md</code></a>,
+  <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-model-requirements.md"><code>docs/r2-model-requirements.md</code></a>,
+  <a href="https://github.com/bajor/unpolar-inference/blob/main/contract/profiles.yaml"><code>contract/profiles.yaml</code></a>,
+  <a href="https://github.com/bajor/unpolar-inference/blob/main/Package.swift"><code>Package.swift</code></a>.</li>
+<li><strong>Pomiary i weryfikacja:</strong>
+  <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/measurements/2026-12-27-macos-appex-metal-probe/index.md"><code>2026-12-27-macos-appex-metal-probe</code></a>,
+  <a href="https://github.com/bajor/unpolar-inference/blob/main/bench/README.md"><code>bench/README.md</code></a>,
+  <a href="https://github.com/bajor/unpolar-inference/blob/main/.agents/skills/verify-inference-contract/SKILL.md"><code>verify-inference-contract</code></a>
+  (w R2 dołączy <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r2-delivery/tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md"><code>ARCH-SYNC-01</code></a>).</li>
+</ul>
+
+<h2 id="unpolar-sites">4. <code>github.com/bajor/unpolar-sites</code> (kontrakt i wtyczki stron)</h2>
+<ul>
+<li><strong>Diagram architektury:</strong> <a href="https://github.com/bajor/unpolar-sites/blob/main/docs/diagrams/architecture.svg"><code>docs/diagrams/architecture.svg</code></a> (kontrakt <code>@unpolar/sites-contract</code> oraz wtyczki <code>plugins/x</code> i <code>plugins/instagram</code>).</li>
+<li><strong>Dokumentacja i weryfikacja:</strong>
+  <a href="https://github.com/bajor/unpolar-sites/blob/main/README.md"><code>README.md</code></a>,
+  <a href="https://github.com/bajor/unpolar-sites/blob/main/packages/contract/README.md"><code>packages/contract/README.md</code></a>,
+  <a href="https://github.com/bajor/unpolar-sites/blob/main/plugins/README.md"><code>plugins/README.md</code></a>,
+  <a href="https://github.com/bajor/unpolar-sites/blob/main/.agents/skills/verify-sites-contract/SKILL.md"><code>verify-sites-contract</code></a>.</li>
+</ul>
+
+<h2 id="unpolar-architecture">5. <code>github.com/bajor/unpolar-architecture</code> (źródło prawdy architektury)</h2>
+<ul>
+<li><strong>Przegląd i struktura systemu:</strong>
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/README.md"><code>README.md</code></a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/01-executive-summary.md">01 Executive summary</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">02 Product &amp; business</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/03-system-context.md">03 System context</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/04-component-architecture.md">04 Component architecture</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/05-monorepo.md">05 Monorepo</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/06-plugin-architecture.md">06 Plugin architecture</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/07-module-catalog-contracts.md">07 Module contracts</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/08-ml-architecture.md">08 ML architecture</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/09-data-architecture.md">09 Data architecture</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/10-critical-data-flows.md">10 Critical data flows</a>.</li>
+<li><strong>Bramki, wydajność i kolejne wydania:</strong>
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">20 Enforcement</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/21-skills.md">21 Skills</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/22-apple-verification.md">22 Apple verification</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/25-roadmap.md">25 Roadmap</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29 Device performance</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/30-inference-placement.md">30 Inference placement</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/34-inference-optimization.md">34 Inference optimization</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/36-custom-model-verification-and-import.md">36 Custom model import</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/37-cross-platform-and-browser-limits.md">37 Cross-platform limits</a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/38-r4-engine-optimization.md">38 Engine optimization</a>.</li>
+<li><strong>Katalogi ADR, kontraktów, pomiarów i skilli:</strong>
+  <a href="https://github.com/bajor/unpolar-architecture/tree/main/docs/adr"><code>docs/adr/</code></a>,
+  <a href="https://github.com/bajor/unpolar-architecture/tree/main/docs/specs"><code>docs/specs/</code></a>,
+  <a href="https://github.com/bajor/unpolar-architecture/tree/main/docs/measurements"><code>docs/measurements/</code></a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/.agents/skills/verify-unpolar-architecture/SKILL.md"><code>verify-unpolar-architecture</code></a>,
+  <a href="https://github.com/bajor/unpolar-architecture/blob/main/.agents/skills/verify-performance-sync/SKILL.md"><code>verify-performance-sync</code></a>.</li>
+</ul>
+
+<h2 id="inne-repo">6. Pozostałe repozytoria z wizualizacjami i checkami</h2>
+<div class="scroll"><table>
+<tr><th>Repozytorium</th><th>Opublikowana wizualizacja</th><th>Dokumentacja i checki w repo</th></tr>
+<tr>
+<td><strong><a href="https://github.com/bajor/unpolar-models-metrics"><code>unpolar-models-metrics</code></a></strong></td>
+<td><a href="https://bajor.github.io/unpolar-models-metrics/">Raport benchmarków modeli R1</a> (wykresy SVG i analiza błędów PL/EN)</td>
+<td><a href="https://github.com/bajor/unpolar-models-metrics/blob/main/README.md"><code>README.md</code></a>, <a href="https://github.com/bajor/unpolar-models-metrics/blob/main/index.html"><code>index.html</code></a>, <a href="https://github.com/bajor/unpolar-models-metrics/blob/main/results/metrics.json"><code>results/metrics.json</code></a></td>
+</tr>
+<tr>
+<td><strong><a href="https://github.com/bajor/unpolar-website"><code>unpolar-website</code></a></strong></td>
+<td><a href="https://unpolar.app/">unpolar.app</a> · <a href="https://github.com/bajor/unpolar-website/blob/main/brand/logo/unpolar-logo.svg">logo SVG</a></td>
+<td><a href="https://github.com/bajor/unpolar-website/blob/main/STYLE.md"><code>STYLE.md</code></a>, <a href="https://github.com/bajor/unpolar-website/blob/main/tests/test_check_style.py"><code>test_check_style.py</code></a>, <a href="https://github.com/bajor/unpolar-website/blob/main/tests/browser/layout.spec.js"><code>layout.spec.js</code></a></td>
+</tr>
+<tr>
+<td><strong><a href="https://github.com/bajor/open-source-inference-engines"><code>open-source-inference-engines</code></a></strong></td>
+<td><a href="https://bajor.github.io/open-source-inference-engines/">Katalog otwartych silników inferencji</a> (baza dla R3/R4)</td>
+<td><a href="https://github.com/bajor/open-source-inference-engines/blob/main/README.md"><code>README.md</code></a></td>
+</tr>
+<tr>
+<td><strong><a href="https://github.com/bajor/unpolar-performance"><code>unpolar-performance</code></a></strong></td>
+<td>Ta strona (<a href="architektura-systemu.html">Architektura</a>, <a href="silnik-r2.html">Silnik R2</a>, <a href="bezpieczenstwo-r2.html">Weryfikacja R2</a>, <a href="raporty.html">Raporty</a>)</td>
+<td><a href="https://github.com/bajor/unpolar-performance/blob/main/scripts/check_site.py"><code>scripts/check_site.py</code></a>, <a href="https://github.com/bajor/unpolar-performance/blob/main/data/sync-manifest.json"><code>data/sync-manifest.json</code></a>, <a href="https://github.com/bajor/unpolar-performance/blob/main/.agents/skills/bro-visual-review/SKILL.md"><code>bro-visual-review</code></a></td>
+</tr>
+</table></div>
+<p class="sources">Źródła: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/05-monorepo.md">docs/05-monorepo.md</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/20-enforcement.md">docs/20-enforcement.md</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/diagrams/architecture.svg">unpolar-inference/architecture.svg</a>.</p>
+
+</main>
+<footer class="site">
+  Strona tłumaczy architekturę, silnik inferencji, limity i optymalizacje unpolar po polsku —
+  nie zastępuje źródeł prawdy. Kontrakty i limity systemu leżą w
+  <a href="https://github.com/bajor/unpolar-architecture">unpolar-architecture</a>, a kod i specyfikacje
+  blisko metalu w <a href="https://github.com/bajor/unpolar-inference">unpolar-inference</a>;
+  gdy strona i repozytoria źródłowe się różnią, rację mają źródła.
+  Znaczniki: <span class="tag">zmierzone</span> wynik pomiaru z rekordem,
+  <span class="tag">decyzja</span> wybór projektowy albo właściciela,
+  <span class="tag">założenie</span> niezmierzone. MB to 1&#8239;000&#8239;000 bajtów, MiB to 1&#8239;048&#8239;576.
+  Kod strony: <a href="https://github.com/bajor/unpolar-performance">github.com/bajor/unpolar-performance</a>.
+</footer>
+</body>
+</html>
