@@ -124,9 +124,11 @@
         "unpolar-architecture": [
           "docs/29-device-performance.md",
           "docs/30-inference-placement.md",
+          "docs/specs/budgets.example.yaml",
           "docs/adr/0057-five-seconds-per-post.md",
           "docs/adr/0064-architecture-review-hardening.md",
-          "docs/adr/0066-three-ios-nine-macos-questions.md"
+          "docs/adr/0066-three-ios-nine-macos-questions.md",
+          "docs/adr/0097-r1-advanced-inference-settings-and-local-tuning-stats.md"
         ],
         "unpolar-inference": [
           "contract/profiles.yaml",
@@ -135,10 +137,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
+        "unpolar-architecture": "fd85ce3de8516c1109649b207fb45009654ae5ca",
         "unpolar-inference": "61c4e37ed8b656e6b4f5a9532fdc108533eb35fb"
       },
-      "bro_reviewed_on": "2026-12-29"
+      "bro_reviewed_on": "2026-12-30"
     },
     {
       "page": "src/silnik-r2.html",
