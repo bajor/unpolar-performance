@@ -101,19 +101,8 @@ urządzeniu (<a href="https://github.com/bajor/unpolar-architecture/blob/main/do
 <p>Parametry testowe i ochronne (<code>warmup_iterations: 2</code>, <code>measured_iterations: 10</code>, <code>scroll_session</code>: <code>300&#8239;s</code> co <code>1&#8239;500&#8239;ms</code>, <code>classification_cap_per_minute: 60</code>, <code>native_batch.max_bytes: 32&#8239;768</code>) zostały uzupełnione jako <span class="tag">decyzja</span> w <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/specs/budgets.example.yaml">budgets.example.yaml</a>. Wciąż pozostają z wartością <code>null</code> (i blokują wydanie do czasu pomiarów R1): <code>engine_peak_mib</code>, zimne ładowania handlera na minutę, sekundy CPU na 100 postów, przerwy w klatkach na minutę, zmiana energii w sesji, <code>model_load_ms</code> oraz dopuszczalne progi regresji. Protokół każe mierzyć każdą wartość w trzech kolejnych świeżych procesach na każdym urządzeniu floor (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/29-device-performance.md">29.8</a>).</p>
 
 <h2 id="skrypty">7. Skrypty stron</h2>
-<p>Skrypt wtyczki strony działa na każdej podstronie swojej witryny, nawet gdy
-strona jest wyłączona, więc PERF-04 ogranicza jego rozmiar w bajtach, osobno dla
-wtyczki i dla silnika dokumentów stron. W R1 wbudowane wtyczki (<code>x</code> i
-<code>instagram</code>) żyją w <code>github.com/bajor/unpolar-sites</code> i publikują
-natywne GitHub Releases
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0068-sites-repository-in-r1-and-github-releases.md">ADR-0068</a>,
-<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>),
-z bramką PERF-04 zarówno w <code>unpolar-sites</code>, jak i na zbudowanym
-rozszerzeniu w <code>unpolar</code>; silnik dokumentów stron pozostaje odłożony do R5.
-Liczb jeszcze nie ma. Najgorszy dozwolony dokument strony to 8 reguł jednego
-kontenera i cztery selektory tekstu, czyli 40 zapytań na przebieg po feedzie
-200 postów
-(<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/06-plugin-architecture.md">sekcja 6</a>).</p>
+<p>Skrypt wtyczki ładuje się na każdej podstronie witryny, nawet gdy filtrowanie jest wyłączone. Dlatego bramka <code>PERF-04</code> pilnuje rozmiaru każdego skryptu w bajtach — osobno dla wbudowanych wtyczek (<code>x</code>, <code>instagram</code>) oraz dla silnika dokumentów stron importowanych przez użytkownika (<code>content-imported.js</code>, od R1 zgodnie z <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md">ADR-0098</a>). Wtyczki i silnik powstają w <code>github.com/bajor/unpolar-sites</code> (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0068-sites-repository-in-r1-and-github-releases.md">ADR-0068</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0070-github-hosting-and-github-actions-cicd.md">ADR-0070</a>), a <code>unpolar</code> weryfikuje gotowe paczki na każdym buildzie.</p>
+<p>Zmierzone rozmiary w R1 (<code>@unpolar/sites v2.1.0</code>, <span class="tag">zmierzone</span>): <code>background.js</code> 32&#8239;746&#8239;B / 32&#8239;768&#8239;B, <code>popup.js</code> 9&#8239;785&#8239;B / 32&#8239;768&#8239;B, <code>content.js</code> 14&#8239;144&#8239;B / 16&#8239;384&#8239;B, <code>content-imported.js</code> 62&#8239;265&#8239;B / 65&#8239;536&#8239;B, <code>content-x.js</code> 49&#8239;160&#8239;B / 65&#8239;536&#8239;B oraz <code>content-instagram.js</code> 52&#8239;873&#8239;B / 65&#8239;536&#8239;B. Najbardziej złożony dozwolony dokument strony to 8 reguł kontenera po 4 selektory tekstu, czyli najwyżej 40 zapytań DOM na przebieg po feedzie 200 postów (<a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/06-plugin-architecture.md">sekcja 6</a>).</p>
 
 <h2 id="urzadzenia">8. Na jakich urządzeniach to działa</h2>
 <p><strong>Gdzie.</strong> iPhone i iPad tylko z kluczem
