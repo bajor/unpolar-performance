@@ -77,14 +77,16 @@
           "docs/measurements/2026-12-27-macos-appex-metal-probe/index.md",
           "docs/measurements/2026-12-27-macos-appex-metal-probe/report.json",
           "docs/measurements/2026-12-29-decision-runtime-qualification/index.md",
-          "docs/measurements/2026-12-29-decision-runtime-qualification/report.json"
+          "docs/measurements/2026-12-29-decision-runtime-qualification/report.json",
+          "docs/measurements/2026-12-30-ios-real-load-qualification/index.md",
+          "docs/measurements/2026-12-30-ios-real-load-qualification/report.json"
         ]
       },
       "verified_commits": {
         "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
-        "unpolar-inference": "61c4e37ed8b656e6b4f5a9532fdc108533eb35fb"
+        "unpolar-inference": "3c6fe28bee81e6827ad79dcd2cb023d654b0dbf1"
       },
-      "bro_reviewed_on": "2026-12-29"
+      "bro_reviewed_on": "2026-12-30"
     },
     {
       "page": "src/model.html",
@@ -367,9 +369,9 @@
       },
       "verified_commits": {
         "unpolar-architecture": "f55ea5ebf96d4fa0743f482bcb8aa2336594e875",
-        "unpolar-inference": "61c4e37ed8b656e6b4f5a9532fdc108533eb35fb"
+        "unpolar-inference": "3c6fe28bee81e6827ad79dcd2cb023d654b0dbf1"
       },
-      "bro_reviewed_on": "2026-12-29"
+      "bro_reviewed_on": "2026-12-30"
     }
   ]
 }
