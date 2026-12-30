@@ -22,6 +22,7 @@
           "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
           "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
           "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
+          "docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md",
           "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
@@ -29,7 +30,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "f55ea5ebf96d4fa0743f482bcb8aa2336594e875",
+        "unpolar-architecture": "a06ec625db3c7f0507e23c6f5424758d9abb4ae4",
         "unpolar-inference": "fb6eaf6c4a666e50e026ec9490f26d00233b44df"
       },
       "bro_reviewed_on": "2026-12-30"
@@ -223,7 +224,7 @@
       },
       "verified_commits": {
         "unpolar-inference": "fb6eaf6c4a666e50e026ec9490f26d00233b44df",
-        "unpolar-architecture": "141309b90bef596f70480a6db2c00fc548f5dcc5"
+        "unpolar-architecture": "a06ec625db3c7f0507e23c6f5424758d9abb4ae4"
       },
       "bro_reviewed_on": "2026-12-30"
     },
@@ -333,7 +334,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "f55ea5ebf96d4fa0743f482bcb8aa2336594e875",
+        "unpolar-architecture": "a06ec625db3c7f0507e23c6f5424758d9abb4ae4",
         "unpolar": "c8f3ef50a89a207ceb0ad9cc5faa8cc7abe606f4",
         "unpolar-inference": "fb6eaf6c4a666e50e026ec9490f26d00233b44df",
         "unpolar-sites": "de21fe6534cfe7baa28960bf385c6c079e807b3f",
