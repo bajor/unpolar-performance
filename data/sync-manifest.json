@@ -184,9 +184,9 @@
       },
       "verified_commits": {
         "unpolar-inference": "fb6eaf6c4a666e50e026ec9490f26d00233b44df",
-        "unpolar-architecture": "3b553a2e294450b6cded80763a564f422e744a48"
+        "unpolar-architecture": "76c5a8207b9d2aaad8b228fb8f9b19a1abdd1143"
       },
-      "bro_reviewed_on": "2026-12-30"
+      "bro_reviewed_on": "2026-12-31"
     },
     {
       "page": "src/bezpieczenstwo-r2.html",
@@ -226,9 +226,9 @@
       },
       "verified_commits": {
         "unpolar-inference": "fb6eaf6c4a666e50e026ec9490f26d00233b44df",
-        "unpolar-architecture": "a06ec625db3c7f0507e23c6f5424758d9abb4ae4"
+        "unpolar-architecture": "76c5a8207b9d2aaad8b228fb8f9b19a1abdd1143"
       },
-      "bro_reviewed_on": "2026-12-30"
+      "bro_reviewed_on": "2026-12-31"
     },
     {
       "page": "src/fizyka-optymalizacji.html",
@@ -336,14 +336,14 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "5fe93b635af7f60df8d2aed769a8a4e87dcb06e7",
+        "unpolar-architecture": "76c5a8207b9d2aaad8b228fb8f9b19a1abdd1143",
         "unpolar": "9933de564a111f2fe179545ac0798895dae84aaa",
         "unpolar-inference": "fb6eaf6c4a666e50e026ec9490f26d00233b44df",
         "unpolar-sites": "de21fe6534cfe7baa28960bf385c6c079e807b3f",
         "unpolar-models-metrics": "b4793e5c4b81098ea47a034891236be0cb6f1efb",
         "unpolar-website": "5a546c69ff7456affad4a8291bce4225ee3838d6"
       },
-      "bro_reviewed_on": "2026-12-30"
+      "bro_reviewed_on": "2026-12-31"
     },
     {
       "page": "src/benchmark-picot.html",
