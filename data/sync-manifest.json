@@ -54,9 +54,9 @@
       },
       "verified_commits": {
         "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
-        "unpolar-inference": "fb6eaf6c4a666e50e026ec9490f26d00233b44df"
+        "unpolar-inference": "1c6f6186e36b5fe1b3c22883f7e07c28fa06dbfd"
       },
-      "bro_reviewed_on": "2026-12-30"
+      "bro_reviewed_on": "2026-12-31"
     },
     {
       "page": "src/pamiec.html",
@@ -84,9 +84,9 @@
       },
       "verified_commits": {
         "unpolar-architecture": "ae13f1cc601fd47a46ffd6ece5d51a286442411f",
-        "unpolar-inference": "3c6fe28bee81e6827ad79dcd2cb023d654b0dbf1"
+        "unpolar-inference": "1c6f6186e36b5fe1b3c22883f7e07c28fa06dbfd"
       },
-      "bro_reviewed_on": "2026-12-30"
+      "bro_reviewed_on": "2026-12-31"
     },
     {
       "page": "src/model.html",
@@ -112,9 +112,9 @@
       },
       "verified_commits": {
         "unpolar-architecture": "f55ea5ebf96d4fa0743f482bcb8aa2336594e875",
-        "unpolar-inference": "fb6eaf6c4a666e50e026ec9490f26d00233b44df"
+        "unpolar-inference": "1c6f6186e36b5fe1b3c22883f7e07c28fa06dbfd"
       },
-      "bro_reviewed_on": "2026-12-30"
+      "bro_reviewed_on": "2026-12-31"
     },
     {
       "page": "src/czas.html",
@@ -141,9 +141,9 @@
       },
       "verified_commits": {
         "unpolar-architecture": "5fe93b635af7f60df8d2aed769a8a4e87dcb06e7",
-        "unpolar-inference": "61c4e37ed8b656e6b4f5a9532fdc108533eb35fb"
+        "unpolar-inference": "1c6f6186e36b5fe1b3c22883f7e07c28fa06dbfd"
       },
-      "bro_reviewed_on": "2026-12-30"
+      "bro_reviewed_on": "2026-12-31"
     },
     {
       "page": "src/silnik-r2.html",
@@ -183,7 +183,7 @@
         ]
       },
       "verified_commits": {
-        "unpolar-inference": "fb6eaf6c4a666e50e026ec9490f26d00233b44df",
+        "unpolar-inference": "1c6f6186e36b5fe1b3c22883f7e07c28fa06dbfd",
         "unpolar-architecture": "031004f6546cb1589d9443fd1cc74055bfc5b9ef"
       },
       "bro_reviewed_on": "2026-12-31"
@@ -338,7 +338,7 @@
       "verified_commits": {
         "unpolar-architecture": "031004f6546cb1589d9443fd1cc74055bfc5b9ef",
         "unpolar": "9933de564a111f2fe179545ac0798895dae84aaa",
-        "unpolar-inference": "fb6eaf6c4a666e50e026ec9490f26d00233b44df",
+        "unpolar-inference": "1c6f6186e36b5fe1b3c22883f7e07c28fa06dbfd",
         "unpolar-sites": "de21fe6534cfe7baa28960bf385c6c079e807b3f",
         "unpolar-models-metrics": "b4793e5c4b81098ea47a034891236be0cb6f1efb",
         "unpolar-website": "5a546c69ff7456affad4a8291bce4225ee3838d6"
