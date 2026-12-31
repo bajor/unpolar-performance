@@ -138,6 +138,16 @@ it):
   `unpolar` and `unpolar-inference` ([reports/README.md](reports/README.md)).
   Never edit reports by hand.
 
+## Rex Linux offload (`ADR-0100`)
+
+`make check` is pure Python and 100% Linux-testable: on macOS (`floor-mac`)
+it auto-offloads to `linux-opt-host` over Rex whenever `UNPOLAR_LINUX_HOST` is
+set (`make check`, `make offload-check`, `make offload-build`,
+`tools/rex-offload`; set `UNPOLAR_LOCAL_ONLY=1` only as an offline override).
+Local Mac work (`make pdf`) runs `tools/rex-offload --mac-preflight` first
+(enforcing zero local Rust on macOS and auto-pruning `> 12h` stale
+caches/artifacts when free disk space is `< 15 GiB`, failing closed `< 5 GiB`).
+
 ## Independent review
 
 Before pushing any narrative, diagram, or skill change, run an independent
