@@ -1,10 +1,10 @@
 {
   "as_of": "2027-01-01",
-  "source_commit": "c96c270",
+  "source_commit": "81593b6",
   "source_commits": {
-    "unpolar-inference": "3fa0dc3330182da69f47e007a0a4f72dc930c78f",
-    "unpolar-architecture": "c96c2705dc41ce59804be00f7744964247f3b0aa",
-    "unpolar-sites": "b0ba01737b99be2dd01eb3e09058119ac6786b76",
-    "unpolar": "ce2468a4fb8a235ed337869f36a72c8f5912be7b"
+    "unpolar-inference": "eaa68f91c72b4f2ed6600c354cd0b370d76c9285",
+    "unpolar-architecture": "81593b62972d9d65a12610d006090058d440c0dd",
+    "unpolar-sites": "dde67f5390f94c969007d1e1df014a36958929ec",
+    "unpolar": "2bd6ddde1ea0ed5ebe4a308f93327b22a84c51a6"
   }
 }
