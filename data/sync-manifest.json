@@ -337,7 +337,7 @@
       },
       "verified_commits": {
         "unpolar-architecture": "c96c2705dc41ce59804be00f7744964247f3b0aa",
-        "unpolar": "26965f3d2c2f123e24a7eaa36e0a761507d26b18",
+        "unpolar": "ce2468a4fb8a235ed337869f36a72c8f5912be7b",
         "unpolar-inference": "3fa0dc3330182da69f47e007a0a4f72dc930c78f",
         "unpolar-sites": "de21fe6534cfe7baa28960bf385c6c079e807b3f",
         "unpolar-models-metrics": "b4793e5c4b81098ea47a034891236be0cb6f1efb",
@@ -372,6 +372,21 @@
         "unpolar-inference": "3c6fe28bee81e6827ad79dcd2cb023d654b0dbf1"
       },
       "bro_reviewed_on": "2026-12-30"
+    },
+    {
+      "page": "src/eksperymenty.html",
+      "diagrams": [],
+      "skill": "refresh-limits",
+      "sources": {
+        "unpolar": [
+          "perf/evidence/072a-ios-appex-3pid-footprint.json",
+          "perf/memory-ledger.yaml"
+        ]
+      },
+      "verified_commits": {
+        "unpolar": "ce2468a4fb8a235ed337869f36a72c8f5912be7b"
+      },
+      "bro_reviewed_on": "2027-01-01"
     }
   ]
 }
