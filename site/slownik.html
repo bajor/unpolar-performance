@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
-  <span>stan na 2027-01-01 · architektura @ <code>1a2a234</code> · silnik @ <code>eaa68f9</code></span>
+  <span>stan na 2027-01-02 · architektura @ <code>7fe5753</code> · silnik @ <code>eaa68f9</code></span>
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="wizualizacje-architektury.html">Dokumentacja w repo</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html" class="here">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
@@ -46,8 +46,8 @@
 <tr id="kontekst"><td><strong><code>n_ctx</code> i <code>n_ubatch</code></strong></td><td><code>n_ctx</code> to maksymalna liczba tokenów widzianych naraz (1&#8239;024 na iOS). <code>n_ubatch</code> to porcja tokenów liczona w jednym kroku (64 na iOS, 128 na Macu) — większa przyspiesza, ale powiększa bufor roboczy.</td><td><a href="kontekst.html#dlaczego-1024">Kontekst, pkt 1</a></td></tr>
 <tr id="kwantyzacja"><td><strong>Kwantyzacja (<code>Q8_0</code>, <code>Q5_K_M</code>, <code>Q4_K_M</code>)</strong></td><td>Zapis wag modelu na ~8, 5,5 albo 4,5 bitach zamiast 16 bitów (BF16). Zmniejsza plik i ruch z dysku kosztem drobnych zaokrągleń; mniejsza liczba bitów nie zawsze przyspiesza CPU.</td><td><a href="model.html#kwantyzacja">Model, pkt 6a</a></td></tr>
 <tr id="ece"><td><strong>Flip Rate i ECE</strong></td><td><strong>Flip Rate</strong> to odsetek postów, dla których inny wariant modelu zmienia decyzję ukrycia przy danym progu (np. 0,7). <strong>ECE</strong> mierzy, czy 80% pewności modelu naprawdę oznacza 80% trafień.</td><td><a href="model.html#kwantyzacja">Model, pkt 6a</a></td></tr>
-<tr id="moe"><td><strong>Model gęsty (dense) i MoE</strong></td><td>Model gęsty używa wszystkich wag dla każdego tokenu. Model <strong>MoE</strong> wybiera routerem kilku „ekspertów” na token — w unpolar zakazany od R5 (ADR-0082), bo prefill dotyka prawie wszystkich ekspertów i łamie Statyczną Arenę.</td><td><a href="model.html#dense-moe">Model, pkt 8</a></td></tr>
-<tr id="lm-head"><td><strong>Wycinek <code>lm_head</code> (<code>PrefillGraph</code> / <code>QuestionGraph</code>)</strong></td><td>Ostatnia warstwa modelu mnoży wynik przez całą tabelę słownika (40k–248k wierszy). W R2 <code>PrefillGraph</code> w ogóle ją pomija, a <code>QuestionGraph</code> liczy tylko 2–5 wierszy odpowiedzi filtra.</td><td><a href="silnik-r2.html#graf-tokenizer">Silnik R2, pkt 2</a></td></tr>
+<tr id="moe"><td><strong>Model gęsty (dense) i MoE</strong></td><td>Model gęsty używa wszystkich wag dla każdego tokenu. Model <strong>MoE</strong> wybiera routerem kilku „ekspertów” na token — w unpolar zakazany przy imporcie BYOM w R3 (ADR-0082), bo prefill dotyka prawie wszystkich ekspertów i łamie Statyczną Arenę.</td><td><a href="model.html#dense-moe">Model, pkt 8</a></td></tr>
+<tr id="lm-head"><td><strong>Wycinek <code>lm_head</code> (<code>PrefillGraph</code> / <code>QuestionGraph</code>)</strong></td><td>Ostatnia warstwa modelu mnoży wynik przez całą tabelę słownika (40k–248k wierszy). W ścieżce Rust w R3 <code>PrefillGraph</code> w ogóle ją pomija, a <code>QuestionGraph</code> liczy tylko 2–5 wierszy odpowiedzi filtra.</td><td><a href="silnik-r2.html#graf-tokenizer">Silnik plimsoll</a></td></tr>
 </table></div>
 
 <h2 id="sprzet">2. Sprzęt Apple Silicon i wydajność</h2>

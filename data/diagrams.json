@@ -1,17 +1,12 @@
 {
   "r1-r2-r3-r4-roadmap": {
-    "caption": "R2 dowozi własny silnik Rust z barierkami OPT-GUARD-01, rulesetami i DEV-REACH-01. R3 optymalizuje silnik na bazie katalogu open-source-inference-engines (rozwój i screening na serwerze Linux, fizyczna weryfikacja wyłącznie na Macu i iPadzie, bez wariantów Windows i Android). Dopiero R4 dziedziczy szybki silnik R3 i buduje wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux), Firefoksa na Androidzie oraz optymalizuje Vulkan i CPU Androida (R4-01..R4-08). Dalej czekają R5 (BYOM), R6 (trening), R7 (lokalne pary) i szkic R8.",
+    "caption": "Trzy wydania na Apple Silicon (ADR-0101): R1 dowozi lokalne filtrowanie w Safari, R2 robi wyłącznie research wydajności bez zmian w kodzie (O01–O04, O13, R2-01, R2-02), a R3 rozstrzyga wybór Rust vs llama.cpp dla silnika plimsoll (R3-DEC-01), wdraża zmierzone optymalizacje na iPadzie i Macu oraz dodaje BYOM po O15. Brak wydań po R3.",
     "sources": [
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-rust-engine.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only.md",
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md"
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/25-roadmap.md"
     ]
   },
   "placement-topology": {
@@ -66,10 +61,11 @@
     ]
   },
   "r1-to-r2-evolution": {
-    "caption": "R2 nie przepisuje kerneli GPU/NEON od zera: jeden crates/ggml-sys zostaje pod spodem, a czysty rdzeń Rust zastępuje warstwę modelu llama.cpp i usuwa 14 MiB słownika llama_vocab.",
+    "caption": "Warunkowy wariant Rust dla silnika plimsoll (jeśli R3-DEC-01 wybierze TAK): nie przepisuje kerneli od zera — jeden crates/ggml-sys zostaje pod spodem, a czysty rdzeń Rust zastępuje warstwę modelu llama.cpp i usuwa 14 MiB słownika llama_vocab.",
     "sources": [
       "https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md",
-      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md"
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md",
+      "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md"
     ]
   },
   "two-graphs-sliced-lmhead": {

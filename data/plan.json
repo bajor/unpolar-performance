@@ -1,11 +1,11 @@
 {
- "title": "Modularny silnik inferencji na iOS i macOS: plan pomiarów",
- "eyebrow": "Plan nauki i pracy · 7 grudnia 2026 – czerwiec 2027",
- "question": "Jak zaprojektować i zoptymalizować modularny silnik inferencji w 124&#8239;MiB?",
- "goal": "Porównaj silnik z R1 (<code>llama.cpp b12110</code>, punkt odniesienia B0) z własnym silnikiem w Ruście opartym na <code>ggml</code>. Sprawdź, jak zmieniają się czas odpowiedzi i zużycie pamięci. Wyniki zapisuj osobno dla każdej konfiguracji. W R3 do połowy 2027 roku sprawdź na Macu i iPadzie, jak działają optymalizacje wybrane po wstępnych pomiarach na Linuksie.",
+ "title": "plimsoll — lokalna inferencja na iOS i macOS: plan badań i pomiarów",
+ "eyebrow": "Plan badań i pomiarów · 7 grudnia 2026 – czerwiec 2027",
+ "question": "Jak wycisnąć najlepszy performance lokalnej inferencji w 124&#8239;MiB?",
+ "goal": "W R1 dostarczamy działające rozszerzenie Safari na <code>llama.cpp b12110</code> (punkt odniesienia B0). W R2 badamy profil czasu, pamięci i katalog otwartych silników (same raporty). W R3 właściciel rozstrzyga w <code>R3-DEC-01</code>, czy <code>plimsoll</code> dostaje rdzeń Rust czy łatki upstream do <code>llama.cpp</code>, a potem mierzymy optymalizacje na iPadzie i Macu (<code>homelab</code> jako hipoteza, sprzęt Apple jako jedyna wyrocznia) przed prezentacją DSS w czerwcu 2027.",
  "principles": [
   "<strong>Ograniczenia decydują.</strong> Każda zmiana mieści się w limitach: szczyt 124&#8239;MiB w handlerze Safari na iOS (bramka real-load &lt; 115&#8239;MiB w 078p), odczyty najwyżej 0,01 od niezmienionego silnika, wagi Q8_0 mapowane i nieprzepakowane, tylko CPU na iPhonie i iPadzie, instrukcje procesora, które ma każde dopuszczone urządzenie.",
-  "<strong>Pomiar rozstrzyga.</strong> Najpierw zapisujesz przewidywanie i wynik, który by je obalił, potem mierzysz na wymaganym urządzeniu <code>floor-mobile</code> (iPad Air M3, ADR-0065) i <code>floor-mac</code> (Mac M4), potem wyjaśniasz różnicę. Sprawdzaj jedną zmianę naraz. Porównanie z B0 pokazuje, ile zmieniło się od R1. Żeby ocenić sam efekt optymalizacji R3, porównaj ją z wersją po R2 na tym samym urządzeniu.",
+  "<strong>Pomiar na Apple rozstrzyga.</strong> Najpierw zapisujesz przewidywanie i wynik, który by je obalił. Na <code>homelab</code> (Linux x86_64) sprawdzasz poprawność, alokacje i warianty jako hipotezę. Optymalizację przyjmujesz wyłącznie po pomiarze na fizycznym <code>floor-mobile</code> (iPhone Air / iPad Air M3) i <code>floor-mac</code> (Mac M4).",
   "<strong>Bez rekordu nie ma liczby.</strong> Liczba trafia do raportu tylko z rekordem pomiaru, a odrzucona zmiana też zostaje w dzienniku: „dlaczego nie” to wynik."
  ],
  "rhythm": "5–6&#8239;h tygodniowo: około 90&#8239;min nauki, 2–3&#8239;h prowadzenia agentów, review i pomiaru, 60–90&#8239;min dziennika (przewidywanie, wynik, wniosek). Kod piszą agenci według kart; Ty rozumiesz, decydujesz i mierzysz. Wyjątek: od 21.12 do 04.01 urlop i sprint generowania R1.",
@@ -58,7 +58,7 @@
  },
  "journal": "Jeden wpis na kartę. Data, karta, przewidywanie M1, M2 i M3 z hipotezą i wynikiem, który by ją obalił, konfiguracja (urządzenie, system, build, digest modelu), wynik, różnica wobec przewidywania, wniosek, decyzja właściciela (przyjęte albo odrzucone).",
  "evaluation": {
-  "thesis": "Twarde limity iOS (124&#8239;MiB w handlerze Safari, 70,6–72,5&#8239;MiB kosztu Metala, 14,02&#8239;MiB słownika) wymuszają modularność silnika w czasie kompilacji. Porównaj wyniki dla kolejnych wersji od R1 na llama.cpp (B0) do własnego modularnego silnika w Ruście na istniejących kernelach ggml (ADR-0074/0075/0084). Sprawdź, jak pomiary dla każdej konfiguracji wpływały na decyzje.",
+  "thesis": "Twarde limity iOS (124&#8239;MiB w handlerze Safari, 70,6–72,5&#8239;MiB kosztu Metala, 14,02&#8239;MiB słownika) rządzą każdą decyzją projektową. W R2 mierzymy i wyjaśniamy wąskie gardła bez zmian w kodzie; w R3 na podstawie raportu R2 wybieramy w <code>R3-DEC-01</code> ścieżkę dla silnika <code>plimsoll</code> (rdzeń Rust czy łatki upstream do <code>llama.cpp</code>) i przyjmujemy wyłącznie optymalizacje potwierdzone na iPadzie i Macu (ADR-0101).",
   "check": "Odtwarzasz prawdopodobieństwo z logitów kodów, wyprowadzasz pamięć warstwy attention i stanu GDN, wskazujesz w kodzie kopię sekwencji, objaśniasz zmianę p95 i podajesz obserwację, która obaliłaby Twoją interpretację."
  },
  "links": [
@@ -105,7 +105,9 @@
   "075": "docs/r1-delivery/tasks/075-dim-reveal-and-presentation.md",
   "078": "docs/r1-delivery/tasks/078-decision-runtime-qualification.md",
   "078a": "docs/r1-delivery/tasks/078a-measure-every-push.md",
+  "078c": "docs/r1-delivery/tasks/078c-take-each-engine-release.md",
   "079": "docs/r1-delivery/tasks/079-inference-performance-qualification.md",
+  "065": "docs/r1-delivery/tasks/065-authorized-release.md",
   "O01": "docs/optimization-delivery/tasks/O01-baseline-and-cost-model.md",
   "O02": "docs/optimization-delivery/tasks/O02-time-profile.md",
   "O03": "docs/optimization-delivery/tasks/O03-bound-analysis.md",
@@ -114,7 +116,6 @@
   "O06": "docs/optimization-delivery/tasks/O06-arm-target.md",
   "O07": "docs/optimization-delivery/tasks/O07-int8-matmul.md",
   "O08": "docs/optimization-delivery/tasks/O08-gated-deltanet-path.md",
-  "O09": "docs/optimization-delivery/tasks/O09-gate-g1.md",
   "O10": "docs/optimization-delivery/tasks/O10-spend-the-margin.md",
   "O11": "docs/optimization-delivery/tasks/O11-state-precision.md",
   "O12a": "docs/optimization-delivery/tasks/O12a-arm-isa-and-blas-scratch-elimination.md",
@@ -125,23 +126,18 @@
   "O13": "docs/optimization-delivery/tasks/O13-fresh-and-warm.md",
   "O14": "docs/optimization-delivery/tasks/O14-user-view.md",
   "O15": "docs/optimization-delivery/tasks/O15-final-run.md",
+  "R2-01": "docs/r2-delivery/tasks/R2-01-open-source-inference-engines-review.md",
+  "R2-02": "docs/r2-delivery/tasks/R2-02-performance-research-report.md",
+  "R3-DEC-01": "docs/r2-delivery/tasks/R3-DEC-01-rust-engine-decision-gate.md",
+  "R3-DEC-02": "docs/r2-delivery/tasks/R3-DEC-02-post-decision-backlog-reconciliation.md",
   "PERF-R2-02": "docs/r2-delivery/tasks/PERF-R2-02-engine-configuration-performance-matrix.md",
   "ENG-05": "docs/r2-delivery/tasks/ENG-05-replace-llama-cpp-with-the-rust-engine.md",
   "ENG-05b": "docs/r2-delivery/tasks/ENG-05b-unpolar-rust-engine-cutover-and-uvocab.md",
-  "REL-R2-01": "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md",
-  "R3-00a": "docs/r2-delivery/tasks/R3-00a-r3-linux-multitrack-supervisor-and-host-provisioning.md",
-  "R3-00b": "docs/r2-delivery/tasks/R3-00b-r3-osie-pre-triage-and-parallel-analysis-completion.md",
-  "R3-01": "docs/r2-delivery/tasks/R3-01-r3-engine-optimization-catalog-and-profiling-gate.md",
-  "R3-02": "docs/r2-delivery/tasks/R3-02-r3-cpu-quantized-gemm-panel-dequant-and-isa-dispatch.md",
-  "R3-07b": "docs/r2-delivery/tasks/R3-07b-r3-apple-perf13-frontier-promotion-and-three-repo-docs.md",
-  "R3-03": "docs/r2-delivery/tasks/R3-03-r3-gated-deltanet-prefill-and-cpu-operator-fusions.md",
-  "R3-04": "docs/r2-delivery/tasks/R3-04-r3-memory-footprint-zero-init-kv-and-state-compression.md",
-  "R3-05": "docs/r2-delivery/tasks/R3-05-r3-threadpool-pcore-prefix-reuse-and-cold-start-prefetch.md",
-  "R3-06": "docs/r2-delivery/tasks/R3-06-r3-macos-metal-gdn-fusions-and-command-pipelining.md"
+  "REL-R2-01": "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md"
  },
- "a4_title": "Modularny silnik inferencji",
- "a4_goal": "Porównaj R1 i R2. Do połowy 2027 r. zmierz efekty optymalizacji R3 na Macu i iPadzie.",
- "a4_lede": "Pokaż przejście od B0 (R1) do własnego modularnego silnika w Ruście na istniejących kernelach w 124&#8239;MiB, prowadzone pomiarem.",
+ "a4_title": "plimsoll: badania R2 i optymalizacje R3",
+ "a4_goal": "R1 baseline → R2 raporty badań → R3 decyzja i zmierzone optymalizacje na iPadzie i Macu (DSS czerwiec 2027).",
+ "a4_lede": "Model decyzyjny w rozszerzeniu Safari na iPadzie, w limicie 124&#8239;MiB, z każdą optymalizacją silnika plimsoll zmierzoną.",
  "a4_first": "obejrzyj „Wewnątrz decyzji” (4:08), w basal-viz zmień jeden post i zapisz rozkład obu odpowiedzi.",
  "a4_footer": "Rytm: 5–6&#8239;h tygodniowo. Przy każdej karcie: ograniczenie, przewidywanie, pomiar, wniosek.",
  "months": [
@@ -315,10 +311,10 @@
     {
      "id": "T05",
      "dates": "04.01–10.01",
-     "title": "B0 i model kosztu (04.01 jeszcze wolne)",
-     "a4": "O01: item_ms = prefill(S) + N × c z Twoimi liczbami.",
+     "title": "Start badań R2 (po zamknięciu 065 i 065a): B0 i model kosztu",
+     "a4": "Po 065+065a → O01: item_ms = prefill(S) + N × c.",
      "learn": "Stanford CS336, wykład o inferencji (prefill a decode) i Hugging Face o cache. Zauważ, że unpolar nie generuje ani jednego tokenu: cała praca to prefill.",
-     "do": "Karta O01: stany 64, 128, 256 i 512 tokenów i okno stanu, 0, 1 i 3 pytania, <code>n_ubatch</code> 64 i 128, progi szumu z dziesięciu powtórzeń.",
+     "do": "Warunek startu R2 (niezależnie od daty): zamknięte wydanie R1 (<code>065</code>) i zamrożony baseline (<code>065a</code>). Dopiero po nich rusza karta R2 <code>O01</code>: stany 64, 128, 256 i 512 tokenów i okno stanu, 0, 1 i 3 pytania, <code>n_ubatch</code> 64 i 128, progi szumu z dziesięciu powtórzeń.",
      "measure": "Przewidywanie z M-2026-11-27: pytanie kosztuje 225–270&#8239;ms, prefill 256 tokenów około 1,1&#8239;s, <code>n_ubatch</code> 128 skraca element o około 5% przy jednym pytaniu. Pytanie do dziennika: dlaczego przy dziesięciu pytaniach ten sam <code>n_ubatch</code> daje 13%?",
      "check": "Zapisujesz <code>item_ms = state_prefill(S) + N × c</code> z własnymi liczbami i wiesz, gdzie krzywa przestaje być prostą.",
      "cards": [
@@ -431,44 +427,98 @@
   {
    "id": "luty",
    "a4_label": "LUTY",
-   "title": "Luty: pierwsze optymalizacje",
+   "title": "Luty: zamknięcie badań R2, decyzja R3-DEC-01 i start R3",
    "weeks": [
     {
      "id": "T09",
      "dates": "01.02–07.02",
-     "title": "Wątki i trwała pula",
-     "a4": "O05: liczba wątków i trwała pula wobec B0.",
-     "learn": "Analiza CTranslate2, T8 (trwała pula wątków) i start wątków bez OpenMP w <code>ggml-cpu.c</code>.",
-     "do": "Karta O05: 3, 4, 5 i 6 wątków, potem pula przypięta do kontekstu przez <code>llama_attach_threadpool</code>.",
-     "measure": "Z udziału wątków w profilu O02 policz górną granicę zysku (prawo Amdahla) i przewidź, czy odczyty zostaną identyczne co do bitu.",
-     "check": "Umiesz wyjaśnić, dlaczego dodatkowe wątki na rdzeniach energooszczędnych mogą spowolnić element.",
+     "title": "Diagnostyka zimnego i rozgrzanego procesu (R2, tylko pomiar)",
+     "a4": "O13: świeży kontra rozgrzany proces (bez zmian kodu).",
+     "learn": "WWDC21 o diagnozowaniu pamięci i o tym, jak strony mapowanego pliku trafiają do pamięci.",
+     "do": "Karta R2 <code>O13</code> (wyłącznie pomiar, zero zmian w produkcie ani silniku): pierwszy i drugi element świeżego procesu oraz czas życia handlera (33.9) jako dane wejściowe do raportu <code>R2-02</code>.",
+     "measure": "Przewidź, jaka część z 14% narzutu zimnego startu to doczytywanie stron mapowanych wag, a potem zmierz to w prawdziwym handlerze.",
+     "check": "Umiesz rozłożyć różnicę między świeżym a rozgrzanym procesem na przyczyny przed raportem R2.",
      "cards": [
-      "O05"
+      "O13"
      ],
      "links": [
       [
-       "Analiza CTranslate2, T8: trwała pula wątków",
-       "eng:opennmt--ctranslate2.md#t8-trwała-pula-wątków-i-równoległe-pętle-z-progiem-ziarna"
+       "WWDC21: Detect and diagnose memory issues",
+       "https://developer.apple.com/videos/play/wwdc2021/10180/"
       ],
       [
-       "llama.cpp: ggml-cpu.c (wątki)",
-       "lcpp:ggml/src/ggml-cpu/ggml-cpu.c"
+       "M-2026-11-27: iPhone Air",
+       "arch:docs/measurements/2026-11-27-floor-iphone/index.md"
       ]
      ]
     },
     {
      "id": "T10",
      "dates": "08.02–14.02",
-     "title": "Jakie instrukcje ARM wolno włączyć",
-     "a4": "O06: cechy CPU każdego urządzenia i reguła buildu.",
-     "learn": "Analiza eLLM, T21 (flagi pod procesor) i <code>ggml-cpu/CMakeLists.txt</code>: <code>dotprod</code>, <code>i8mm</code>, <code>sme</code>.",
-     "do": "Karta O06: <code>sysctl hw.optional.arm</code> na każdym urządzeniu (i na M1, jeśli masz), flagi buildu stock i reguła: w build wchodzi tylko to, co ma każde dopuszczone urządzenie.",
-     "measure": "Przewidź, której cechy brakuje M1 i co to znaczy dla iPadów M1, które App Store dopuszcza.",
-     "check": "Uzasadniasz regułę buildu ograniczeniem REQ-DEVICE-FLOOR, a nie samym zyskiem.",
+     "title": "Przegląd katalogu otwartych silników (R2-01)",
+     "a4": "R2-01: techniki z OSIE dla pico-t, CPU iOS i Metalu.",
+     "learn": "Katalog <code>github.com/bajor/open-source-inference-engines</code> (<code>analyses/</code> i strona <code>unpolar/</code>) zestawiony z profilem <code>O01–O04</code>.",
+     "do": "Karta R2 <code>R2-01</code> (tylko raport): przejrzyj techniki z otwartych silników pod kątem <code>pico-t</code> (18 warstw GDN + 6 attention), CPU iOS w 124&#8239;MiB i Metalu na Macu, z linkami do analiz i commitów.",
+     "measure": "Dla każdej techniki wskaż oczekiwany wpływ na profil <code>O02/O03</code>, czy wymaga zmian w <code>ggml</code>/<code>llama.cpp</code>, czy osobnego rdzenia, i co sprawdzi <code>homelab</code>.",
+     "check": "Masz pełną mapę kandydatów z katalogu OSIE przypiętą do konkretnych analiz i commitów.",
      "cards": [
+      "R2-01"
+     ],
+     "links": [
+      [
+       "Katalog: techniki pasujące do unpolar",
+       "https://bajor.github.io/open-source-inference-engines/unpolar/"
+      ],
+      [
+       "ADR-0101: R2 research i R3 decyzja + optymalizacje",
+       "arch:docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md"
+      ]
+     ]
+    },
+    {
+     "id": "T11",
+     "dates": "15.02–21.02",
+     "title": "Raport końcowy R2-02 i bramka decyzji R3-DEC-01",
+     "a4": "R2-02: ranking; R3-DEC-01/02: Rust czy llama.cpp.",
+     "learn": "Sekcja 34, ADR-0101 i rekordy <code>O01–O04</code>, <code>O13</code> oraz <code>R2-01</code>: zysk, koszt, ryzyko i testowalność na <code>homelab</code>.",
+     "do": "Zamknij R2 raportem <code>R2-02</code> (bramka właściciela z rankingiem obszarów i rekomendacją ws. Rusta). Otwórz R3 bramką <code>R3-DEC-01</code> (zapis wyboru Rust vs łatki upstream do <code>llama.cpp</code> w nowym ADR) i uzgodnij backlog w <code>R3-DEC-02</code>.",
+     "measure": "Oszacuj górną granicę zysku każdego obszaru jako Σ udział × (1 − 1/przyspieszenie), oddzielając fakty zmierzone od obliczeń i hipotez.",
+     "check": "Raport R2 zatwierdzony, decyzja <code>R3-DEC-01</code> zapisana w ADR, a <code>R3-DEC-02</code> oczyszcza zależności R3 pod wybraną ścieżkę.",
+     "cards": [
+      "R2-02",
+      "R3-DEC-01",
+      "R3-DEC-02"
+     ],
+     "links": [
+      [
+       "ADR-0101: R2 research i R3 decyzja + optymalizacje",
+       "arch:docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md"
+      ],
+      [
+       "Sekcja 34: program optymalizacji",
+       "arch:docs/34-inference-optimization.md"
+      ]
+     ],
+     "result": "Raport R2 i decyzja właściciela o ścieżce silnika plimsoll."
+    },
+    {
+     "id": "T12",
+     "dates": "22.02–28.02",
+     "title": "Pierwsze eksperymenty R3: wątki i instrukcje ARM",
+     "a4": "O05/O06: pula wątków i dozwolone flagi ARM (po R3-DEC-02).",
+     "learn": "Analizy CTranslate2 T8 (trwała pula wątków), eLLM T21 (flagi CPU) oraz <code>ggml-cpu/CMakeLists.txt</code>: <code>dotprod</code>, <code>i8mm</code>, <code>sme</code>.",
+     "do": "Po <code>R3-DEC-02</code> uruchom pierwsze eksperymenty R3: <code>O05</code> (3–6 wątków i trwała pula) oraz <code>O06</code> (<code>sysctl hw.optional.arm</code> na dopuszczonych urządzeniach Apple i reguła buildu).",
+     "measure": "Sprawdź poprawność na <code>homelab</code>, ale czas i regułę ISA zmierz wyłącznie na fizycznym <code>floor-mobile</code> (iPhone Air, z iPadem Air M3 jako zastępstwem) i <code>floor-mac</code>.",
+     "check": "Wiesz, ile daje trwała pula wątków i które rozszerzenia ARM wolno włączyć pod <code>REQ-DEVICE-FLOOR</code>.",
+     "cards": [
+      "O05",
       "O06"
      ],
      "links": [
+      [
+       "Analiza CTranslate2, T8: trwała pula wątków",
+       "eng:opennmt--ctranslate2.md#t8-trwała-pula-wątków-i-równoległe-pętle-z-progiem-ziarna"
+      ],
       [
        "Analiza eLLM, T21: flagi pod procesor",
        "eng:lucienhuangfu--ellm.md#t21-flagi-kompilacji-pod-procesor-docelowy-fat-lto-i-jeden-codegen-unit"
@@ -478,15 +528,22 @@
        "lcpp:ggml/src/ggml-cpu/CMakeLists.txt"
       ]
      ]
-    },
+    }
+   ]
+  },
+  {
+   "id": "marzec",
+   "a4_label": "MARZEC",
+   "title": "Marzec: główne eksperymenty R3 (BLAS, GDN, pamięć i precyzja)",
+   "weeks": [
     {
-     "id": "T11",
-     "dates": "15.02–21.02",
+     "id": "T13",
+     "dates": "01.03–07.03",
      "title": "Int8 czy dekwantyzacja i SGEMM",
      "a4": "O07: trzy buildy, czas i 25,6 MiB bufora BLAS.",
      "learn": "<code>ggml-blas.cpp</code> (cała macierz wag do F32 przed <code>cblas_sgemm</code>), kernele Q8_0 w <code>quants.c</code> i analiza ExLlamaV3, T6 (dekwantyzacja w plastrach).",
-     "do": "Karta O07: trzy buildy, czyli stock z BLAS, bez BLAS z celem ARM z O06 i BLAS z priorytetową dekwantyzacją w plastrach (ExLlamaV3 T6), weryfikacja MODEL-05 wobec referencji PyTorch/CPU FP32 z O07 / unpolar-post-training.",
-     "measure": "Przewidź, ile z 25,6&#8239;MiB bufora BLAS znika i ile milisekund element zyskuje lub traci. Accelerate był 1,9–2,8 raza szybszy od buildu bez niego, ale bez celu ARM.",
+     "do": "Karta R3 <code>O07</code>: trzy warianty (stock z BLAS, bez BLAS z celem ARM z <code>O06</code>, BLAS z dekwantyzacją w plastrach); poprawność i <code>MODEL-05</code> najpierw na <code>homelab</code>, przyjęcie dopiero po pomiarze na sprzęcie Apple.",
+     "measure": "Przewidź, ile z 25,6&#8239;MiB bufora BLAS znika i ile milisekund element zyskuje lub traci na Apple Silicon.",
      "check": "Wyjaśniasz, dlaczego „szybsze mnożenie” nie musi dać szybszego elementu: dekwantyzacja kontra arytmetyka int8.",
      "cards": [
       "O07"
@@ -508,14 +565,14 @@
      "result": "Koszt przyspieszenia: 25,6&#8239;MiB płacone za szybkość."
     },
     {
-     "id": "T12",
-     "dates": "22.02–28.02",
+     "id": "T14",
+     "dates": "08.03–14.03",
      "title": "Ścieżka prefillu Gated DeltaNet",
      "a4": "O08: obie ścieżki GDN przy 64, 256 i 512 tokenach.",
      "learn": "Analizy ChatLLM.cpp T2 i Crane T2 (chunked prefill GDN), przełącznik <code>fused_gdn_ch</code> i <code>qwen35.cpp</code>.",
-     "do": "Karta O08: najpierw który operator działa w B0, potem obie ścieżki przy stanie 64, 256 i 512 tokenów.",
-     "measure": "Z udziału GDN w O02 policz, ile najwyżej da lepsza ścieżka, i przewidź długość stanu, przy której wynik się odwraca.",
-     "check": "Wiesz, czym forma rekurencyjna różni się od chunked i co każda robi z pamięcią i z kolejnością sumowania, czyli z M3.",
+     "do": "Karta R3 <code>O08</code>: sprawdź poprawność obu ścieżek GDN na <code>homelab</code>, potem zmierz obie ścieżki przy stanie 64, 256 i 512 tokenów na fizycznym urządzeniu Apple.",
+     "measure": "Z udziału GDN w <code>O02</code> policz górną granicę zysku i przewidź długość stanu, przy której wynik się odwraca.",
+     "check": "Wiesz, czym forma rekurencyjna różni się od chunked i co każda robi z pamięcią oraz z M3.",
      "cards": [
       "O08"
      ],
@@ -533,45 +590,14 @@
        "lcpp:src/models/qwen35.cpp"
       ]
      ]
-    }
-   ]
-  },
-  {
-   "id": "marzec",
-   "a4_label": "MARZEC",
-   "title": "Marzec: zapis G1 (ADR-0075) i przygotowanie rdzenia Rust",
-   "weeks": [
-    {
-     "id": "T13",
-     "dates": "01.03–07.03",
-     "title": "Bramka G1 (rozstrzygnięta przez ADR-0075): profil i zapis liczb",
-     "a4": "O09: zapis liczb G1 dla rdzenia Rust.",
-     "learn": "Sekcja 34.6, ADR-0074, ADR-0075 i Twoje rekordy O01–O08: jak udział narzutu poza mnożeniami i rekurencją (warunek 1) wyznacza priorytety rdzenia w Ruście.",
-     "do": "Karta O09: zapis rozstrzygnięcia G1 (ADR-0075: własny modularny rdzeń w Ruście na istniejących kernelach ggml, zastępujący llama.cpp w ENG-05) wraz z liczbami O01–O08. Punkt odcięcia <code>2027-03-01</code>: jeśli <code>ENG-04</code> nie ruszyło, wstrzymujemy opcjonalne eksperymenty wyłącznie dla <code>llama.cpp</code> (O10/O11/O13), a O12 rusza bezpośrednio po <code>ENG-05</code> bez czekania na O09.",
-     "measure": "Przewidź zysk każdej gałęzi jako Σ udział × (1 − 1/przyspieszenie), ze źródłem każdego przyspieszenia: zmierzona łatka, prototyp albo założenie.",
-     "check": "Decyzja zapisana z trzema warunkami i liczbami; bronisz jej w dwóch zdaniach.",
-     "cards": [
-      "O09"
-     ],
-     "links": [
-      [
-       "Sekcja 34: program optymalizacji",
-       "arch:docs/34-inference-optimization.md"
-      ],
-      [
-       "Karpathy: llama2.c, run.c",
-       "https://github.com/karpathy/llama2.c/blob/master/run.c"
-      ]
-     ],
-     "result": "Uzasadnienie decyzji G1."
     },
     {
-     "id": "T14",
-     "dates": "08.03–14.03",
+     "id": "T15",
+     "dates": "15.03–21.03",
      "title": "Na co wydać odzyskaną pamięć",
      "a4": "O10: n_ubatch czy dłuższe okno, wybór w MiB i ms.",
      "learn": "Eksperyment 33.7 (okno stanu przy <code>n_ctx</code> 1&#8239;024) i M-2026-11-24: <code>n_ctx</code> 2&#8239;048 to 132,5&#8239;MiB.",
-     "do": "Karta O10: <code>n_ubatch</code> 64 i 128 razy <code>n_ctx</code> 1&#8239;024 i 1&#8239;536 na zaadoptowanym buildzie.",
+     "do": "Karta R3 <code>O10</code>: <code>n_ubatch</code> 64 i 128 razy <code>n_ctx</code> 1&#8239;024 i 1&#8239;536 na zaadoptowanym buildzie na urządzeniu Apple.",
      "measure": "Przewidź, czy 8,2&#8239;MiB lepiej wydać na około 5% krótszy element, czy na dłuższe okno polskiego posta.",
      "check": "Zamieniasz mebibajty na milisekundy i na tokeny posta, i wybierasz.",
      "cards": [
@@ -589,12 +615,12 @@
      ]
     },
     {
-     "id": "T15",
-     "dates": "15.03–21.03",
+     "id": "T16",
+     "dates": "22.03–28.03",
      "title": "Precyzja stanu i budżet dryfu",
      "a4": "O11: stan F16 i KV q8_0 wobec budżetu 0,01.",
      "learn": "Guo i in. o kalibracji (temperatura w odczycie) i analiza ChatLLM.cpp, T7 (stan GDN w F16).",
-     "do": "Karta O11: KV cache w <code>q8_0</code> i stan rekurencyjny w F16, każde z M3 wobec niezmienionego silnika.",
+     "do": "Karta R3 <code>O11</code>: KV cache w <code>q8_0</code> i stan rekurencyjny w F16 — najpierw test dryfu na <code>homelab</code>, potem pomiar M1–M3 na sprzęcie Apple wobec niezmienionego silnika.",
      "measure": "Przewidź największą różnicę prawdopodobieństw dla obu zmian. Budżet to 0,01, a sama różnica Mac–iOS wynosi już 0,009675.",
      "check": "Wyjaśniasz, dlaczego porównujesz zawsze ze stockiem, a nie z poprzednim krokiem.",
      "cards": [
@@ -611,84 +637,56 @@
       ]
      ],
      "result": "Odrzucona optymalizacja, jeśli wypadnie poza 0,01: dlaczego jej nie ma."
-    },
-    {
-     "id": "T16",
-     "dates": "22.03–28.03",
-     "title": "Optymalizacja rdzenia Rust (O12), tydzień 1",
-     "a4": "O12: rdzeń Rust (graf, wątki, kopie) po ENG-05.",
-     "learn": "ADR-0075 i warunek 1 sekcji 34.6: narzut nad kernelami ggml (budowa grafu, harmonogramowanie, start wątków, bariery, kopie) oraz przenoszenie wniosków O05–O08.",
-     "do": "Karta O12 (bezpośrednio po ENG-05, bez blokady na O09): pierwsze zmiany w modularnym rdzeniu Rust nad istniejącymi kernelami, z bramką modularności <code>MOD-01</code> i parytetem do 0,01 na prawdopodobieństwach oraz wycentrowanych logitach wobec zamrożonych fixture'ów llama.cpp b12110.",
-     "measure": "Każda łatka i każdy kamień milowy ma własne M1, M2 i M3 oraz podfazy <code>phase_timings_us.graph_bind_us</code> wobec B0.",
-     "check": "Pokazujesz diff łatki albo warstwy, wynik <code>MOD-01</code> i jego wpływ na M1 jednym zdaniem.",
-     "cards": [
-      "O12",
-      "ENG-05"
-     ],
-     "links": [
-      [
-       "ADR-0085: modularność, ABI, typy i formalna weryfikacja R2",
-       "arch:docs/adr/0085-r2-modularity-ffi-abi-type-level-formal-and-perf-hardening.md"
-      ],
-      [
-       "Karpathy: llama2.c, run.c",
-       "https://github.com/karpathy/llama2.c/blob/master/run.c"
-      ],
-      [
-       "Transformers: kod modelu Qwen3.5",
-       "https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modeling_qwen3_5.py"
-      ],
-      [
-       "Katalog: techniki pasujące do unpolar",
-       "https://bajor.github.io/open-source-inference-engines/unpolar/"
-      ]
-     ]
     }
    ]
   },
   {
    "id": "kwiecien",
    "a4_label": "KWIECIEŃ",
-   "title": "Kwiecień: domknięcie i dowody",
+   "title": "Kwiecień: realizacja wybranej ścieżki silnika plimsoll",
    "weeks": [
     {
      "id": "T17",
      "dates": "29.03–04.04",
-     "title": "Optymalizacja rdzenia Rust (O12), tydzień 2",
-     "a4": "O12: kolejna zmiana rdzenia Rust i pomiar per konfig.",
-     "learn": "Pomiar kosztów nad kernelami w konfiguracjach modularnych (<code>ios-decision</code> CPU, <code>macos-decision</code> Metal) i wykrywanie potencjalnej degradacji (<code>PERF-R2-02</code> / <code>PERF-13</code>).",
-     "do": "Karta O12: kolejna zmiana w rdzeniu Rust (harmonogram, kopie sekwencji, pamięć) z kontrolą <code>MOD-01</code> i M3 wobec zamrożonych fixture'ów B0.",
-     "measure": "Porównanie z B0 i z najlepszą dotychczasową łatką; M3 zawsze wobec stocku.",
-     "check": "Wiesz, która zmiana dała najwięcej i ile kosztowała w pamięci i w dryfie.",
+     "title": "Ścieżka wybrana w R3-DEC-01: rdzeń Rust albo łatki llama.cpp",
+     "a4": "TAK: ENG-05/PERF-R2-02; NIE: łatki upstream llama.cpp.",
+     "learn": "Raport <code>R2-02</code> i wynik <code>R3-DEC-01</code>: dwie rozłączne ścieżki — warunkowy rdzeń Rust (<code>ENG-05</code>) albo optymalizacja <code>llama.cpp</code> patchami do upstreamu.",
+     "do": "Jeśli <code>R3-DEC-01 = TAK</code>: domknij rdzeń Rust (<code>ENG-05</code>) i macierz <code>PERF-R2-02</code>. Jeśli <code>R3-DEC-01 = NIE</code>: karty <code>ENG-*</code> i <code>O12*</code> zostały wycofane w <code>R3-DEC-02</code> — wdrażaj pierwszą serię łatek upstream do <code>llama.cpp</code> z rankingu <code>R2-02</code>.",
+     "measure": "Każda zmiana ma zapisane przewidywanie, test poprawności na <code>homelab</code> oraz M1–M3 na fizycznym <code>floor-mobile</code> i <code>floor-mac</code> wobec B0.",
+     "check": "Pokazujesz diff zmiany, zachowanie <code>MODEL-05 &le; 0,01</code> i zmierzony wpływ na M1 jednym zdaniem.",
      "cards": [
-      "O12",
+      "ENG-05",
       "PERF-R2-02"
      ],
      "links": [
       [
-       "Specyfikacja macierzy wydajności PERF-13",
-       "arch:docs/specs/engine-perf-matrix.example.yaml"
+       "ADR-0101: R2 research i R3 decyzja + optymalizacje",
+       "arch:docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md"
       ],
       [
-       "Analiza ExLlamaV3, T16: stan GDN w FP16",
-       "eng:turboderp-org--exllamav3.md#t16-stan-rekurencyjny-gdn-w-fp16-z-jednym-zaokrągleniem-na-przebieg"
+       "Specyfikacja macierzy wydajności PERF-13",
+       "arch:docs/specs/engine-perf-matrix.example.yaml"
       ]
      ]
     },
     {
      "id": "T18",
      "dates": "05.04–11.04",
-     "title": "Optymalizacja rdzenia Rust (O12), tydzień 3: wydanie",
-     "a4": "O12: wydanie DecisionKit na rdzeniu Rust vs B0.",
-     "learn": "ADR-0052, ADR-0075 i karta 078a: jak zmiana modularnego silnika Rust trafia do aplikacji jako wydanie DecisionKit po zielonym pomiarze na urządzeniach.",
-     "do": "Karta O12: wydanie DecisionKit na rdzeniu Rust z zaadoptowanymi zmianami (REL-02, PERF-11) i pełnym porównaniem do B0.",
-     "measure": "M1, M2 i M3 wobec B0 na trzech urządzeniach.",
-     "check": "Na stronie Postęp widać każdy krok od B0 z rekordem.",
+     "title": "Eksperymenty silnika, część 1 (TAK: O12a–O12b; NIE: wg rankingu R2-02)",
+     "a4": "TAK: O12a–O12b; NIE: łatki llama.cpp z rankingu R2-02.",
+     "learn": "Jak oddzielić hipotezę z <code>homelab</code> (x86_64) od efektu na Apple Silicon (ARM NEON, Accelerate, Metal).",
+     "do": "Jeśli <code>R3-DEC-01 = TAK</code>: wykonaj karty Rusta <code>O12a</code> (ARM ISA i bufor BLAS) oraz <code>O12b</code> (cache grafu na szwie <code>GraphProvider</code>) — przed zbiorczą integracją <code>O12</code>. Jeśli <code>NIE</code>: wdrażaj wyłącznie łatki upstream do <code>llama.cpp</code> uzasadnione rankingiem <code>R2-02</code> (w zakresie uzgodnionym w <code>R3-DEC-02</code>).",
+     "measure": "Każdy wariant sprawdzaj najpierw pod kątem poprawności na <code>homelab</code>, a przyjmuj dopiero po pomiarze na fizycznym <code>floor-mobile</code> i <code>floor-mac</code>.",
+     "check": "Każdy eksperyment ma jawny podział: co sprawdził <code>homelab</code>, a co rozstrzygnął sprzęt Apple.",
      "cards": [
-      "O12",
-      "078a"
+      "O12a",
+      "O12b"
      ],
      "links": [
+      [
+       "Sekcja 34: program optymalizacji",
+       "arch:docs/34-inference-optimization.md"
+      ],
       [
        "Postęp: trajektoria od B0",
        "postep.html"
@@ -698,35 +696,53 @@
     {
      "id": "T19",
      "dates": "12.04–18.04",
-     "title": "Pierwszy element tak tani jak rozgrzany",
-     "a4": "O13: świeży kontra rozgrzany proces, rozłożone na przyczyny.",
-     "learn": "WWDC21 o diagnozowaniu pamięci i o tym, jak strony mapowanego pliku trafiają do pamięci.",
-     "do": "Karta O13: pierwszy i drugi element świeżego procesu, rozgrzewka po załadowaniu modelu, czas życia handlera (33.9).",
-     "measure": "Przewidź, jaka część z 14% to doczytywanie stron mapowanych wag.",
-     "check": "Umiesz rozłożyć różnicę między świeżym a rozgrzanym procesem na przyczyny.",
+     "title": "Eksperymenty silnika, część 2 (TAK: O12c–O12d; NIE: wg rankingu R2-02)",
+     "a4": "TAK: O12c–O12d; NIE: kolejne łatki z rankingu R2-02.",
+     "learn": "Wnioski z diagnostyki R2 <code>O13</code> (zimny start) i koszt 37-tokenowego prefiksu systemowego na macOS.",
+     "do": "Jeśli <code>R3-DEC-01 = TAK</code>: wykonaj karty Rusta <code>O12c</code> (prefix 3-slotowy na macOS) oraz <code>O12d</code> (rozgrzewka i ograniczony prefetch). Jeśli <code>NIE</code>: realizuj wyłącznie te dalsze łatki do <code>llama.cpp</code>, które obronił ranking <code>R2-02</code> (bez narzucania rozgrzewki ani kart <code>O12*</code>, jeśli dane z R2 ich nie uzasadniają).",
+     "measure": "Zmierz osobno wpływ na zimny start i szczyt pamięci na iPadzie/iPhonie (&lt; 115&#8239;MiB) oraz na Macu.",
+     "check": "Wiesz, ile z narzutu zimnego startu z <code>O13</code> udało się zdjąć bez naruszenia limitu pamięci.",
      "cards": [
-      "O13"
+      "O12c",
+      "O12d"
      ],
      "links": [
       [
-       "WWDC21: Detect and diagnose memory issues",
-       "https://developer.apple.com/videos/play/wwdc2021/10180/"
-      ],
-      [
-       "M-2026-11-27: iPhone Air",
-       "arch:docs/measurements/2026-11-27-floor-iphone/index.md"
+       "Sekcja 34: program optymalizacji",
+       "arch:docs/34-inference-optimization.md"
       ]
      ]
     },
     {
      "id": "T20",
      "dates": "19.04–25.04",
-     "title": "Co widzi użytkownik",
+     "title": "Integracja, wydanie i przypięcie silnika w aplikacji (078c)",
+     "a4": "TAK: O12 + ENG-05b + 078c; NIE: wydanie llama.cpp + 078c.",
+     "learn": "ADR-0052 i karta <code>078c</code>: jak zoptymalizowany silnik <code>plimsoll</code> trafia do aplikacji <code>unpolar</code> jako przypięte wydanie DecisionKit.",
+     "do": "Jeśli <code>R3-DEC-01 = TAK</code>: po zakończeniu <code>O12a–O12d</code> zbierz przyjęte zmiany w integracji <code>O12</code>, przełącz aplikację w <code>ENG-05b</code> i przypnij wydanie przez <code>078c</code>. Jeśli <code>NIE</code>: wydaj spatchowane <code>DecisionKit</code> i przypnij je w aplikacji przez <code>078c</code> (bez kart <code>O12</code> i <code>ENG-05b</code>; <code>078a</code> tylko mierzy pushe).",
+     "measure": "Porównaj zintegrowany build z B0 (M1–M3) na wymaganym <code>floor-mobile</code> i <code>floor-mac</code>.",
+     "check": "Nowy silnik jest przypięty w aplikacji (<code>078c</code>) przed <code>O14</code>, a na stronie Postęp widać każdy krok od B0.",
+     "cards": [
+      "O12",
+      "ENG-05b",
+      "078c"
+     ],
+     "links": [
+      [
+       "Postęp: trajektoria od B0",
+       "postep.html"
+      ]
+     ]
+    },
+    {
+     "id": "T21",
+     "dates": "26.04–02.05",
+     "title": "Co widzi użytkownik (O14)",
      "a4": "O14: posty ocenione na czas, energia, budżet latencji.",
      "learn": "Apple Power Profiler i eksperyment 33.6 (tempo napływu postów przy przewijaniu).",
-     "do": "Karta O14 (w github.com/bajor/unpolar po przełączeniu ENG-05b i przypięciu silnika O12): tempo napływu (items/min) i percentyle czasu widoczności na X i Instagramie, odsetek postów ocenionych w Twoich 5&#8239;s przed zniknięciem, p95 sesji wobec 5&#8239;000&#8239;ms, ile postów zostawiają bez decyzji domyślny timeout (5&#8239;s) i okno lookahead (3), sesja 300&#8239;s w Apple Power Profiler, Mac do 9 pytań i floor-mobile do 3 (porównanie Mac Metal vs CPU w O15).",
-     "measure": "Przewidź, ile postów ucieka nieocenionych przy B0, a ile po optymalizacjach.",
-     "check": "Wiesz z pomiaru przewijania, ile postów przepuszcza budżet 5&#8239;s z domyślnym timeoutem i oknem, i czy chcesz zmienić wartości domyślne.",
+     "do": "Karta R3 <code>O14</code> w <code>github.com/bajor/unpolar</code> (po przypięciu zoptymalizowanego silnika z T20): tempo napływu na X i Instagramie, odsetek postów ocenionych w 5&#8239;s, p95 sesji wobec 5&#8239;000&#8239;ms, sesja 300&#8239;s w Apple Power Profiler.",
+     "measure": "Przewidź, ile postów ucieka nieocenionych przy B0, a ile po optymalizacjach R3.",
+     "check": "Wiesz z pomiaru przewijania, ile postów przepuszcza budżet 5&#8239;s i czy warto zmienić wartości domyślne.",
      "cards": [
       "O14",
       "079"
@@ -742,16 +758,40 @@
       ]
      ],
      "result": "Wykres: posty ocenione na czas, B0 i teraz."
+    }
+   ]
+  },
+  {
+   "id": "maj",
+   "a4_label": "MAJ",
+   "title": "Maj: pełny pomiar końcowy R3 (O15) i materiały do prezentacji",
+   "weeks": [
+    {
+     "id": "T22",
+     "dates": "03.05–09.05",
+     "title": "Weryfikacja końcowego kandydata przed O15",
+     "a4": "Kontrola regresji na homelab i przygotowanie macierzy Apple.",
+     "learn": "Jak potwierdzić brak regresji jakości i pamięci przed pełną serią pomiarową na sprzęcie Apple.",
+     "do": "Potwierdź zgodność decyzji (<code>MODEL-05 &le; 0,01</code>) i czystość buforów na <code>homelab</code> oraz zweryfikuj osiągalność wszystkich urządzeń objętych kartą <code>065a</code> (w wariancie <code>TAK</code> dodatkowo z macierzą <code>PERF-R2-02</code>).",
+     "measure": "Przebieg regresyjny na <code>homelab</code> (poprawność i alokacje — hipoteza, nie wynik docelowy).",
+     "check": "Zintegrowany kod jest na <code>main</code> i gotowy do pełnego porównania z <code>B0-R1-065a</code>.",
+     "cards": [],
+     "links": [
+      [
+       "Postęp: trajektoria od B0",
+       "postep.html"
+      ]
+     ]
     },
     {
-     "id": "T21",
-     "dates": "26.04–02.05",
-     "title": "Pomiar końcowy i zamrożenie dowodów",
-     "a4": "O15: trajektoria od B0 do końca, liczby zamrożone.",
-     "learn": "Sekcja 34.7: co mierzymy i skąd biorą się liczby.",
-     "do": "Karta O15 i zamknięcie wydania R2 (<code>REL-R2-01</code>): pełny protokół 078/065a na końcowym buildzie obok zamrożonego <code>B0-R1-065a</code>, trajektoria na stronie Postęp i lista liczb do raportu.",
-     "measure": "Końcowe M1–M5 na wymaganych urządzeniach (<code>floor-mobile</code> + <code>floor-mac</code> oraz opcjonalnym <code>floor-iphone</code>) wobec <code>B0-R1-065a</code>.",
-     "check": "Każda liczba w raporcie ma rekord, a <code>REL-R2-01</code> zamyka R2 i odblokowuje R3.",
+     "id": "T23",
+     "dates": "10.05–16.05",
+     "title": "Pełny pomiar końcowy na macierzy urządzeń z 065a (O15)",
+     "a4": "O15: pełna macierz 065a vs B0-R1-065a (TAK: + REL-R2-01).",
+     "learn": "Sekcja 34.7 i ADR-0099: dlaczego zwykła zmiana wymaga jednego <code>floor-mobile</code> + <code>floor-mac</code>, a końcowe <code>O15</code> odtwarza pełny zestaw urządzeń z <code>065a</code>.",
+     "do": "Karta <code>O15</code> (dla obu ścieżek <code>R3-DEC-01</code>): pełny protokół <code>078/065a</code> na wszystkich fizycznych urządzeniach objętych <code>065a</code> (z zachowaniem udokumentowanych wyjątków) obok zamrożonego <code>B0-R1-065a</code>. Warunkowo, wyłącznie dla <code>R3-DEC-01 = TAK</code>, po <code>O15</code> zamyka przełączenie karta <code>REL-R2-01</code>.",
+     "measure": "Końcowe M1–M5 na pełnej macierzy urządzeń z <code>065a</code> wobec zamrożonego <code>B0-R1-065a</code>.",
+     "check": "Każda liczba do prezentacji DSS ma rekord na urządzeniu Apple; po <code>O15</code> otwierają się nieblokujące karty BYOM i opcjonalne ANE.",
      "cards": [
       "O15",
       "065a",
@@ -767,69 +807,18 @@
        "postep.html"
       ]
      ]
-    }
-   ]
-  },
-  {
-   "id": "maj",
-   "a4_label": "MAJ",
-   "title": "Maj: pierwsze pomiary R3",
-   "weeks": [
-    {
-     "id": "T22",
-     "dates": "03.05–09.05",
-     "title": "Punkt odniesienia dla R3",
-     "a4": "R3: zmierz stan po R2 na Macu, iPadzie i Linuksie.",
-     "learn": "Jak odróżnić koszt wczytania modelu od czasu odpowiedzi.",
-     "do": "Po zamknięciu R2 przygotuj środowisko testowe i wybierz z katalogu OSIE jedną zmianę do sprawdzenia.",
-     "measure": "Zapisz czas odpowiedzi i szczytowe zużycie pamięci osobno dla Maca, iPada i komputera z Linuksem.",
-     "check": "Każda konfiguracja ma własny punkt odniesienia.",
-     "cards": [
-      "R3-00a",
-      "R3-00b",
-      "R3-01"
-     ],
-     "links": [
-      [
-       "Postęp: trajektoria od B0",
-       "postep.html"
-      ]
-     ]
-    },
-    {
-     "id": "T23",
-     "dates": "10.05–16.05",
-     "title": "Wstępne porównanie na Linuksie",
-     "a4": "Linux: porównaj warianty jednej zmiany.",
-     "learn": "Które wyniki wymagają potwierdzenia?",
-     "do": "Porównaj warianty tej samej operacji na procesorze pod Linuksem. Zachowaj te same dane wejściowe. Równolegle sprawdź na Macu warianty korzystające z Metal.",
-     "measure": "Powtórz pomiar każdego wariantu i zapisz różnice względem wersji po R2.",
-     "check": "Wskaż, który wariant warto sprawdzić na urządzeniach Apple i dlaczego.",
-     "cards": [
-      "R3-02",
-      "R3-03",
-      "R3-04",
-      "R3-05",
-      "R3-06"
-     ],
-     "links": [
-      [
-       "Sekcja 34: program optymalizacji",
-       "arch:docs/34-inference-optimization.md"
-      ]
-     ]
     },
     {
      "id": "T24",
      "dates": "17.05–23.05",
-     "title": "Weryfikacja na Macu i iPadzie",
-     "a4": "Sprawdź efekt na Macu i iPadzie.",
-     "learn": "Dlaczego wynik z Linuksa może się nie powtórzyć na sprzęcie Apple.",
-     "do": "Po zakończeniu prac z kart R3-02–R3-06 sprawdź dostępność Maca i iPada. Na obu urządzeniach porównaj wersję po R2 z wybranym wariantem R3. Jeśli prace potrwają dłużej, przesuń pomiar.",
-     "measure": "Wykonaj pełny zestaw pomiarów <code>PERF-13</code>. Sprawdź szczytowe zużycie pamięci na urządzeniach i porównaj decyzje filtra z zapisanymi wynikami R1.",
-     "check": "Przyjmij zmianę dopiero po spełnieniu wszystkich warunków karty R3-07b. Odnotuj też brak poprawy lub przyczynę odrzucenia.",
+     "title": "Zamrożenie liczb i weryfikacja opowieści DSS",
+     "a4": "Sprawdź każdą liczbę, rekord i wykres na iPadzie i Macu.",
+     "learn": "Dlaczego wynik z <code>homelab</code> to tylko hipoteza, a wynik z fizycznego urządzenia Apple zamyka prezentację.",
+     "do": "Zestaw całą trajektorię: wstępny punkt startu z grudnia (<code>M-2026-12-09</code> na iPadzie: prefill 967&#8239;ms zmierzone, 3 pytania ok. 1&#8239;545&#8239;ms wyliczone, szczyt 107,89&#8239;MiB zmierzone), właściwy baseline <code>B0-R1-065a</code> po zamknięciu <code>065a</code>, raport R2, decyzja <code>R3-DEC-01</code> i końcowy rekord <code>O15</code> (wraz z odrzuconymi eksperymentami).",
+     "measure": "Potwierdź spójność liczb między rekordami w <code>unpolar-inference</code>, stroną Postęp i slajdami.",
+     "check": "Każda liczba na slajdach ma jawny status (zmierzone / wyliczone / założenie) i link do właściwego rekordu.",
      "cards": [
-      "R3-07b"
+      "O15"
      ],
      "links": [
       [

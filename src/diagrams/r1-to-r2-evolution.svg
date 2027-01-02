@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 390" role="img" aria-labelledby="t d">
-  <title id="t">Ewolucja silnika z R1 (llama.cpp) do R2 (rdzeń Rust na jednym ggml-sys)</title>
-  <desc id="d">Diagram porównuje dwie kolumny: po lewej R1 z llama.cpp, BasalRuntime i llama_vocab 14 MiB w RAM; po prawej R2 z czystym rdzeniem Rust no_std, mapowanym słownikiem .uvocab v1, warstwą unpolar-ggml-runtime i jednym crates/ggml-sys zachowującym gotowe kernele CPU, Accelerate i Metal.</desc>
+  <title id="t">Ewolucja silnika z R1 (llama.cpp) do opcji Rust w R3 (jeden ggml-sys)</title>
+  <desc id="d">Diagram porównuje dwie kolumny: po lewej R1 z llama.cpp, BasalRuntime i llama_vocab 14 MiB w RAM; po prawej warunkowy wariant R3 (jeśli R3-DEC-01 wybierze Rust) z czystym rdzeniem Rust no_std, mapowanym słownikiem .uvocab v1, warstwą unpolar-ggml-runtime, jednym crates/ggml-sys oraz opcjonalnym Core ML ANE po O15.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
@@ -10,7 +10,7 @@
     </pattern>
   </defs>
 
-  <text class="title" x="20" y="24">R1 (llama.cpp) → R2 (rdzeń Rust): kernele zostają</text>
+  <text class="title" x="20" y="24">R1 (llama.cpp) → R3 (opcja Rust): kernele zostają</text>
 
   <!-- Left column: R1 -->
   <rect class="panel" x="20" y="38" width="230" height="316" rx="4"/>
@@ -39,9 +39,9 @@
   <line class="edge" x1="250" y1="196" x2="286" y2="196" marker-end="url(#arrow)"/>
   <text class="mono" x="268" y="186" text-anchor="middle">ENG-05</text>
 
-  <!-- Right column: R2 -->
+  <!-- Right column: R3 Rust option -->
   <rect class="panel" x="288" y="38" width="392" height="316" rx="4"/>
-  <text class="title" x="484" y="60" text-anchor="middle">R2: rdzeń Rust (ADR-0085)</text>
+  <text class="title" x="484" y="60" text-anchor="middle">R3 (opcja Rust: R3-DEC-01)</text>
 
   <rect class="wash" x="302" y="74" width="364" height="40" rx="4"/>
   <text class="boxlabel" x="484" y="92" text-anchor="middle">Swift 6 DecisionKit (~Copyable + actor)</text>
@@ -83,7 +83,7 @@
 
   <rect class="wash" x="550" y="298" width="116" height="44" rx="4"/>
   <text class="boxlabel" x="608" y="317" text-anchor="middle">Core ML ANE</text>
-  <text class="sub" x="608" y="333" text-anchor="middle">R5 opcja</text>
+  <text class="sub" x="608" y="333" text-anchor="middle">R3 po O15 (opcja)</text>
 
   <text class="legend" x="20" y="376">Szare: usuwane | Białe: czysty Rust | Kreskowane: jeden ggml-sys</text>
 </svg>

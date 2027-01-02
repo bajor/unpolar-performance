@@ -9,7 +9,7 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
-  <span>stan na 2027-01-01 · architektura @ <code>1a2a234</code> · silnik @ <code>eaa68f9</code></span>
+  <span>stan na 2027-01-02 · architektura @ <code>7fe5753</code> · silnik @ <code>eaa68f9</code></span>
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="wizualizacje-architektury.html" class="here">Dokumentacja w repo</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
@@ -64,9 +64,9 @@
 </tr>
 <tr>
 <td><strong><code>unpolar-post-training</code></strong></td>
-<td><em>planowane w R6</em></td>
-<td>generator pakietu <code>local-training</code></td>
-<td><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/066e-training-architecture-diagram-skill.md">066e</a> (Deferred, R6)</td>
+<td><em>wycofane dla treningu</em> (w R1 tylko derywacja i kwantyzacja <code>ADR-0077</code>)</td>
+<td>generator pakietu <code>local-training</code> (wycofany w <code>ADR-0101</code>)</td>
+<td><a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/r1-delivery/tasks/066e-training-architecture-diagram-skill.md">066e</a> (Withdrawn, ADR-0101)</td>
 </tr>
 </table></div>
 
@@ -91,7 +91,7 @@
   <a href="https://github.com/bajor/unpolar/blob/main/performance/README.md"><code>performance/README.md</code></a>.</li>
 </ul>
 
-<h2 id="unpolar-inference">3. <code>github.com/bajor/unpolar-inference</code> (silnik inferencji)</h2>
+<h2 id="unpolar-inference">3. <code>github.com/bajor/unpolar-inference</code> (silnik inferencji <code>plimsoll</code>)</h2>
 <ul>
 <li><strong>Diagram architektury:</strong> <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/diagrams/architecture.svg"><code>docs/diagrams/architecture.svg</code></a> (targety SwiftPM pakietu <code>DecisionKit</code> z wydzieloną grupą <code>PURE-01</code>).</li>
 <li><strong>Dokumentacja silnika i wymagań:</strong>
@@ -165,7 +165,7 @@
 </tr>
 <tr>
 <td><strong><a href="https://github.com/bajor/open-source-inference-engines"><code>open-source-inference-engines</code></a></strong></td>
-<td><a href="https://bajor.github.io/open-source-inference-engines/">Katalog otwartych silników inferencji</a> (baza dla R3/R4)</td>
+<td><a href="https://bajor.github.io/open-source-inference-engines/">Katalog otwartych silników inferencji</a> (baza dla przeglądu R2-01 i optymalizacji R3)</td>
 <td><a href="https://github.com/bajor/open-source-inference-engines/blob/main/README.md"><code>README.md</code></a></td>
 </tr>
 <tr>

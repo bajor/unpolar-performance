@@ -23,6 +23,7 @@
           "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
           "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
           "docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md",
+          "docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md",
           "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
@@ -30,10 +31,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "c96c2705dc41ce59804be00f7744964247f3b0aa",
+        "unpolar-architecture": "7fe5753d91520d48489bd1b5ddcc57c80f2b6cef",
         "unpolar-inference": "3fa0dc3330182da69f47e007a0a4f72dc930c78f"
       },
-      "bro_reviewed_on": "2027-01-01"
+      "bro_reviewed_on": "2027-01-02"
     },
     {
       "page": "src/architektura-systemu.html",
@@ -53,10 +54,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "911312b9b083421f5340640f063e6dc5e1d6b59f",
+        "unpolar-architecture": "7fe5753d91520d48489bd1b5ddcc57c80f2b6cef",
         "unpolar-inference": "1c6f6186e36b5fe1b3c22883f7e07c28fa06dbfd"
       },
-      "bro_reviewed_on": "2026-12-31"
+      "bro_reviewed_on": "2027-01-02"
     },
     {
       "page": "src/pamiec.html",
@@ -83,10 +84,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "c96c2705dc41ce59804be00f7744964247f3b0aa",
+        "unpolar-architecture": "7fe5753d91520d48489bd1b5ddcc57c80f2b6cef",
         "unpolar-inference": "3fa0dc3330182da69f47e007a0a4f72dc930c78f"
       },
-      "bro_reviewed_on": "2027-01-01"
+      "bro_reviewed_on": "2027-01-02"
     },
     {
       "page": "src/model.html",
@@ -103,6 +104,7 @@
           "docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md",
           "docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md",
           "docs/adr/0090-decouple-from-basal-from-r2-onward.md",
+          "docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md",
           "docs/37-cross-platform-and-browser-limits.md"
         ],
         "unpolar-inference": [
@@ -111,10 +113,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "f55ea5ebf96d4fa0743f482bcb8aa2336594e875",
+        "unpolar-architecture": "7fe5753d91520d48489bd1b5ddcc57c80f2b6cef",
         "unpolar-inference": "1c6f6186e36b5fe1b3c22883f7e07c28fa06dbfd"
       },
-      "bro_reviewed_on": "2026-12-31"
+      "bro_reviewed_on": "2027-01-02"
     },
     {
       "page": "src/czas.html",
@@ -140,10 +142,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "c96c2705dc41ce59804be00f7744964247f3b0aa",
+        "unpolar-architecture": "7fe5753d91520d48489bd1b5ddcc57c80f2b6cef",
         "unpolar-inference": "3fa0dc3330182da69f47e007a0a4f72dc930c78f"
       },
-      "bro_reviewed_on": "2027-01-01"
+      "bro_reviewed_on": "2027-01-02"
     },
     {
       "page": "src/silnik-r2.html",
@@ -179,14 +181,15 @@
           "docs/specs/opt-trial-guard.example.yaml",
           "docs/specs/device-reachability.example.yaml",
           "docs/specs/engine-classification-parity.example.yaml",
+          "docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md",
           "docs/38-r4-engine-optimization.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "3fa0dc3330182da69f47e007a0a4f72dc930c78f",
-        "unpolar-architecture": "c96c2705dc41ce59804be00f7744964247f3b0aa"
+        "unpolar-architecture": "7fe5753d91520d48489bd1b5ddcc57c80f2b6cef"
       },
-      "bro_reviewed_on": "2027-01-01"
+      "bro_reviewed_on": "2027-01-02"
     },
     {
       "page": "src/bezpieczenstwo-r2.html",
@@ -221,14 +224,16 @@
           "docs/r2-delivery/tasks/FV-01-formal-verification-adr-tcb-schema-and-skills.md",
           "docs/r2-delivery/tasks/FV-02-static-arena-verify-plan-zero-alloc-and-ffi-kani.md",
           "docs/r2-delivery/tasks/FV-03-uvocab-kani-fuzz-dti-tla-tcb01-and-engine-skill.md",
-          "docs/r2-delivery/tasks/R3-00a-r3-linux-multitrack-supervisor-and-host-provisioning.md"
+          "docs/r2-delivery/tasks/R3-DEC-01-rust-engine-decision-gate.md",
+          "docs/r2-delivery/tasks/R3-DEC-02-post-decision-backlog-reconciliation.md",
+          "docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md"
         ]
       },
       "verified_commits": {
         "unpolar-inference": "3fa0dc3330182da69f47e007a0a4f72dc930c78f",
-        "unpolar-architecture": "c96c2705dc41ce59804be00f7744964247f3b0aa"
+        "unpolar-architecture": "7fe5753d91520d48489bd1b5ddcc57c80f2b6cef"
       },
-      "bro_reviewed_on": "2027-01-01"
+      "bro_reviewed_on": "2027-01-02"
     },
     {
       "page": "src/fizyka-optymalizacji.html",
@@ -244,6 +249,7 @@
           "docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md",
           "docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md",
           "docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md",
+          "docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md",
           "docs/38-r4-engine-optimization.md"
         ],
         "unpolar-inference": [
@@ -251,10 +257,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "c96c2705dc41ce59804be00f7744964247f3b0aa",
+        "unpolar-architecture": "7fe5753d91520d48489bd1b5ddcc57c80f2b6cef",
         "unpolar-inference": "3fa0dc3330182da69f47e007a0a4f72dc930c78f"
       },
-      "bro_reviewed_on": "2027-01-01"
+      "bro_reviewed_on": "2027-01-02"
     },
     {
       "page": "src/wizualizacje-architektury.html",
@@ -288,10 +294,10 @@
           "docs/r1-delivery/tasks/P03b-architecture-diagram-skill.md",
           "docs/r1-delivery/tasks/066d-inference-architecture-diagram-skill.md",
           "docs/r1-delivery/tasks/036b-sites-architecture-diagram-skill.md",
-          "docs/r1-delivery/tasks/066e-training-architecture-diagram-skill.md",
           "docs/r1-delivery/tasks/P11-typography-tokens-and-visual-check.md",
           "docs/r1-delivery/tasks/P12-per-app-visual-review.md",
-          "docs/r2-delivery/tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md"
+          "docs/r2-delivery/tasks/ARCH-SYNC-R2-01-engine-architecture-sync-skill.md",
+          "docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md"
         ],
         "unpolar": [
           "README.md",
@@ -336,14 +342,14 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "c96c2705dc41ce59804be00f7744964247f3b0aa",
+        "unpolar-architecture": "7fe5753d91520d48489bd1b5ddcc57c80f2b6cef",
         "unpolar": "ce2468a4fb8a235ed337869f36a72c8f5912be7b",
         "unpolar-inference": "3fa0dc3330182da69f47e007a0a4f72dc930c78f",
         "unpolar-sites": "de21fe6534cfe7baa28960bf385c6c079e807b3f",
         "unpolar-models-metrics": "b4793e5c4b81098ea47a034891236be0cb6f1efb",
         "unpolar-website": "5a546c69ff7456affad4a8291bce4225ee3838d6"
       },
-      "bro_reviewed_on": "2027-01-01"
+      "bro_reviewed_on": "2027-01-02"
     },
     {
       "page": "src/benchmark-picot.html",
@@ -368,10 +374,10 @@
         ]
       },
       "verified_commits": {
-        "unpolar-architecture": "f55ea5ebf96d4fa0743f482bcb8aa2336594e875",
+        "unpolar-architecture": "7fe5753d91520d48489bd1b5ddcc57c80f2b6cef",
         "unpolar-inference": "3c6fe28bee81e6827ad79dcd2cb023d654b0dbf1"
       },
-      "bro_reviewed_on": "2026-12-30"
+      "bro_reviewed_on": "2027-01-02"
     },
     {
       "page": "src/eksperymenty.html",

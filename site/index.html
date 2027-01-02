@@ -9,33 +9,33 @@
 <body>
 <header class="site">
   <span><span class="dot"></span>unpolar · architektura, silnik, limity i optymalizacje</span>
-  <span>stan na 2027-01-01 · architektura @ <code>1a2a234</code> · silnik @ <code>eaa68f9</code></span>
+  <span>stan na 2027-01-02 · architektura @ <code>7fe5753</code> · silnik @ <code>eaa68f9</code></span>
 </header>
 <nav class="pages" aria-label="Nawigacja strony"><div class="nav-group"><span class="nav-label">Start i system</span><span class="nav-links"><a href="index.html" class="here">Start</a><a href="architektura-systemu.html">Architektura systemu</a><a href="wizualizacje-architektury.html">Dokumentacja w repo</a><a href="mapa.html">Mapa limitów</a><a href="slownik.html">Słownik</a></span></div>
 <div class="nav-group"><span class="nav-label">Silnik i limity</span><span class="nav-links"><a href="pamiec.html">Pamięć</a><a href="model.html">Model i słownik</a><a href="kontekst.html">Kontekst i filtry</a><a href="czas.html">Czas na element</a><a href="silnik-r2.html">Silnik R2</a><a href="bezpieczenstwo-r2.html">Weryfikacja (R2)</a></span></div>
 <div class="nav-group"><span class="nav-label">Wydajność i optymalizacje</span><span class="nav-links"><a href="fizyka-optymalizacji.html">Fizyka optymalizacji</a><a href="optymalizacje.html">Optymalizacje</a><a href="techniki.html">Techniki LLM</a><a href="eksperymenty.html">Eksperymenty</a><a href="benchmark-picot.html">Benchmark pico-t</a></span></div>
 <div class="nav-group"><span class="nav-label">Plan i archiwum</span><span class="nav-links"><a href="plan.html">Plan pomiarów</a><a href="postep.html">Postęp</a><a href="raporty.html">Raporty</a><a href="inne.html">Inne limity</a><a href="pytania.html">Pytania z review</a></span></div></nav>
 <main>
-<h1>unpolar: jak działa silnik, limity i optymalizacje</h1>
-<div class="meta">Centrum zrozumienia architektury, wydajności i silnika inferencji · źródła prawdy: unpolar-architecture i unpolar-inference</div>
+<h1>unpolar i plimsoll: jak działa silnik, limity i optymalizacje</h1>
+<div class="meta">Centrum zrozumienia architektury, wydajności i silnika plimsoll · źródła prawdy: unpolar-architecture i unpolar-inference</div>
 
 <div class="box">
 <p><span class="label">O co chodzi w tym repozytorium</span></p>
 <ul>
-<li><strong>Zrozumienie designu po polsku:</strong> tłumaczymy tu, <em>dlaczego</em> system i silnik inferencji działają tak, a nie inaczej — bez ścian kodu, ze spójnymi diagramami SVG.</li>
-<li><strong>Dwa źródła prawdy:</strong> polityki, budżety i ADR-y leżą w <code>unpolar-architecture</code>, a kod i specyfikacje blisko metalu w <code>unpolar-inference</code>.</li>
-<li><strong>Pierwsze dwa wydania:</strong> R1 dowozi działającą inferencję na urządzeniu, a R2 zastępuje warstwę <code>llama.cpp</code> własnym silnikiem w Ruście.</li>
-<li><strong>Twarde zasady produktu:</strong> lokalna inferencja na urządzeniu, własne filtry użytkownika i treść zawsze do odsłonięcia. Wydania R1–R7 są w 100% darmowe, a R8 szkicuje opcjonalną, jednorazowo płatną automatyzację — bez subskrypcji, telemetrii w tle ani iCloud w żadnym wydaniu.</li>
+<li><strong>Cel projektu (DSS czerwiec 2027):</strong> najlepszy mierzalny performance lokalnej inferencji decyzyjnej na iOS, iPadOS i macOS — model decyzyjny w rozszerzeniu Safari na iPadzie, w limicie <code>124&#8239;MiB</code>, z każdą optymalizacją zmierzoną.</li>
+<li><strong>Niezależny silnik <code>plimsoll</code>:</strong> warstwa inferencji za granicą <code>DecisionEngine</code> działa jako osobny projekt (nazwany od linii Plimsolla poniżej ściany <code>Jetsam</code>; w R1 pod adresem <code>unpolar-inference</code>), do użycia także poza <code>unpolar</code>.</li>
+<li><strong>Trzy wydania, zero obietnic na wyrost:</strong> R1 dostarcza filtrowanie w Safari, R2 robi wyłącznie research i raporty (bez zmian kodu), a R3 rozstrzyga wybór Rust vs <code>llama.cpp</code> i wdraża zmierzone optymalizacje.</li>
+<li><strong>100% darmowe i otwarte:</strong> zero Premium, zero treningu modeli, zero zbierania danych, zero iCloud i zero platform poza Apple.</li>
 </ul>
-<p class="sources">Źródła prawdy: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">unpolar-architecture (sekcja 2.0)</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference (architektura silnika R2)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0075-r2-rust-engine.md">ADR-0075</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0084-r2-engine-first-type-design-and-hardening.md">ADR-0084</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0087-r5-local-opt-in-collection-ai-attribution-and-generalization-guard.md">ADR-0087</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0088-r6-optional-paid-one-time-automated-personalized-training.md">ADR-0088</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0089-r3-cross-platform-browser-limits-and-builds-and-release-shift.md">ADR-0089</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0091-r4-engine-optimization-from-open-source-catalog-and-release-shift.md">ADR-0091</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0093-r3-add-firefox-desktop-and-android-companion.md">ADR-0093</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0094-r2-autonomous-perf-hillclimbing-guardrails-and-r4-linux-multitrack-factory.md">ADR-0094</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0095-swap-r3-r4-apple-first-opt-rulesets-and-device-reachability.md">ADR-0095</a> <span class="tag">decyzja</span>.</p>
+<p class="sources">Źródła prawdy: <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/02-product-business-architecture.md">unpolar-architecture (sekcja 2.0)</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md">ADR-0101</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only.md">ADR-0055</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0081-no-premium-no-collection-open-model-tuning-in-r3.md">ADR-0081</a>, <a href="https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0098-r1-primitive-imported-sites-removable-defaults-and-ai-instructions.md">ADR-0098</a>, <a href="https://github.com/bajor/unpolar-inference/blob/main/docs/r2-engine-architecture.md">unpolar-inference (architektura silnika)</a> <span class="tag">decyzja</span>.</p>
 </div>
 
 <h2 id="mapa-etapow">Gdzie jesteśmy i dokąd jedziemy</h2>
-<p><strong>O co chodzi po ludzku.</strong> Zamiast budować naraz silnik, inne systemy, import modeli i trening, podzieliliśmy projekt na czyste etapy. R1 sprawdza fizykę Apple na <code>llama.cpp</code>, a R2 wstawia nasz rdzeń w Ruście na kernelach <code>ggml</code> wraz z barierkami <code>OPT-GUARD-01</code> i sprawdzaniem dostępności fizycznych urządzeń <code>DEV-REACH-01</code>. <strong>R3</strong> optymalizuje silnik pod Apple (Mac i iPad) na bazie katalogu <code>open-source-inference-engines</code>: kod rozwijamy i wstępnie testujemy równolegle na lokalnym serwerze Linux, ale pełne testy i decyzje o wejściu na <code>main</code> robimy wyłącznie na Macu i iPadzie (bez wariantów Windows i Android w R3). Dopiero <strong>R4</strong> dziedziczy szybki silnik R3 i dodaje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux), Firefoksa na Androidzie oraz optymalizuje Vulkan i CPU Androida. Dalej wchodzą własne gęste modele <code>BYOM</code> (R5), otwarty trening (R6), lokalne zbieranie par (R7) oraz szkic jednorazowo płatnej automatyzacji bez subskrypcji (R8).</p>
+<p><strong>O co chodzi po ludzku.</strong> Projekt ma dokładnie trzy wydania skupione wyłącznie na sprzęcie Apple (iPhone, iPad, Mac). Najpierw w <strong>R1</strong> dowozimy działające filtrowanie w Safari i zamrażamy uczciwy punkt odniesienia. Potem w <strong>R2</strong> nie zmieniamy ani jednej linii kodu — zbieramy twarde pomiary wąskich gardeł i przegląd otwartych silników. Dopiero na tej podstawie w <strong>R3</strong> wybieramy ścieżkę dla niezależnego silnika <code>plimsoll</code> (własny rdzeń w Ruście albo łatki upstream do <code>llama.cpp</code>) i przyjmujemy tylko optymalizacje potwierdzone pomiarem na urządzeniu Apple.</p>
 
 <figure class="diagram" id="diag-r1-r2-r3-r4-roadmap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 265" role="img" aria-labelledby="d-r1-r2-r3-r4-roadmap-t d-r1-r2-r3-r4-roadmap-d">
-  <title id="d-r1-r2-r3-r4-roadmap-t">Mapa wydań R1, R2, R3 i R4</title>
-  <desc id="d-r1-r2-r3-r4-roadmap-d">Diagram osi czasu pokazuje etapy R1–R4: R1 sprawdza bazę Apple na llama.cpp, R2 dowozi własny silnik w Ruście z barierkami OPT-GUARD-01 i DEV-REACH-01 do połowy 2027 roku, R3 optymalizuje silnik pod Mac i iPada na bazie katalogu open-source-inference-engines (rozwój i screening na Linuksie, testy fizyczne wyłącznie na Macu i iPadzie), a R4 buduje natywne wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux), Firefoksa na Androidzie oraz optymalizuje Vulkan i CPU Androida. Dalej czekają R5 BYOM, R6 trening, R7 lokalne pary i szkic R8. Dolny pas wyklucza subskrypcje, telemetrię, iCloud sync, trening w apce i DEC-03.</desc>
+  <title id="d-r1-r2-r3-r4-roadmap-t">Mapa trzech wydań: R1, R2 i R3 (ADR-0101)</title>
+  <desc id="d-r1-r2-r3-r4-roadmap-d">Diagram osi czasu pokazuje dokładnie trzy wydania na Apple Silicon: R1 dowozi lokalne filtrowanie w Safari na llama.cpp (X, Instagram i importowane strony), R2 (po 065 i 065a) to wyłącznie research wydajności bez zmian w kodzie (O01–O04, O13, przegląd open-source-inference-engines R2-01 i raport z rankingiem R2-02), a R3 otwiera bramka decyzyjna R3-DEC-01 (czy budować rdzeń Rust dla silnika plimsoll, czy optymalizować llama.cpp), po której idą zmierzone optymalizacje O05–O08, O10–O11, O14–O15 (plus warunkowo O12* dla Rusta; hipotezy z homelabu, akceptacja wyłącznie na sprzęcie Apple) oraz BYOM i opcjonalne Core ML ANE po O15. Dolny pas wyklucza Premium, trening modeli, zbieranie danych, iCloud oraz platformy poza Apple.</desc>
   <defs>
     <marker id="d-r1-r2-r3-r4-roadmap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
@@ -45,58 +45,46 @@
     </pattern>
   </defs>
 
-  <text class="title" x="20" y="24">R2: silnik w Ruście. R3: optymalizacja na Macu i iPadzie.</text>
+  <text class="title" x="20" y="24">Trzy wydania Apple Silicon: R1, R2 i R3 (plimsoll)</text>
 
   <!-- R1 -->
-  <rect class="wash" x="20" y="44" width="132" height="114" rx="4"/>
-  <text class="title" x="86" y="66" text-anchor="middle">R1 · Baza</text>
-  <text class="boxlabel" x="86" y="88" text-anchor="middle">llama.cpp + Swift</text>
-  <text class="sub" x="86" y="106" text-anchor="middle">X + Instagram</text>
-  <text class="sub" x="86" y="122" text-anchor="middle">pico / pico-t</text>
-  <text class="mono" x="86" y="144" text-anchor="middle">B0 · 078 / 078p</text>
+  <rect class="wash" x="20" y="44" width="184" height="114" rx="4"/>
+  <text class="title" x="112" y="66" text-anchor="middle">R1 · Baza</text>
+  <text class="boxlabel" x="112" y="88" text-anchor="middle">llama.cpp + Safari</text>
+  <text class="sub" x="112" y="106" text-anchor="middle">X, IG + własne strony</text>
+  <text class="sub" x="112" y="122" text-anchor="middle">pico / pico-t (124 MiB)</text>
+  <text class="mono" x="112" y="144" text-anchor="middle">B0 · 065 / 065a</text>
 
-  <line class="edge" x1="152" y1="101" x2="178" y2="101" marker-end="url(#d-r1-r2-r3-r4-roadmap-arrow)"/>
+  <line class="edge" x1="204" y1="101" x2="236" y2="101" marker-end="url(#d-r1-r2-r3-r4-roadmap-arrow)"/>
 
   <!-- R2 -->
-  <rect class="box" x="180" y="44" width="154" height="114" rx="4"/>
-  <rect x="180" y="44" width="154" height="8" fill="url(#d-r1-r2-r3-r4-roadmap-hatch)" stroke="#1c1b19" stroke-width="1"/>
-  <text class="title" x="257" y="70" text-anchor="middle">R2 · Silnik Rust</text>
-  <text class="boxlabel" x="257" y="90" text-anchor="middle">core + ggml-sys</text>
-  <text class="sub" x="257" y="108" text-anchor="middle">Arena + TCB + FV</text>
-  <text class="sub" x="257" y="124" text-anchor="middle">OPT-GUARD + REACH</text>
-  <text class="mono" x="257" y="144" text-anchor="middle">ENG-05 / REL-R2</text>
+  <rect class="box" x="238" y="44" width="194" height="114" rx="4"/>
+  <rect x="238" y="44" width="194" height="8" fill="url(#d-r1-r2-r3-r4-roadmap-hatch)" stroke="#1c1b19" stroke-width="1"/>
+  <text class="title" x="335" y="70" text-anchor="middle">R2 · Research</text>
+  <text class="boxlabel" x="335" y="90" text-anchor="middle">tylko raporty</text>
+  <text class="sub" x="335" y="108" text-anchor="middle">O01–O04, O13, OSIE</text>
+  <text class="sub" x="335" y="124" text-anchor="middle">ranking + ocena Rust</text>
+  <text class="mono" x="335" y="144" text-anchor="middle">R2-01 → R2-02</text>
 
-  <!-- R2 release boundary -->
-  <line class="wall" x1="358" y1="36" x2="358" y2="168"/>
-  <text class="title" x="358" y="184" text-anchor="middle">R2 do połowy 2027</text>
-
-  <line class="edge dashed" x1="334" y1="101" x2="380" y2="101" marker-end="url(#d-r1-r2-r3-r4-roadmap-arrow)"/>
+  <line class="edge dashed" x1="432" y1="101" x2="464" y2="101" marker-end="url(#d-r1-r2-r3-r4-roadmap-arrow)"/>
 
   <!-- R3 -->
-  <rect class="wash" x="382" y="44" width="138" height="114" rx="4"/>
-  <text class="title" x="451" y="66" text-anchor="middle">R3 · Optymal.</text>
-  <text class="boxlabel" x="451" y="88" text-anchor="middle">Apple (Mac+iPad)</text>
-  <text class="sub" x="451" y="106" text-anchor="middle">Linux screen N=3</text>
-  <text class="sub" x="451" y="122" text-anchor="middle">CPU·GDN·RAM·Metal</text>
-  <text class="mono" x="451" y="144" text-anchor="middle">R3-00a..R3-08</text>
-
-  <line class="edge dashed" x1="520" y1="101" x2="544" y2="101" marker-end="url(#d-r1-r2-r3-r4-roadmap-arrow)"/>
-
-  <!-- R4 -->
-  <rect class="wash" x="546" y="44" width="134" height="114" rx="4"/>
-  <text class="title" x="613" y="66" text-anchor="middle">R4 · Chrome+FF</text>
-  <text class="boxlabel" x="613" y="88" text-anchor="middle">Desktop + Andr.</text>
-  <text class="sub" x="613" y="106" text-anchor="middle">Native + 127.0.0.1</text>
-  <text class="sub" x="613" y="122" text-anchor="middle">Vulkan opt · 16K</text>
-  <text class="mono" x="613" y="144" text-anchor="middle">R4-01..R4-08</text>
+  <rect class="wash" x="466" y="44" width="214" height="114" rx="4"/>
+  <text class="title" x="573" y="66" text-anchor="middle">R3 · Optymalizacje</text>
+  <text class="boxlabel" x="573" y="88" text-anchor="middle">R3-DEC-01: Rust / llama</text>
+  <text class="sub" x="573" y="106" text-anchor="middle">O05–08, O10–11, O12*, O14–15</text>
+  <text class="sub" x="573" y="122" text-anchor="middle">po O15: BYOM, opcj. ANE</text>
+  <text class="mono" x="573" y="144" text-anchor="middle">DSS czerwiec 2027</text>
 
   <!-- Never bar -->
-  <rect class="ghost" x="20" y="202" width="660" height="32" rx="4"/>
-  <text class="boxlabel" x="350" y="222" text-anchor="middle">Nigdy: subskrypcje, telemetria, iCloud sync, trening w apce, DEC-03</text>
+  <rect class="ghost" x="20" y="196" width="660" height="32" rx="4"/>
+  <text class="boxlabel" x="350" y="216" text-anchor="middle">Wycofane: Premium, trening, dane użytkownika, iCloud, Windows, Android, CUDA</text>
 
   <!-- Legend -->
-  <text class="legend" x="20" y="253">Ciągła: R1/R2 · Gruba: termin · Przerywana: R3/R4 · Szare: wykluczone</text>
-</svg><figcaption>R2 dowozi własny silnik Rust z barierkami OPT-GUARD-01, rulesetami i DEV-REACH-01. R3 optymalizuje silnik na bazie katalogu open-source-inference-engines (rozwój i screening na serwerze Linux, fizyczna weryfikacja wyłącznie na Macu i iPadzie, bez wariantów Windows i Android). Dopiero R4 dziedziczy szybki silnik R3 i buduje wersje desktopowego Chrome i Firefoksa (Windows 11, macOS, Linux), Firefoksa na Androidzie oraz optymalizuje Vulkan i CPU Androida (R4-01..R4-08). Dalej czekają R5 (BYOM), R6 (trening), R7 (lokalne pary) i szkic R8.</figcaption></figure>
+  <text class="legend" x="20" y="249">Kreskowanie: raporty · Przerywana: decyzja R3 · Szare: wycofane</text>
+</svg><figcaption>Trzy wydania na Apple Silicon (ADR-0101): R1 dowozi lokalne filtrowanie w Safari, R2 robi wyłącznie research wydajności bez zmian w kodzie (O01–O04, O13, R2-01, R2-02), a R3 rozstrzyga wybór Rust vs llama.cpp dla silnika plimsoll (R3-DEC-01), wdraża zmierzone optymalizacje na iPadzie i Macu oraz dodaje BYOM po O15. Brak wydań po R3.</figcaption></figure>
+
+<p><strong>Jak przekłada się to na karty i testy.</strong> Badania R2 (po zamknięciu <code>065</code> i <code>065a</code>) łączą pomiary bazowe (<code>O01–O04</code>, <code>O13</code>), przegląd katalogu <code>open-source-inference-engines</code> (<code>R2-01</code>) i raport końcowy (<code>R2-02</code>). R3 otwierają bramka decyzji <code>R3-DEC-01</code> i uzgodnienie backlogu <code>R3-DEC-02</code>, a dalej idą wspólne eksperymenty <code>O05–O08</code>, <code>O10–O11</code>, <code>O14–O15</code> (oraz warunkowe <code>O12a–O12d</code> i <code>O12</code> tylko przy wyborze Rusta; wstępny test na serwerze <code>homelab</code> jako hipoteza, akceptacja wyłącznie po pomiarze na sprzęcie Apple). Po <code>O15</code> dochodzą import własnych modeli gęstych (BYOM) i opcjonalne Core ML ANE, bez blokowania prezentacji DSS.</p>
 
 <h2 id="spis">Jak czytać tę stronę</h2>
 
@@ -121,7 +109,7 @@
 <h3>3. Wydajność, optymalizacje i plan pomiarów</h3>
 <ol class="points" start="11">
 <li><a href="fizyka-optymalizacji.html"><strong>Fizyka optymalizacji</strong></a>: model Roofline na Apple Silicon, dlaczego BLAS kosztuje <code>25,6&#8239;MiB</code>, czemu <code>Q5_K_M</code> był wolniejszy od <code>Q8_0</code> i skąd bierze się luka 14% oraz opóźnienie termiczne.</li>
-<li><a href="optymalizacje.html"><strong>Optymalizacje</strong></a>: program <code>O01–O15</code>, wąskie gardła, Gate G1 i granica czasowa <code>2027-03-01</code>.</li>
+<li><a href="optymalizacje.html"><strong>Optymalizacje</strong></a>: program <code>O01–O15</code> (R2 research + R3 optymalizacje), wąskie gardła i otwarta bramka decyzyjna <code>R3-DEC-01</code>.</li>
 <li><a href="techniki.html"><strong>Techniki LLM</strong></a>: 14 popularnych technik z jasnym werdyktem, co stosuje unpolar, co czeka na pomiar i co odrzuciliśmy.</li>
 <li><a href="eksperymenty.html"><strong>Eksperymenty</strong></a>: dyscyplina pomiarowa i rekordy 17 eksperymentów sekcji 33.</li>
 <li><a href="benchmark-picot.html"><strong>Benchmark pico-t (071b)</strong></a>: rozdzielony pomiar przycięcia słownika i kwantyzacji na 240 postach PL i EN oraz wybór <code>pico-t Q8_0</code> dla iOS.</li>

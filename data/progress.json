@@ -101,8 +101,8 @@
   {
    "id": "ENG-05",
    "date": null,
-   "label": "Przełączenie rdzenia na własny silnik Rust i usunięcie warstwy <code>llama.cpp</code> (<code>ENG-05</code> + cutover aplikacji <code>ENG-05b</code>)",
-   "short": "Rust ENG-05",
+   "label": "Warunkowe (tylko jeśli <code>R3-DEC-01 = TAK</code>): przełączenie silnika <code>plimsoll</code> na rdzeń Rust (<code>ENG-05</code> + <code>ENG-05b</code>)",
+   "short": "Rust (opcja)",
    "card": "ENG-05",
    "item_ms": null,
    "peak_mib": null,
@@ -113,7 +113,7 @@
   {
    "id": "O12",
    "date": null,
-   "label": "Optymalizacja rdzenia Rust (po ENG-05, z bramką modularności MOD-01)",
+   "label": "Warunkowe (tylko jeśli <code>R3-DEC-01 = TAK</code>): optymalizacje rdzenia Rust (<code>O12a–O12d</code> &rarr; <code>O12</code>)",
    "short": "Rust O12",
    "card": "O12",
    "item_ms": null,
@@ -125,8 +125,8 @@
   {
    "id": "O13",
    "date": null,
-   "label": "Rozgrzewka i pierwszy element",
-   "short": "rozgrzewka",
+   "label": "Diagnostyka R2 (tylko pomiar): świeży kontra rozgrzany handler Safari",
+   "short": "świeży/ciepły",
    "card": "O13",
    "item_ms": null,
    "peak_mib": null,
