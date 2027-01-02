@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 265" role="img" aria-labelledby="t d">
   <title id="t">Mapa trzech wydań: R1, R2 i R3 (ADR-0101)</title>
-  <desc id="d">Diagram osi czasu pokazuje dokładnie trzy wydania na Apple Silicon: R1 dowozi lokalne filtrowanie w Safari na llama.cpp (X, Instagram i importowane strony), R2 (po 065 i 065a) to wyłącznie research wydajności bez zmian w kodzie (O01–O04, O13, przegląd open-source-inference-engines R2-01 i raport z rankingiem R2-02), a R3 otwiera bramka decyzyjna R3-DEC-01 (czy budować rdzeń Rust dla silnika plimsoll, czy optymalizować llama.cpp), po której idą zmierzone optymalizacje O05–O08, O10–O11, O14–O15 (plus warunkowo O12* dla Rusta; hipotezy z homelabu, akceptacja wyłącznie na sprzęcie Apple) oraz BYOM i opcjonalne Core ML ANE po O15. Dolny pas wyklucza Premium, trening modeli, zbieranie danych, iCloud oraz platformy poza Apple.</desc>
+  <desc id="d">Diagram pokazuje trzy wydania na Apple Silicon: R1 dostarcza bazowe filtrowanie w Safari na llama.cpp, R2 obejmuje badania wydajności, dokumentację biblioteki plimsoll oraz automatyczne kontrole bez zmian działania silnika, a R3 otwiera decyzję Rust kontra llama.cpp i prowadzi przez zmierzone optymalizacje aż do BYOM po O15. Dolny pas wskazuje trwale wycofane obszary: Premium, trening, zbieranie danych, iCloud oraz platformy poza Apple.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#1c1b19"/>
@@ -26,10 +26,10 @@
   <rect class="box" x="238" y="44" width="194" height="114" rx="4"/>
   <rect x="238" y="44" width="194" height="8" fill="url(#hatch)" stroke="#1c1b19" stroke-width="1"/>
   <text class="title" x="335" y="70" text-anchor="middle">R2 · Research</text>
-  <text class="boxlabel" x="335" y="90" text-anchor="middle">tylko raporty</text>
+  <text class="boxlabel" x="335" y="90" text-anchor="middle">raporty + docs plimsoll</text>
   <text class="sub" x="335" y="108" text-anchor="middle">O01–O04, O13, OSIE</text>
-  <text class="sub" x="335" y="124" text-anchor="middle">ranking + ocena Rust</text>
-  <text class="mono" x="335" y="144" text-anchor="middle">R2-01 → R2-02</text>
+  <text class="sub" x="335" y="124" text-anchor="middle">ranking + DOCS-OPT/SYNC</text>
+  <text class="mono" x="335" y="144" text-anchor="middle">R2-01/03 → R2-02</text>
 
   <line class="edge dashed" x1="432" y1="101" x2="464" y2="101" marker-end="url(#arrow)"/>
 
@@ -46,5 +46,5 @@
   <text class="boxlabel" x="350" y="216" text-anchor="middle">Wycofane: Premium, trening, dane użytkownika, iCloud, Windows, Android, CUDA</text>
 
   <!-- Legend -->
-  <text class="legend" x="20" y="249">Kreskowanie: raporty · Przerywana: decyzja R3 · Szare: wycofane</text>
+  <text class="legend" x="20" y="249">Kreskowanie: zero zmian runtime · Przerywana: decyzja R3 · Szare: wycofane</text>
 </svg>

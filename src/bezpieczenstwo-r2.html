@@ -5,7 +5,7 @@
 <div class="box">
 <p><span class="label">W skrócie</span></p>
 <ul>
-<li><strong>Problem i brama decyzji:</strong> R2 to wyłącznie badania i raporty. Jeśli w R3 właściciel wybierze ścieżkę rdzenia Rust w <code>R3-DEC-01</code>, ten pakiet zabezpiecza optymalizacje silnika <code>plimsoll</code> pod limitem <code>124&#8239;MiB</code> na iOS.</li>
+<li><strong>Problem i brama decyzji:</strong> R2 obejmuje badania wydajności, dokumentację biblioteki <code>plimsoll</code> i skille weryfikacyjne bez zmian w kodzie wykonawczym. Jeśli w R3 właściciel wybierze ścieżkę rdzenia Rust w <code>R3-DEC-01</code>, ten pakiet zabezpiecza optymalizacje silnika <code>plimsoll</code> pod limitem <code>124&#8239;MiB</code> na iOS.</li>
 <li><strong>Pamięć pod kontrolą:</strong> rezerwujemy bufory raz przy starcie (dwudomenowa <strong>Statyczna Arena</strong> w całkowitych <code>Bytes(u64)</code>), pilnujemy <code>0&#8239;B</code> alokacji Rusta w trybie bezpiecznym (TLS <em>fail-open</em>) oraz sprawdzamy wszystkie strefy C/C++ (<code>libmalloc</code>) i limit <code>TCB-01</code>.</li>
 <li><strong>Pragmatyczne dowody:</strong> łączymy szybkie typy kompilatora (Rust + Swift 6 <code>~Copyable</code>) z parametrycznym <code>Kani</code>, <code>Miri</code>, sanitizerami <code>ASan/UBSan/TSan</code>, <code>cargo-fuzz</code> i <code>TLA+</code> — bez przepisywania kodu do Lean 4.</li>
 <li><strong>Zakres:</strong> R1 pozostaje nietknięte; karty <code>ENG-*</code> i <code>FV-01–FV-03</code> czekają jako <code>Deferred</code> na <code>R3-DEC-01</code> / <code>R3-DEC-02</code>, a po <code>O15</code> dochodzi weryfikacja importu BYOM (<code>FV-04</code>). Topologię opisuje <a href="silnik-r2.html">Architektura silnika plimsoll</a>.</li>

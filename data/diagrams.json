@@ -1,6 +1,6 @@
 {
   "r1-r2-r3-r4-roadmap": {
-    "caption": "Trzy wydania na Apple Silicon (ADR-0101): R1 dowozi lokalne filtrowanie w Safari, R2 robi wyłącznie research wydajności bez zmian w kodzie (O01–O04, O13, R2-01, R2-02), a R3 rozstrzyga wybór Rust vs llama.cpp dla silnika plimsoll (R3-DEC-01), wdraża zmierzone optymalizacje na iPadzie i Macu oraz dodaje BYOM po O15. Brak wydań po R3.",
+    "caption": "Trzy wydania na Apple Silicon (ADR-0101): R1 dowozi lokalne filtrowanie w Safari, R2 robi research wydajności, dokumentację biblioteki plimsoll z wykresami od llama.cpp i bramki DOCS-OPT-01/DOCS-SYNC-01 bez zmian w kodzie runtime (O01–O04, O13, R2-01, R2-03, R2-02), a R3 rozstrzyga wybór Rust vs llama.cpp dla silnika plimsoll (R3-DEC-01), wdraża zmierzone optymalizacje na iPadzie i Macu oraz dodaje BYOM po O15. Brak wydań po R3.",
     "sources": [
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0101-post-r1-performance-research-r2-and-decision-driven-r3.md",
       "https://github.com/bajor/unpolar-architecture/blob/main/docs/adr/0055-inference-only.md",

@@ -2,7 +2,7 @@
  "title": "plimsoll — lokalna inferencja na iOS i macOS: plan badań i pomiarów",
  "eyebrow": "Plan badań i pomiarów · 7 grudnia 2026 – czerwiec 2027",
  "question": "Jak wycisnąć najlepszy performance lokalnej inferencji w 124&#8239;MiB?",
- "goal": "W R1 dostarczamy działające rozszerzenie Safari na <code>llama.cpp b12110</code> (punkt odniesienia B0). W R2 badamy profil czasu, pamięci i katalog otwartych silników (same raporty). W R3 właściciel rozstrzyga w <code>R3-DEC-01</code>, czy <code>plimsoll</code> dostaje rdzeń Rust czy łatki upstream do <code>llama.cpp</code>, a potem mierzymy optymalizacje na iPadzie i Macu (<code>homelab</code> jako hipoteza, sprzęt Apple jako jedyna wyrocznia) przed prezentacją DSS w czerwcu 2027.",
+ "goal": "W R1 dostarczamy działające rozszerzenie Safari na <code>llama.cpp b12110</code> (punkt odniesienia B0). W R2 badamy profil czasu, pamięci i katalog otwartych silników oraz przygotowujemy dokumentację biblioteki <code>plimsoll</code> z globalnymi wykresami i skillami <code>DOCS-OPT-01</code>/<code>DOCS-SYNC-01</code> (zero zmian w kodzie runtime). W R3 właściciel rozstrzyga w <code>R3-DEC-01</code>, czy <code>plimsoll</code> dostaje rdzeń Rust czy łatki upstream do <code>llama.cpp</code>, a potem mierzymy optymalizacje na iPadzie i Macu (<code>homelab</code> jako hipoteza, sprzęt Apple jako jedyna wyrocznia) przed prezentacją DSS w czerwcu 2027.",
  "principles": [
   "<strong>Ograniczenia decydują.</strong> Każda zmiana mieści się w limitach: szczyt 124&#8239;MiB w handlerze Safari na iOS (bramka real-load &lt; 115&#8239;MiB w 078p), odczyty najwyżej 0,01 od niezmienionego silnika, wagi Q8_0 mapowane i nieprzepakowane, tylko CPU na iPhonie i iPadzie, instrukcje procesora, które ma każde dopuszczone urządzenie.",
   "<strong>Pomiar na Apple rozstrzyga.</strong> Najpierw zapisujesz przewidywanie i wynik, który by je obalił. Na <code>homelab</code> (Linux x86_64) sprawdzasz poprawność, alokacje i warianty jako hipotezę. Optymalizację przyjmujesz wyłącznie po pomiarze na fizycznym <code>floor-mobile</code> (iPhone Air / iPad Air M3) i <code>floor-mac</code> (Mac M4).",
@@ -58,7 +58,7 @@
  },
  "journal": "Jeden wpis na kartę. Data, karta, przewidywanie M1, M2 i M3 z hipotezą i wynikiem, który by ją obalił, konfiguracja (urządzenie, system, build, digest modelu), wynik, różnica wobec przewidywania, wniosek, decyzja właściciela (przyjęte albo odrzucone).",
  "evaluation": {
-  "thesis": "Twarde limity iOS (124&#8239;MiB w handlerze Safari, 70,6–72,5&#8239;MiB kosztu Metala, 14,02&#8239;MiB słownika) rządzą każdą decyzją projektową. W R2 mierzymy i wyjaśniamy wąskie gardła bez zmian w kodzie; w R3 na podstawie raportu R2 wybieramy w <code>R3-DEC-01</code> ścieżkę dla silnika <code>plimsoll</code> (rdzeń Rust czy łatki upstream do <code>llama.cpp</code>) i przyjmujemy wyłącznie optymalizacje potwierdzone na iPadzie i Macu (ADR-0101).",
+  "thesis": "Twarde limity iOS (124&#8239;MiB w handlerze Safari, 70,6–72,5&#8239;MiB kosztu Metala, 14,02&#8239;MiB słownika) rządzą każdą decyzją projektową. W R2 mierzymy wąskie gardła i budujemy pełną dokumentację biblioteki <code>plimsoll</code> z globalnymi wykresami i bramkami <code>DOCS-OPT-01</code>/<code>DOCS-SYNC-01</code> bez zmian w kodzie runtime; w R3 na podstawie raportu R2 wybieramy w <code>R3-DEC-01</code> ścieżkę silnika (rdzeń Rust czy łatki upstream do <code>llama.cpp</code>) i przyjmujemy wyłącznie optymalizacje potwierdzone na iPadzie i Macu (ADR-0101).",
   "check": "Odtwarzasz prawdopodobieństwo z logitów kodów, wyprowadzasz pamięć warstwy attention i stanu GDN, wskazujesz w kodzie kopię sekwencji, objaśniasz zmianę p95 i podajesz obserwację, która obaliłaby Twoją interpretację."
  },
  "links": [
@@ -127,6 +127,7 @@
   "O14": "docs/optimization-delivery/tasks/O14-user-view.md",
   "O15": "docs/optimization-delivery/tasks/O15-final-run.md",
   "R2-01": "docs/r2-delivery/tasks/R2-01-open-source-inference-engines-review.md",
+  "R2-03": "docs/r2-delivery/tasks/R2-03-plimsoll-library-docs-and-verification-skills.md",
   "R2-02": "docs/r2-delivery/tasks/R2-02-performance-research-report.md",
   "R3-DEC-01": "docs/r2-delivery/tasks/R3-DEC-01-rust-engine-decision-gate.md",
   "R3-DEC-02": "docs/r2-delivery/tasks/R3-DEC-02-post-decision-backlog-reconciliation.md",
@@ -136,7 +137,7 @@
   "REL-R2-01": "docs/r2-delivery/tasks/REL-R2-01-r2-release-signoff-and-cutover-closure.md"
  },
  "a4_title": "plimsoll: badania R2 i optymalizacje R3",
- "a4_goal": "R1 baseline → R2 raporty badań → R3 decyzja i zmierzone optymalizacje na iPadzie i Macu (DSS czerwiec 2027).",
+ "a4_goal": "R1 baseline → R2 research + docs plimsoll → R3 decyzja i zmierzone optymalizacje na Apple Silicon (DSS VI 2027).",
  "a4_lede": "Model decyzyjny w rozszerzeniu Safari na iPadzie, w limicie 124&#8239;MiB, z każdą optymalizacją silnika plimsoll zmierzoną.",
  "a4_first": "obejrzyj „Wewnątrz decyzji” (4:08), w basal-viz zmień jeden post i zapisz rozkład obu odpowiedzi.",
  "a4_footer": "Rytm: 5–6&#8239;h tygodniowo. Przy każdej karcie: ograniczenie, przewidywanie, pomiar, wniosek.",
@@ -455,14 +456,15 @@
     {
      "id": "T10",
      "dates": "08.02–14.02",
-     "title": "Przegląd katalogu otwartych silników (R2-01)",
-     "a4": "R2-01: techniki z OSIE dla pico-t, CPU iOS i Metalu.",
-     "learn": "Katalog <code>github.com/bajor/open-source-inference-engines</code> (<code>analyses/</code> i strona <code>unpolar/</code>) zestawiony z profilem <code>O01–O04</code>.",
-     "do": "Karta R2 <code>R2-01</code> (tylko raport): przejrzyj techniki z otwartych silników pod kątem <code>pico-t</code> (18 warstw GDN + 6 attention), CPU iOS w 124&#8239;MiB i Metalu na Macu, z linkami do analiz i commitów.",
-     "measure": "Dla każdej techniki wskaż oczekiwany wpływ na profil <code>O02/O03</code>, czy wymaga zmian w <code>ggml</code>/<code>llama.cpp</code>, czy osobnego rdzenia, i co sprawdzi <code>homelab</code>.",
-     "check": "Masz pełną mapę kandydatów z katalogu OSIE przypiętą do konkretnych analiz i commitów.",
+     "title": "Katalog silników (R2-01) i dokumentacja biblioteki plimsoll (R2-03)",
+     "a4": "R2-01: techniki OSIE; R2-03: docs plimsoll + DOCS-OPT/SYNC.",
+     "learn": "Katalog <code>github.com/bajor/open-source-inference-engines</code> (<code>analyses/</code>, <code>unpolar/</code>) oraz kontrakt API i limitów biblioteki <code>plimsoll</code> (<code>Package.swift</code>, <code>contract/profiles.yaml</code>).",
+     "do": "Karta <code>R2-01</code> (raport): przejrzyj techniki z otwartych silników pod <code>pico-t</code>, CPU iOS i Metal. Karta <code>R2-03</code> (zero zmian w kodzie runtime): napisz pełną dokumentację biblioteki <code>plimsoll</code> (<code>README.md</code> z 4 generowanymi wykresami SVG trajektorii od punktu bazowego <code>llama.cpp b12110</code> + 6 plików <code>docs/</code>) oraz kontrole pre-push/CI <code>verify-optimization-docs</code> (<code>DOCS-OPT-01</code>) i <code>verify-docs-code-sync</code> (<code>DOCS-SYNC-01</code>).",
+     "measure": "Dla każdej techniki z <code>R2-01</code> określ wpływ na <code>O02/O03</code> i testowalność na <code>homelab</code>; w <code>R2-03</code> zrób seeded-break proof obu bramek i zweryfikuj, że wykresy liczą delty względem stockowego <code>llama.cpp b12110</code> wyłącznie w obrębie identycznej serii (urządzenie, model, obciążenie).",
+     "check": "Mapa kandydatów OSIE przypięta do commitów, dokumentacja biblioteki <code>plimsoll</code> gotowa, a <code>DOCS-OPT-01</code> i <code>DOCS-SYNC-01</code> działają w <code>pre-push</code> i CI.",
      "cards": [
-      "R2-01"
+      "R2-01",
+      "R2-03"
      ],
      "links": [
       [
@@ -480,7 +482,7 @@
      "dates": "15.02–21.02",
      "title": "Raport końcowy R2-02 i bramka decyzji R3-DEC-01",
      "a4": "R2-02: ranking; R3-DEC-01/02: Rust czy llama.cpp.",
-     "learn": "Sekcja 34, ADR-0101 i rekordy <code>O01–O04</code>, <code>O13</code> oraz <code>R2-01</code>: zysk, koszt, ryzyko i testowalność na <code>homelab</code>.",
+     "learn": "Sekcja 34, ADR-0101 i rekordy <code>O01–O04</code>, <code>O13</code>, <code>R2-01</code> oraz <code>R2-03</code>: zysk, koszt, ryzyko i testowalność na <code>homelab</code>.",
      "do": "Zamknij R2 raportem <code>R2-02</code> (bramka właściciela z rankingiem obszarów i rekomendacją ws. Rusta). Otwórz R3 bramką <code>R3-DEC-01</code> (zapis wyboru Rust vs łatki upstream do <code>llama.cpp</code> w nowym ADR) i uzgodnij backlog w <code>R3-DEC-02</code>.",
      "measure": "Oszacuj górną granicę zysku każdego obszaru jako Σ udział × (1 − 1/przyspieszenie), oddzielając fakty zmierzone od obliczeń i hipotez.",
      "check": "Raport R2 zatwierdzony, decyzja <code>R3-DEC-01</code> zapisana w ADR, a <code>R3-DEC-02</code> oczyszcza zależności R3 pod wybraną ścieżkę.",
